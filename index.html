@@ -195,7 +195,7 @@
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+  html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; overscroll-behavior-x:none}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     *,*:before,*:after{animation-duration:.001ms !important; transition-duration:.001ms !important}
@@ -206,6 +206,7 @@
       "Malgun Gothic", "맑은 고딕", "Segoe UI", Roboto, sans-serif;
     font-size:16px; line-height:1.7;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    overscroll-behavior-x:none;
   }
   button,input,select,textarea{font:inherit}
   svg text{font-family:inherit}
@@ -6136,6 +6137,83 @@ function switchTab(view, scroll){
   }
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
+
+/* ---------------------------------------------------------
+   모바일 좌우 스와이프로 인접 탭 이동
+   · 왼쪽 스와이프(dx<0) → 다음 탭, 오른쪽 스와이프(dx>0) → 이전 탭
+   · 첫 탭에서 오른쪽 / 마지막 탭에서 왼쪽은 그대로 둡니다.
+   · 가로 이동이 충분히 크고(56px 이상) 세로 이동보다 뚜렷하며(1.6배 초과)
+     짧은 제스처(700ms 이하)일 때만 인정 — 세로 스크롤 중 오작동 방지.
+   · 모달이 열려 있거나, 손가락이 닿은 곳(또는 그 조상)이 가로 스크롤 영역
+     (표·차트·탭 바·칩·슬라이더 등)이면 동작하지 않습니다.
+   --------------------------------------------------------- */
+(function bindTabSwipe(){
+  const ORDER = tabButtons.map(b => b.dataset.view);   // 요약 → 분석 → 재무현황 → 수신 → 여신 → 시장현황 → 이슈 → 규제 → 출처
+  const MIN_DX = 56, MIN_RATIO = 1.6, MAX_DT = 700;
+  let sx = 0, sy = 0, st = 0, tracking = false, horizontal = false;
+
+  const isModalOpen = () => !!document.querySelector('.modal-bg.open, .modal-bg.on-top');
+
+  /* 터치 지점과 그 조상 중에 가로로 넘겨 볼 수 있는 영역이 있는지 확인 */
+  function inHorizontalScroller(node){
+    let n = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+    while (n && n !== document.body && n !== document.documentElement) {
+      if (n.nodeType === 1) {
+        const tag = n.tagName;
+        if (tag === 'INPUT' && String(n.type || '').toLowerCase() === 'range') return true;
+        if (tag === 'TEXTAREA' || n.isContentEditable) return true;
+        if (n.matches && n.matches('.table-wrap, .tabbar, .tabbar-in, .chips, .bank-chips, .rmchips')) return true;
+        const ox = getComputedStyle(n).overflowX;
+        if ((ox === 'auto' || ox === 'scroll' || ox === 'overlay') && n.scrollWidth > n.clientWidth + 4) return true;
+      }
+      n = n.parentElement;
+    }
+    return false;
+  }
+
+  function activeView(){
+    const btn = tabButtons.find(b => b.getAttribute('aria-selected') === 'true');
+    return btn ? btn.dataset.view : null;
+  }
+
+  document.addEventListener('touchstart', e => {
+    tracking = false; horizontal = false;
+    if (e.touches.length !== 1 || isModalOpen()) return;
+    const t = e.touches[0];
+    sx = t.clientX; sy = t.clientY; st = Date.now();
+    tracking = !inHorizontalScroller(e.target);
+  }, { passive: true });
+
+  /* 가로 제스처로 확인되면 그 제스처만 브라우저 기본 동작(뒤로가기·오버스크롤)을 막습니다.
+     세로 스크롤은 그대로 두므로 스크롤 감각에 영향이 없습니다. */
+  document.addEventListener('touchmove', e => {
+    if (!tracking || horizontal || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+    if (dx < 12 || dx <= dy * 1.2) return;
+    horizontal = true;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+
+  document.addEventListener('touchend', e => {
+    if (!tracking) return;
+    tracking = false;
+    if (e.touches.length || !e.changedTouches.length) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy, dt = Date.now() - st;
+    if (dt > MAX_DT) return;                                   // 너무 느린 드래그는 무시
+    if (Math.abs(dx) < MIN_DX) return;                          // 이동량 부족
+    if (Math.abs(dx) <= Math.abs(dy) * MIN_RATIO) return;        // 세로 스크롤·대각선 제스처
+    if (isModalOpen()) return;
+    const i = ORDER.indexOf(activeView());
+    if (i < 0) return;
+    const next = i + (dx < 0 ? 1 : -1);
+    if (next < 0 || next >= ORDER.length) return;                // 양 끝 탭에서는 이동 없음
+    switchTab(ORDER[next], true);                                // 탭 바 가운데 정렬 + 페이지 맨 위로
+  }, { passive: true });
+})();
 
 /* =========================================================
    INIT

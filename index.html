@@ -2835,17 +2835,32 @@ var SB_JA_DICT = {
     [/전년\s*동기/g, '前年同期'],
     [/전\s*영업일/g, '前営業日'],
     [/업권/g, '業界'],
-    [/개사/g, '社'],
     [/단위\s*:/g, '単位：'],
-    [/기준일/g, '基準日'],
-    [/평균\s*대비/g, '平均対比'],
-    [/있습니다/g, 'あります'],
-    [/없습니다/g, 'ありません'],
-    [/합니다/g, 'します'],
-    [/입니다/g, 'です']
+    [/기준일/g, '基準日']
   ];
 
   var DICT = (typeof SB_JA_DICT === 'object' && SB_JA_DICT) ? SB_JA_DICT : {};
+
+  /* 문장 조각 대응: 사전 키를 단어 경계(한글 앞뒤)로 묶어 긴 것부터 치환합니다.
+     정확히 일치하지 않는 조합형 문자열(예: "연체율 (%)")을 처리합니다. */
+  function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var PHRASE_RE = null;
+  var PHRASE_MAP = {};
+  (function () {
+    var keys = Object.keys(DICT).filter(function (k) {
+      return k.length >= 2 && !/^[\d\s.,%~+\-−()]+$/.test(k);
+    }).sort(function (a, b) { return b.length - a.length; });
+    if (!keys.length) return;
+    keys.forEach(function (k) { PHRASE_MAP[k] = DICT[k]; });
+    try {
+      PHRASE_RE = new RegExp('(?<![\uac00-\ud7a3])(' + keys.map(escapeRe).join('|') + ')(?![\uac00-\ud7a3])', 'g');
+    } catch (e) { PHRASE_RE = null; }
+  })();
+
+  function phrasePass(s) {
+    if (!PHRASE_RE) return s;
+    return s.replace(PHRASE_RE, function (m) { return PHRASE_MAP[m] || m; });
+  }
   var origText = new WeakMap();
   var origAttr = new WeakMap();
   var observer = null;
@@ -2861,7 +2876,8 @@ var SB_JA_DICT = {
     if (!core) return null;
     var out = DICT[core];
     if (out === undefined) {
-      out = core;
+      var base = phrasePass(core);
+      out = base;
       for (var i = 0; i < RULES.length; i++) out = out.replace(RULES[i][0], RULES[i][1]);
       if (out === core) out = null;
     }
@@ -3015,6 +3031,7 @@ var SB_JA_DICT = {
   else boot();
 })();
 </script>
+
 <!-- i18n:dict:end -->
 
 <script>

@@ -879,6 +879,10 @@
   .lang-btn[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 1px 3px rgba(15,23,42,.16)}
   @media (max-width:560px){ .hero-in{gap:10px} .lang-btn{padding:5px 9px; font-size:12.5px} }
   @media (max-width:380px){ .lang-btn{padding:4px 7px; font-size:12px} }
+  /* 일본어 단위가 단어 중간에서 끊기지 않도록 */
+  .kpi .value small, .fk .v small, .rc-big small, .sim-cmp .cell .v small{display:inline-block; white-space:nowrap}
+  html[lang="ja"] .kpi .value{font-size:clamp(27px, 4.6vw, 38px)}
+  html[lang="ja"] .fk .v{font-size:clamp(21px, 3vw, 27px)}
   /* 일본어 표시용 글꼴 폴백 */
   body{font-family:'Paperlogy', -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
     "Yu Gothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", "Apple SD Gothic Neo", "Noto Sans KR",

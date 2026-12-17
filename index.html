@@ -4727,8 +4727,8 @@ function bindPicker(id){
     renderDeposits();
     renderLoans();
     syncSimBankFromPicked();
-    const accKey = { 'pick-banks':'banks-table', 'pick-deposits':'deposits-table', 'pick-loans':'loans-table' }[id];
-    if (accKey) accOpen(accKey);
+    /* 은행 선택은 재무현황·수신·여신 탭이 함께 쓰므로, 세 탭의 지표 표 섹션을 모두 펼쳐 둔다. */
+    ['banks-table', 'deposits-table', 'loans-table'].forEach(k => accOpen(k));
   });
 }
 function pickedBanks(){ return picked.size ? BANKS.filter(b => picked.has(b.name)) : BANKS.slice(); }

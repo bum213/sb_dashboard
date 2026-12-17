@@ -912,8 +912,10 @@
     border-radius:8px; padding:2px 8px; letter-spacing:0; line-height:1.5}
   .acc-sum{display:block; margin-top:3px; font-size:13.5px; font-weight:600; color:var(--ink-3); line-height:1.55}
   .acc-chev{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
-    border-radius:50%; background:#eef2f8; color:var(--navy); font-size:11px; font-weight:800; line-height:1;
+    border-radius:50%; background:#eef2f8; color:#334155; font-size:0; line-height:1;
     transition:transform .22s ease, background .18s, color .18s}
+  .acc-chev::before{content:""; display:block; width:7px; height:7px; margin-top:-4px;
+    border-right:2.2px solid currentColor; border-bottom:2.2px solid currentColor; transform:rotate(45deg)}
   .acc.open > .acc-head{padding-bottom:13px; border-bottom:1px solid var(--line-2)}
   .acc.open > .acc-head .acc-chev{transform:rotate(180deg); background:var(--navy); color:#fff}
   .acc-body{display:none; padding:16px 18px 18px}
@@ -2715,6 +2717,7 @@ var SB_JA_DICT = {
 "전분기말 6.3% → -0.1%p": "前四半期末 6.3％ → -0.1％p",
 "전체": "全体",
 "점 하나가 위원 한 명의 전망입니다(1/8%p 단위 반올림). 점에 마우스를 올리거나 누르면 연도·금리·인원이 나옵니다. 2026년 12월 회의에는 18명이 전망을 제출했고, 1명(케빈 워시 의장으로 추정)은 2028·2029년 전망을 내지 않았습니다.": "1つの点が委員1名の見通しです（1/8％p単位で四捨五入）。点にカーソルを合わせるか押すと年・金利・人数が表示されます。2026年12月会合では18名が見通しを提出し、1名（ケビン・ウォーシュ議長と推定）は2028・2029年の見通しを出していません。",
+"점선은": "点線は",
 "점선은 14개사 평균(": "点線は14社平均（",
 "점의 색: 대형(자산 5조↑)은 파랑, 중형은 청록 · 점선은 14개사 평균": "点の色：大型（資産5兆ウォン以上）は青、中型は青緑 · 点線は14社平均",
 "접기": "折りたたむ",
@@ -2809,6 +2812,7 @@ var SB_JA_DICT = {
 "코스피·코스닥 종가": "KOSPI・KOSDAQ終値",
 "코스피는 전일 2.36% 하락 뒤 1거래일 만에 반등해 5,000선을 지켰고, 코스닥은 장중 약세를 이어가며 732.52로 마감했습니다. 미국 3대 지수는 AI 반도체주 반등으로 일제히 올랐고 다우는 5거래일 연속 하락을 끊었습니다.": "KOSPIは前日2.36％下落のあと1営業日で反発し5,000台を維持し、KOSDAQは取引時間中の軟調が続き732.52で引けました。米国3大指数はAI半導体株の反発でそろって上昇し、ダウは5営業日連続の下落を止めました。",
 "큰 흐름 3가지": "大きな流れ3つ",
+"클릭하면 상세 보기": "押すと詳細を表示",
 "탭 맨 아래 ‘시장현황 출처’에 모아 두었습니다.": "タブ最下部の「市場状況の出所」にまとめてあります。",
 "탭과 함께 움직입니다.": "タブと連動します。",
 "테크메이트코리아대부·유미캐피탈대부 중복 담보 사태 보도": "テックメイトコリア貸付・ユミキャピタル貸付の重複担保事態の報道",
@@ -2832,6 +2836,7 @@ var SB_JA_DICT = {
 "하나": "ハナ",
 "하나저축은행": "ハナ貯蓄銀行",
 "하단 기준": "下限ベース",
+"한 번 더 누르면 상세 보기": "もう一度押すと詳細を表示",
 "한−미 금리차": "韓米金利差",
 "한계": "限界",
 "한국 국고채": "韓国国債",
@@ -2937,7 +2942,9 @@ var SB_JA_DICT = {
     [/누르면\s*(?:은행\s*)?상세\s*보기/g, '押すと詳細を表示'],
     [/상세\s*보기/g, '詳細を表示'],
     [/누르면/g, '押すと'],
-    [/보기/g, '表示']
+    [/보기/g, '表示'],
+    /* "14개사 중 1개사 표시" 처럼 개사가 먼저 바뀐 뒤 남는 조사 처리 */
+    [/(\d[\d,]*)社\s*중\s+/g, '$1社中 ']
   ];
 
   var DICT = (typeof SB_JA_DICT === 'object' && SB_JA_DICT) ? SB_JA_DICT : {};
@@ -5732,7 +5739,6 @@ function accBuildView(viewKey, cfg){
     const chev = document.createElement('span');
     chev.className = 'acc-chev';
     chev.setAttribute('aria-hidden', 'true');
-    chev.textContent = '▾';
     head.appendChild(main);
     head.appendChild(chev);
 

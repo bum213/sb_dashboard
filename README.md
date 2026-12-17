@@ -2,6 +2,7 @@
 
 국내 저축은행 14개사의 2026년 3분기 공시 기준 주요 경영지표(총자산·순이익·BIS비율·연체율 등), 최근 이슈, 관련 규제를 한 페이지로 정리한 대시보드입니다.
 
-- 공개 페이지: https://mikyshot213-beep.github.io/sb_dashboard/
+- 저장소: https://github.com/bum213/sb_dashboard
+- 공개 페이지: https://bum213.github.io/sb_dashboard/
 - 데이터 기준: 2026-09-30 통일경영공시, 저축은행중앙회 소비자포털 분기공시(2026-11-30 게시) 등 공개 자료. 자세한 출처는 대시보드의 `출처` 탭 참고.
 - 구성: 외부 CDN 의존 없는 단일 파일 `index.html`

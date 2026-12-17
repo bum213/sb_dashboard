@@ -100,8 +100,10 @@
 
   /* ---------- header ---------- */
   .hero{background:#fff; border-top:5px solid var(--navy); padding:16px 0 12px}
-  .hero h1{margin:0; font-size:clamp(21px, 4.4vw, 27px); line-height:1.3; font-weight:800; letter-spacing:-.02em; color:var(--navy)}
-  .hero-meta{margin:3px 0 0; font-size:14px; color:var(--ink-3); font-weight:600}
+  /* 제목·부제는 각각 한 줄 — 문구를 늘릴 때는 폭을 다시 재어 볼 것 (319px 이하 초소형 화면만 줄바꿈 허용) */
+  .hero h1{margin:0; font-size:clamp(15px, 5vw, 27px); line-height:1.3; font-weight:800; letter-spacing:-.02em; color:var(--navy)}
+  .hero-meta{margin:3px 0 0; font-size:clamp(11.5px, 3.73vw, 14px); color:var(--ink-3); font-weight:600}
+  @media (min-width:320px){ .hero h1, .hero-meta{white-space:nowrap} }
 
   /* ---------- sticky tabs ---------- */
   .tabbar{position:sticky; top:0; z-index:40; background:rgba(255,255,255,.97); border-bottom:1px solid var(--line);
@@ -888,10 +890,19 @@
     transition:background .18s, color .18s, box-shadow .18s}
   .lang-btn:hover{color:var(--navy)}
   .lang-btn[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 1px 3px rgba(15,23,42,.16)}
-  @media (max-width:560px){ .hero-in{gap:10px} .lang-btn{padding:5px 9px; font-size:12.5px} }
+  /* 모바일: 언어 선택을 제목 위 우측으로 올려 제목·부제가 전체 폭을 쓰게 합니다 */
+  @media (max-width:640px){
+    .hero{padding:12px 0 10px}
+    .hero-in{flex-direction:column-reverse; align-items:stretch; gap:6px}
+    .hero-txt{flex:1 1 auto}
+    .lang-switch{align-self:flex-end; margin-top:0; margin-bottom:2px}
+    .lang-btn{padding:5px 9px; font-size:12.5px}
+  }
   @media (max-width:380px){ .lang-btn{padding:4px 7px; font-size:12px} }
   /* 일본어 단위가 단어 중간에서 끊기지 않도록 */
   .kpi .value small, .fk .v small, .rc-big small, .sim-cmp .cell .v small{display:inline-block; white-space:nowrap}
+  /* 일본어 헤더 부제는 글자 폭이 넓어 조금 작게 — 한 줄 유지 */
+  html[lang="ja"] .hero-meta{font-size:clamp(11px, 3.55vw, 13.5px)}
   html[lang="ja"] .kpi .value{font-size:clamp(27px, 4.6vw, 38px)}
   html[lang="ja"] .fk .v{font-size:clamp(21px, 3vw, 27px)}
   /* 일본어 표시용 글꼴 폴백 */
@@ -952,7 +963,7 @@
   <div class="wrap hero-in">
     <div class="hero-txt">
       <h1>저축은행 주요 재무 현황 &amp; 이슈</h1>
-      <p class="hero-meta">2026.09.30 공시 기준 · 14개사 · 금리 2026.12.16 기준 · 시장 2026.12.16 종가</p>
+      <p class="hero-meta">2026.09.30 공시 · 14개사 · 금리·시장 2026.12.16</p>
     </div>
     <div class="lang-switch" role="group" aria-label="언어 선택 / 言語選択" data-i18n-skip>
       <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
@@ -1923,7 +1934,7 @@ var SB_JA_DICT = {
 "2026-12-16 최종호가수익률": "2026-12-16 最終呼び値利回り",
 "2026-12-16 현지 마감(한국시간 2026-12-17 06:00)": "2026-12-16 現地終了（韓国時間 2026-12-17 06:00）",
 "2026-12-17 07:56 KST 조회 · 종가 기준": "2026-12-17 07:56 KST 照会 · 終値基準",
-"2026.09.30 공시 기준 · 14개사 · 금리 2026.12.16 기준 · 시장 2026.12.16 종가": "2026.09.30 開示基準 · 14社 · 金利 2026.12.16 基準 · 市場 2026.12.16 終値",
+"2026.09.30 공시 · 14개사 · 금리·시장 2026.12.16": "2026.09.30 開示 · 14社 · 金利・市場 2026.12.16",
 "2026.09.30 기준 대출금 잔액이 큰 순입니다.": "2026.09.30基準で貸出金残高の大きい順です。",
 "2026.09.30 기준 예수금 잔액이 큰 순입니다.": "2026.09.30基準で預貯金残高の大きい順です。",
 "2026.09.30 통일경영공시 · 14개사": "2026.09.30 統一経営開示 · 14社",

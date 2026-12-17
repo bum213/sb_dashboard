@@ -153,7 +153,7 @@
     .kpi .foot{font-size:13px}
   }
 
-  .kpi-oneline{display:flex; flex-wrap:wrap; gap:3px 18px; margin:0; padding:13px 18px; background:var(--panel);
+  .kpi-oneline{display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; padding:13px 18px; background:var(--panel);
     border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); font-size:14.5px; line-height:1.6;
     color:var(--ink-2); font-weight:600}
   .kpi-oneline b{color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums}
@@ -171,9 +171,10 @@
   .kpi[data-rank]:hover .kpi-go{color:var(--navy)}
   .kpi[data-rank]:hover .kpi-go .ar{transform:translateX(3px)}
   .kpi-oneline .stat-plain{display:inline-flex; align-items:baseline; gap:4px; flex-wrap:wrap}
+  .kpi-oneline .chiprow{display:flex; flex-wrap:wrap; gap:6px 8px; flex:1 1 100%; align-items:center; padding-top:2px}
   .kpi-oneline .stat-note{font-size:12px; font-weight:700; color:var(--ink-3)}
   .chipstat{display:inline-flex; align-items:baseline; gap:6px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-2);
-    background:#f7f9fd; border:1.5px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer; text-align:left;
+    background:#f7f9fd; border:1.5px solid var(--line); border-radius:999px; padding:5px 11px; cursor:pointer; text-align:left;
     transition:background .15s, border-color .15s, color .15s, box-shadow .15s; -webkit-tap-highlight-color:transparent}
   .chipstat:hover{background:#fff; border-color:#9fb3cf; color:var(--navy); box-shadow:0 3px 10px rgba(18,38,78,.1)}
   .chipstat:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
@@ -909,11 +910,13 @@
 
   <div class="kpi-oneline">
     <span class="stat-plain">3분기 단독 순이익 <b>1,198억원</b> (<span class="down">−72.3%</span>) <span class="stat-note">업권 합계</span></span>
-    <button type="button" class="chipstat" data-rank="npl" aria-label="고정이하여신비율 — 14개사 순위 보기">고정이하여신비율 <b>8.0%</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
-    <button type="button" class="chipstat" data-rank="liq" aria-label="유동성비율 — 14개사 순위 보기">유동성비율 <b>133.3%</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
     <span class="stat-plain">대손충당금비율 <b>107.9%</b></span>
-    <button type="button" class="chipstat" data-rank="loans" aria-label="총여신 — 14개사 순위 보기">총여신 <b>96.7조</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
-    <button type="button" class="chipstat" data-rank="deposits" aria-label="총수신 — 14개사 순위 보기">수신 <b>104.2조</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
+    <div class="chiprow">
+      <button type="button" class="chipstat" data-rank="npl" aria-label="고정이하여신비율 — 14개사 순위 보기">고정이하여신비율 <b>8.0%</b> <span class="ar" aria-hidden="true">↗</span></button>
+      <button type="button" class="chipstat" data-rank="liq" aria-label="유동성비율 — 14개사 순위 보기">유동성비율 <b>133.3%</b> <span class="ar" aria-hidden="true">↗</span></button>
+      <button type="button" class="chipstat" data-rank="loans" aria-label="총여신 — 14개사 순위 보기">총여신 <b>96.7조</b> <span class="ar" aria-hidden="true">↗</span></button>
+      <button type="button" class="chipstat" data-rank="deposits" aria-label="총수신 — 14개사 순위 보기">수신 <b>104.2조</b> <span class="ar" aria-hidden="true">↗</span></button>
+    </div>
   </div>
   <p class="kpi-cap">지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.</p>
 </section>

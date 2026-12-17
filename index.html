@@ -888,6 +888,49 @@
     "Yu Gothic", "Yu Gothic UI", Meiryo, "Noto Sans JP", "Apple SD Gothic Neo", "Noto Sans KR",
     "Malgun Gothic", "Segoe UI", Roboto, sans-serif}
   /* ===== i18n:end ===== */
+
+  /* ===== 세부 탭 아코디언 (요약 제외) ===== */
+  .acc-tools{display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:0 0 10px}
+  .acc-toggle{appearance:none; cursor:pointer; font-size:12.5px; font-weight:800; color:var(--ink-3);
+    background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:5px 12px; line-height:1.3;
+    letter-spacing:-.01em; transition:color .15s, border-color .15s, background .15s, box-shadow .15s}
+  .acc-toggle:hover{color:var(--navy); border-color:#9fb3cf; background:#f8fafc; box-shadow:0 2px 8px rgba(18,38,78,.08)}
+  .acc-toggle:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .acc-list{display:flex; flex-direction:column; gap:12px}
+  .acc{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:clip; transition:border-color .18s, box-shadow .18s}
+  .acc.open{border-color:#c3d2e6; box-shadow:var(--shadow-hover)}
+  .acc > .acc-head{display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:16px 20px;
+    appearance:none; background:none; border:0; cursor:pointer; text-align:left; color:inherit; font:inherit;
+    -webkit-tap-highlight-color:transparent; transition:background .16s}
+  .acc > .acc-head:hover{background:#f8fafc}
+  .acc > .acc-head:focus-visible{outline:3px solid #93c5fd; outline-offset:-3px}
+  .acc-main{flex:1 1 auto; min-width:0}
+  .acc-t{display:flex; align-items:center; gap:9px; flex-wrap:wrap; min-width:0;
+    font-size:18px; font-weight:800; letter-spacing:-.015em; line-height:1.4; color:var(--ink)}
+  .acc-tag{flex:0 0 auto; font-size:12px; font-weight:700; color:var(--teal); background:var(--teal-soft);
+    border-radius:8px; padding:2px 8px; letter-spacing:0; line-height:1.5}
+  .acc-sum{display:block; margin-top:3px; font-size:13.5px; font-weight:600; color:var(--ink-3); line-height:1.55}
+  .acc-chev{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px;
+    border-radius:50%; background:#eef2f8; color:var(--navy); font-size:11px; font-weight:800; line-height:1;
+    transition:transform .22s ease, background .18s, color .18s}
+  .acc.open > .acc-head{padding-bottom:13px; border-bottom:1px solid var(--line-2)}
+  .acc.open > .acc-head .acc-chev{transform:rotate(180deg); background:var(--navy); color:#fff}
+  .acc-body{display:none; padding:16px 18px 18px}
+  .acc.open > .acc-body{display:block; animation:accIn .22s ease both}
+  @keyframes accIn{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+  .acc-body > *:first-child{margin-top:0}
+  .acc-body > *:last-child{margin-bottom:0}
+  .acc-title-hidden{display:none !important}
+  .acc-body [id]{scroll-margin-top:70px}
+  @media (max-width:640px){
+    .acc > .acc-head{padding:14px 15px; gap:9px}
+    .acc-t{font-size:16px}
+    .acc-sum{font-size:13px; margin-top:2px}
+    .acc-chev{width:24px; height:24px}
+    .acc-body{padding:13px 12px 14px}
+    .acc-toggle{font-size:12px; padding:5px 10px}
+  }
 </style>
 </head>
 <body>
@@ -1823,13 +1866,16 @@ var SB_JA_DICT = {
 "14개사 순위 보기": "14社の順位を見る",
 "14개사 여신 지표": "14社の与信指標",
 "14개사 총자산 모두 2026년 3분기 분기공시에서 확인했습니다.": "14社の総資産はすべて2026年第3四半期の四半期開示で確認しました。",
+"14개사 총자산·순익·BIS·연체율·NPL 표 · 은행을 누르면 상세": "14社の総資産・純利益・BIS・延滞率・NPLの表 · 銀行を押すと詳細",
 "14개사 평균": "14社平均",
 "14개사 평균선": "14社の平均線",
+"16건 · 카테고리 7종 · 필터로 골라 보기": "16件 · カテゴリ7種 · フィルターで絞り込み",
 "18명 전원 4.125%(현 수준)": "18名全員 4.125％（現行水準）",
 "1~3Q 누적 당기순이익": "1〜3Q累計当期純利益",
 "1~3Q 누적 순익": "1〜3Q累計純利益",
 "1~3Q 누적(억원)": "1〜3Q累計（億ウォン）",
 "1~3분기 누적 순이익": "1〜3四半期累計純利益",
+"1~3분기 평균 수신금리 vs 12월 최고금리": "第1〜3四半期の平均受信金利 vs 12月の最高金利",
 "1분기": "第1四半期",
 "1차 출시: KB·OK·SBI·신한·예가람·한국투자저축은행. 하반기 14개 저축은행과 은행·카드·캐피탈업권에서 추가 출시 예정.": "第1次販売：KB・OK・SBI・新韓・イェガラム・韓国投資貯蓄銀行。下半期には14社の貯蓄銀行と銀行・カード・キャピタル業界で追加販売予定。",
 "2023년 1분기부터 2026년 3분기까지 15개 분기 연속 적자. 누적 순손실 153억원(전년 동기 401억원). 희망퇴직 영향으로 임직원이 1년 새 76명 줄었고, BIS비율은 11.32%로 하락.": "2023年第1四半期から2026年第3四半期まで15四半期連続の赤字。累計純損失153億ウォン（前年同期401億ウォン）。希望退職の影響で従業員が1年で76名減り、BIS比率は11.32％へ低下。",
@@ -1873,6 +1919,7 @@ var SB_JA_DICT = {
 "2026년 12월 FOMC · SEP": "2026年12月 FOMC · SEP",
 "2026년 12월 FOMC 점도표": "2026年12月 FOMC ドットチャート",
 "2026년 12월 FOMC 점도표. 2026년 중앙값 4.125%, 2027년 4.625%, 2028년 4.125%, 2029년 3.625%, 장기 3.4375%.": "2026年12月FOMCのドットチャート。2026年中央値4.125％、2027年4.625％、2028年4.125％、2029年3.625％、長期3.4375％。",
+"2026년 12월 SEP · 2027년 중앙값 4.625%": "2026年12月 SEP · 2027年の中央値 4.625％",
 "2026년 1~3분기": "2026年第1〜3四半期",
 "2026년 1~3분기 누적 당기순이익이 큰 순입니다. 0선 왼쪽의 빨간 막대는 순손실입니다.": "2026年第1〜3四半期累計の当期純利益が大きい順です。0線より左の赤いバーは純損失です。",
 "2026년 3분기 누적 · 79개사": "2026年第3四半期累計 · 79社",
@@ -1923,6 +1970,7 @@ var SB_JA_DICT = {
 "4.125% 5명 · 3.875% 5명 · 4.625% 3명 · 4.375% 2명 · 4.875% 1명 · 3.625% 1명": "4.125％ 5名 · 3.875％ 5名 · 4.625％ 3名 · 4.375％ 2名 · 4.875％ 1名 · 3.625％ 1名",
 "4.625% 9명 · 4.875% 8명 · 3.625% 1명": "4.625％ 9名 · 4.875％ 8名 · 3.625％ 1名",
 "6개월 연장.": "6か月延長。",
+"6개월 후 전망 중앙값 3.50% · 3.75%가 7점": "6か月後の見通し中央値 3.50％ · 3.75％が7点",
 "6개월 후 조건부 기준금리 전망(K점도표)": "6か月後の条件付き政策金利見通し（Kドットチャート）",
 "6점": "6点",
 "79개사 3분기 공시 분석 결과 평균 연체율 7.30%로 전년 동기 대비 0.54%p 하락. 대아(20.17%)·스카이(19.81%)는 여전히 20% 안팎이다.": "79社の第3四半期開示分析の結果、平均延滞率は7.30％で前年同期比0.54％p低下。大亜（20.17％）・スカイ（19.81％）は依然20％前後。",
@@ -1975,6 +2023,7 @@ var SB_JA_DICT = {
 "PF 신사업성 평가기준의 감독규정 반영": "PF新事業性評価基準の監督規定への反映",
 "PF 연착륙 지원을 위한 한시적 금융규제 완화 9건을 2026년 6월 말까지 연장. 저축은행 관련 유가증권 보유한도·영업구역 내 신용공여 한도 완화 2건이 포함됐다.": "PFの軟着陸を支援する一時的な金融規制緩和9件を2026年6月末まで延長。貯蓄銀行関連の有価証券保有限度・営業区域内与信供与限度の緩和2件が含まれた。",
 "PF 연착륙 지원을 위한 한시적 완화 10건 중 지속 필요성이 있는 9건을 ’26.6월 말까지 연장": "PFの軟着陸を支援する一時的緩和10件のうち、継続の必要性がある9件を’26年6月末まで延長",
+"PF+건설+부동산업 신용공여 비중 · 업종별 연체율": "PF＋建設＋不動産業の与信供与比率 · 業種別の延滞率",
 "PF·브릿지론 부실자산을 경·공매·회수로 1년 새 315억원 감축, 대손비용 724억→343억원. 리테일은 정책금융 기반 중금리대출, 기업여신은 비부동산 중심으로 재편.": "PF・ブリッジローンの不良資産を競売・公売・回収で1年で315億ウォン削減し、貸倒費用は724億→343億ウォン。リテールは政策金融ベースの中金利貸出、企業与信は非不動産中心に再編。",
 "PF대출 시 ‘PF사업비 대비 자기자본비율’(20%)을 기준으로": "PF貸出時に「PF事業費に対する自己資本比率」（20％）を基準に",
 "PF사업비 대비 자기자본비율(20%)을 기준으로 위험가중치·충당금·대출취급요건을 차등화. 2027년 시행 예정이며 2029년 유예 검토 보도도 있다(확정 아님).": "PF事業費に対する自己資本比率（20％）を基準に、リスク加重値・引当金・貸出取扱要件を差等化。2027年施行予定で、2029年へ猶予を検討する報道もある（確定ではない）。",
@@ -2122,6 +2171,7 @@ var SB_JA_DICT = {
 "공시 평균 수신금리 vs 12M 정기예금 최고": "開示平均受信金利 vs 12M定期預金の最高",
 "공시 평균 수신금리 vs 12개월 정기예금 최고금리": "開示平均受信金利 vs 12か月定期預金の最高金利",
 "공시 평균은 예수금 전체(요구불 포함) 평균, 12M은 신규 1년 만기 최고금리입니다": "開示平均は預貯金全体（要求払を含む）の平均、12Mは新規1年満期の最高金利です",
+"공시·보도·정부 자료 17건 · 원문 링크": "開示・報道・政府資料17件 · 原典リンク",
 "공시·보도에서 확인되지 않았습니다.": "開示・報道では確認できませんでした。",
 "관심 은행 나란히 비교": "関心銀行の並列比較",
 "교보SBI": "SBI",
@@ -2132,6 +2182,7 @@ var SB_JA_DICT = {
 "국고 10년": "国債10年",
 "국고 30년": "国債30年",
 "국고 3년": "国債3年",
+"국고 3년 3.475% · 10년 3.573% · 미 10년 4.90%": "国債3年 3.475％ · 10年 3.573％ · 米10年 4.90％",
 "국고 5년": "国債5年",
 "국고채 3년물은 3.475%로 2026-04-27(3.492%) 이후 약 8개월 만에 3.5%를 밑돌았습니다.": "国債3年物は3.475％と、2026-04-27（3.492％）以来約8か月ぶりに3.5％を下回りました。",
 "국고채 최종호가수익률": "国債の最終呼び値利回り",
@@ -2141,8 +2192,10 @@ var SB_JA_DICT = {
 "규모 필터": "規模フィルター",
 "규모별 구분·신용공여한도": "規模別の区分・与信供与限度",
 "규모별 차등규제": "規模別の差等規制",
+"규모별 차등규제 · 생산적 금융 전환 · 건전성 강화": "規模別の差等規制 · 生産的金融への転換 · 健全性の強化",
 "규제": "規制",
 "규제 항목 중 ‘검토’ 단계는 보도 기준이며 확정된 제도가 아닙니다.": "規制項目のうち「検討」段階は報道ベースであり、確定した制度ではありません。",
+"규제·정책 항목": "規制・政策の項目",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
 "금리인하 수혜": "利下げの恩恵",
 "금융 관련 규제·정책 동향": "金融関連の規制・政策動向",
@@ -2265,6 +2318,7 @@ var SB_JA_DICT = {
 "대출금 운용 잔액 대비 (기본 0.0% · −10.0% ~ +15.0%)": "貸出金運用残高に対する変化（基本 0.0％ · −10.0％〜+15.0％）",
 "대출금 운용 합계 (": "貸出金運用合計（",
 "대출금(억원)": "貸出金（億ウォン）",
+"대출금·기업/가계·담보·중소기업 9개 지표 표": "貸出金・企業／家計・担保・中小企業の9指標の表",
 "대출금의": "貸出金の",
 "대한민국 정책브리핑(korea.kr) — 금융위원회 보도자료 전재": "大韓民国政策ブリーフィング（korea.kr）— 金融委員会報道資料の転載",
 "대형": "大型",
@@ -2278,6 +2332,7 @@ var SB_JA_DICT = {
 "동산": "動産",
 "두 값의 차이가 큰 은행은 그만큼 신규 예금 유치에 높은 금리를 쓰고 있다는 뜻입니다.": "2つの値の差が大きい銀行は、それだけ新規預金の獲得に高い金利を使っているという意味です。",
 "두 지표 산점도": "2指標の散布図",
+"두 지표 산점도 · 14개사 평균선과 사분면": "2指標の散布図 · 14社の平均線と象限",
 "두 지표가 모두 확인된 14개사 전부를 표시했습니다.": "2つの指標がともに確認できた14社すべてを表示しました。",
 "두 지표로 본 14개사 위치": "2つの指標で見る14社の位置",
 "또는": "または",
@@ -2295,9 +2350,12 @@ var SB_JA_DICT = {
 "만": "万",
 "명 · 제출": "名 · 提出",
 "명 중": "名中",
+"모두 접기": "すべて閉じる",
+"모두 펼치기": "すべて展開",
 "모든 값은 2026-12-17 07:56 KST에 조회한 공개 자료의 종가·발표치입니다. 장중 값이 아니며, 이후 시장 상황에 따라 달라집니다.": "すべての値は2026-12-17 07:56 KSTに照会した公開資料の終値・発表値です。取引時間中の値ではなく、その後の市場状況によって変わります。",
 "물가·성장": "物価・成長",
 "미 10년−2년 스프레드는 +0.19%p(전일 +0.17%p)로 벌어졌고, 한국은 2년(3.596%)이 10년(3.573%)보다 높은 장단기 역전이 이어지고 있습니다(10년−3년 +0.098%p).": "米10年−2年のスプレッドは+0.19％p（前日+0.17％p）に拡大し、韓国は2年（3.596％）が10年（3.573％）を上回る長短金利の逆転が続いています（10年−3年 +0.098％p）。",
+"미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p": "米 4.00〜4.25％ · 韓 3.25％ · 金利差の上限 1.00％p",
 "미 국채 10년": "米国債10年",
 "미 국채 2년": "米国債2年",
 "미 연준 12월 FOMC 성명·경제전망요약(SEP)·점도표": "米FRB 12月FOMC声明・経済見通し概要（SEP）・ドットチャート",
@@ -2342,6 +2400,7 @@ var SB_JA_DICT = {
 "부실채권 매·상각 2.4조원": "不良債権の売却・償却 2.4兆ウォン",
 "부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.": "不良債権の整理で健全性は改善したものの、第3四半期の株式市場調整で有価証券利益が消え、四半期純利益が急減しました。",
 "부실채권·비업무용 부동산": "不良債権・非業務用不動産",
+"분기 순익 3,338 → 4,320 → 1,198억원": "四半期純利益 3,338 → 4,320 → 1,198億ウォン",
 "분기별 당기순이익": "四半期別の当期純利益",
 "분기별 당기순이익: 1분기 3,338억원, 2분기 4,320억원, 3분기 1,198억원": "四半期別当期純利益：第1四半期 3,338億ウォン、第2四半期 4,320億ウォン、第3四半期 1,198億ウォン",
 "분기별 당기순이익과 업권 주요 건전성 지표의 변화입니다.": "四半期別の当期純利益と業界の主要健全性指標の変化です。",
@@ -2417,6 +2476,7 @@ var SB_JA_DICT = {
 "시행 직후 저축은행 수신은 2025년 8월 말 102.39조원 → 9월 말 105.02조원(+2.63조원)으로 늘었으나 12월 말 98.98조원까지 감소, 2026년 6월 말 100.36조원.": "施行直後の貯蓄銀行の受信は2025年8月末102.39兆ウォン → 9月末105.02兆ウォン（+2.63兆ウォン）に増えたが、12月末98.98兆ウォンまで減少し、2026年6月末100.36兆ウォン。",
 "시행예정": "施行予定",
 "시행중": "施行中",
+"시행중 5 · 추진 2 · 입법예고 1 · 시행예정 1": "施行中5 · 推進2 · 立法予告1 · 施行予定1",
 "신용": "信用",
 "신용(%)": "信用（％）",
 "신용대출": "信用貸出",
@@ -2473,6 +2533,7 @@ var SB_JA_DICT = {
 "여신 증가에 따른 모수효과": "与信増加による母数効果",
 "여신 지표 은행명 검색": "与信指標の銀行名検索",
 "여신 탭에서 보기": "与信タブで見る",
+"여신·마진·대손·판관비 4개 슬라이더로 연간 순익 추정": "与信・マージン・貸倒・販管費の4スライダーで年間純利益を推計",
 "여신금리 − 수신금리 스프레드 변화 (기본 0.00%p · −1.00 ~ +1.00%p)": "与信金利 − 受信金利のスプレッド変化（基本 0.00％p · −1.00〜+1.00％p）",
 "여신성장": "与信の成長",
 "여신을 볼 은행 선택": "与信を見る銀行の選択",
@@ -2538,6 +2599,7 @@ var SB_JA_DICT = {
 "용도별 대출금 · 2026.09.30": "用途別貸出金 · 2026.09.30",
 "용도별 대출금 비중": "用途別の貸出金比率",
 "용도별 대출금: 기업": "用途別貸出金：企業",
+"용도별·담보별 대출금 비중 · 14개사": "用途別・担保別の貸出金比率 · 14社",
 "운영 중": "運用中",
 "운영 중 (2026년 3분기 기준)": "運用中（2026年第3四半期基準）",
 "웰컴": "ウェルカム",
@@ -2558,6 +2620,7 @@ var SB_JA_DICT = {
 "유진투자증권이 다올투자증권 지분 50%를 약 3,002억원에 인수하는 계약을 체결(2026-12-01)해 유진그룹으로 재편입될 예정. 주주간 약정(풋옵션) 부채 1,722억원은 변수.": "ユジン投資証券がダオル投資証券の持分50％を約3,002億ウォンで買収する契約を締結（2026-12-01）し、ユジングループに再編入される予定。株主間契約（プットオプション）負債1,722億ウォンが変数。",
 "은 통일경영공시 누적 손익(−8.2억원)과 금융지주 발표(누적 60억원 흑자)가 회계기준·집계범위 차이로 다르게 나옵니다(상세 창 참고).": "は統一経営開示の累計損益（−8.2億ウォン）と金融持株の発表（累計60億ウォンの黒字）が会計基準・集計範囲の違いで異なって表示されます（詳細画面参照）。",
 "은 통일경영공시(3분기 순손실 39억원·누적 101억원)와 KB금융그룹 발표(3분기 순손실 177억원·누적 198억원)가,": "は統一経営開示（第3四半期純損失39億ウォン・累計101億ウォン）とKB金融グループの発表（第3四半期純損失177億ウォン・累計198億ウォン）が、",
+"은행 14곳을 누르면 최근 동향·출처가 펼쳐집니다": "銀行14社を押すと最近の動向・出典が開きます",
 "은행 A": "銀行A",
 "은행 B": "銀行B",
 "은행 C": "銀行C",
@@ -2593,6 +2656,7 @@ var SB_JA_DICT = {
 "자세한 링크는": "詳細なリンクは",
 "자체 채무조정 정상화 요건 단축": "自行債務調整の正常化要件の短縮",
 "잠정치": "暫定値",
+"잠정치·회계기준 차이 등 11개 항목": "暫定値・会計基準の違いなど11項目",
 "장기": "長期",
 "장기(중립)": "長期（中立）",
 "재무현황": "財務状況",
@@ -2692,11 +2756,13 @@ var SB_JA_DICT = {
 "중형 (1~5조)": "中型（1〜5兆ウォン）",
 "증권 계열(다올투자증권 → 유진)": "証券系列（ダオル投資証券 → ユジン）",
 "증권 계열(한국투자금융)": "証券系列（韓国投資金融）",
+"증시·금리·점도표 원문 링크 8건": "株式市場・金利・ドットチャートの原典リンク8件",
 "지표 버튼으로 순위를 바꾸고, 막대를 눌러 은행 상세를 확인하세요 (모바일은 한 번 누르면 수치 툴팁)": "指標ボタンで順位を切り替え、バーを押すと銀行の詳細を確認できます（モバイルでは1回押すと数値ツールチップ）",
 "지표 버튼을 누르면 막대가 그 지표 기준으로 다시 정렬됩니다. 막대에 마우스를 올리거나 누르면 정확한 수치와 평균 대비 차이를 보여 주고, 이어서 누르면 은행 상세가 열립니다.": "指標ボタンを押すとバーがその指標基準で並べ替わります。バーにカーソルを合わせるか押すと正確な数値と平均との差を示し、もう一度押すと銀行の詳細が開きます。",
 "지표 순위": "指標順位",
 "지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.": "指標カードやチップを押すと14社の順位が開きます。上の数値は業界（79社）基準、順位は第3四半期の開示を確認した14社基準です。",
 "지표 포지셔닝 맵": "指標ポジショニングマップ",
+"지표를 바꾸면 막대가 다시 정렬 · 막대를 누르면 은행 상세": "指標を切り替えると棒が並び替わる · 棒を押すと銀行の詳細",
 "직전 결정": "直近の決定",
 "직전 회의": "直近の会合",
 "차이": "差",
@@ -2707,6 +2773,7 @@ var SB_JA_DICT = {
 "총수신 (": "総受信（",
 "총수신 — 14개사 순위 보기": "総受信 — 14社の順位を見る",
 "총수신(억원)": "総受信（億ウォン）",
+"총수신·예금 비중·평균금리 9개 지표 표": "総受信・預金比率・平均金利の9指標の表",
 "총여신": "総与信",
 "총여신 — 14개사 순위 보기": "総与信 — 14社の順位を見る",
 "총여신(대출금 운용)": "総与信（貸出金運用）",
@@ -2716,9 +2783,11 @@ var SB_JA_DICT = {
 "총자산 규모가 큰 순입니다. 막대의 파란 점선이 14개사 평균입니다.": "総資産規模の大きい順です。バーの青い点線が14社平均です。",
 "총자산(억원)": "総資産（億ウォン）",
 "최고": "最高",
+"최고 우대금리 높은 순 · 주황선이 기본금리": "最高優遇金利の高い順 · 橙色の線が基本金利",
 "최고 우대금리 높은 순입니다. 기본금리와 상품명을 함께 적었고, 막대의 주황 세로선이 기본금리 위치입니다. 행을 누르면 은행 상세가 열립니다.": "最高優遇金利の高い順です。基本金利と商品名を併記し、バーのオレンジの縦線が基本金利の位置です。行を押すと銀行の詳細が開きます。",
 "최근 동향·이슈": "最近の動向・イシュー",
 "최대 3개사": "最大3社",
+"최대 3개사 5개 지표를 같은 눈금으로": "最大3社の5指標を同じ目盛りで",
 "추가 인상 열어둠": "追加利上げの余地を残す",
 "추정 판관비 기준 (기본 0.0% · −15.0 ~ +15.0%)": "推定販管費の基準（基本 0.0％ · −15.0〜+15.0％）",
 "추진중": "推進中",
@@ -2736,6 +2805,7 @@ var SB_JA_DICT = {
 "카테고리를 눌러 걸러 볼 수 있습니다. 카드를 훑어보고 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.": "カテゴリーを押して絞り込めます。カードを眺め、「詳細を見る」を押すと全文と出所が展開されます。",
 "코스닥": "KOSDAQ",
 "코스피": "KOSPI",
+"코스피 5,039.69 ▲0.59% · 코스닥 732.52 ▼1.08%": "KOSPI 5,039.69 ▲0.59％ · KOSDAQ 732.52 ▼1.08％",
 "코스피·코스닥 종가": "KOSPI・KOSDAQ終値",
 "코스피는 전일 2.36% 하락 뒤 1거래일 만에 반등해 5,000선을 지켰고, 코스닥은 장중 약세를 이어가며 732.52로 마감했습니다. 미국 3대 지수는 AI 반도체주 반등으로 일제히 올랐고 다우는 5거래일 연속 하락을 끊었습니다.": "KOSPIは前日2.36％下落のあと1営業日で反発し5,000台を維持し、KOSDAQは取引時間中の軟調が続き732.52で引けました。米国3大指数はAI半導体株の反発でそろって上昇し、ダウは5営業日連続の下落を止めました。",
 "큰 흐름 3가지": "大きな流れ3つ",
@@ -2799,6 +2869,7 @@ var SB_JA_DICT = {
 "형태별 예수금 · 2026.09.30": "形態別預貯金 · 2026.09.30",
 "형태별 예수금 비중": "形態別の預貯金比率",
 "형태별 예수금: 요구불": "形態別預貯金：要求払",
+"형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중": "形態別（要求払・据置式・積立式）· 預金者別（個人・法人）の比率",
 "화면 전환": "画面の切り替え",
 "확정 아님": "確定ではない",
 "회전정기예금": "回転定期預金"
@@ -3886,16 +3957,19 @@ function goFromRank(){
     switchTab('analysis', false);
     metricSwitch.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.metric === key ? 'true' : 'false'));
     renderRanking(key, false);
+    accOpen('analysis-rank');
     scrollToEl(document.getElementById('rank-card'));
   } else if (m.go === 'deposits') {
     const sel = document.getElementById('dep-sort');
     if (sel && sel.value !== 'totDep') { sel.value = 'totDep'; sel.dispatchEvent(new Event('change')); }
     switchTab('deposits', false);
+    accOpen('deposits-table');
     scrollToEl(document.querySelector('#view-deposits .toolbar-sub'));
   } else if (m.go === 'loans') {
     const sel = document.getElementById('loan-sort');
     if (sel && sel.value !== 'totLoan') { sel.value = 'totLoan'; sel.dispatchEvent(new Event('change')); }
     switchTab('loans', false);
+    accOpen('loans-table');
     scrollToEl(document.querySelector('#view-loans .toolbar-sub'));
   }
 }
@@ -4646,6 +4720,8 @@ function bindPicker(id){
     renderDeposits();
     renderLoans();
     syncSimBankFromPicked();
+    const accKey = { 'pick-banks':'banks-table', 'pick-deposits':'deposits-table', 'pick-loans':'loans-table' }[id];
+    if (accKey) accOpen(accKey);
   });
 }
 function pickedBanks(){ return picked.size ? BANKS.filter(b => picked.has(b.name)) : BANKS.slice(); }
@@ -5506,6 +5582,235 @@ function bindSimulator(){
 }
 
 /* =========================================================
+   SECTION ACCORDION — 요약 탭을 뺀 8개 탭을 소제목 중심으로 접기/펼치기
+   ========================================================= */
+const ACC_CFG = {
+  analysis: {
+    marks: 'h2.sec', trail: 1,
+    items: [
+      { key:'analysis-trend',   sum:'분기 순익 3,338 → 4,320 → 1,198억원' },
+      { key:'analysis-rank',    sum:'지표를 바꾸면 막대가 다시 정렬 · 막대를 누르면 은행 상세' },
+      { key:'analysis-scatter', sum:'두 지표 산점도 · 14개사 평균선과 사분면' },
+      { key:'analysis-compare', sum:'최대 3개사 5개 지표를 같은 눈금으로' }
+    ]
+  },
+  banks: {
+    marks: 'h2.sec',
+    items: [
+      { key:'banks-table', sum:'14개사 총자산·순익·BIS·연체율·NPL 표 · 은행을 누르면 상세' },
+      { key:'banks-sim',   sum:'여신·마진·대손·판관비 4개 슬라이더로 연간 순익 추정' }
+    ]
+  },
+  deposits: {
+    marks: 'h2.sec:not(:first-of-type), div.card',
+    items: [
+      { key:'deposits-12m',    sum:'최고 우대금리 높은 순 · 주황선이 기본금리' },
+      { key:'deposits-struct', sum:'형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중' },
+      { key:'deposits-rate',   sum:'1~3분기 평균 수신금리 vs 12월 최고금리' },
+      { key:'deposits-table',  sum:'총수신·예금 비중·평균금리 9개 지표 표' }
+    ]
+  },
+  loans: {
+    marks: 'h2.sec:not(:first-of-type), div.card',
+    items: [
+      { key:'loans-struct', sum:'용도별·담보별 대출금 비중 · 14개사' },
+      { key:'loans-re',     sum:'PF+건설+부동산업 신용공여 비중 · 업종별 연체율' },
+      { key:'loans-table',  sum:'대출금·기업/가계·담보·중소기업 9개 지표 표' }
+    ]
+  },
+  market: {
+    marks: 'h3.sec-sub, div.card:last-child',
+    items: [
+      { key:'market-stock',  sum:'코스피 5,039.69 ▲0.59% · 코스닥 732.52 ▼1.08%' },
+      { key:'market-rate',   sum:'미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p' },
+      { key:'market-feddot', sum:'2026년 12월 SEP · 2027년 중앙값 4.625%' },
+      { key:'market-bokdot', sum:'6개월 후 전망 중앙값 3.50% · 3.75%가 7점' },
+      { key:'market-yield',  sum:'국고 3년 3.475% · 10년 3.573% · 미 10년 4.90%' },
+      { key:'market-src',    sum:'증시·금리·점도표 원문 링크 8건' }
+    ]
+  },
+  issues: {
+    marks: 'h2.sec',
+    items: [
+      { key:'issues-list', sum:'16건 · 카테고리 7종 · 필터로 골라 보기' },
+      { key:'issues-bank', sum:'은행 14곳을 누르면 최근 동향·출처가 펼쳐집니다' }
+    ]
+  },
+  regs: {
+    marks: 'div.reg-intro, #reg-list',
+    items: [
+      { key:'regs-flow', sum:'규모별 차등규제 · 생산적 금융 전환 · 건전성 강화' },
+      { key:'regs-list', title:'규제·정책 항목', tag:'9건', sum:'시행중 5 · 추진 2 · 입법예고 1 · 시행예정 1' }
+    ]
+  },
+  sources: {
+    marks: 'div.card, div.warnbox', trail: 1,
+    items: [
+      { key:'sources-list', sum:'공시·보도·정부 자료 17건 · 원문 링크' },
+      { key:'sources-note', title:'유의사항', hideSel:'b', sum:'잠정치·회계기준 차이 등 11개 항목' }
+    ]
+  }
+};
+
+const ACC = new Map();          // key → { key, view, sec, body, head, title }
+const ACC_BY_VIEW = new Map();  // view → [key]
+
+function accTitleInfo(mark, item){
+  const info = { title: item.title || '', tag: item.tag || '', hide: [] };
+  let h = null;
+  if (mark.matches('h2.sec, h3.sec-sub')) h = mark;
+  else h = mark.querySelector('h3, .ri-title');
+  if (h) {
+    const c = h.cloneNode(true);
+    const tg = c.querySelector('.tag');
+    if (tg) { if (!info.tag) info.tag = tg.textContent.replace(/\s+/g, ' ').trim(); tg.remove(); }
+    const num = c.querySelector('.n');
+    if (num) num.remove();
+    if (!info.title) info.title = c.textContent.replace(/\s+/g, ' ').trim();
+    info.hide.push(h);
+  }
+  if (item.hideSel) { const extra = mark.querySelector(item.hideSel); if (extra) info.hide.push(extra); }
+  return info;
+}
+
+function accBuildView(viewKey, cfg){
+  const view = document.getElementById('view-' + viewKey);
+  if (!view || viewKey === 'overview' || view.dataset.accBuilt === '1') return;
+  const kids = [...view.children];
+  const marks = kids.filter(k => k.matches && k.matches(cfg.marks));
+  if (!marks.length) return;
+  const end = kids.length - (cfg.trail || 0);
+
+  const tools = document.createElement('div');
+  tools.className = 'acc-tools';
+  tools.innerHTML = '<button type="button" class="acc-toggle" data-acc-all="open">모두 펼치기</button>' +
+                    '<button type="button" class="acc-toggle" data-acc-all="close">모두 접기</button>';
+  const list = document.createElement('div');
+  list.className = 'acc-list';
+  view.insertBefore(tools, marks[0]);
+  view.insertBefore(list, marks[0]);
+
+  const keys = [];
+  marks.forEach((mark, i) => {
+    const item = (cfg.items && cfg.items[i]) || {};
+    const start = kids.indexOf(mark);
+    const stop = (i + 1 < marks.length) ? kids.indexOf(marks[i + 1]) : end;
+    if (stop <= start) return;
+    const key = item.key || (viewKey + '-' + (i + 1));
+    const info = accTitleInfo(mark, item);
+
+    const sec = document.createElement('section');
+    sec.className = 'acc';
+    sec.dataset.accKey = key;
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'acc-head';
+    head.setAttribute('aria-expanded', 'false');
+    head.setAttribute('aria-controls', 'acc-body-' + key);
+
+    const main = document.createElement('span');
+    main.className = 'acc-main';
+    const t = document.createElement('span');
+    t.className = 'acc-t';
+    const ts = document.createElement('span');
+    ts.textContent = info.title;
+    t.appendChild(ts);
+    if (info.tag) {
+      const tagEl = document.createElement('span');
+      tagEl.className = 'acc-tag';
+      tagEl.textContent = info.tag;
+      t.appendChild(tagEl);
+    }
+    main.appendChild(t);
+    if (item.sum) {
+      const sm = document.createElement('span');
+      sm.className = 'acc-sum';
+      sm.textContent = item.sum;
+      main.appendChild(sm);
+    }
+    const chev = document.createElement('span');
+    chev.className = 'acc-chev';
+    chev.setAttribute('aria-hidden', 'true');
+    chev.textContent = '▾';
+    head.appendChild(main);
+    head.appendChild(chev);
+
+    const body = document.createElement('div');
+    body.className = 'acc-body';
+    body.id = 'acc-body-' + key;
+    kids.slice(start, stop).forEach(n => body.appendChild(n));
+    info.hide.forEach(h => h.classList.add('acc-title-hidden'));
+
+    sec.appendChild(head);
+    sec.appendChild(body);
+    list.appendChild(sec);
+
+    ACC.set(key, { key:key, view:viewKey, sec:sec, body:body, head:head, title:info.title });
+    keys.push(key);
+    head.addEventListener('click', () => accToggle(key));
+  });
+
+  ACC_BY_VIEW.set(viewKey, keys);
+  tools.addEventListener('click', e => {
+    const btn = e.target.closest('[data-acc-all]');
+    if (!btn) return;
+    const openAll = btn.getAttribute('data-acc-all') === 'open';
+    keys.forEach(k => accSet(k, openAll, { silent: true }));
+    accRepaint(viewKey);
+  });
+  view.dataset.accBuilt = '1';
+}
+
+function accBuild(){
+  Object.keys(ACC_CFG).forEach(viewKey => {
+    try { accBuildView(viewKey, ACC_CFG[viewKey]); }
+    catch (e) { if (window.console) console.warn('accordion:', viewKey, e); }
+  });
+}
+
+function accSet(key, open, opts){
+  const rec = ACC.get(key);
+  if (!rec) return;
+  const isOpen = rec.sec.classList.contains('open');
+  if (open === isOpen) return;
+  rec.sec.classList.toggle('open', !!open);
+  rec.head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && !(opts && opts.silent)) accRepaint(rec.view);
+}
+
+function accToggle(key){
+  const rec = ACC.get(key);
+  if (!rec) return;
+  accSet(key, !rec.sec.classList.contains('open'));
+}
+
+function accOpen(key, opts){
+  accSet(key, true, opts);
+  if (opts && opts.scroll) {
+    const rec = ACC.get(key);
+    if (rec) scrollToEl(rec.sec);
+  }
+}
+
+function accAll(viewKey, open){
+  (ACC_BY_VIEW.get(viewKey) || []).forEach(k => accSet(k, open, { silent: true }));
+  accRepaint(viewKey);
+}
+
+/* 접힌 채로 그려지면 너비를 못 재는 차트를 펼친 뒤 다시 그립니다. */
+function accRepaint(viewKey){
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    try {
+      if (viewKey === 'analysis') renderScatter();
+      else if (viewKey === 'market') renderDotplot();
+      else if (viewKey === 'banks') renderSim();
+      else if (viewKey === 'deposits') { renderDepRank(); renderRateCmp(); }
+    } catch (e) {}
+  }));
+}
+
+/* =========================================================
    TABS
    ========================================================= */
 const tabButtons = [...document.querySelectorAll('.tabbar button[data-view]')];
@@ -5534,6 +5839,7 @@ tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.data
 /* =========================================================
    INIT
    ========================================================= */
+accBuild();
 renderRanking(currentMetric, false);
 renderPickers();
 bindPicker('pick-banks');

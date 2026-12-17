@@ -530,12 +530,30 @@
   /* ---------- 지표 순위 모달 ---------- */
   .modal-bg.on-top{z-index:95}
   .modal.rank-modal{max-width:760px}
-  .rank-modal .modal-body{padding-top:16px}
+  .rank-modal .modal-head{padding:16px 24px 10px}
+  .rank-modal .modal-head h3{font-size:21px; margin-bottom:2px}
+  .rank-modal .modal-body{padding-top:12px}
+  .rank-modal .rank-list{gap:2px}
+  .rank-modal .rank-row{padding:4px 8px}
+  .rank-modal .rank-track{height:22px}
+  .rank-modal .rank-row:hover .rank-name{color:var(--navy)}
+  .rank-modal .rm-hint{margin:0 0 6px; line-height:1.5}
+  .rank-modal .rank-note{margin:10px 0 0; font-size:13px}
+  .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff; border-radius:0 0 20px 20px; box-shadow:0 -10px 18px rgba(15,23,42,.05)}
+  @media (max-width:640px){
+    .rank-modal .metric-switch button{flex:1 1 calc(25% - 4px); padding:8px 2px; font-size:13px}
+    .modal-foot{border-radius:0; padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
+  }
+  @media (min-width:641px){
+    .modal.rank-modal{display:flex; flex-direction:column; max-height:calc(100vh - 48px)}
+    .rank-modal .modal-head{flex:0 0 auto}
+    .rank-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch}
+  }
   .rm-lead{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:0 0 10px}
   .rm-lead .legend{margin:0}
   .rm-lead .mini-switch button{font-size:13.5px; padding:7px 12px}
   .rm-hint{font-size:13px; color:var(--ink-3); font-weight:600; margin:0 0 10px; line-height:1.6}
-  .rm-actions{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line-2)}
+  .rm-actions{display:flex; flex-wrap:wrap; gap:8px; margin:0}
   .rm-act{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2);
     font-size:14.5px; font-weight:800; border-radius:12px; padding:12px 16px; transition:background .15s, border-color .15s, color .15s}
   .rm-act:hover{border-color:#9fb3cf; color:var(--navy); background:#f8fafc}
@@ -1660,6 +1678,7 @@
       <button class="x" id="rank-modal-close" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body" id="rank-modal-body"></div>
+    <div class="modal-foot" id="rank-modal-foot"></div>
   </div>
 </div>
 
@@ -2328,6 +2347,7 @@ const RANK_METRICS = {
 };
 const rankModalBg = document.getElementById('rank-modal-bg');
 const rankBody = document.getElementById('rank-modal-body');
+const rankFoot = document.getElementById('rank-modal-foot');
 let rankKey = 'assets';
 let rankDir = null;
 let rankOpenFocus = null;
@@ -2429,7 +2449,8 @@ function renderRankModal(key){
     </div>
     <p class="rm-hint">${m.note} 행을 누르면 그 은행의 상세로 이어집니다.</p>
     <div class="rank-list" id="rm-list">${rowsHtml}</div>
-    <p class="rank-note">순위는 3분기 통일경영공시(2026.09.30, 잠정)를 확인한 14개사 기준입니다. 요약 탭 위쪽 숫자는 업권(79개사) 전체 기준이라 같은 지표라도 값이 다를 수 있습니다.</p>
+    <p class="rank-note">순위는 3분기 통일경영공시(2026.09.30, 잠정)를 확인한 14개사 기준입니다. 요약 탭 위쪽 숫자는 업권(79개사) 전체 기준이라 같은 지표라도 값이 다를 수 있습니다.</p>`;
+  rankFoot.innerHTML = `
     <div class="rm-actions">
       <button type="button" class="rm-act primary" id="rm-goto">${gotoLabel} →</button>
       <button type="button" class="rm-act" id="rm-close">닫기</button>
@@ -2463,9 +2484,9 @@ function renderRankModal(key){
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); }
     });
   });
-  const gotoBtn = rankBody.querySelector('#rm-goto');
+  const gotoBtn = rankFoot.querySelector('#rm-goto');
   if (gotoBtn) gotoBtn.addEventListener('click', goFromRank);
-  const closeBtn = rankBody.querySelector('#rm-close');
+  const closeBtn = rankFoot.querySelector('#rm-close');
   if (closeBtn) closeBtn.addEventListener('click', closeRankModal);
 }
 

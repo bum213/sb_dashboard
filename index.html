@@ -940,6 +940,7 @@
   .urgent-card .uc-link{display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:800;
     color:var(--red); text-decoration:none; border-bottom:1px solid transparent}
   .urgent-card .uc-link:hover{border-bottom-color:var(--red)}
+  .urgent-card .uc-body{margin:10px 0 0; font-size:14.5px; line-height:1.72; color:var(--ink-2)}
   .urgent-card .uc-src{margin:8px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-3); font-weight:600}
   .urgent-sec{color:var(--red)}
   .urgent-sec .tag{background:var(--red-soft); color:var(--red); border-color:#f2c2bc}
@@ -6087,7 +6088,7 @@ function renderUrgent(){
           <h3>${sbEsc(it.title)}</h3>
           ${it.lead ? `<p class="uc-lead">${sbEsc(it.lead)}</p>` : ''}
           ${(it.link || it.body) ? `<div class="uc-actions">${urgentLinkHTML(it, 'uc-link')}</div>` : ''}
-          ${it.body ? `<p class="uc-src">${sbEsc(it.body)}</p>` : ''}
+          ${it.body ? `<p class="uc-body">${sbEsc(it.body)}</p>` : ''}
           ${it.src ? `<p class="uc-src">출처: ${sbEsc(it.src)}</p>` : ''}
         </article>`).join('')}`;
   }

@@ -2,8 +2,9 @@
  * 홈 화면 설치(PWA) 지원 + 평일 17시 자동 갱신 후에도 최신 HTML이 바로 보이도록
  * 화면(HTML) 요청은 Network-First, 아이콘·매니페스트는 Stale-While-Revalidate.
  * v2: 웹 푸시 알림 수신(push) · 알림 클릭 시 해당 화면 열기(notificationclick)
+ * v3: 알림 클릭 추적(notificationclick → POST /api/push-click, keepalive)
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -101,7 +102,15 @@ self.addEventListener('fetch', (event) => {
 
 /* ---------- 웹 푸시 ---------- */
 
-// 서버(api/send.js)는 JSON { title, body, url, tag } 을 보냅니다.
+// payload 어느 위치에 있어도 알림 id 를 찾아냅니다(data.notificationId → notificationId).
+function readNotificationId(data) {
+  if (!data || typeof data !== 'object') return '';
+  const inner = data.data && typeof data.data === 'object' ? data.data : {};
+  const id = inner.notificationId || data.notificationId || inner.id || data.id || '';
+  return typeof id === 'string' ? id.slice(0, 64) : '';
+}
+
+// 서버(api/send.js)는 JSON { title, body, url, tag, notificationId, data } 을 보냅니다.
 function readPushPayload(event) {
   if (!event.data) return {};
   try {
@@ -121,7 +130,12 @@ self.addEventListener('push', (event) => {
     badge: DEFAULT_ICON,
     tag: (data.tag && String(data.tag)) || 'sb-update',
     renotify: true,
-    data: { url: (data.url && String(data.url)) || '/' }
+    data: {
+      url: (data.url && String(data.url)) || '/',
+      // 클릭 집계용 — 없으면 추적 없이 열기만 합니다.
+      notificationId: readNotificationId(data),
+      tag: (data.tag && String(data.tag)) || 'sb-update'
+    }
   };
 
   event.waitUntil(
@@ -131,6 +145,35 @@ self.addEventListener('push', (event) => {
     })
   );
 });
+
+// 클릭 1건을 서버에 남깁니다. 실패해도 페이지 열기는 그대로 진행합니다.
+async function reportClick(notification) {
+  const data = (notification && notification.data) || {};
+  const notificationId = readNotificationId({ data });
+  if (!notificationId) return null;
+
+  let endpoint = '';
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (sub && sub.endpoint) endpoint = sub.endpoint;
+  } catch (e) { /* 구독이 없거나 조회 실패 — 총 클릭 수만 셉니다 */ }
+
+  try {
+    await fetch('/api/push-click', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        notificationId,
+        tag: (data.tag && String(data.tag)) || (notification.tag && String(notification.tag)) || '',
+        endpoint
+      }),
+      keepalive: true,
+      cache: 'no-store',
+      credentials: 'omit'
+    });
+  } catch (e) { /* 집계 실패는 무시 — 창 열기는 계속 진행 */ }
+  return null;
+}
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
@@ -142,7 +185,11 @@ self.addEventListener('notificationclick', (event) => {
     target = self.location.origin + '/';
   }
 
-  event.waitUntil((async () => {
+  // 집계 요청을 먼저 띄우고(await 하지 않음) 창 열기를 병행합니다.
+  // 집계가 실패·지연돼도 페이지 열기는 영향을 받지 않습니다.
+  const click = reportClick(event.notification).catch(() => null);
+
+  const opened = (async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     // 1) 같은 주소가 이미 열려 있으면 그 창으로
     for (const client of windows) {
@@ -160,5 +207,7 @@ self.addEventListener('notificationclick', (event) => {
     }
     // 3) 새 창
     if (self.clients.openWindow) await self.clients.openWindow(target);
-  })());
+  })().catch(() => null);
+
+  event.waitUntil(Promise.all([click, opened]));
 });

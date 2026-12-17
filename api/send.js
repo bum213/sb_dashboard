@@ -2,12 +2,21 @@
 /**
  * POST /api/send
  * 헤더: Authorization: Bearer <PUSH_ADMIN_SECRET>  또는  x-admin-secret: <PUSH_ADMIN_SECRET>
- * 본문: { title, body, url, tag, urgency }
+ * 본문: { title, body, url, tag, urgency, dryRun }
  * 저장된 모든 구독자에게 web-push 로 알림을 보내고, 만료(404/410) 구독은 지웁니다.
+ * 발송 1건마다 고유 notificationId 를 만들어 payload 의 data 에 넣고,
+ * Redis 에 발송 기록(sb:push:notif:<id>)과 클릭 집계 키를 남깁니다.
+ * dryRun: true 면 실제 발송 없이 발송 기록만 남깁니다(관리자 검증용 — 구독자에게 푸시가 가지 않음).
  */
 const crypto = require('crypto');
 const webpush = require('web-push');
-const { hasRedis, loadSubscriptions, removeSubscriptionField, subField } = require('./_lib/redis');
+const {
+  hasRedis,
+  loadSubscriptions,
+  removeSubscriptionField,
+  subField,
+  saveNotification,
+} = require('./_lib/redis');
 const { send, methodNotAllowed, body } = require('./_lib/http');
 
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'https://sbdashboard-black.vercel.app';
@@ -42,6 +51,11 @@ function normalizeUrl(raw) {
   }
 }
 
+/** 고유 알림 id: 시간(36진수) + 무작위 8자 → 예) n3k9x2ab1f3c9d2e */
+function newNotificationId() {
+  return `n${Date.now().toString(36)}${crypto.randomBytes(4).toString('hex')}`;
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return methodNotAllowed(res, 'POST');
 
@@ -60,7 +74,19 @@ module.exports = async (req, res) => {
   const message = String(payloadIn.body || '').slice(0, 400);
   const tag = String(payloadIn.tag || 'sb-update').slice(0, 64);
   const urgency = payloadIn.urgency === 'high' ? 'high' : payloadIn.urgency === 'low' ? 'low' : 'normal';
-  const payload = JSON.stringify({ title, body: message, url: normalizeUrl(payloadIn.url), tag });
+  const targetUrl = normalizeUrl(payloadIn.url);
+  const dryRun = payloadIn.dryRun === true || payloadIn.dryRun === 'true';
+  const notificationId = newNotificationId();
+
+  // 서비스워커(sw.js)는 payload.data 의 notificationId·tag 로 클릭을 집계합니다.
+  const payload = JSON.stringify({
+    title,
+    body: message,
+    url: targetUrl,
+    tag,
+    notificationId,
+    data: { notificationId, tag, url: targetUrl },
+  });
 
   let subs;
   try {
@@ -68,47 +94,82 @@ module.exports = async (req, res) => {
   } catch (e) {
     return send(res, 502, { ok: false, error: 'redis_request_failed' });
   }
-  if (!subs.length) return send(res, 200, { ok: true, sent: 0, failed: 0, removed: 0, total: 0 });
-
-  try {
-    webpush.setVapidDetails(VAPID_SUBJECT, publicKey, privateKey);
-  } catch (e) {
-    return send(res, 500, { ok: false, error: 'vapid_invalid' });
-  }
 
   let sent = 0;
   let failed = 0;
   let removed = 0;
-  const CHUNK = 20;
 
-  for (let i = 0; i < subs.length; i += CHUNK) {
-    const chunk = subs.slice(i, i + CHUNK);
-    await Promise.all(
-      chunk.map(async (sub) => {
-        const field = subField(sub.endpoint);
-        try {
-          await webpush.sendNotification(
-            { endpoint: sub.endpoint, keys: sub.keys },
-            payload,
-            { TTL: 60 * 60 * 12, urgency, vapidDetails: { subject: VAPID_SUBJECT, publicKey, privateKey } }
-          );
-          sent += 1;
-        } catch (err) {
-          const status = err && (err.statusCode || err.status);
-          if (status === 404 || status === 410) {
-            try {
-              await removeSubscriptionField(field);
-              removed += 1;
-            } catch (e) {
+  if (!dryRun && subs.length) {
+    try {
+      webpush.setVapidDetails(VAPID_SUBJECT, publicKey, privateKey);
+    } catch (e) {
+      return send(res, 500, { ok: false, error: 'vapid_invalid' });
+    }
+
+    const CHUNK = 20;
+
+    for (let i = 0; i < subs.length; i += CHUNK) {
+      const chunk = subs.slice(i, i + CHUNK);
+      await Promise.all(
+        chunk.map(async (sub) => {
+          const field = subField(sub.endpoint);
+          try {
+            await webpush.sendNotification(
+              { endpoint: sub.endpoint, keys: sub.keys },
+              payload,
+              { TTL: 60 * 60 * 12, urgency, vapidDetails: { subject: VAPID_SUBJECT, publicKey, privateKey } }
+            );
+            sent += 1;
+          } catch (err) {
+            const status = err && (err.statusCode || err.status);
+            if (status === 404 || status === 410) {
+              try {
+                await removeSubscriptionField(field);
+                removed += 1;
+              } catch (e) {
+                failed += 1;
+              }
+            } else {
               failed += 1;
             }
-          } else {
-            failed += 1;
           }
-        }
-      })
-    );
+        })
+      );
+    }
   }
 
-  return send(res, 200, { ok: true, sent, failed, removed, total: subs.length });
+  const sentAt = new Date().toISOString();
+  let recorded = true;
+  try {
+    await saveNotification({
+      id: notificationId,
+      title,
+      body: message,
+      tag,
+      url: targetUrl,
+      urgency,
+      sent,
+      failed,
+      removed,
+      total: subs.length,
+      sentAt,
+      dryRun: dryRun ? 'true' : 'false',
+    });
+  } catch (e) {
+    recorded = false; // 발송 자체는 성공했으므로 기록 실패만 알립니다.
+  }
+
+  return send(res, 200, {
+    ok: true,
+    notificationId,
+    recorded,
+    dryRun,
+    sent,
+    failed,
+    removed,
+    total: subs.length,
+    sentAt,
+    // dryRun 검증용: 실제로 보내려 했던 payload (data.notificationId 포함 확인)
+    ...(dryRun ? { payload: JSON.parse(payload) } : {}),
+  });
 };

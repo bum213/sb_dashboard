@@ -9,6 +9,30 @@ const crypto = require('crypto');
 
 const SUBS_KEY = 'sb:push:subs';
 
+/* ---------- 발송 기록·클릭 집계 키 ----------
+ * sb:push:notifs            LIST   최근 notificationId (최신순, 최대 MAX_NOTIFS 개)
+ * sb:push:notif:<id>        HASH   title·body·tag·url·sent·failed·removed·total·sentAt·dryRun
+ * sb:push:clicks:<id>       STRING 총 클릭 수(INCR)
+ * sb:push:uniq:<id>         SET    클릭한 기기 endpoint 의 SHA-256 해시 (중복 제외)
+ * 보관 기간이 지나면 저절로 사라지도록 모든 키에 TTL 을 겁니다.
+ */
+const NOTIFS_KEY = 'sb:push:notifs';
+const MAX_NOTIFS = 100;
+const NOTIF_TTL_SEC = 90 * 24 * 60 * 60;
+const NOTIFICATION_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
+
+function notifKey(id) {
+  return `sb:push:notif:${id}`;
+}
+
+function clicksKey(id) {
+  return `sb:push:clicks:${id}`;
+}
+
+function uniqueKey(id) {
+  return `sb:push:uniq:${id}`;
+}
+
 function config() {
   const url =
     process.env.UPSTASH_REDIS_REST_URL ||
@@ -64,6 +88,52 @@ async function redis(...command) {
   return json ? json.result : null;
 }
 
+/**
+ * 여러 명령을 한 번에 보냅니다(Upstash REST 파이프라인).
+ * 결과는 명령 순서대로의 값 배열입니다. 파이프라인이 지원되지 않으면 순차 실행으로 폴백합니다.
+ */
+async function redisPipeline(commands) {
+  const { url, token } = config();
+  if (!url || !token) {
+    const err = new Error('redis_not_configured');
+    err.code = 'redis_not_configured';
+    throw err;
+  }
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(commands),
+      cache: 'no-store',
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch (e) {
+      json = null;
+    }
+    if (!res.ok || !Array.isArray(json)) throw new Error('pipeline_unsupported');
+    const bad = json.find((item) => item && item.error);
+    if (bad) {
+      const err = new Error('redis_request_failed');
+      err.code = 'redis_request_failed';
+      err.status = res.status;
+      throw err;
+    }
+    return json.map((item) => (item ? item.result : null));
+  } catch (e) {
+    if (e && e.code === 'redis_request_failed') throw e;
+    // 폴백: 명령을 하나씩 실행
+    const out = [];
+    for (const command of commands) out.push(await redis(...command));
+    return out;
+  }
+}
+
 /** 구독 endpoint → 해시 필드(중복 방지·길이 제한 회피용 sha256) */
 function subField(endpoint) {
   return crypto.createHash('sha256').update(String(endpoint)).digest('hex');
@@ -116,11 +186,131 @@ async function removeSubscriptionField(field) {
   return typeof removed === 'number' ? removed : parseInt(removed, 10) || 0;
 }
 
+/** 발송 1건 기록 저장 (LIST 앞에 id 를 넣고 최대 MAX_NOTIFS 개만 유지) */
+async function saveNotification(record) {
+  const id = String(record.id || '');
+  if (!NOTIFICATION_ID_RE.test(id)) throw new Error('invalid_notification_id');
+  const flat = [];
+  Object.keys(record).forEach((k) => {
+    const v = record[k];
+    if (v === undefined || v === null) return;
+    flat.push(k, String(v));
+  });
+  await redisPipeline([
+    ['HSET', notifKey(id), ...flat],
+    ['EXPIRE', notifKey(id), NOTIF_TTL_SEC],
+    ['LPUSH', NOTIFS_KEY, id],
+    ['LTRIM', NOTIFS_KEY, 0, MAX_NOTIFS - 1],
+    ['EXPIRE', NOTIFS_KEY, NOTIF_TTL_SEC],
+  ]);
+  return id;
+}
+
+/** 발송 기록 존재 여부 (없는 id 로 들어오는 클릭·쓰레기 데이터를 막습니다) */
+async function notificationExists(id) {
+  if (!NOTIFICATION_ID_RE.test(String(id || ''))) return false;
+  const n = await redis('EXISTS', notifKey(id));
+  return (typeof n === 'number' ? n : parseInt(n, 10) || 0) > 0;
+}
+
+/**
+ * 클릭 1건 집계.
+ * - clicks      : 총 클릭 수(같은 기기 반복 클릭 포함)
+ * - uniqueClicks: endpoint SHA-256 해시 기준 중복 제외 확인 기기 수
+ * endpoint 가 없으면(구독을 못 얻은 경우) 총 클릭 수만 셉니다.
+ */
+async function registerClick(id, endpointHash) {
+  const now = new Date().toISOString();
+  const commands = [['INCR', clicksKey(id)]];
+  if (endpointHash) commands.push(['SADD', uniqueKey(id), endpointHash]);
+  const uniqueIndex = commands.length;
+  commands.push(['SCARD', uniqueKey(id)]);
+  commands.push(['HSET', notifKey(id), 'lastClickAt', now]);
+  commands.push(['EXPIRE', clicksKey(id), NOTIF_TTL_SEC]);
+  commands.push(['EXPIRE', uniqueKey(id), NOTIF_TTL_SEC]);
+  const results = await redisPipeline(commands);
+  const clicks = results[0];
+  const uniqueClicks = results[uniqueIndex];
+  return {
+    clicks: typeof clicks === 'number' ? clicks : parseInt(clicks, 10) || 0,
+    uniqueClicks: typeof uniqueClicks === 'number' ? uniqueClicks : parseInt(uniqueClicks, 10) || 0,
+  };
+}
+
+/** 최근 발송 id 목록 (최신순) */
+async function listNotificationIds(limit) {
+  const n = Math.max(1, Math.min(100, parseInt(limit, 10) || 20));
+  const ids = await redis('LRANGE', NOTIFS_KEY, 0, n - 1);
+  return Array.isArray(ids) ? ids.filter((x) => typeof x === 'string' && x) : [];
+}
+
+/** id 목록의 발송 기록 + 클릭 집계를 한 번에 읽기 */
+async function loadNotificationStats(ids) {
+  if (!ids.length) return [];
+  const commands = [];
+  ids.forEach((id) => {
+    commands.push(['HGETALL', notifKey(id)]);
+    commands.push(['GET', clicksKey(id)]);
+    commands.push(['SCARD', uniqueKey(id)]);
+  });
+  const results = await redisPipeline(commands);
+  const out = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    const flat = results[i * 3];
+    const clicks = results[i * 3 + 1];
+    const unique = results[i * 3 + 2];
+    if (!flat) continue; // 기록 만료(TTL)
+    const rec = {};
+    if (Array.isArray(flat)) {
+      for (let j = 0; j < flat.length; j += 2) rec[flat[j]] = flat[j + 1];
+    } else if (typeof flat === 'object') {
+      Object.assign(rec, flat);
+    }
+    if (!Object.keys(rec).length) continue;
+    out.push({
+      id: ids[i],
+      title: rec.title || '',
+      body: rec.body || '',
+      tag: rec.tag || '',
+      url: rec.url || '/',
+      sentAt: rec.sentAt || '',
+      sent: parseInt(rec.sent, 10) || 0,
+      failed: parseInt(rec.failed, 10) || 0,
+      removed: parseInt(rec.removed, 10) || 0,
+      total: parseInt(rec.total, 10) || 0,
+      clicks: typeof clicks === 'number' ? clicks : parseInt(clicks, 10) || 0,
+      uniqueClicks: typeof unique === 'number' ? unique : parseInt(unique, 10) || 0,
+      lastClickAt: rec.lastClickAt || '',
+      dryRun: rec.dryRun === 'true',
+    });
+  }
+  return out;
+}
+
+/** 발송 기록·클릭 집계 삭제 (테스트 데이터 정리·오발송 정정용) */
+async function deleteNotification(id) {
+  if (!NOTIFICATION_ID_RE.test(String(id || ''))) return 0;
+  await redisPipeline([
+    ['LREM', NOTIFS_KEY, 0, id],
+    ['DEL', notifKey(id), clicksKey(id), uniqueKey(id)],
+  ]);
+  return 1;
+}
+
 module.exports = {
   SUBS_KEY,
+  NOTIFS_KEY,
+  NOTIFICATION_ID_RE,
   hasRedis,
   redis,
+  redisPipeline,
   subField,
+  saveNotification,
+  notificationExists,
+  registerClick,
+  listNotificationIds,
+  loadNotificationStats,
+  deleteNotification,
   loadSubscriptions,
   countSubscriptions,
   saveSubscription,

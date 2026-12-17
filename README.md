@@ -30,6 +30,24 @@ curl -X POST https://sbdashboard-black.vercel.app/api/send \
   -d '{"title":"🚨 긴급 이슈","body":"내용 한 줄","url":"/?tab=issues","tag":"urgent","urgency":"high"}'
 ```
 
+발송하면 응답에 고유 `notificationId` 가 함께 오고, Redis 에 발송 기록이 남습니다. 발송 기록만 남기고 구독자에게는 보내지 않으려면 `"dryRun": true` 를 넣습니다(관리자 검증용).
+
+### 클릭 추적
+
+| 엔드포인트 | 설명 |
+| --- | --- |
+| `POST /api/push-click` | 서비스워커가 알림 클릭 시 호출. 본문 `{ notificationId, tag, endpoint }` → `clicks`(총 클릭) · `uniqueClicks`(endpoint SHA-256 해시 기준 기기 수) 기록 |
+| `GET /api/push-stats?limit=20` | `Authorization: Bearer $PUSH_ADMIN_SECRET`. 최근 발송별 `title`·`body`·`tag`·`url`·`sentAt`·`sent`·`total`·`clicks`·`uniqueClicks` 반환 (dryRun 기록은 `includeTest=1` 일 때만) |
+| `DELETE /api/push-stats?id=<notificationId>` | 발송 기록·클릭 집계 키 삭제(테스트 데이터 정리·오발송 정정) |
+
+`sw.js` 의 `notificationclick` 은 `self.registration.pushManager.getSubscription()` 으로 endpoint 를 얻어 `keepalive: true` 로 클릭을 보낸 뒤 창을 엽니다. 집계 요청이 실패해도 창 열기는 그대로 동작합니다.
+
+Redis 키(모두 90일 TTL): `sb:push:notifs`(최근 id 목록) · `sb:push:notif:<id>`(발송 기록) · `sb:push:clicks:<id>`(총 클릭) · `sb:push:uniq:<id>`(클릭한 기기 해시 집합).
+
+```bash
+curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization: Bearer $PUSH_ADMIN_SECRET"
+```
+
 ## 카카오톡 인앱 브라우저 → 외부 브라우저 전환
 
 카카오톡으로 링크를 열면 카톡 안의 간이 브라우저에서는 웹 푸시(알림) 구독이 막히므로, `index.html` 맨 위(또는 `head`)의 인라인 스크립트가 카톡 UA(`KAKAOTALK`)를 감지해 `kakaotalk://web/openExternal?url=…` 로 외부 브라우저 열기를 시도합니다.

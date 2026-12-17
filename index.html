@@ -160,6 +160,28 @@
   .kpi-oneline .down{font-weight:800}
   @media (max-width:640px){ .kpi-oneline{padding:12px 14px; font-size:13.5px; gap:2px 12px} }
 
+  /* ---------- KPI 클릭 → 지표 순위 ---------- */
+  .kpi[data-rank]{cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .kpi[data-rank]:hover{border-color:#b6c8e2; box-shadow:0 14px 34px rgba(18,38,78,.16)}
+  .kpi[data-rank]:hover:before{filter:brightness(1.08)}
+  .kpi[data-rank]:focus-visible{outline:3px solid #93c5fd; outline-offset:3px}
+  .kpi .kpi-go{display:inline-flex; align-items:center; gap:5px; margin-top:11px; padding-top:9px; border-top:1px dashed var(--line);
+    font-size:13px; font-weight:800; color:var(--blue); letter-spacing:-.01em; line-height:1.4}
+  .kpi .kpi-go .ar{font-style:normal; transition:transform .18s}
+  .kpi[data-rank]:hover .kpi-go{color:var(--navy)}
+  .kpi[data-rank]:hover .kpi-go .ar{transform:translateX(3px)}
+  .kpi-oneline .stat-plain{display:inline-flex; align-items:baseline; gap:4px; flex-wrap:wrap}
+  .kpi-oneline .stat-note{font-size:12px; font-weight:700; color:var(--ink-3)}
+  .chipstat{display:inline-flex; align-items:baseline; gap:6px; font:inherit; font-size:13.5px; font-weight:600; color:var(--ink-2);
+    background:#f7f9fd; border:1.5px solid var(--line); border-radius:999px; padding:5px 12px; cursor:pointer; text-align:left;
+    transition:background .15s, border-color .15s, color .15s, box-shadow .15s; -webkit-tap-highlight-color:transparent}
+  .chipstat:hover{background:#fff; border-color:#9fb3cf; color:var(--navy); box-shadow:0 3px 10px rgba(18,38,78,.1)}
+  .chipstat:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .chipstat b{color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums}
+  .chipstat .ar{font-size:11.5px; font-weight:800; color:var(--blue); line-height:1}
+  .chipstat:hover .ar{color:var(--navy)}
+  .kpi-cap{font-size:13px; color:var(--ink-3); font-weight:600; margin:9px 2px 0; line-height:1.65}
+
   /* ---------- charts / cards ---------- */
   .chart-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:860px){ .chart-grid{grid-template-columns:1fr} }
@@ -219,8 +241,11 @@
   .rank-fill{position:absolute; top:0; bottom:0; border-radius:7px; transition:width .55s cubic-bezier(.2,.8,.2,1)}
   .rank-fill.f-assets,.rank-fill.f-q3,.rank-fill.f-ytd{background:linear-gradient(90deg,#1c3d7a,#4f7ac7)}
   .rank-fill.f-bis{background:linear-gradient(90deg,#0b6e7c,#2bb3a3)}
+  .rank-fill.f-liq{background:linear-gradient(90deg,#0f766e,#34d399)}
   .rank-fill.f-delinq{background:linear-gradient(90deg,#b45309,#f59e0b)}
   .rank-fill.f-npl{background:linear-gradient(90deg,#9f1239,#fb7185)}
+  .rank-fill.f-loans{background:linear-gradient(90deg,#3730a3,#818cf8)}
+  .rank-fill.f-deposits{background:linear-gradient(90deg,#0e7490,#22d3ee)}
   .rank-fill.neg{background:linear-gradient(90deg,#b42318,#ef4444)}
   .rank-mark{position:absolute; top:0; bottom:0; width:0; z-index:2; pointer-events:none; display:block}
   .rank-mark.thr{border-left:2px solid #d97706}
@@ -323,7 +348,7 @@
   .chip{appearance:none; cursor:pointer; font-size:14px; font-weight:700; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); border-radius:999px; padding:8px 15px; transition:background .15s, color .15s, border-color .15s}
   .chip:hover{border-color:#9fb3cf; color:var(--navy)}
   .chip[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
-  .toolbar-sub{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 14px}
+  .toolbar-sub{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 14px; scroll-margin-top:78px}
   .result-count{font-size:14px; font-weight:700; color:var(--ink-3)}
   .sort-box{display:none; align-items:center; gap:8px}
   .sort-box label{font-size:13.5px; font-weight:700; color:var(--ink-3); white-space:nowrap}
@@ -499,6 +524,39 @@
     .modal-head h3{font-size:20px}
     .modal-body{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 18px calc(24px + env(safe-area-inset-bottom))}
     .modal-table th{width:56%}
+  }
+
+  /* ---------- 지표 순위 모달 ---------- */
+  .modal-bg.on-top{z-index:95}
+  .modal.rank-modal{max-width:760px}
+  .rank-modal .modal-body{padding-top:16px}
+  .rm-lead{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:0 0 10px}
+  .rm-lead .legend{margin:0}
+  .rm-lead .mini-switch button{font-size:13.5px; padding:7px 12px}
+  .rm-hint{font-size:13px; color:var(--ink-3); font-weight:600; margin:0 0 10px; line-height:1.6}
+  .rm-actions{display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line-2)}
+  .rm-act{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2);
+    font-size:14.5px; font-weight:800; border-radius:12px; padding:12px 16px; transition:background .15s, border-color .15s, color .15s}
+  .rm-act:hover{border-color:#9fb3cf; color:var(--navy); background:#f8fafc}
+  .rm-act.primary{background:var(--navy); border-color:var(--navy); color:#fff; flex:1 1 auto}
+  .rm-act.primary:hover{background:var(--navy-2); border-color:var(--navy-2); color:#fff}
+  .rm-act:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .back-rank{appearance:none; cursor:pointer; border:0; background:#eef4ff; color:var(--navy); font-size:13.5px; font-weight:800;
+    border-radius:10px; padding:9px 13px; margin:0 0 14px; display:inline-flex; align-items:center; gap:6px}
+  .back-rank:hover{background:#e0ebff}
+  .back-rank:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .rmchips{display:flex; flex-wrap:wrap; gap:7px}
+  .rmchips button{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); border-radius:999px;
+    padding:7px 12px; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px; transition:border-color .15s, color .15s, background .15s}
+  .rmchips button:hover{border-color:#9fb3cf; color:var(--navy); background:#f8fafc}
+  .rmchips button b{color:var(--ink); font-weight:800; font-variant-numeric:tabular-nums}
+  .rmchips button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  #rank-card{scroll-margin-top:78px}
+  @media (max-width:640px){
+    .rank-modal .modal-body{padding-top:12px}
+    .rm-lead{gap:8px}
+    .rm-act{font-size:14px; padding:11px 14px; flex:1 1 100%; text-align:center}
+    .rm-hint{font-size:12.5px}
   }
 
   /* ---------- tooltip ---------- */
@@ -823,35 +881,41 @@
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
   <div class="kpi-grid">
-    <div class="kpi ok">
+    <div class="kpi ok" data-rank="assets" role="button" tabindex="0" aria-label="총자산 — 14개사 순위 보기">
       <div class="label">총자산</div>
       <div class="value">123.9<small>조원</small></div>
       <div class="foot">전분기말 120.6조 → <span class="up">+3.3조 (+2.7%)</span></div>
+      <span class="kpi-go">14개사 순위 보기 <span class="ar" aria-hidden="true">→</span></span>
     </div>
-    <div class="kpi">
+    <div class="kpi" data-rank="ytd" role="button" tabindex="0" aria-label="3분기 누적 당기순이익 — 14개사 순위 보기">
       <div class="label">3분기 누적 당기순이익</div>
       <div class="value">8,856<small>억원</small></div>
       <div class="foot">전년동기 대비 <span class="up">+109.8%</span> · 3개 분기 연속 흑자</div>
+      <span class="kpi-go">14개사 순위 보기 <span class="ar" aria-hidden="true">→</span></span>
     </div>
-    <div class="kpi ok">
+    <div class="kpi ok" data-rank="bis" role="button" tabindex="0" aria-label="BIS 기준 자기자본비율 — 14개사 순위 보기">
       <div class="label">BIS 기준 자기자본비율</div>
       <div class="value">15.5<small>%</small></div>
       <div class="foot">전분기말 15.7% → -0.2%p (규제 8%)</div>
+      <span class="kpi-go">14개사 순위 보기 <span class="ar" aria-hidden="true">→</span></span>
     </div>
-    <div class="kpi ok">
+    <div class="kpi ok" data-rank="delinq" role="button" tabindex="0" aria-label="연체율 — 14개사 순위 보기">
       <div class="label">연체율</div>
       <div class="value">6.2<small>%</small></div>
       <div class="foot">전분기말 6.3% → -0.1%p</div>
+      <span class="kpi-go">14개사 순위 보기 <span class="ar" aria-hidden="true">→</span></span>
     </div>
   </div>
 
-  <p class="kpi-oneline">
-    <span>3분기 단독 순이익 <b>1,198억원</b> (<span class="down">−72.3%</span>)</span>
-    <span>고정이하여신비율 <b>8.0%</b></span>
-    <span>유동성비율 <b>133.3%</b></span>
-    <span>대손충당금비율 <b>107.9%</b></span>
-    <span>총여신 <b>96.7조</b> / 수신 <b>104.2조</b></span>
-  </p>
+  <div class="kpi-oneline">
+    <span class="stat-plain">3분기 단독 순이익 <b>1,198억원</b> (<span class="down">−72.3%</span>) <span class="stat-note">업권 합계</span></span>
+    <button type="button" class="chipstat" data-rank="npl" aria-label="고정이하여신비율 — 14개사 순위 보기">고정이하여신비율 <b>8.0%</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
+    <button type="button" class="chipstat" data-rank="liq" aria-label="유동성비율 — 14개사 순위 보기">유동성비율 <b>133.3%</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
+    <span class="stat-plain">대손충당금비율 <b>107.9%</b></span>
+    <button type="button" class="chipstat" data-rank="loans" aria-label="총여신 — 14개사 순위 보기">총여신 <b>96.7조</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
+    <button type="button" class="chipstat" data-rank="deposits" aria-label="총수신 — 14개사 순위 보기">수신 <b>104.2조</b> <span class="ar" aria-hidden="true">순위 ↗</span></button>
+  </div>
+  <p class="kpi-cap">지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.</p>
 </section>
 
 <!-- ============ 분석 ============ -->
@@ -884,9 +948,9 @@
     </div>
   </div>
 
-  <h2 class="sec">주요 저축은행 순위 비교 <span class="tag">6개 지표 · 14개사</span></h2>
+  <h2 class="sec">주요 저축은행 순위 비교 <span class="tag">7개 지표 · 14개사</span></h2>
   <p class="sec-desc">지표 버튼을 누르면 막대가 그 지표 기준으로 다시 정렬됩니다. 막대에 마우스를 올리거나 누르면 정확한 수치와 평균 대비 차이를 보여 주고, 이어서 누르면 은행 상세가 열립니다.</p>
-  <div class="card mb34">
+  <div class="card mb34" id="rank-card">
     <div class="chart-head">
       <div>
         <h3>저축은행 순위 비교</h3>
@@ -1582,6 +1646,20 @@
   </div>
 </div>
 
+<!-- ============ 지표 순위 모달 ============ -->
+<div class="modal-bg" id="rank-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rank-modal-title">
+  <div class="modal rank-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="rank-modal-title">지표 순위</h3>
+        <div class="sub2" id="rank-modal-sub">14개사 · 2026.09.30 3분기 공시 기준</div>
+      </div>
+      <button class="x" id="rank-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="rank-modal-body"></div>
+  </div>
+</div>
+
 <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
 
 <script>
@@ -2008,7 +2086,7 @@ const avgOf = key => {
   return a.reduce((s, v) => s + v, 0) / a.length;
 };
 const AVG = { assets: avgOf('assets'), q3: avgOf('q3'), ytd: avgOf('ytd'), bis: 15.5, delinq: 6.2, npl: 8.0 };
-const AVG_NAME = { assets: '14개사 평균', q3: '14개사 평균', ytd: '14개사 평균', bis: '업권 평균', delinq: '업권 평균', npl: '감독 기준선' };
+const AVG_NAME = { assets: '14개사 평균', q3: '14개사 평균', ytd: '14개사 평균', bis: '업권 평균', delinq: '업권 평균', npl: '감독 기준선', liq: '14개사 평균' };
 const dash = '<span class="na">–</span>';
 let lastPointer = window.matchMedia('(hover: none)').matches ? 'touch' : 'mouse';
 const isTouchNow = () => lastPointer === 'touch' || window.matchMedia('(hover: none)').matches;
@@ -2090,9 +2168,12 @@ const METRICS = {
     note:'낮을수록 양호합니다. 14개사 모두 확인됐습니다(KB저축은행 5.76%는 공시 기반 보도).' },
   npl: { key:'npl', btn:'NPL비율', label:'고정이하여신비율(NPL)', unit:'%', dec:2, better:'low', sw:'linear-gradient(90deg,#9f1239,#fb7185)',
     lines:[{ v:8, kind:'thr', label:'감독 기준선·업권 평균 8.0%' }],
-    note:'낮을수록 양호합니다. 감독 기준선 8%. 14개사 모두 3분기 말 공시 기준입니다.' }
+    note:'낮을수록 양호합니다. 감독 기준선 8%. 14개사 모두 3분기 말 공시 기준입니다.' },
+  liq: { key:'liq', btn:'유동성', label:'유동성비율', unit:'%', dec:2, better:'high', sw:'linear-gradient(90deg,#0f766e,#34d399)',
+    lines:[{ v: avgOf('liq'), kind:'avg', label:`14개사 평균 ${avgOf('liq').toFixed(1)}%` }],
+    note:'높을수록 단기 지급여력이 넉넉합니다. 14개사 모두 2026.09.30 공시 기준입니다.' }
 };
-const METRIC_ORDER = ['assets', 'q3', 'ytd', 'bis', 'delinq', 'npl'];
+const METRIC_ORDER = ['assets', 'q3', 'ytd', 'bis', 'delinq', 'npl', 'liq'];
 let currentMetric = 'assets';
 
 const rankList = document.getElementById('rank-list');
@@ -2216,6 +2297,218 @@ function renderRanking(key, animate){
     });
   });
 }
+
+/* =========================================================
+   지표 순위 모달 (요약 탭 KPI 카드·칩 → 14개사 순위)
+   ========================================================= */
+const RM_SHORT = { assets:'총자산', ytd:'누적 순익', bis:'BIS비율', delinq:'연체율', npl:'NPL비율', liq:'유동성', loans:'총여신', deposits:'총수신' };
+const RANK_KEYS = ['assets', 'ytd', 'bis', 'delinq', 'npl', 'liq', 'loans', 'deposits'];
+const RANK_METRICS = {
+  assets:   { label:'총자산', unit:'억원', dec:0, dir:'high', go:'analysis', sw:'linear-gradient(90deg,#1c3d7a,#4f7ac7)',
+    note:'총자산 규모가 큰 순입니다. 막대의 파란 점선이 14개사 평균입니다.' },
+  ytd:      { label:'3분기 누적 당기순이익', unit:'억원', dec:0, dir:'high', go:'analysis', sw:'linear-gradient(90deg,#1c3d7a,#4f7ac7)',
+    note:'2026년 1~3분기 누적 당기순이익이 큰 순입니다. 0선 왼쪽의 빨간 막대는 순손실입니다.' },
+  bis:      { label:'BIS 기준 자기자본비율', unit:'%', dec:2, dir:'high', go:'analysis', sw:'linear-gradient(90deg,#0b6e7c,#2bb3a3)',
+    thr:[{ v:8, label:'법정 최소 8%' }, { v:11, label:'권고 11%' }],
+    note:'높을수록 자본 여력이 큽니다. 주황선은 법정 최소 8%와 감독당국 권고 11%입니다.' },
+  delinq:   { label:'연체율', unit:'%', dec:2, dir:'low', go:'analysis', sw:'linear-gradient(90deg,#b45309,#f59e0b)',
+    note:'낮을수록 건전성이 좋아 기본은 낮은 순입니다. 높은 순으로 바꾸면 부실 규모가 큰 순서로 볼 수 있습니다.' },
+  npl:      { label:'고정이하여신비율', unit:'%', dec:2, dir:'low', go:'analysis', sw:'linear-gradient(90deg,#9f1239,#fb7185)',
+    thr:[{ v:8, label:'감독 기준선 8%' }],
+    note:'낮을수록 건전성이 좋아 기본은 낮은 순입니다. 주황선은 감독 기준선 8%입니다.' },
+  liq:      { label:'유동성비율', unit:'%', dec:2, dir:'high', go:'analysis', sw:'linear-gradient(90deg,#0f766e,#34d399)',
+    note:'높을수록 단기 지급여력이 넉넉합니다. 14개사 모두 2026.09.30 공시 기준입니다.' },
+  loans:    { label:'총여신', unit:'억원', dec:0, dir:'high', go:'loans', sw:'linear-gradient(90deg,#3730a3,#818cf8)',
+    note:'2026.09.30 기준 대출금 잔액이 큰 순입니다.' },
+  deposits: { label:'총수신', unit:'억원', dec:0, dir:'high', go:'deposits', sw:'linear-gradient(90deg,#0e7490,#22d3ee)',
+    note:'2026.09.30 기준 예수금 잔액이 큰 순입니다.' }
+};
+const rankModalBg = document.getElementById('rank-modal-bg');
+const rankBody = document.getElementById('rank-modal-body');
+let rankKey = 'assets';
+let rankDir = null;
+let rankOpenFocus = null;
+
+const rmUnitTxt = u => u === '%' ? '%' : '억원';
+const rmTxt = (v, dec) => !isNum(v) ? '–' : (dec
+  ? (v < 0 ? '−' : '') + Math.abs(v).toFixed(2)
+  : (v < 0 ? '−' : '') + KRW(Math.round(Math.abs(v))));
+
+function rankRefs(key){
+  const m = RANK_METRICS[key];
+  const a = avgOf(key);
+  const refs = [{ v:a, kind:'avg', label:`14개사 평균 ${rmTxt(a, m.dec)}${rmUnitTxt(m.unit)}` }];
+  if (m.thr) m.thr.forEach(t => refs.push({ v:t.v, kind:'thr', label:t.label }));
+  return refs;
+}
+function rankSorted(key, dir){
+  return BANKS.filter(b => isNum(b[key])).map(b => ({ b, v: b[key] }))
+    .sort((a, c) => dir === 'high' ? c.v - a.v : a.v - c.v);
+}
+function rankOfBank(key, bankName){
+  const i = rankSorted(key, RANK_METRICS[key].dir).findIndex(r => r.b.name === bankName);
+  return i < 0 ? null : i + 1;
+}
+
+function openRankModal(key){
+  const m = RANK_METRICS[key];
+  if (!m) return;
+  if (!rankModalBg.classList.contains('open')) rankOpenFocus = document.activeElement;
+  if (key !== rankKey || !rankModalBg.classList.contains('open')) rankDir = m.dir;
+  rankKey = key;
+  renderRankModal(key);
+  rankModalBg.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  rankModalBg.scrollTop = 0;
+  rankBody.scrollTop = 0;
+  try { document.getElementById('rank-modal-close').focus({ preventScroll: true }); } catch (e) {}
+}
+function closeRankModal(){
+  if (!rankModalBg.classList.contains('open')) return;
+  rankModalBg.classList.remove('open');
+  if (!modal.classList.contains('open')) document.body.style.overflow = '';
+  if (rankOpenFocus && rankOpenFocus.focus) { try { rankOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
+}
+
+function renderRankModal(key){
+  const m = RANK_METRICS[key];
+  const dir = rankDir || m.dir;
+  const refs = rankRefs(key);
+  const rows = rankSorted(key, dir);
+  const unitTxt = rmUnitTxt(m.unit);
+
+  document.getElementById('rank-modal-title').textContent = `${m.label} 순위`;
+  document.getElementById('rank-modal-sub').textContent =
+    `14개사 · 2026.09.30 3분기 공시 기준 · ${dir === 'high' ? '높은 순' : '낮은 순'}`;
+
+  const all = rows.map(r => r.v).concat(refs.map(r => r.v));
+  const minV = Math.min(...all), maxV = Math.max(...all);
+  const signed = minV < 0;
+  const lo = signed ? minV * 1.14 : 0;
+  const hi = Math.max(maxV, 0) * 1.08 || 1;
+  const span = hi - lo || 1;
+  const pct = v => Math.max(0, Math.min(100, (v - lo) / span * 100));
+
+  let no = 0;
+  const rowsHtml = rows.map(r => {
+    const n = ++no;
+    const width = Math.abs(r.v) / span * 100;
+    const left = signed ? pct(Math.min(r.v, 0)) : 0;
+    const marks = refs.map(x => `<span class="rank-mark ${x.kind}" style="left:${pct(x.v)}%"></span>`).join('');
+    return `<div class="rank-row" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${n}위 ${r.b.name} ${m.label} ${rmTxt(r.v, m.dec)}${unitTxt}. 누르면 은행 상세 보기">
+      <span class="rank-no">${n}</span>
+      <span class="rank-name">${r.b.short}</span>
+      <span class="rank-track">
+        ${signed ? `<span class="rank-zero" style="left:${pct(0)}%"></span>` : ''}
+        <span class="rank-fill f-${key}${r.v < 0 ? ' neg' : ''}" data-w="${width}" style="left:${left}%;width:0%"></span>
+        ${marks}
+      </span>
+      <span class="rank-val${r.v < 0 ? ' neg' : ''}">${rmTxt(r.v, m.dec)}</span>
+    </div>`;
+  }).join('');
+
+  const gotoLabel = m.go === 'deposits' ? '수신 탭에서 보기'
+    : m.go === 'loans' ? '여신 탭에서 보기' : '분석 탭에서 자세히 보기';
+
+  rankBody.innerHTML = `
+    <div class="metric-switch" id="rm-switch" role="group" aria-label="순위 지표 선택">
+      ${RANK_KEYS.map(k => `<button type="button" data-rmkey="${k}" aria-pressed="${k === key ? 'true' : 'false'}">${RM_SHORT[k]}</button>`).join('')}
+    </div>
+    <div class="rm-lead">
+      <div class="legend">
+        <span class="lg"><i class="sw" style="background:${m.sw}"></i>막대 = ${m.label} (${unitTxt})</span>
+        ${refs.map(r => `<span class="lg"><i class="line-${r.kind}"></i>${r.label}</span>`).join('')}
+      </div>
+      <div class="mini-switch" id="rm-sort" role="group" aria-label="정렬 방향">
+        <button type="button" data-dir="high" aria-pressed="${dir === 'high' ? 'true' : 'false'}">높은 순 ↓</button>
+        <button type="button" data-dir="low" aria-pressed="${dir === 'low' ? 'true' : 'false'}">낮은 순 ↑</button>
+      </div>
+    </div>
+    <p class="rm-hint">${m.note} 행을 누르면 그 은행의 상세로 이어집니다.</p>
+    <div class="rank-list" id="rm-list">${rowsHtml}</div>
+    <p class="rank-note">순위는 3분기 통일경영공시(2026.09.30, 잠정)를 확인한 14개사 기준입니다. 요약 탭 위쪽 숫자는 업권(79개사) 전체 기준이라 같은 지표라도 값이 다를 수 있습니다.</p>
+    <div class="rm-actions">
+      <button type="button" class="rm-act primary" id="rm-goto">${gotoLabel} →</button>
+      <button type="button" class="rm-act" id="rm-close">닫기</button>
+    </div>`;
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    rankBody.querySelectorAll('.rank-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
+  }));
+
+  rankBody.querySelectorAll('#rm-switch button[data-rmkey]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.rmkey;
+      if (k === rankKey) return;
+      rankKey = k;
+      rankDir = RANK_METRICS[k].dir;
+      renderRankModal(k);
+    });
+  });
+  const sortHost = rankBody.querySelector('#rm-sort');
+  if (sortHost) sortHost.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-dir]');
+    if (!btn || btn.dataset.dir === (rankDir || m.dir)) return;
+    rankDir = btn.dataset.dir;
+    renderRankModal(rankKey);
+  });
+  rankBody.querySelectorAll('.rank-row').forEach(row => {
+    const name = row.dataset.bank;
+    const act = () => { const b = byName.get(name); if (b) { hideTip(); openModal(b, true); } };
+    row.addEventListener('click', act);
+    row.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); }
+    });
+  });
+  const gotoBtn = rankBody.querySelector('#rm-goto');
+  if (gotoBtn) gotoBtn.addEventListener('click', goFromRank);
+  const closeBtn = rankBody.querySelector('#rm-close');
+  if (closeBtn) closeBtn.addEventListener('click', closeRankModal);
+}
+
+function scrollToEl(el){
+  if (!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    try { el.scrollIntoView({ block:'start', behavior: reduce ? 'auto' : 'smooth' }); }
+    catch (e) { el.scrollIntoView(); }
+  }, 80);
+}
+function goFromRank(){
+  const key = rankKey, m = RANK_METRICS[key];
+  closeRankModal();
+  if (m.go === 'analysis') {
+    currentMetric = key;
+    switchTab('analysis', false);
+    metricSwitch.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.metric === key ? 'true' : 'false'));
+    renderRanking(key, false);
+    scrollToEl(document.getElementById('rank-card'));
+  } else if (m.go === 'deposits') {
+    const sel = document.getElementById('dep-sort');
+    if (sel && sel.value !== 'totDep') { sel.value = 'totDep'; sel.dispatchEvent(new Event('change')); }
+    switchTab('deposits', false);
+    scrollToEl(document.querySelector('#view-deposits .toolbar-sub'));
+  } else if (m.go === 'loans') {
+    const sel = document.getElementById('loan-sort');
+    if (sel && sel.value !== 'totLoan') { sel.value = 'totLoan'; sel.dispatchEvent(new Event('change')); }
+    switchTab('loans', false);
+    scrollToEl(document.querySelector('#view-loans .toolbar-sub'));
+  }
+}
+
+/* 요약 탭 KPI 카드·지표 칩 */
+document.querySelectorAll('[data-rank]').forEach(el => {
+  const open = () => openRankModal(el.dataset.rank);
+  el.addEventListener('click', open);
+  if (el.tagName !== 'BUTTON') {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+    });
+  }
+});
+
+rankModalBg.addEventListener('click', e => { if (e.target === rankModalBg) closeRankModal(); });
+document.getElementById('rank-modal-close').addEventListener('click', closeRankModal);
 
 /* =========================================================
    SCATTER MAP (2지표 포지셔닝 맵, SVG 반응형)
@@ -2793,13 +3086,22 @@ bankCards.addEventListener('keydown', e => {
    ========================================================= */
 const modal = document.getElementById('modal-bg');
 let lastFocus = null;
-function openModal(b){
+function rankChipsHtml(b){
+  return RANK_KEYS.map(k => {
+    const n = rankOfBank(k, b.name);
+    if (!n) return '';
+    return `<button type="button" data-rmkey="${k}" aria-label="${b.name} ${RANK_METRICS[k].label} ${n}위 — 14개사 순위 보기">${RM_SHORT[k]} <b>${n}위</b></button>`;
+  }).join('');
+}
+function openModal(b, fromRank){
   hideTip();
   lastFocus = document.activeElement;
   document.getElementById('modal-title').textContent = b.name;
   document.getElementById('modal-sub').textContent = `${b.group} · ${b.family} · 기준일 2026.09.30 (3분기 통일경영공시)`;
   const row = (label, val, why) => `<tr><th>${label}</th><td>${val}${why ? `<span class="why">${why}</span>` : ''}</td></tr>`;
-  document.getElementById('modal-body').innerHTML = `
+  const back = fromRank && RANK_METRICS[rankKey]
+    ? `<button type="button" class="back-rank" id="back-rank">← ${RANK_METRICS[rankKey].label} 순위로 돌아가기</button>` : '';
+  document.getElementById('modal-body').innerHTML = back + `
     <table class="mtable modal-table">
       ${row('총자산 (억원)', b.assets === null ? '<span class="na">확인되지 않음</span>' : b.assets.toLocaleString('ko-KR'))}
       ${row('총여신 (억원)', b.loans == null ? dash : b.loans.toLocaleString('ko-KR'), '2026.09.30')}
@@ -2811,6 +3113,8 @@ function openModal(b){
       ${row('고정이하여신비율 (%)', b.npl === null ? dash : b.npl.toFixed(2), '2026.09.30 · 감독 기준선 8%')}
       ${row('유동성비율 (%)', b.liq === null ? dash : b.liq.toFixed(2), b.liq !== null ? '2026.09.30' : '')}
     </table>
+    <div class="msec">14개사 내 순위</div>
+    <div class="rmchips">${rankChipsHtml(b)}</div>
     ${fundModalHtml(b)}
     <div class="msec">최근 동향·이슈</div>
     <ul class="mpoints">${b.points.map(p => `<li>${p}</li>`).join('')}</ul>
@@ -2818,20 +3122,31 @@ function openModal(b){
     <p class="msrc">${b.src}</p>
     <p class="msrc">※ 지표는 각사 3분기 통일경영공시(저축은행중앙회 소비자포털 분기공시, 일반기업회계기준) 기준이며 잠정치입니다. 연체율은 공시 기반 보도를 참고했습니다.${b.name === 'KB저축은행' ? ' KB금융그룹 발표(연결) 기준 순손실은 3분기 177억원·누적 198억원, 총자산 2조4,134억원입니다.' : ''}${b.name === '하나저축은행' ? ' 금융지주 발표 기준 누적 당기순이익은 60억원 흑자입니다.' : ''} 수신·여신 구조는 통일경영공시(2026.09.30) 원문, 금리는 2026-12-16 저축은행중앙회 상품공시 기준입니다.</p>`;
   modal.classList.add('open');
+  modal.classList.toggle('on-top', !!fromRank);
   document.body.style.overflow = 'hidden';
   modal.scrollTop = 0;
   const mb = modal.querySelector('.modal-body');
   if (mb) mb.scrollTop = 0;
+  const backBtn = document.getElementById('back-rank');
+  if (backBtn) backBtn.addEventListener('click', closeModal);
+  document.querySelectorAll('#modal-body .rmchips button[data-rmkey]').forEach(btn => {
+    btn.addEventListener('click', () => { const k = btn.dataset.rmkey; closeModal(); openRankModal(k); });
+  });
   document.getElementById('modal-close').focus();
 }
 function closeModal(){
   modal.classList.remove('open');
-  document.body.style.overflow = '';
+  modal.classList.remove('on-top');
+  if (!rankModalBg.classList.contains('open')) document.body.style.overflow = '';
   if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
 }
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (modal.classList.contains('open')) { closeModal(); return; }
+  if (rankModalBg.classList.contains('open')) closeRankModal();
+});
 
 /* =========================================================
    ISSUES

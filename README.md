@@ -35,7 +35,7 @@ curl -X POST https://sbdashboard-black.vercel.app/api/send \
 카카오톡으로 링크를 열면 카톡 안의 간이 브라우저에서는 웹 푸시(알림) 구독이 막히므로, `index.html` 맨 위(또는 `head`)의 인라인 스크립트가 카톡 UA(`KAKAOTALK`)를 감지해 `kakaotalk://web/openExternal?url=…` 로 외부 브라우저 열기를 시도합니다.
 
 - 자동 전환은 숨은 `iframe` 으로 호출합니다(스킴을 처리할 앱이 없어도 현재 페이지가 그대로 남도록).
-- 화면 맨 위에 `외부 브라우저로 열기` 안내 배너를 함께 띄우고, 배너 버튼은 `location.href` 로 스킴을 다시 호출하며, 안드로이드에서는 실패 시 `intent://…#Intent;scheme=https;package=com.android.chrome;…;end` 로 기본 브라우저 열기를 한 번 더 시도합니다.
+- 화면에는 안내 배너를 두지 않습니다. 자동 전환만 동작하며, 필요할 때 `window.SB_EXT.open()` 이 `location.href` 로 스킴을 다시 호출하고, 안드로이드에서는 실패 시 `intent://…#Intent;scheme=https;package=com.android.chrome;…;end` 로 기본 브라우저 열기를 한 번 더 시도합니다.
 - 일반 Chrome·Safari·Edge, 홈 화면 앱(`display-mode: standalone`), headless 브라우저에서는 동작하지 않습니다.
 - 중복 리다이렉트 방지: `sessionStorage['sb-ext-try']` 로 15초 안의 재시도를 막습니다.
 

@@ -64,8 +64,5 @@
         }
       ]
     }
-  ],
-  "installCommand": "npm install --omit=dev",
-  "buildCommand": "echo \"static site - no build step\"",
-  "outputDirectory": "."
+  ]
 }

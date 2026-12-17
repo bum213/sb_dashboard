@@ -5,7 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12264e">
 <title>저축은행 현황 대시보드 | 2026년 3분기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
+  /* ===== 웹폰트: Paperlogy (페이퍼로지, 눈누 projectnoonnu/2408-3@1.0, OFL) ===== */
+  @font-face{
+    font-family:'Paperlogy';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2'),
+        url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+    font-weight:400; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'Paperlogy';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2'),
+        url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+    font-weight:500; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'Paperlogy';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2'),
+        url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+    font-weight:600; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'Paperlogy';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'),
+        url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+    font-weight:700; font-style:normal; font-display:swap;
+  }
+  @font-face{
+    font-family:'Paperlogy';
+    src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'),
+        url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+    font-weight:800; font-style:normal; font-display:swap;
+  }
   :root{
     --bg:#f1f5f9;
     --panel:#ffffff;
@@ -42,12 +75,13 @@
   }
   body{
     margin:0; background:var(--bg); color:var(--ink);
-    font-family:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    font-family:'Paperlogy', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
       "Malgun Gothic", "맑은 고딕", "Segoe UI", Roboto, sans-serif;
     font-size:16px; line-height:1.7;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  button,input,select{font:inherit}
+  button,input,select,textarea{font:inherit}
+  svg text{font-family:inherit}
   a{color:var(--blue)}
   :focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   .wrap{max-width:1120px; margin:0 auto; padding:0 20px}

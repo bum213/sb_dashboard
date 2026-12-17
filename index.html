@@ -1142,6 +1142,8 @@
   /* ===== timeseries:end ===== */
   /* ===== timeseries:end ===== */
   /* ===== timeseries:end ===== */
+  /* ===== timeseries:end ===== */
+  /* ===== timeseries:end ===== */
   /* ===== i18n:begin ===== */
   .hero-in{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
   .hero-txt{min-width:0}
@@ -2663,7 +2665,9 @@ var SB_JA_DICT = {
 "높을수록 조달비용 낮음": "高いほど調達コストが低い",
 "높음": "高い",
 "높음 ·": "高い ·",
+"누적 기준": "累計基準",
 "누적 당기순이익": "累計当期純利益",
+"누적 당기순이익은 회계연도 누계라 해마다 1분기(3월)에 0에서 다시 시작합니다.": "累計当期純利益は会計年度の累計のため、毎年第1四半期（3月）に0から始まります。",
 "누적 순익": "累計当期純利益",
 "누적순익": "累計純利益",
 "뉴데일리 2026-12-02 · 탑데일리 2026-12-08": "ニューデイリー 2026-12-02 · トップデイリー 2026-12-08",
@@ -6684,17 +6688,33 @@ function tsNiceScale(vals, count){
   let mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
   if (!isFinite(mn) || !isFinite(mx)) { mn = 0; mx = 1; }
   if (mn === mx) { const d = Math.abs(mn) * 0.1 || 1; mn -= d; mx += d; }
-  const pad = (mx - mn) * 0.1;
+  const pad = (mx - mn) * 0.08;
   mn -= pad; mx += pad;
-  const raw = (mx - mn) / count;
+  const raw = (mx - mn) / Math.max(2, count);
   const mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
-  const norm = raw / mag;
-  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
-  const lo = Math.floor(mn / step) * step;
-  const hi = Math.ceil(mx / step) * step;
+  const cands = [];
+  [1, 2, 2.5, 5, 10].forEach(m => {
+    cands.push(m * mag * 0.1, m * mag, m * mag * 10);
+  });
+  /* 눈금 4~7개 중 여백이 가장 적은 간격을 고릅니다(0을 꼭 끼우지 않아 추이가 잘 보이게). */
+  let best = null;
+  cands.forEach(step => {
+    if (!(step > 0)) return;
+    const lo = Math.floor(mn / step) * step, hi = Math.ceil(mx / step) * step;
+    const n = Math.round((hi - lo) / step) + 1;
+    if (n < 4 || n > 7) return;
+    const span = hi - lo;
+    if (!best || span < best.span - 1e-9) best = { min:lo, max:hi, step:step, n:n, span:span };
+  });
+  if (!best) {
+    const step = (mx - mn) / 4;
+    best = { min:mn, max:mx, step:step, n:5, span:mx - mn };
+  }
   const ticks = [];
-  for (let v = lo; v <= hi + step * 0.45; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
-  return { min:lo, max:hi, step:step, ticks:ticks };
+  for (let v = best.min; v <= best.max + best.step * 0.45; v += best.step) {
+    ticks.push(Math.round(v * 1e6) / 1e6);
+  }
+  return { min:best.min, max:best.max, step:best.step, ticks:ticks };
 }
 function tsTickLabel(v, m){
   if (m.amount) {
@@ -6975,9 +6995,13 @@ function tsTable(list){
   }).join('');
 }
 function tsNoteHTML(){
-  return '<div><b>출처</b>2024.09~2026.06는 금감원 FISIS 업무보고서(저축은행 단수 통계표), 2026.09는 저축은행중앙회 분기공시(통일경영공시, 2026-11-30 게시)입니다.</div>' +
-         '<div><b>보는 법</b>세로축 눈금은 선택한 값의 범위에 맞춰 정합니다. 값이 없는 분기는 선이 끊기고 표에서는 – 로 표시하며, 추정·보간한 값은 넣지 않았습니다.</div>' +
-         '<div><b>계산값</b>14개사 합계·평균은 각사 값을 더하거나 평균한 계산값이며 공시값이 아닙니다. 비율 지표는 합계를 내지 않습니다.</div>';
+  let s = '<div><b>출처</b>2024.09~2026.06는 금감원 FISIS 업무보고서(저축은행 단수 통계표), 2026.09는 저축은행중앙회 분기공시(통일경영공시, 2026-11-30 게시)입니다.</div>' +
+          '<div><b>보는 법</b>세로축 눈금은 선택한 값의 범위에 맞춰 정합니다. 값이 없는 분기는 선이 끊기고 표에서는 – 로 표시하며, 추정·보간한 값은 넣지 않았습니다.</div>';
+  if (tsMetric === 'netIncomeYtd') {
+    s += '<div><b>누적 기준</b>누적 당기순이익은 회계연도 누계라 해마다 1분기(3월)에 0에서 다시 시작합니다.</div>';
+  }
+  s += '<div><b>계산값</b>14개사 합계·평균은 각사 값을 더하거나 평균한 계산값이며 공시값이 아닙니다. 비율 지표는 합계를 내지 않습니다.</div>';
+  return s;
 }
 
 /* ---------- 선택 UI ---------- */
@@ -7049,6 +7073,8 @@ function renderTimeseries(){
 
   tsChart();
   tsTable(list);
+  const note = document.getElementById('ts-note');
+  if (note) note.innerHTML = tsNoteHTML();
   if (!tsHintKeep) tsSetHint('');
 }
 function tsRefresh(){
@@ -7129,8 +7155,6 @@ function tsInit(){
       renderTimeseries();
     });
   }
-  const note = document.getElementById('ts-note');
-  if (note) note.innerHTML = tsNoteHTML();
   window.addEventListener('scroll', () => {
     /* 탭 직후 포커스 때문에 생기는 스크롤은 핀을 풀지 않습니다. */
     if (tsPinnedIdx !== null && Date.now() - tsPinAt > 400) { tsPinnedIdx = null; tsCross(null); }

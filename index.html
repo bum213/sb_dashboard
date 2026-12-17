@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12264e">
 <title>저축은행 현황 대시보드 | 2026년 3분기</title>
+
+<!-- ===== 홈 화면 앱(PWA) ===== -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="application-name" content="업권현황">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="업권현황">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <style>
@@ -5872,6 +5883,14 @@ renderSim();
     });
   }
 })();
+</script>
+<script>
+/* 홈 화면 앱(PWA): Service Worker 등록 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () { /* 미지원·실패 시 무시 */ });
+  });
+}
 </script>
 </body>
 </html>

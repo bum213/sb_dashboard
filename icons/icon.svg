@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="업권현황 앱 아이콘">
+  <!-- PNG 아이콘(icons/*.png)의 원본 도안. 배경: 대시보드 팔레트(--navy #12264e, --navy-2 #1c3d7a) -->
+  <defs>
+    <linearGradient id="bg" x1="0.08" y1="0" x2="0.92" y2="1">
+      <stop offset="0" stop-color="#1f4585"/>
+      <stop offset="0.5" stop-color="#162f61"/>
+      <stop offset="1" stop-color="#0c1c3e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.32" cy="0.1" r="0.85">
+      <stop offset="0" stop-color="#4a7fdc" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4a7fdc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="teal" x1="0" y1="1" x2="0.35" y2="0">
+      <stop offset="0" stop-color="#0d7f86"/>
+      <stop offset="1" stop-color="#4fe0d4"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d9e4f7"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- 콘텐츠는 Android maskable 안전 영역(중앙 80%) 안에 들어오도록 93%로 축소 -->
+  <g transform="translate(512 512) scale(0.93) translate(-512 -512)">
+    <rect x="208" y="792" width="608" height="14" rx="7" fill="#ffffff" opacity="0.33"/>
+    <rect x="248" y="556" width="128" height="236" rx="44" fill="url(#white)" opacity="0.65"/>
+    <rect x="448" y="440" width="128" height="352" rx="44" fill="url(#white)" opacity="0.88"/>
+    <rect x="648" y="284" width="128" height="508" rx="44" fill="url(#teal)"/>
+  </g>
+</svg>

@@ -38,7 +38,6 @@ module.exports = async (req, res) => {
     vapidPrivateKey: vapidPrivate,
     adminSecret,
     vapidSubject: process.env.VAPID_SUBJECT || 'https://sbdashboard-black.vercel.app',
-    webPushDependency: true,
     checkedAt: new Date().toISOString(),
   });
 };

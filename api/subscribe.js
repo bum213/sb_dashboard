@@ -29,6 +29,12 @@ function pickSubscription(raw) {
 module.exports = async (req, res) => {
   if (req.method !== 'POST' && req.method !== 'DELETE') return methodNotAllowed(res, 'POST, DELETE');
 
+  // 브라우저에서 온 요청이 다른 사이트에서 온 것이면 받지 않습니다(구독 저장소 오남용 방지).
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin && !/^https?:\/\/(sbdashboard-black\.vercel\.app|localhost(:\d+)?|127\.0\.0\.1(:\d+)?)$/.test(origin)) {
+    return send(res, 403, { ok: false, error: 'origin_not_allowed' });
+  }
+
   const payload = body(req);
 
   if (req.method === 'DELETE') {

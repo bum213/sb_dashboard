@@ -5,3 +5,45 @@
 - 저장소: https://github.com/bum213/sb_dashboard
 - 데이터 기준: 2026-09-30 통일경영공시, 저축은행중앙회 소비자포털 분기공시(2026-11-30 게시) 등 공개 자료. 자세한 출처는 대시보드의 `출처` 탭 참고.
 - 구성: 단일 파일 `index.html` (Vercel 정적 배포용 `vercel.json` 포함). 웹폰트는 페이퍼로지(Paperlogy, OFL) woff2를 jsDelivr CDN(눈누 `projectnoonnu/2408-3@1.0`)에서 `font-display: swap`으로 불러오며, 로드되지 않으면 시스템 산세리프로 폴백합니다.
+
+## 웹 푸시(알림) 설정
+
+헤더의 `🔔 알림 받기` 버튼으로 브라우저·홈 화면 앱에서 푸시 알림을 구독합니다. 구독자는 Redis(Upstash REST)에 저장하고, 발송은 `api/send.js`가 `web-push`로 처리합니다.
+
+필요한 Vercel 환경변수(Project → Settings → Environment Variables):
+
+| 이름 | 설명 |
+| --- | --- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | 푸시 서명 키(생성 스크립트: `tools/push/gen-keys.py`) |
+| `VAPID_SUBJECT` | `https://sbdashboard-black.vercel.app` |
+| `PUSH_ADMIN_SECRET` | 발송 API 관리자 시크릿 |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Upstash Redis (Vercel KV를 쓰면 `KV_REST_API_URL` / `KV_REST_API_TOKEN` 도 인식) |
+
+상태 확인: `GET /api/push-status`
+
+알림 보내기(예: 긴급 이슈):
+
+```bash
+curl -X POST https://sbdashboard-black.vercel.app/api/send \
+  -H "Authorization: Bearer $PUSH_ADMIN_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"🚨 긴급 이슈","body":"내용 한 줄","url":"/?tab=issues","tag":"urgent","urgency":"high"}'
+```
+
+## 🚨 긴급 이슈 추가
+
+`index.html`의 `const URGENT_ISSUES = [];` 배열에 항목을 넣으면 요약 탭 최상단 배너와 이슈 탭 최상단 카드가 자동으로 그려집니다(배열이 비면 둘 다 숨김).
+
+```js
+URGENT_ISSUES.push({
+  date: '2026.12.18',
+  level: 'high',        // 'high'(긴급) | 'notice'(주목)
+  title: '제목',
+  lead: '한두 줄 요약',
+  body: '상세(선택)',
+  src: '출처(선택)',
+  link: 'https://…'     // 원문(선택)
+});
+```
+
+일본어 화면용 문구는 `tools/i18n/extra.json`에 한국어 원문을 키로 추가한 뒤 `python3 tools/i18n/build.py`를 실행합니다.

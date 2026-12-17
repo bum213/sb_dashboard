@@ -880,6 +880,74 @@
   .sim-facts .plus b{color:#0b6e7c}
   .sim-facts .minus b{color:var(--red)}
 
+  /* ===== push & urgent:begin ===== */
+  /* 헤더: 알림 버튼 + 언어 선택 (제목·부제는 각각 한 줄 유지) */
+  .hero-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto; margin-top:2px}
+  .push-btn{display:inline-flex; align-items:center; gap:5px; appearance:none; cursor:pointer; white-space:nowrap;
+    border:1px solid var(--line); background:#fff; color:var(--navy); border-radius:999px;
+    padding:5px 11px; font-size:13px; font-weight:700; line-height:1.25;
+    transition:background .18s, color .18s, border-color .18s, box-shadow .18s}
+  .push-btn:hover{border-color:var(--navy-2); box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .push-btn[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .push-btn[data-state="busy"]{opacity:.65; cursor:progress}
+  .push-btn[disabled]{opacity:.65; cursor:progress}
+  .push-btn[data-state="offer"]{border-color:#c7d3e6}
+  .push-btn .pb-ico{font-size:13.5px; line-height:1}
+  .push-btn .pb-label{white-space:nowrap}
+  @media (max-width:640px){
+    .hero-actions{align-self:flex-end; margin:0 0 2px; gap:6px}
+    .push-btn{padding:5px 10px; font-size:12.5px}
+  }
+  @media (max-width:380px){ .push-btn{padding:4px 8px; font-size:12px} .hero-actions{gap:5px} }
+
+  /* 알림 안내 토스트 */
+  .sb-toast{position:fixed; left:50%; bottom:22px; z-index:90; transform:translate(-50%, 14px);
+    max-width:min(520px, calc(100vw - 32px)); background:#12264e; color:#fff; border-radius:14px;
+    padding:13px 17px; font-size:14px; font-weight:600; line-height:1.55; box-shadow:0 12px 34px rgba(15,23,42,.28);
+    opacity:0; visibility:hidden; transition:opacity .22s ease, transform .22s ease, visibility .22s}
+  .sb-toast.show{opacity:1; visibility:visible; transform:translate(-50%, 0)}
+  .sb-toast b{font-weight:800}
+
+  /* 🚨 긴급 이슈 */
+  .urgent-host:empty{display:none}
+  .urgent-banner{display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+    appearance:none; font:inherit; background:var(--red-soft); border:1px solid #f2c2bc; border-left:5px solid var(--red);
+    border-radius:14px; padding:12px 15px; margin:0 0 18px; color:var(--ink); box-shadow:var(--shadow);
+    transition:box-shadow .18s, transform .18s}
+  .urgent-banner:hover{box-shadow:var(--shadow-hover); transform:translateY(-1px)}
+  .urgent-banner .ub-ico{font-size:17px; line-height:1}
+  .urgent-banner .ub-tag{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--red); letter-spacing:-.01em}
+  .urgent-banner .ub-title{flex:1 1 auto; min-width:0; font-size:14.5px; font-weight:800; color:var(--ink);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .urgent-banner .ub-count{flex:0 0 auto; font-size:12.5px; font-weight:800; color:var(--red);
+    background:#fff; border:1px solid #f2c2bc; border-radius:999px; padding:2px 9px}
+  .urgent-banner .ub-go{flex:0 0 auto; font-size:13px; font-weight:800; color:var(--red)}
+  @media (max-width:640px){
+    .urgent-banner{flex-wrap:wrap; gap:6px 8px; padding:11px 13px}
+    .urgent-banner .ub-title{flex:1 1 100%; order:3; white-space:normal}
+    .urgent-banner .ub-go{order:2; margin-left:auto}
+  }
+  .urgent-card{background:#fff; border:1px solid #f2c2bc; border-left:5px solid var(--red); border-radius:16px;
+    padding:18px 20px; box-shadow:var(--shadow); margin-bottom:14px}
+  .urgent-card:hover{box-shadow:var(--shadow-hover)}
+  .urgent-card .uc-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px}
+  .urgent-card .uc-level{font-size:12px; font-weight:800; color:#fff; background:var(--red); border-radius:999px; padding:2px 9px}
+  .urgent-card .uc-level.notice{background:var(--amber)}
+  .urgent-card .uc-date{font-size:13px; font-weight:700; color:var(--ink-3); font-variant-numeric:tabular-nums}
+  .urgent-card h3{margin:0 0 6px; font-size:17.5px; line-height:1.45; font-weight:800; letter-spacing:-.01em; color:var(--ink)}
+  .urgent-card .uc-lead{margin:0; font-size:15px; line-height:1.7; color:var(--ink-2)}
+  .urgent-card .uc-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px}
+  .urgent-card .uc-link{display:inline-flex; align-items:center; gap:4px; font-size:13.5px; font-weight:800;
+    color:var(--red); text-decoration:none; border-bottom:1px solid transparent}
+  .urgent-card .uc-link:hover{border-bottom-color:var(--red)}
+  .urgent-card .uc-src{margin:8px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-3); font-weight:600}
+  .urgent-sec{color:var(--red)}
+  .urgent-sec .tag{background:var(--red-soft); color:var(--red); border-color:#f2c2bc}
+  .urgent-flash{animation:urgentFlash 1.1s ease 2}
+  @keyframes urgentFlash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 4px rgba(180,35,24,.22), var(--shadow)}}
+  .urgent-empty{display:none}
+  /* ===== push & urgent:end ===== */
+
   /* ===== i18n:begin ===== */
   .hero-in{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
   .hero-txt{min-width:0}
@@ -965,9 +1033,14 @@
       <h1>저축은행 주요 재무 현황 &amp; 이슈</h1>
       <p class="hero-meta">2026.09.30 공시 · 14개사 · 금리·시장 2026.12.16</p>
     </div>
-    <div class="lang-switch" role="group" aria-label="언어 선택 / 言語選択" data-i18n-skip>
-      <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
-      <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+    <div class="hero-actions">
+      <button type="button" class="push-btn" id="push-btn" data-state="idle" aria-pressed="false" aria-label="알림 받기" title="새 소식·긴급 이슈를 알림으로 받기">
+        <span class="pb-ico" aria-hidden="true">🔔</span><span class="pb-label">알림 받기</span>
+      </button>
+      <div class="lang-switch" role="group" aria-label="언어 선택 / 言語選択" data-i18n-skip>
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+      </div>
     </div>
   </div>
 </header>
@@ -990,6 +1063,7 @@
 
 <!-- ============ 요약 ============ -->
 <section class="view active" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+  <div class="urgent-host" id="urgent-banner" aria-live="polite"></div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
@@ -1640,6 +1714,7 @@
 
 <!-- ============ 이슈 ============ -->
 <section class="view" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
+  <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
   <h2 class="sec">업권·은행별 주요 이슈 <span class="tag">2026년 하반기 ~ 12월</span></h2>
   <p class="sec-desc">카테고리를 눌러 걸러 볼 수 있습니다. 카드를 훑어보고 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.</p>
 
@@ -2272,6 +2347,8 @@ var SB_JA_DICT = {
 "기타 담보 = 동산·유가증권·예수금·기타": "その他担保＝動産・有価証券・預貯金・その他",
 "기타(공시 별도 항목)": "その他（開示の別項目）",
 "기타·표지어음": "その他・表紙手形",
+"긴급": "緊急",
+"긴급 이슈": "緊急イシュー",
 "나스닥 종합": "ナスダック総合",
 "낮은 순": "低い順",
 "낮은 순 ↑": "低い順 ↑",
@@ -2391,6 +2468,7 @@ var SB_JA_DICT = {
 "미국 국채 일별 수익률": "米国債の日次利回り",
 "미국 연준 점도표": "米FRBのドットチャート",
 "미국 연준(Fed)": "米国連邦準備制度（Fed）",
+"바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.": "すぐに確認が必要な情報です。確認が終わった項目は削除します。",
 "범위": "範囲",
 "법인·단체": "法人・団体",
 "법인·단체(%)": "法人・団体（％）",
@@ -2454,10 +2532,12 @@ var SB_JA_DICT = {
 "상호저축은행법 시행령·감독규정 개정안 입법예고": "相互貯蓄銀行法施行令・監督規定改正案の立法予告",
 "상호저축은행법 시행령·감독규정·시행세칙 개정 | PF 신(新)사업성 평가기준을 감독규정에 반영": "相互貯蓄銀行法施行令・監督規定・施行細則の改正 | PF新事業性評価基準を監督規定に反映",
 "상호저축은행법 시행령·상호저축은행업감독규정 개정안 입법·규정변경예고": "相互貯蓄銀行法施行令・相互貯蓄銀行業監督規定改正案の立法・規程変更予告",
+"새 소식·긴급 이슈를 알림으로 받기": "新着・緊急イシューを通知で受け取る",
 "생산적 금융으로의 전환": "生産的金融への転換",
 "선택": "選択",
 "선택 안 함": "選択しない",
 "선택한 은행 중 가장 좋은 값": "選択した銀行の中で最も良い値",
+"설정 중": "設定中",
 "성명·점도표 발표 2026-12-10 04:00 KST": "声明・ドットチャート発表 2026-12-10 04:00 KST",
 "세로": "縦",
 "세로축 Y": "縦軸 Y",
@@ -2511,8 +2591,20 @@ var SB_JA_DICT = {
 "실적": "実績",
 "실효세율": "実効税率",
 "아래 자료를 조회해 작성했습니다(2026-12-17 기준). 링크는 외부 사이트로 연결됩니다.": "以下の資料を照会して作成しました（2026-12-17 基準）。リンクは外部サイトに移動します。",
+"아이폰에서는 공유 → '홈 화면에 추가'로 앱을 연 뒤 알림을 켜 주세요.": "iPhoneでは共有 →「ホーム画面に追加」でアプリを開いてから通知をオンにしてください。",
 "아주경제 2026-12-01": "アジュ経済 2026-12-01",
 "아주경제 — 79개사 3분기 경영공시 분석 ‘88클럽’": "アジュ経済 — 79社の第3四半期経営開示分析「88クラブ」",
+"알림 권한을 허용하지 않아 알림을 켤 수 없습니다.": "通知の許可がないためオンにできません。",
+"알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.": "通知がブロックされています。ブラウザの設定でこのサイトの通知を許可してください。",
+"알림 끄기": "通知をオフ",
+"알림 받기": "通知を受け取る",
+"알림 서버 설정이 아직 끝나지 않았습니다. 관리자가 VAPID 키를 등록하면 켤 수 있습니다.": "通知サーバーの設定がまだ完了していません。管理者がVAPIDキーを登録するとオンにできます。",
+"알림 설정 중": "通知を設定中",
+"알림 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.": "通知の設定に失敗しました。しばらくしてから再度お試しください。",
+"알림 저장소(Redis)가 아직 연결되지 않았습니다. 관리자 설정이 끝난 뒤 다시 시도해 주세요.": "通知の保存先（Redis）がまだ接続されていません。管理者の設定後に再度お試しください。",
+"알림을 껐습니다.": "通知をオフにしました。",
+"알림을 끄지 못했습니다. 잠시 후 다시 시도해 주세요.": "通知をオフにできませんでした。しばらくしてから再度お試しください。",
+"알림을 켰습니다. 긴급 이슈나 새 소식이 올라오면 알려 드립니다.": "通知をオンにしました。緊急イシューや新着情報をお知らせします。",
 "애큐온": "アキュオン",
 "애큐온저축은행": "アキュオン貯蓄銀行",
 "양사 합병이 거론되는 가운데 JT저축은행은 2026년 6월 말 BIS비율 11.28%로 자산 1조원 이상사 권고수준(11%)을 0.28%p 웃도는 수준. 3분기 말에는 11.65%로 개선됐으나 자본확충 부담은 남아 있음.": "両社の合併が取り沙汰される中、JT貯蓄銀行は2026年6月末のBIS比率11.28％で、資産1兆ウォン以上の先に適用される勧告水準（11％）を0.28％p上回る水準。第3四半期末には11.65％へ改善したが、資本拡充の負担は残っている。",
@@ -2626,6 +2718,7 @@ var SB_JA_DICT = {
 "용도별·담보별 대출금 비중 · 14개사": "用途別・担保別の貸出金比率 · 14社",
 "운영 중": "運用中",
 "운영 중 (2026년 3분기 기준)": "運用中（2026年第3四半期基準）",
+"원문 보기": "原文を見る",
 "웰컴": "ウェルカム",
 "웰컴저축은행": "ウェルカム貯蓄銀行",
 "위": "順位",
@@ -2663,6 +2756,7 @@ var SB_JA_DICT = {
 "을 실었습니다(전망 시점 2027년 5월경). 8월 발표본은 3.00% 5점 · 3.25% 10점 · 3.50% 6점(중앙값 3.25%)이었습니다.": "を掲載しました（見通し時点は2027年5月頃）。8月発表分は3.00％ 5点・3.25％ 10点・3.50％ 6点（中央値3.25％）でした。",
 "의 증시·금리·국채 수치는 2026-12-16 종가(국내 증시 15:30 KST, 미국 16:00 ET) 기준이며 2026-12-17 07:56 KST에 조회한 값입니다. 실시간 시세가 아니며, 기준금리·점도표는 가장 최근 공식 발표본입니다.": "の株式・金利・国債の数値は2026-12-16終値（国内市場15:30 KST、米国16:00 ET）基準で、2026-12-17 07:56 KSTに照会した値です。リアルタイムの相場ではなく、政策金利・ドットチャートは直近の公式発表ベースです。",
 "이 금리에": "この金利で",
+"이 브라우저에서는 알림을 지원하지 않습니다.": "このブラウザは通知に対応していません。",
 "이 페이지는 공개 정보 정리 목적이며, 특정 금융회사에 대한 투자·예금 권유가 아닙니다.": "このページは公開情報の整理を目的としたもので、特定の金融会社に対する投資・預金の勧誘ではありません。",
 "이 확인되지 않은": "が確認されていない",
 "이슈": "イシュー",
@@ -2678,6 +2772,8 @@ var SB_JA_DICT = {
 "자산 5조원 이상 대형사는 자본·건전성 규제를 은행 수준으로 강화하고, 1조원 미만 소형사는 감사 주기 완화 등 규제를 합리화하는 규모별 차등규제 체계.": "資産5兆ウォン以上の大型社は資本・健全性規制を銀行並みに強化し、1兆ウォン未満の小型社は監査周期の緩和など規制を合理化する、規模別の差等規制体系。",
 "자산 상위 10개사 3분기 순익 769억원…전분기보다 73% 감소": "資産上位10社の第3四半期純利益769億ウォン…前四半期比73％減",
 "자세한 링크는": "詳細なリンクは",
+"자세히 →": "詳細 →",
+"자세히 보기": "詳細を見る",
 "자체 채무조정 정상화 요건 단축": "自行債務調整の正常化要件の短縮",
 "잠정치": "暫定値",
 "잠정치·회계기준 차이 등 11개 항목": "暫定値・会計基準の違いなど11項目",
@@ -2755,6 +2851,7 @@ var SB_JA_DICT = {
 "제도 공백": "制度の空白",
 "조건에 맞는 은행이 없습니다.": "条件に合う銀行がありません。",
 "조원": "兆ウォン",
+"주목": "注目",
 "주요 국채금리": "主要国債金利",
 "주요 시장 현황": "主要市場の状況",
 "주요 저축은행 순위 비교": "主要貯蓄銀行の順位比較",
@@ -5860,7 +5957,14 @@ function switchTab(view, scroll){
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
-  try { history.replaceState(null, '', '#' + view); } catch (e) {}
+  /* 주소 표시줄에 탭을 남깁니다 — ?tab=issues 로 들어온 경우엔 파라미터도 같이 맞춥니다. */
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('tab')) u.searchParams.set('tab', view);
+    history.replaceState(null, '', u.pathname + (u.search || '') + '#' + view);
+  } catch (e) {
+    try { history.replaceState(null, '', '#' + view); } catch (e2) {}
+  }
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
 
@@ -5885,14 +5989,302 @@ bindSimulator();
 renderSim();
 (function initFromHash(){
   const h = (location.hash || '').replace('#', '');
-  if (h && views.some(s => s.id === 'view-' + h)) {
-    switchTab(h, false);
+  let q = '';
+  try { q = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
+  const target = views.some(s => s.id === 'view-' + q) ? q : h;
+  if (target && views.some(s => s.id === 'view-' + target)) {
+    switchTab(target, false);
     requestAnimationFrame(() => {
-      if (h === 'analysis') renderScatter();
-      if (h === 'market') renderDotplot();
-      if (h === 'banks') renderSim();
+      if (target === 'analysis') renderScatter();
+      if (target === 'market') renderDotplot();
+      if (target === 'banks') renderSim();
     });
   }
+})();
+</script>
+<script>
+/* =========================================================================
+   🚨 긴급 이슈
+   아래 배열에 항목을 추가하면 자동으로
+     ① 요약 탭 최상단 긴급 배너, ② 이슈 탭 최상단 🚨 긴급 이슈 카드가 그려집니다.
+   배열이 비어 있으면 두 영역 모두 자리를 차지하지 않습니다.
+
+   항목 형태(필수: title / 권장: date, lead):
+   {
+     date: '2026.12.18',            // 표시용 날짜
+     level: 'high' | 'notice',      // high=긴급(빨강), notice=주목(주황). 없으면 high
+     title: '한 줄 제목',
+     lead: '한두 줄 요약',
+     body: '상세 내용(선택)',
+     src: '출처 표기(선택)',
+     link: 'https://…'              // 원문 링크(선택, 같은 사이트 내부 경로도 가능)
+   }
+   ========================================================================= */
+const URGENT_ISSUES = [];
+
+/* ---------- 공통: 알림 토스트 ---------- */
+let sbToastTimer = null;
+function sbToast(msg, ms){
+  let el = document.getElementById('sb-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sb-toast';
+    el.className = 'sb-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(sbToastTimer);
+  sbToastTimer = setTimeout(() => el.classList.remove('show'), ms || 5200);
+}
+
+/* ---------- 긴급 이슈 렌더 ---------- */
+function sbEsc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function urgentList(){
+  return (Array.isArray(URGENT_ISSUES) ? URGENT_ISSUES : []).filter(it => it && it.title);
+}
+function urgentLinkHTML(it, cls){
+  if (!it.link) return '';
+  const safe = sbEsc(it.link);
+  const ext = /^https?:/i.test(it.link) ? ' target="_blank" rel="noopener"' : '';
+  return `<a class="${cls}" href="${safe}"${ext}>원문 보기<span aria-hidden="true">→</span></a>`;
+}
+function renderUrgent(){
+  const list = urgentList();
+  const banner = document.getElementById('urgent-banner');
+  const host = document.getElementById('urgent-issues');
+  if (!list.length) {
+    if (banner) banner.innerHTML = '';
+    if (host) host.innerHTML = '';
+    return;
+  }
+  const first = list[0];
+  if (banner) {
+    banner.innerHTML = `
+      <button type="button" class="urgent-banner" data-urgent-go="1" aria-label="긴급 이슈 ${list.length}건 — 이슈 탭에서 보기">
+        <span class="ub-ico" aria-hidden="true">🚨</span>
+        <span class="ub-tag">긴급 이슈</span>
+        <span class="ub-title">${sbEsc(first.title)}</span>
+        <span class="ub-count">${list.length}건</span>
+        <span class="ub-go" aria-hidden="true">자세히 →</span>
+      </button>`;
+  }
+  if (host) {
+    host.innerHTML = `
+      <h2 class="sec urgent-sec">🚨 긴급 이슈 <span class="tag">${list.length}건</span></h2>
+      <p class="sec-desc">바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.</p>
+      ${list.map(it => `
+        <article class="urgent-card">
+          <div class="uc-top">
+            <span class="uc-level ${it.level === 'notice' ? 'notice' : ''}">${it.level === 'notice' ? '주목' : '긴급'}</span>
+            ${it.date ? `<span class="uc-date">${sbEsc(it.date)}</span>` : ''}
+          </div>
+          <h3>${sbEsc(it.title)}</h3>
+          ${it.lead ? `<p class="uc-lead">${sbEsc(it.lead)}</p>` : ''}
+          ${(it.link || it.body) ? `<div class="uc-actions">${urgentLinkHTML(it, 'uc-link')}</div>` : ''}
+          ${it.body ? `<p class="uc-src">${sbEsc(it.body)}</p>` : ''}
+          ${it.src ? `<p class="uc-src">출처: ${sbEsc(it.src)}</p>` : ''}
+        </article>`).join('')}`;
+  }
+  document.documentElement.classList.toggle('has-urgent', true);
+}
+
+/* 배너 클릭 → 이슈 탭 최상단으로 */
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest && e.target.closest('[data-urgent-go]');
+  if (!trigger) return;
+  e.preventDefault();
+  switchTab('issues', false);
+  const host = document.getElementById('urgent-issues');
+  if (host) {
+    requestAnimationFrame(() => {
+      try { host.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { window.scrollTo(0, 0); }
+      host.classList.add('urgent-flash');
+      setTimeout(() => host.classList.remove('urgent-flash'), 2600);
+    });
+  } else {
+    switchTab('issues', true);
+  }
+});
+
+renderUrgent();
+
+/* =========================================================================
+   🔔 웹 푸시 — 알림 받기 / 끄기
+   ========================================================================= */
+(function () {
+  const btn = document.getElementById('push-btn');
+  if (!btn) return;
+  const labelEl = btn.querySelector('.pb-label');
+  const icoEl = btn.querySelector('.pb-ico');
+  const supports = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.navigator.standalone === true ||
+    !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const IOS_HINT = "아이폰에서는 공유 → '홈 화면에 추가'로 앱을 연 뒤 알림을 켜 주세요.";
+
+  function setState(state){
+    btn.dataset.state = state;
+    const on = state === 'on';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (state === 'busy') {
+      btn.disabled = true;
+      icoEl.textContent = '⏳';
+      labelEl.textContent = '설정 중';
+      btn.setAttribute('aria-label', '알림 설정 중');
+      return;
+    }
+    btn.disabled = false;
+    if (on) {
+      icoEl.textContent = '🔕';
+      labelEl.textContent = '알림 끄기';
+      btn.title = '알림 끄기';
+      btn.setAttribute('aria-label', '알림 끄기');
+    } else {
+      icoEl.textContent = '🔔';
+      labelEl.textContent = '알림 받기';
+      btn.title = '새 소식·긴급 이슈를 알림으로 받기';
+      btn.setAttribute('aria-label', '알림 받기');
+    }
+  }
+
+  function urlB64ToU8(base64){
+    const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+    const b64 = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(b64);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function withTimeout(promise, ms){
+    return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+  }
+
+  async function existingSubscription(){
+    try {
+      if (!navigator.serviceWorker) return null;
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg || !reg.pushManager) return null;
+      return await reg.pushManager.getSubscription();
+    } catch (e) { return null; }
+  }
+
+  async function turnOn(){
+    setState('busy');
+    try {
+      if (Notification.permission === 'denied') {
+        setState('idle');
+        sbToast('알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.', 7500);
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
+      }
+      if (perm !== 'granted') {
+        setState('idle');
+        sbToast('알림 권한을 허용하지 않아 알림을 켤 수 없습니다.', 6000);
+        return;
+      }
+
+      let publicKey = '';
+      try {
+        const r = await fetch('/api/public-key', { cache: 'no-store' });
+        if (r.ok) publicKey = (await r.json()).publicKey || '';
+      } catch (e) { /* 네트워크 실패 → 아래에서 안내 */ }
+      if (!publicKey) {
+        setState('idle');
+        sbToast('알림 서버 설정이 아직 끝나지 않았습니다. 관리자가 VAPID 키를 등록하면 켤 수 있습니다.', 7500);
+        return;
+      }
+
+      const reg = await withTimeout(navigator.serviceWorker.ready, 8000);
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlB64ToU8(publicKey)
+      });
+
+      let ok = false;
+      let code = '';
+      try {
+        const res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription: sub.toJSON() })
+        });
+        ok = res.ok;
+        if (!ok) {
+          const data = await res.json().catch(() => ({}));
+          code = data.error || '';
+        }
+      } catch (e) { ok = false; }
+
+      if (!ok) {
+        try { await sub.unsubscribe(); } catch (e) {}
+        setState('idle');
+        sbToast(code === 'redis_not_configured'
+          ? '알림 저장소(Redis)가 아직 연결되지 않았습니다. 관리자 설정이 끝난 뒤 다시 시도해 주세요.'
+          : '알림 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.', 7500);
+        return;
+      }
+      setState('on');
+      sbToast('알림을 켰습니다. 긴급 이슈나 새 소식이 올라오면 알려 드립니다.', 5200);
+    } catch (e) {
+      setState('idle');
+      sbToast(e && e.name === 'NotAllowedError'
+        ? '알림 권한을 허용하지 않아 알림을 켤 수 없습니다.'
+        : '알림 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.', 6500);
+    }
+  }
+
+  async function turnOff(sub){
+    setState('busy');
+    try {
+      const endpoint = sub.endpoint;
+      try { await sub.unsubscribe(); } catch (e) {}
+      try {
+        await fetch('/api/subscribe', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint })
+        });
+      } catch (e) { /* 기기 구독은 이미 해지됨 — 서버 정리는 다음 발송 때 만료로 처리됩니다 */ }
+      setState('idle');
+      sbToast('알림을 껐습니다.', 4000);
+    } catch (e) {
+      setState('on');
+      sbToast('알림을 끄지 못했습니다. 잠시 후 다시 시도해 주세요.', 6000);
+    }
+  }
+
+  btn.addEventListener('click', async () => {
+    if (btn.dataset.state === 'busy') return;
+    if (!supports) {
+      sbToast(isIOS ? IOS_HINT : '이 브라우저에서는 알림을 지원하지 않습니다.', 7500);
+      return;
+    }
+    if (isIOS && !standalone) {
+      sbToast(IOS_HINT, 8000);
+      return;
+    }
+    const sub = await existingSubscription();
+    if (sub) { turnOff(sub); return; }
+    turnOn();
+  });
+
+  setState('idle');
+  (async () => {
+    if (!supports) return;
+    const sub = await existingSubscription();
+    if (sub) setState('on');
+  })();
 })();
 </script>
 <script>

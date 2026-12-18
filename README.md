@@ -57,14 +57,25 @@ curl -X POST https://sbdashboard-black.vercel.app/api/send \
   -d '{"title":"🚨 긴급 이슈","body":"내용 한 줄","url":"/?tab=issues","tag":"urgent","urgency":"high"}'
 ```
 
-발송하면 응답에 고유 `notificationId` 가 함께 오고, Redis 에 발송 기록이 남습니다. `urgency` 는 `high`·`normal`·`low` 중 하나이며 생략하면 기본값 `high` 로 발송됩니다. 발송 기록만 남기고 구독자에게는 보내지 않으려면 `"dryRun": true` 를 넣습니다(관리자 검증용).
+발송하면 응답에 고유 `notificationId` 가 함께 오고, Redis 에 발송 기록이 남습니다. `urgency` 는 `high`·`normal`·`low` 중 하나이며 생략하면 기본값 `high` 로 발송됩니다. 본문에 `"target": "core"` 를 넣으면 `group === "core"` 로 지정된 구독자(기존 5인 그룹)에게만 발송합니다(기본값 `"all"` = 전체). 발송 기록만 남기고 구독자에게는 보내지 않으려면 `"dryRun": true` 를 넣습니다(관리자 검증용).
+
+### 구독자 그룹(`core`) · 관리자 API
+
+구독 레코드는 `sb:push:subs` 해시에 저장되며 `group` 은 `'core'` 또는 `''` 입니다. 대시보드의 알림을 껐다 켜도 같은 브라우저에서는 `localStorage` 키 `sb_push_group` 으로 `core` 그룹이 자동 유지되고, 페이지를 열 때 이미 구독 중이면 `POST /api/subscribe` 로 서버 상태를 한 번 동기화해 `localStorage` 에 캐시합니다.
+
+| 엔드포인트 | 인증 | 설명 |
+| --- | --- | --- |
+| `POST /api/subscribe` | 공개(같은 사이트 origin) | 구독 저장. 요청 `group === 'core'` 또는 기존 레코드가 `core` 면 그룹 유지. 기존 `createdAt`·`group` 은 덮어쓰지 않음. 응답 `{ ok, total, group }` |
+| `DELETE /api/subscribe` | 공개(같은 사이트 origin) | 구독 삭제(기기는 `localStorage` 의 그룹 캐시를 유지) |
+| `GET /api/subscribers` | 관리자 | 구독자 목록. `id`(endpoint SHA-256)·`provider`(Apple APNs / Google FCM / Mozilla / 기타)·`ua` 요약·`uaRaw`(원문 일부)·`createdAt`·`group` 만 반환. `keys`·`endpoint` 원문은 절대 반환하지 않음. `total`·`coreCount` 포함 |
+| `PATCH` / `POST /api/subscribers` | 관리자 | 본문 `{ id, group }` (`'core'` 또는 `''`) 로 그룹 지정/해제. `{ ids: [...], group }` 일괄 지정도 가능. `createdAt`·키는 유지 |
 
 ### 클릭 추적
 
 | 엔드포인트 | 설명 |
 | --- | --- |
 | `POST /api/push-click` | 서비스워커가 알림 클릭 시 호출. 본문 `{ notificationId, tag, endpoint }` → `clicks`(총 클릭) · `uniqueClicks`(endpoint SHA-256 해시 기준 기기 수) 기록 |
-| `GET /api/push-stats?limit=20` | `Authorization: Bearer $PUSH_ADMIN_SECRET`. 최근 발송별 `title`·`body`·`tag`·`url`·`sentAt`·`sent`·`total`·`clicks`·`uniqueClicks` 반환 (dryRun 기록은 `includeTest=1` 일 때만) |
+| `GET /api/push-stats?limit=20` | `Authorization: Bearer $PUSH_ADMIN_SECRET`. 최근 발송별 `title`·`body`·`tag`·`url`·`sentAt`·`sent`·`total`·`target`·`clicks`·`uniqueClicks` 반환 (dryRun 기록은 `includeTest=1` 일 때만) |
 | `DELETE /api/push-stats?id=<notificationId>` | 발송 기록·클릭 집계 키 삭제(테스트 데이터 정리·오발송 정정) |
 
 `sw.js` 의 `notificationclick` 은 `self.registration.pushManager.getSubscription()` 으로 endpoint 를 얻어 `keepalive: true` 로 클릭을 보낸 뒤 창을 엽니다. 집계 요청이 실패해도 창 열기는 그대로 동작합니다.
@@ -80,7 +91,8 @@ curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization:
 관리자 전용 빠른 발송·배너 관리 페이지는 `admin.html`이며 `https://sbdashboard-black.vercel.app/admin.html`(cleanUrls 로 `/admin` 리다이렉트)에서 엽니다. `noindex, nofollow` 메타와 `X-Robots-Tag` 헤더가 붙고, 서비스워커(`sw.js`)는 `/admin`·`/api/*` 요청을 가로채거나 캐시하지 않습니다.
 
 - **비밀번호**: 페이지 코드에는 비밀값을 두지 않습니다. 화면에서 입력한 `PUSH_ADMIN_SECRET` 을 요청 헤더 `Authorization: Bearer …` 에만 실어 보내며, 원할 때만 ‘이 브라우저에 기억하기’로 `localStorage` 키 `sb_admin_secret` 에 저장합니다.
-- **즉시 알림**: 제목(기본 `업권현황 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다.
+- **즉시 알림**: 제목(기본 `업권현황 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. **발송 대상**에서 `전체 구독자` / `기존 5인 그룹` 을 골라 보내고(실제 인원 표시), ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다. 발송 기록에는 `전체` / `그룹` 뱃지가 붙습니다.
+- **구독자·그룹 관리**: `GET /api/subscribers` 로 구독자별 기기 요약·푸시 서비스·구독 시각·그룹 상태를 보고 `[그룹 지정]` / `[그룹 해제]`(`PATCH /api/subscribers`)로 `core` 그룹을 관리합니다.
 - **즉시 배너**: 배너 문구를 `POST /api/banner` 로 등록하면 재배포 없이 1~2초 내 대시보드 배너와 이슈 탭 카드가 갱신됩니다. ‘배너 내리기’는 `DELETE /api/banner`(전체), 개별 ‘내리기’는 `DELETE /api/banner?id=…` 입니다. ‘알림 + 배너 함께 보내기’는 배너 등록 후 알림을 발송합니다.
 - **현황**: `GET /api/push-status`(구독자 수), `GET /api/push-stats`(최근 발송별 `sent`·`clicks`·`uniqueClicks`), `DELETE /api/push-stats?id=…`(기록 삭제).
 

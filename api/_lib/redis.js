@@ -169,10 +169,38 @@ async function countSubscriptions() {
   return typeof n === 'number' ? n : parseInt(n, 10) || 0;
 }
 
+const SUB_FIELD_RE = /^[0-9a-f]{64}$/;
+
 async function saveSubscription(record) {
   const field = subField(record.endpoint);
   await redis('HSET', SUBS_KEY, field, JSON.stringify(record));
   return field;
+}
+
+/** 해시 필드(subField(endpoint))로 구독 1건 읽기 (없으면 null) */
+async function getSubscriptionByField(field) {
+  if (!SUB_FIELD_RE.test(String(field || ''))) return null;
+  const raw = await redis('HGET', SUBS_KEY, field);
+  if (!raw) return null;
+  try {
+    const rec = JSON.parse(raw);
+    return rec && rec.endpoint ? rec : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** 구독 그룹 지정/해제 — group 은 'core' 또는 '' */
+async function setSubscriptionGroup(field, group) {
+  const rec = await getSubscriptionByField(field);
+  if (!rec) return null;
+  const next = group === 'core' ? 'core' : '';
+  if ((rec.group || '') !== next) {
+    rec.group = next;
+    rec.groupUpdatedAt = new Date().toISOString();
+    await saveSubscription(rec);
+  }
+  return rec;
 }
 
 async function removeSubscription(endpoint) {
@@ -282,6 +310,7 @@ async function loadNotificationStats(ids) {
       uniqueClicks: typeof unique === 'number' ? unique : parseInt(unique, 10) || 0,
       lastClickAt: rec.lastClickAt || '',
       dryRun: rec.dryRun === 'true',
+      target: rec.target === 'core' ? 'core' : 'all',
     });
   }
   return out;
@@ -343,6 +372,9 @@ module.exports = {
   loadSubscriptions,
   countSubscriptions,
   saveSubscription,
+  getSubscriptionByField,
+  setSubscriptionGroup,
+  SUB_FIELD_RE,
   removeSubscription,
   removeSubscriptionField,
 };

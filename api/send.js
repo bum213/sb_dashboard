@@ -2,9 +2,10 @@
 /**
  * POST /api/send
  * 헤더: Authorization: Bearer <PUSH_ADMIN_SECRET>  또는  x-admin-secret: <PUSH_ADMIN_SECRET>
- * 본문: { title, body, url, tag, urgency, dryRun }
+ * 본문: { title, body, url, tag, urgency, target, dryRun }
  * urgency: 'high' | 'normal' | 'low' — 생략하거나 그 밖의 값이면 기본값 'high'(Web Push Protocol urgency).
- * 저장된 모든 구독자에게 web-push 로 알림을 보내고, 만료(404/410) 구독은 지웁니다.
+ * target: 'all'(기본) | 'core' — 'core' 면 group === 'core' 인 구독자에게만 발송합니다.
+ * 저장된 구독자에게 web-push 로 알림을 보내고, 만료(404/410) 구독은 지웁니다.
  * 발송 1건마다 고유 notificationId 를 만들어 payload 의 data 에 넣고,
  * Redis 에 발송 기록(sb:push:notif:<id>)과 클릭 집계 키를 남깁니다.
  * dryRun: true 면 실제 발송 없이 발송 기록만 남깁니다(관리자 검증용 — 구독자에게 푸시가 가지 않음).
@@ -77,6 +78,7 @@ module.exports = async (req, res) => {
   const urgency = payloadIn.urgency === 'low' ? 'low' : payloadIn.urgency === 'normal' ? 'normal' : 'high';
   const targetUrl = normalizeUrl(payloadIn.url);
   const dryRun = payloadIn.dryRun === true || payloadIn.dryRun === 'true';
+  const target = payloadIn.target === 'core' ? 'core' : 'all';
   const notificationId = newNotificationId();
 
   // 서비스워커(sw.js)는 payload.data 의 notificationId·tag 로 클릭을 집계합니다.
@@ -95,6 +97,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     return send(res, 502, { ok: false, error: 'redis_request_failed' });
   }
+  if (target === 'core') subs = subs.filter((s) => s && s.group === 'core');
 
   let sent = 0;
   let failed = 0;
@@ -153,6 +156,7 @@ module.exports = async (req, res) => {
       failed,
       removed,
       total: subs.length,
+      target,
       sentAt,
       dryRun: dryRun ? 'true' : 'false',
     });
@@ -165,6 +169,7 @@ module.exports = async (req, res) => {
     notificationId,
     recorded,
     dryRun,
+    target,
     sent,
     failed,
     removed,

@@ -266,6 +266,7 @@ module.exports = async (req, res) => {
       failed,
       removed,
       total: subs.length,
+      target: 'all',
       sentAt,
       dryRun: 'false',
     });

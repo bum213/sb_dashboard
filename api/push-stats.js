@@ -2,7 +2,7 @@
 /**
  * GET    /api/push-stats?limit=20&includeTest=1
  *   헤더: Authorization: Bearer <PUSH_ADMIN_SECRET>  또는  x-admin-secret: <PUSH_ADMIN_SECRET>
- *   최근 발송 알림별 title·body·tag·url·sentAt·sent·total·clicks·uniqueClicks 를 최신순으로 돌려줍니다.
+ *   최근 발송 알림별 title·body·tag·url·sentAt·sent·total·target·clicks·uniqueClicks 를 최신순으로 돌려줍니다.
  *   dryRun(관리자 검증용) 기록은 기본으로 빼고, includeTest=1 일 때만 포함합니다.
  * DELETE /api/push-stats?id=<notificationId>
  *   발송 기록과 클릭 집계 키를 지웁니다(테스트 데이터 정리·오발송 정정용).

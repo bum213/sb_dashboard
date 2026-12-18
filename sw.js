@@ -5,8 +5,9 @@
  * v3: 알림 클릭 추적(notificationclick → POST /api/push-click, keepalive)
  * v4: 시장현황 `새로고침` 글자 버튼 배포 — 이전에 캐시된 화면을 한 번 정리합니다.
  * v5: 관리자 페이지(/admin, /admin.html)와 /api/* 는 서비스워커가 가로채거나 캐시하지 않습니다.
+ * v6: 알림 구독자 그룹('core')·관리자 그룹 관리·대상별 발송 배포 — 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

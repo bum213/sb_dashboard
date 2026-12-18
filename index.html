@@ -7665,6 +7665,18 @@ setInterval(() => {
   const standalone = window.navigator.standalone === true ||
     !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   const IOS_HINT = "아이폰에서는 공유 → '홈 화면에 추가'로 앱을 연 뒤 알림을 켜 주세요.";
+  /* 구독자 그룹('core' = 기존 5인 그룹) — 알림을 껐다 켜도 유지되도록 브라우저에 기억합니다.
+     서버의 /api/subscribe·/api/subscribers 가 최종 기준이고, 여기에는 캐시만 둡니다. */
+  const LS_GROUP = 'sb_push_group';
+  function storedGroup(){
+    try { return localStorage.getItem(LS_GROUP) === 'core' ? 'core' : ''; } catch (e) { return ''; }
+  }
+  function cacheGroup(group){
+    try {
+      if (group === 'core') localStorage.setItem(LS_GROUP, 'core');
+      else if (group === '') localStorage.removeItem(LS_GROUP);
+    } catch (e) { /* 저장소를 못 쓰는 브라우저는 무시 */ }
+  }
 
   function setState(state){
     btn.dataset.state = state;
@@ -7750,17 +7762,18 @@ setInterval(() => {
 
       let ok = false;
       let code = '';
+      let data = {};
+      const subBody = { subscription: sub.toJSON() };
+      if (storedGroup() === 'core') subBody.group = 'core';
       try {
         const res = await fetch('/api/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription: sub.toJSON() })
+          body: JSON.stringify(subBody)
         });
         ok = res.ok;
-        if (!ok) {
-          const data = await res.json().catch(() => ({}));
-          code = data.error || '';
-        }
+        try { data = await res.json(); } catch (e) { data = {}; }
+        if (!ok) code = (data && data.error) || '';
       } catch (e) { ok = false; }
 
       if (!ok) {
@@ -7770,6 +7783,9 @@ setInterval(() => {
           ? '알림 저장소(Redis)가 아직 연결되지 않았습니다. 관리자 설정이 끝난 뒤 다시 시도해 주세요.'
           : '알림 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.', 7500);
         return;
+      }
+      if (data && data.group === 'core') {
+        try { localStorage.setItem(LS_GROUP, 'core'); } catch (e) {}
       }
       setState('on');
       sbToast('알림을 켰습니다. 긴급 이슈나 새 소식이 올라오면 알려 드립니다.', 5200);
@@ -7793,6 +7809,7 @@ setInterval(() => {
           body: JSON.stringify({ endpoint })
         });
       } catch (e) { /* 기기 구독은 이미 해지됨 — 서버 정리는 다음 발송 때 만료로 처리됩니다 */ }
+      /* sb_push_group 은 지우지 않습니다 — 같은 브라우저에서 다시 켜면 'core' 그룹이 자동 복원됩니다. */
       setState('idle');
       sbToast('알림을 껐습니다.', 4000);
     } catch (e) {
@@ -7817,10 +7834,27 @@ setInterval(() => {
   });
 
   setState('idle');
+  /* 페이지 로드 시 구독이 활성이면 서버와 한 번 동기화 — 서버의 group('core')을 localStorage 에 캐시합니다.
+     group 은 보내지 않아 서버에 저장된 그룹(관리자 지정/해제 포함)을 그대로 보존합니다. */
+  async function syncGroupWithServer(sub){
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub.toJSON() })
+      });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (data && typeof data.group === 'string') cacheGroup(data.group);
+    } catch (e) { /* 조용히 무시 — 다음 방문에 다시 동기화 */ }
+  }
   (async () => {
     if (!supports) return;
     const sub = await existingSubscription();
-    if (sub) setState('on');
+    if (sub) {
+      setState('on');
+      syncGroupWithServer(sub);
+    }
   })();
 })();
 </script>

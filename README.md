@@ -57,7 +57,7 @@ curl -X POST https://sbdashboard-black.vercel.app/api/send \
   -d '{"title":"🚨 긴급 이슈","body":"내용 한 줄","url":"/?tab=issues","tag":"urgent","urgency":"high"}'
 ```
 
-발송하면 응답에 고유 `notificationId` 가 함께 오고, Redis 에 발송 기록이 남습니다. 발송 기록만 남기고 구독자에게는 보내지 않으려면 `"dryRun": true` 를 넣습니다(관리자 검증용).
+발송하면 응답에 고유 `notificationId` 가 함께 오고, Redis 에 발송 기록이 남습니다. `urgency` 는 `high`·`normal`·`low` 중 하나이며 생략하면 기본값 `high` 로 발송됩니다. 발송 기록만 남기고 구독자에게는 보내지 않으려면 `"dryRun": true` 를 넣습니다(관리자 검증용).
 
 ### 클릭 추적
 

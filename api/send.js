@@ -3,6 +3,7 @@
  * POST /api/send
  * 헤더: Authorization: Bearer <PUSH_ADMIN_SECRET>  또는  x-admin-secret: <PUSH_ADMIN_SECRET>
  * 본문: { title, body, url, tag, urgency, dryRun }
+ * urgency: 'high' | 'normal' | 'low' — 생략하거나 그 밖의 값이면 기본값 'high'(Web Push Protocol urgency).
  * 저장된 모든 구독자에게 web-push 로 알림을 보내고, 만료(404/410) 구독은 지웁니다.
  * 발송 1건마다 고유 notificationId 를 만들어 payload 의 data 에 넣고,
  * Redis 에 발송 기록(sb:push:notif:<id>)과 클릭 집계 키를 남깁니다.
@@ -73,7 +74,7 @@ module.exports = async (req, res) => {
   const title = String(payloadIn.title || '저축은행 업권현황').slice(0, 120);
   const message = String(payloadIn.body || '').slice(0, 400);
   const tag = String(payloadIn.tag || 'sb-update').slice(0, 64);
-  const urgency = payloadIn.urgency === 'high' ? 'high' : payloadIn.urgency === 'low' ? 'low' : 'normal';
+  const urgency = payloadIn.urgency === 'low' ? 'low' : payloadIn.urgency === 'normal' ? 'normal' : 'high';
   const targetUrl = normalizeUrl(payloadIn.url);
   const dryRun = payloadIn.dryRun === true || payloadIn.dryRun === 'true';
   const notificationId = newNotificationId();

@@ -7487,8 +7487,12 @@ function sbToast(msg, ms){
 function sbEsc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 }
+/* 동적 배너(/api/banner → 관리자 페이지 admin.html) — 정적 URGENT_ISSUES 앞에 합쳐 그립니다. */
+let DYNAMIC_BANNERS = [];
 function urgentList(){
-  return (Array.isArray(URGENT_ISSUES) ? URGENT_ISSUES : []).filter(it => it && it.title);
+  const dyn = Array.isArray(DYNAMIC_BANNERS) ? DYNAMIC_BANNERS : [];
+  const fixed = Array.isArray(URGENT_ISSUES) ? URGENT_ISSUES : [];
+  return dyn.concat(fixed).filter(it => it && it.title);
 }
 function urgentLinkHTML(it, cls){
   if (!it.link) return '';
@@ -7503,6 +7507,7 @@ function renderUrgent(){
   if (!list.length) {
     if (banner) banner.innerHTML = '';
     if (host) host.innerHTML = '';
+    document.documentElement.classList.remove('has-urgent');
     return;
   }
   const first = list[0];
@@ -7555,7 +7560,52 @@ document.addEventListener('click', (e) => {
   }
 });
 
+/* ---------- 동적 배너 불러오기 (/api/banner) ----------
+   관리자 페이지에서 등록한 배너가 있으면 배포 없이 바로 반영합니다.
+   실패해도 정적 URGENT_ISSUES 는 그대로 보입니다. */
+function sanitizeDynamicBanner(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+  const title = s(raw.title, 200);
+  if (!title) return null;
+  let link = s(raw.link, 500);
+  if (link && !/^https?:\/\//i.test(link) && !(link.startsWith('/') && !link.startsWith('//'))) link = '';
+  const points = Array.isArray(raw.points) ? raw.points.map(p => s(p, 200)).filter(Boolean).slice(0, 5) : [];
+  return {
+    id: s(raw.id, 64),
+    date: s(raw.date, 20),
+    level: raw.level === 'notice' ? 'notice' : 'high',
+    title,
+    lead: s(raw.lead, 300),
+    points,
+    body: s(raw.body, 1000),
+    src: s(raw.src, 120),
+    link,
+    dynamic: true
+  };
+}
+let bannerFetchSeq = 0;
+async function loadDynamicBanners(){
+  const seq = ++bannerFetchSeq;
+  try {
+    const res = await fetch('/api/banner', { cache: 'no-store' });
+    if (!res.ok) throw new Error('banner_http_' + res.status);
+    const data = await res.json();
+    if (seq !== bannerFetchSeq) return;
+    const list = Array.isArray(data && data.banners) ? data.banners : [];
+    DYNAMIC_BANNERS = list.map(sanitizeDynamicBanner).filter(Boolean);
+    renderUrgent();
+  } catch (e) { /* 오프라인·API 오류 시 정적 URGENT_ISSUES만 표시 */ }
+}
 renderUrgent();
+loadDynamicBanners();
+/* 다른 탭에서 배너를 올리고 돌아왔을 때 바로 반영되도록 */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') loadDynamicBanners();
+});
+setInterval(() => {
+  if (document.visibilityState === 'visible') loadDynamicBanners();
+}, 60000);
 
 /* =========================================================================
    🔔 웹 푸시 — 알림 받기 / 끄기

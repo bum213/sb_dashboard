@@ -75,6 +75,25 @@ Redis 키(모두 90일 TTL): `sb:push:notifs`(최근 id 목록) · `sb:push:noti
 curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization: Bearer $PUSH_ADMIN_SECRET"
 ```
 
+## 관리자 페이지(`/admin`)와 동적 긴급 배너
+
+관리자 전용 빠른 발송·배너 관리 페이지는 `admin.html`이며 `https://sbdashboard-black.vercel.app/admin.html`(cleanUrls 로 `/admin` 리다이렉트)에서 엽니다. `noindex, nofollow` 메타와 `X-Robots-Tag` 헤더가 붙고, 서비스워커(`sw.js`)는 `/admin`·`/api/*` 요청을 가로채거나 캐시하지 않습니다.
+
+- **비밀번호**: 페이지 코드에는 비밀값을 두지 않습니다. 화면에서 입력한 `PUSH_ADMIN_SECRET` 을 요청 헤더 `Authorization: Bearer …` 에만 실어 보내며, 원할 때만 ‘이 브라우저에 기억하기’로 `localStorage` 키 `sb_admin_secret` 에 저장합니다.
+- **즉시 알림**: 제목(기본 `업권현황 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다.
+- **즉시 배너**: 배너 문구를 `POST /api/banner` 로 등록하면 재배포 없이 1~2초 내 대시보드 배너와 이슈 탭 카드가 갱신됩니다. ‘배너 내리기’는 `DELETE /api/banner`(전체), 개별 ‘내리기’는 `DELETE /api/banner?id=…` 입니다. ‘알림 + 배너 함께 보내기’는 배너 등록 후 알림을 발송합니다.
+- **현황**: `GET /api/push-status`(구독자 수), `GET /api/push-stats`(최근 발송별 `sent`·`clicks`·`uniqueClicks`), `DELETE /api/push-stats?id=…`(기록 삭제).
+
+### 동적 배너 API
+
+| 엔드포인트 | 인증 | 설명 |
+| --- | --- | --- |
+| `GET /api/banner` | 공개 | Redis `sb:banner:active` 의 배너 목록 `{ ok, count, banners: [{ id, date, level, title, lead?, body?, src?, link?, createdAt }], checkedAt }` 반환 (`Cache-Control: no-store`) |
+| `POST /api/banner` | 관리자 | 본문 `{ title, level?, date?, lead?, body?, src?, link?, points?, id?, mode? }`. `id` 가 있으면 해당 항목 수정, `mode: "add"` 는 목록에 추가(최대 10건), 기본은 활성 배너를 이 배너 하나로 교체 |
+| `DELETE /api/banner` | 관리자 | `?id=<bannerId>` 해당 배너만 제거, `id` 없이 호출하면 동적 배너 전체 비우기 |
+
+`index.html` 의 정적 `URGENT_ISSUES` 배열은 그대로 유지되고, 페이지 로드·탭 복귀·60초마다 `GET /api/banner` 결과를 앞에 합쳐 `#urgent-banner` 와 `이슈` 탭의 `🚨 긴급 이슈` 카드를 다시 그립니다. API 가 실패해도 정적 항목은 그대로 보입니다.
+
 ## 카카오톡 인앱 브라우저 → 외부 브라우저 전환
 
 카카오톡으로 링크를 열면 카톡 안의 간이 브라우저에서는 웹 푸시(알림) 구독이 막히므로, `index.html` 맨 위(또는 `head`)의 인라인 스크립트가 카톡 UA(`KAKAOTALK`)를 감지해 `kakaotalk://web/openExternal?url=…` 로 외부 브라우저 열기를 시도합니다.
@@ -86,7 +105,7 @@ curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization:
 
 ## 🚨 긴급 이슈 추가
 
-`index.html`의 `const URGENT_ISSUES = [];` 배열에 항목을 넣으면 요약 탭 최상단 배너와 이슈 탭 최상단 카드가 자동으로 그려집니다(배열이 비면 둘 다 숨김).
+`index.html`의 `const URGENT_ISSUES = [];` 배열에 항목을 넣으면 요약 탭 최상단 배너와 이슈 탭 최상단 카드가 자동으로 그려집니다(배열이 비면 둘 다 숨김). 배포 없이 바로 바꾸려면 관리자 페이지(`/admin`)에서 동적 배너를 등록하세요.
 
 ```js
 URGENT_ISSUES.push({

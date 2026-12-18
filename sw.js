@@ -4,8 +4,9 @@
  * v2: 웹 푸시 알림 수신(push) · 알림 클릭 시 해당 화면 열기(notificationclick)
  * v3: 알림 클릭 추적(notificationclick → POST /api/push-click, keepalive)
  * v4: 시장현황 `새로고침` 글자 버튼 배포 — 이전에 캐시된 화면을 한 번 정리합니다.
+ * v5: 관리자 페이지(/admin, /admin.html)와 /api/* 는 서비스워커가 가로채거나 캐시하지 않습니다.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -88,6 +89,9 @@ self.addEventListener('fetch', (event) => {
 
   // API 요청은 서비스워커 캐시를 거치지 않습니다.
   if (url.pathname.startsWith('/api/')) return;
+
+  // 관리자 페이지는 항상 네트워크에서 바로 받고, 캐시(index.html)을 덮어쓰지 않습니다.
+  if (url.pathname === '/admin' || url.pathname === '/admin.html' || url.pathname.startsWith('/admin/')) return;
 
   // 화면(문서) 요청
   if (request.mode === 'navigate' || request.destination === 'document') {

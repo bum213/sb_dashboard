@@ -297,10 +297,39 @@ async function deleteNotification(id) {
   return 1;
 }
 
+/* ---------- 동적 긴급 배너 ----------
+ * sb:banner:active  STRING  JSON 배열 [{ id, date, level, title, lead?, body?, src?, link?, createdAt }]
+ * TTL 없음 — 관리자가 내릴 때(DELETE /api/banner)까지 유지합니다.
+ */
+const BANNER_KEY = 'sb:banner:active';
+
+async function loadBanners() {
+  const raw = await redis('GET', BANNER_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((b) => b && typeof b === 'object' && b.id && b.title);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function saveBanners(list) {
+  if (!Array.isArray(list) || !list.length) {
+    await redis('DEL', BANNER_KEY);
+    return;
+  }
+  await redis('SET', BANNER_KEY, JSON.stringify(list));
+}
+
 module.exports = {
   SUBS_KEY,
   NOTIFS_KEY,
   NOTIFICATION_ID_RE,
+  BANNER_KEY,
+  loadBanners,
+  saveBanners,
   hasRedis,
   redis,
   redisPipeline,

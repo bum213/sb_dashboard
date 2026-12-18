@@ -853,24 +853,20 @@
   /* 이 탭 설명·주석은 한국어에서 단어 중간에 끊기지 않도록(일본어는 기본 줄바꿈 유지) */
   html[lang="ko"] #view-market .sec-desc, html[lang="ko"] #view-market .mkt-note{word-break:keep-all}
 
-  /* 주요 증시 새로고침 — 아코디언 헤더 오른쪽에 겹쳐 두어 항상 보이게 합니다 */
+  /* 주요 증시 새로고침 — 아코디언 헤더 오른쪽, 모두 펼치기·모두 접기와 같은 크기의 글자 버튼 */
   .mkt-sec{position:relative}
-  .acc.mkt-sec > .acc-head{padding-right:170px}
-  .mkt-rf{position:absolute; top:38px; right:56px; transform:translateY(-50%); z-index:2;
-    display:inline-flex; align-items:center; gap:5px; appearance:none; cursor:pointer;
-    font-size:12.5px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid var(--line);
-    border-radius:999px; padding:6px 11px; white-space:nowrap;
-    transition:background .15s, color .15s, border-color .15s, box-shadow .15s}
-  .mkt-rf:hover{border-color:#9fb3cf; background:#f8fafc; box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .acc.mkt-sec > .acc-head{padding-right:150px}
+  .mkt-rf{position:absolute; top:29px; right:58px; transform:translateY(-50%); z-index:2;
+    display:inline-flex; align-items:center; justify-content:center; appearance:none; cursor:pointer;
+    font-size:12.5px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid #c3d2e6;
+    border-radius:999px; padding:5px 12px; line-height:1.3; letter-spacing:-.01em; white-space:nowrap;
+    transition:color .15s, background .15s, border-color .15s, box-shadow .15s}
+  .mkt-rf:hover{color:#fff; background:var(--navy); border-color:var(--navy); box-shadow:0 2px 8px rgba(18,38,78,.18)}
   .mkt-rf:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .mkt-rf[disabled]{opacity:.65; cursor:progress}
-  .mkt-rf .rf-i{display:inline-block; font-size:13px; line-height:1}
-  .mkt-rf.busy .rf-i{animation:rfspin .9s linear infinite}
-  @keyframes rfspin{to{transform:rotate(360deg)}}
+  .mkt-rf[disabled]{opacity:.7; cursor:progress}
   @media (max-width:640px){
-    .acc.mkt-sec > .acc-head{padding-right:96px}
-    .mkt-rf{right:44px; padding:6px 9px}
-    .mkt-rf .rf-l{display:none}
+    .acc.mkt-sec > .acc-head{padding-right:112px}
+    .mkt-rf{right:48px; top:26px; padding:5px 10px; font-size:12px}
   }
   @media (max-width:420px){ .mkt{padding:12px 12px 11px} .mkt .as{font-size:11.5px} .mkt .chg{font-size:12px} }
 
@@ -1857,12 +1853,10 @@
 <!-- ============ 시장현황 ============ -->
 <section class="view" id="view-market" role="tabpanel" aria-labelledby="tab-market">
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-18 09:40 KST 조회</span></h2>
-  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. 🔄 <b>새로고침</b>을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-17 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.</p>
+  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-17 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.</p>
 
   <h3 class="sec-sub"><span class="n">1</span>주요 증시
-    <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 증시 시세 새로고침" title="그 시각의 실시간 시세로 새로고침">
-      <span class="rf-i" aria-hidden="true">🔄</span><span class="rf-l">새로고침</span>
-    </button>
+    <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 증시 시세 새로고침" title="그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
   </h3>
   <div class="mkt-grid">
     <div class="mkt" data-q="kospi">
@@ -1905,7 +1899,7 @@
   </div>
   <p class="mkt-note">
     국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다.
-    🔄 <b>새로고침</b>을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.
+    <b>새로고침</b> 버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.
     <b>출처: 네이버 금융(지수), 업비트(비트코인)</b>
   </p>
 
@@ -2054,7 +2048,7 @@
       <li><b>미국 국채 일별 수익률</b> (2026-12-16) · 2년 4.71%, 10년 4.90%, 5년 4.73%, 30년 5.30%
         <span class="u"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" target="_blank" rel="noopener">미 재무부 Daily Treasury Par Yield Curve Rates</a></span></li>
     </ul>
-    <p class="mkt-note">금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. 🔄 <b>새로고침</b>을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.</p>
+    <p class="mkt-note">금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. <b>새로고침</b> 버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.</p>
   </div>
 </section>
 
@@ -2681,6 +2675,7 @@ var SB_JA_DICT = {
 "국고채 최종호가수익률": "国債の最終呼び値利回り",
 "국내 저축은행 중 자산 1위(14조112억원). 9월 말 기준 1년 전보다 자산이 3.9% 줄며 OK저축은행과의 격차가 9,519억원으로 좁혀짐.": "国内貯蓄銀行の中で資産1位（14兆ウォン112億ウォン）。9月末基準で1年前より資産が3.9％減り、OK貯蓄銀行との差が9,519億ウォンに縮まった。",
 "국내 증시는": "国内株式市場は",
+"국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다.": "国内指数は韓国取引所の取引終了時の終値、米国3大指数はニューヨーク市場の終了（韓国時間 午前6時）を午前7時基準で、ビットコインはUpbitのウォン市場の日足（午前9時）を基準に表示します。",
 "국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다. 🔄": "国内指数は韓国取引所の取引終了時の終値、米国3大指数はニューヨーク市場の終了（韓国時間 午前6時）を午前7時基準で、ビットコインはUpbitのウォン市場の日足（午前9時）を基準に表示します。🔄",
 "권고 11%": "勧告11％",
 "규모 필터": "規模フィルター",
@@ -2692,6 +2687,7 @@ var SB_JA_DICT = {
 "규제·정책 항목": "規制・政策の項目",
 "그 시각의 실시간 시세로 새로고침": "その時点のリアルタイム相場に更新",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
+"금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. 🔄": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。🔄",
 "금리인하 수혜": "利下げの恩恵",
 "금융 관련 규제·정책 동향": "金融関連の規制・政策動向",
@@ -2878,6 +2874,9 @@ var SB_JA_DICT = {
 "미국 연준(Fed)": "米国連邦準備制度（Fed）",
 "미집계": "未集計",
 "바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.": "すぐに確認が必要な情報です。確認が終わった項目は削除します。",
+"버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.": "ボタンを押すとその時点の相場に切り替わり、その後の市場状況によって変わります。",
+"버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는": "ボタンを押すとその時点のリアルタイム相場に切り替わります。国内国債は",
+"버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.": "ボタンを押すと照会時点の相場に切り替わり、カード下の時刻がその基準時刻です。",
 "범위": "範囲",
 "법인·단체": "法人・団体",
 "법인·단체(%)": "法人・団体（％）",
@@ -3198,6 +3197,7 @@ var SB_JA_DICT = {
 "은행을 선택하면 분기 수치를 볼 수 있어요": "銀行を選ぶと四半期の数値が表示されます",
 "은행을 선택하면 추이를 볼 수 있어요": "銀行を選ぶと推移が表示されます",
 "을 공개하고 있고, 기존 3개월 포워드 가이던스는 이 제도로 대체됐습니다. 따라서 여기서는 가장 최근 공식 전망 분포인": "を公表しており、従来の3か月フォワードガイダンスはこの制度に置き換わりました。したがってここでは直近の公式見通し分布である",
+"을 기본값으로 보여 줍니다.": "を基本値として表示します。",
 "을 기본값으로 보여 줍니다. 🔄": "を基本値として表示します。🔄",
 "을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.": "を押すとその時点の相場に切り替わり、その後の市場状況によって変わります。",
 "을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는": "を押すとその時点のリアルタイム相場に切り替わります。国内国債は",
@@ -6423,7 +6423,7 @@ const ACC_CFG = {
   market: {
     marks: 'h3.sec-sub, div.card:last-child',
     items: [
-      { key:'market-stock',  title:'주요 증시', sum:'코스피 5,153.66 ▲2.26% · 코스닥 743.46 ▲1.49% · BTC 60,769,000원 ▲0.44%' },
+      { key:'market-stock',  title:'주요 증시' },
       { key:'market-rate',   sum:'미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p' },
       { key:'market-feddot', sum:'2026년 12월 SEP · 2027년 중앙값 4.625%' },
       { key:'market-bokdot', sum:'6개월 후 전망 중앙값 3.50% · 3.75%가 7점' },
@@ -7762,10 +7762,6 @@ renderUrgent();
   function setText(node, s) {
     if (node && s != null && node.textContent !== s) node.textContent = s;
   }
-  function arrow(c) {
-    return (c.dir === 'up' ? '▲' : c.dir === 'dn' ? '▼' : '–') + c.changePct + '%';
-  }
-
   function applyCard(el, c) {
     if (!el || !c || !c.ok) return;
     el.classList.toggle('dn', c.dir === 'dn');
@@ -7807,22 +7803,10 @@ renderUrgent();
     }
   }
 
-  /* 접힌 아코디언 헤더의 요약도 같은 값으로 맞춥니다 */
-  function applySum(cards) {
-    var sum = document.querySelector('section.acc[data-acc-key="market-stock"] .acc-sum');
-    if (!sum) return;
-    var parts = [];
-    if (cards.kospi && cards.kospi.ok) parts.push('코스피 ' + cards.kospi.value + ' ' + arrow(cards.kospi));
-    if (cards.kosdaq && cards.kosdaq.ok) parts.push('코스닥 ' + cards.kosdaq.value + ' ' + arrow(cards.kosdaq));
-    if (cards.btc && cards.btc.ok) parts.push('BTC ' + cards.btc.value + '원 ' + arrow(cards.btc));
-    if (parts.length) setText(sum, parts.join(' · '));
-  }
-
   function setBusy(on) {
     busy = on;
     if (!RF) return;
     RF.disabled = on;
-    RF.classList.toggle('busy', on);
     setText(RF.querySelector('.rf-l'), on ? '불러오는 중' : '새로고침');
   }
 
@@ -7844,7 +7828,6 @@ renderUrgent();
           if (c && c.ok) { any = true; applyCard(els[k], c); }
         });
         if (!any) throw new Error('no quotes');
-        applySum(data.cards);
 
         var tag = document.getElementById('mkt-tag');
         if (tag && data.generatedLabel) setText(tag, data.generatedLabel + ' 조회');

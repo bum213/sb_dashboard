@@ -147,6 +147,21 @@
     font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap:anywhere;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 
+  /* 구독자·그룹 관리 접기/펼치기 */
+  .subs-heading{margin:0; font:inherit; letter-spacing:normal}
+  .subs-toggle{appearance:none; -webkit-appearance:none; width:100%; margin:0; padding:6px 0; background:none; border:0;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer;
+    font:inherit; color:var(--ink); text-align:left; border-radius:10px; -webkit-tap-highlight-color:transparent}
+  .subs-toggle:focus-visible{outline:3px solid #93c5fd; outline-offset:3px}
+  .subs-title{min-width:0; font-size:17px; font-weight:800; letter-spacing:-.01em; line-height:1.4}
+  .subs-chevron{flex:0 0 auto; display:block; width:22px; height:22px; color:var(--ink-3);
+    transition:transform .2s ease, color .15s ease}
+  .subs-toggle:hover .subs-chevron{color:var(--navy)}
+  .subs-toggle[aria-expanded="true"] .subs-chevron{transform:rotate(180deg)}
+  .subs-body{margin-top:4px}
+  .subs-body[hidden]{display:none}
+  .subs-body .head-tools{margin-bottom:0}
+
   /* 현황 합계 */
   .head-tools{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
   .head-tools .check{margin:0}
@@ -176,7 +191,7 @@
     .item{flex-direction:column; gap:8px}
     .item-side{flex-direction:row; align-items:center; justify-content:space-between; width:100%}
     .brand strong{font-size:15px}
-    .card-head h2{font-size:16px}
+    .card-head h2, .subs-title{font-size:16px}
     input[type="text"], input[type="password"], textarea, select{font-size:16px}
   }
 </style>
@@ -312,15 +327,20 @@
 
   <!-- 구독자·그룹 관리 -->
   <section class="card" id="subs-card">
-    <div class="card-head">
-      <h2>👥 구독자 · 그룹 관리</h2>
+    <h2 class="subs-heading">
+      <button type="button" class="subs-toggle" id="subs-toggle" aria-expanded="false" aria-controls="subs-body">
+        <span class="subs-title">👥 구독자 · 그룹 관리</span>
+        <svg class="subs-chevron" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </h2>
+    <div class="subs-body" id="subs-body" hidden>
       <div class="head-tools">
         <span class="pill" id="subs-summary">전체 –명 · 그룹 –명</span>
         <button class="btn btn-soft btn-small" id="refresh-subs" type="button">새로고침</button>
       </div>
+      <p class="help">‘기존 5인 그룹(core)’으로 지정한 기기는 알림 발송 화면에서 <b>기존 5인 그룹</b> 대상으로만 따로 보낼 수 있습니다. 보안상 기기 키와 구독 주소(endpoint) 원문은 표시하지 않습니다.</p>
+      <div id="subs-list" class="list" style="margin-top:11px"><p class="empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 구독자 목록을 볼 수 있습니다.</p></div>
     </div>
-    <p class="help">‘기존 5인 그룹(core)’으로 지정한 기기는 알림 발송 화면에서 <b>기존 5인 그룹</b> 대상으로만 따로 보낼 수 있습니다. 보안상 기기 키와 구독 주소(endpoint) 원문은 표시하지 않습니다.</p>
-    <div id="subs-list" class="list" style="margin-top:11px"><p class="empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 구독자 목록을 볼 수 있습니다.</p></div>
   </section>
 
   <!-- 구독자·클릭 현황 -->
@@ -1015,6 +1035,11 @@
     } finally {
       setBusy(btn, false);
     }
+  });
+  $('subs-toggle').addEventListener('click', function () {
+    var open = this.getAttribute('aria-expanded') !== 'true';
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('subs-body').hidden = !open;
   });
   $('refresh-subs').addEventListener('click', function () { loadSubscribers({ interactive: true, button: this }); });
   $('subs-list').addEventListener('click', function (e) {

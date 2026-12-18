@@ -1154,6 +1154,10 @@
   .ts-facts[hidden], #ts-legend[hidden]{display:none}
   .ts-table tr.ts-empty-row td{padding:30px 12px; text-align:center; white-space:normal;
     font-size:14px; font-weight:700; color:var(--ink-3)}
+  /* 선택 0곳: 표 대신 보이는 빈 상태 안내(좌우로 긴 표 안에서 가운데가 잘리지 않게) */
+  .ts-table-empty{padding:34px 16px; text-align:center; font-size:14px; font-weight:700;
+    color:var(--ink-3); line-height:1.6}
+  .ts-table-empty[hidden], .ts-table[hidden]{display:none}
   .ts-chart-wrap svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none; touch-action:pan-y}
   .ts-chart-wrap text{font-family:inherit}
   .ts-tick{font-size:11.5px; fill:#64748b; font-weight:600}
@@ -1493,6 +1497,7 @@
   <h2 class="sec">분기별 수치 표 <span class="tag">9개 분기 · 2024.09~2026.09</span></h2>
   <p class="sec-desc">선택한 지표와 은행의 9개 분기 수치, 전분기와 2년 전 대비 변화입니다. 표는 좌우로 넘겨 볼 수 있고 은행 이름 열은 고정됩니다.</p>
   <div class="ts-table-wrap">
+    <div class="ts-table-empty" id="ts-table-empty" hidden>은행을 선택하면 분기 수치를 볼 수 있어요</div>
     <table class="ts-table" id="ts-table" aria-label="분기별 수치 표">
       <thead id="ts-thead"></thead>
       <tbody id="ts-tbody"></tbody>
@@ -7040,18 +7045,23 @@ function tsLegendHTML(list){
 function tsTable(list){
   const thead = document.getElementById('ts-thead');
   const tbody = document.getElementById('ts-tbody');
+  const table = document.getElementById('ts-table');
+  const emptyMsg = document.getElementById('ts-table-empty');
   if (!thead || !tbody) return;
+  /* 선택 0곳 — 표를 숨기고 빈 상태 안내만 보입니다(좌우로 긴 표에서 안내가 잘리지 않게). */
+  if (!list.length) {
+    if (table) table.hidden = true;
+    if (emptyMsg) emptyMsg.hidden = false;
+    tbody.innerHTML = '';
+    return;
+  }
+  if (table) table.hidden = false;
+  if (emptyMsg) emptyMsg.hidden = true;
   const metric = tsMetric, m = tsM(metric);
   thead.innerHTML = '<tr><th class="l">저축은행</th>' +
     TS_LABELS.map(p => '<th>' + p + '</th>').join('') +
     '<th>전분기</th><th>2년 변화</th></tr>';
   const last = TS_PERIODS.length - 1;
-  if (!list.length) {
-    /* 선택 0곳 — 오류 대신 빈 상태 안내 한 줄(표 구조·분기 열은 그대로) */
-    tbody.innerHTML = '<tr class="ts-empty-row"><td class="ts-empty-cell" colspan="' + (TS_PERIODS.length + 3) +
-      '">은행을 선택하면 분기 수치를 볼 수 있어요</td></tr>';
-    return;
-  }
   tbody.innerHTML = list.map(se => {
     const vals = se.values || [];
     const cells = TS_PERIODS.map((p, i) =>

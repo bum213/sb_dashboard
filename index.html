@@ -853,9 +853,9 @@
   /* 이 탭 설명·주석은 한국어에서 단어 중간에 끊기지 않도록(일본어는 기본 줄바꿈 유지) */
   html[lang="ko"] #view-market .sec-desc, html[lang="ko"] #view-market .mkt-note{word-break:keep-all}
 
-  /* 주요 증시 새로고침 — 아코디언 헤더 오른쪽, 모두 펼치기·모두 접기와 같은 크기의 글자 버튼 */
+  /* 주요 증시 새로고침 — 펼쳤을 때만 보이고, 펼치기 화살표의 왼쪽에 여유 간격(12px)을 두고 놓습니다.
+     화살표는 다른 아코디언과 똑같이 헤더 맨 오른쪽 끝(헤더 오른쪽 패딩 20px)에 붙습니다. */
   .mkt-sec{position:relative}
-  .acc.mkt-sec > .acc-head{padding-right:150px}
   .mkt-rf{position:absolute; top:29px; right:58px; transform:translateY(-50%); z-index:2;
     display:inline-flex; align-items:center; justify-content:center; appearance:none; cursor:pointer;
     font-size:12.5px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid #c3d2e6;
@@ -864,9 +864,13 @@
   .mkt-rf:hover{color:#fff; background:var(--navy); border-color:var(--navy); box-shadow:0 2px 8px rgba(18,38,78,.18)}
   .mkt-rf:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   .mkt-rf[disabled]{opacity:.7; cursor:progress}
+  /* 접혀 있을 때는 숨김 — 다른 항목과 같은 헤더 모양을 유지합니다. */
+  .mkt-sec:not(.open) > .mkt-rf{display:none}
+  /* 펼친 상태에서 제목이 버튼 밑으로 들어가지 않도록 헤더 내용 쪽에만 자리를 비웁니다(화살표 위치는 그대로). */
+  .mkt-sec.open .acc-main{padding-right:96px}
   @media (max-width:640px){
-    .acc.mkt-sec > .acc-head{padding-right:112px}
-    .mkt-rf{right:48px; top:26px; padding:5px 10px; font-size:12px}
+    .mkt-rf{right:51px; top:26px; padding:5px 10px; font-size:12px}
+    .mkt-sec.open .acc-main{padding-right:88px}
   }
   @media (max-width:420px){ .mkt{padding:12px 12px 11px} .mkt .as{font-size:11.5px} .mkt .chg{font-size:12px} }
 
@@ -7740,7 +7744,8 @@ renderUrgent();
   var loading = null;
   var busy = false;
 
-  /* 아코디언이 「주요 증시」 제목(h3)을 숨기므로, 버튼만 섹션으로 옮겨 헤더 오른쪽에 고정합니다. */
+  /* 아코디언이 「주요 증시」 제목(h3)을 숨기므로, 버튼만 섹션으로 옮겨 헤더 오른쪽(화살표 왼쪽)에 고정합니다.
+     버튼은 아코디언이 펼쳐졌을 때만 보입니다(CSS .mkt-sec:not(.open)). */
   (function mountRefresh() {
     if (!RF) return;
     var sec = document.querySelector('section.acc[data-acc-key="market-stock"]');

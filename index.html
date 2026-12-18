@@ -1081,6 +1081,15 @@
   #view-timeseries .metric-switch button{flex:0 0 auto; white-space:nowrap}
   #view-timeseries .bank-picker{gap:7px; margin:0 0 12px; padding:2px 1px 4px; scroll-padding-inline:1px}
   #view-timeseries .bank-picker .chip{flex:0 0 auto; white-space:nowrap}
+  /* ‘전체·초기화’ — 은행 칩줄 밖이라 가로 스크롤해도 늘 보입니다 */
+  #view-timeseries .pick-actions{margin-left:auto; display:inline-flex; gap:6px}
+  #view-timeseries .pick-actions button{appearance:none; cursor:pointer; font:inherit; font-size:12.5px;
+    font-weight:700; line-height:1.4; color:var(--ink-3); background:#fff; border:1.5px solid var(--line);
+    border-radius:999px; padding:3px 10px; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+    transition:background .15s, color .15s, border-color .15s}
+  #view-timeseries .pick-actions button:hover{border-color:#9fb3cf; color:var(--navy)}
+  #view-timeseries .pick-actions button[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  #view-timeseries .pick-actions button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   /* 가로로 더 남은 칩이 있으면 좌우 가장자리에 옅은 그림자로 알려 줍니다 */
   #view-timeseries .metric-switch.ts-more-right,
   #view-timeseries .bank-picker.ts-more-right{box-shadow:inset -18px 0 14px -14px rgba(15,23,42,.32)}
@@ -1093,8 +1102,24 @@
     #view-timeseries .metric-switch button{flex:0 0 auto; padding:8px 12px; font-size:13.5px}
     #view-timeseries .bank-picker{gap:6px}
     #view-timeseries .bank-picker .chip{padding:7px 11px; font-size:13px}
+    /* 좁은 화면은 ‘단위:’ 접두를 빼고 단위만 보여 제목 줄이 줄지 않게 합니다 */
+    #view-timeseries .ts-head-tools .unit-k{display:none}
   }
-  /* 차트 상단 작은 14개사 평균선 토글 */
+  html[lang="ja"] #view-timeseries .ts-chart-head h3{font-size:16px}
+  /* 아주 좁은 화면: 일본어 제목을 조금 줄이고, 340px 미만은 단위 표기를 숨겨 제목이 잘리지 않게 */
+  @media (max-width:400px){ html[lang="ja"] #view-timeseries .ts-chart-head h3{font-size:15px} }
+  @media (max-width:370px){ #view-timeseries .ts-head-tools .unit{display:none} }
+  @media (max-width:340px){ #view-timeseries .ts-chart-head #ts-sub{font-size:13px} }
+  /* 차트 상단 작은 14개사 평균선 토글 — 제목·도구 1행, 부제 2행 고정 그리드.
+     지표명(한국어·일본어)이 길어져도 헤더 높이가 변하거나 도구가 아래로 밀리지 않습니다. */
+  #view-timeseries .ts-chart-head{display:grid; grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"title tools" "sub sub"; align-items:center;
+    column-gap:10px; row-gap:1px; flex-wrap:nowrap; margin-bottom:14px}
+  #view-timeseries .ts-chart-head h3{grid-area:title; min-width:0; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis}
+  #view-timeseries .ts-chart-head .ts-head-tools{grid-area:tools; justify-self:end}
+  #view-timeseries .ts-chart-head #ts-sub{grid-area:sub; min-width:0; margin:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .ts-head-tools{display:inline-flex; align-items:center; gap:8px; flex:0 0 auto; margin-left:auto}
   .ts-avg-toggle{appearance:none; display:inline-flex; align-items:center; gap:5px; cursor:pointer;
     border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font:inherit; font-size:12.5px;
@@ -1120,6 +1145,15 @@
   #ts-banks .chip i.sw{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:5px; vertical-align:1px}
   #ts-banks .chip[aria-pressed="true"] i.sw{box-shadow:0 0 0 1.5px #fff}
   .ts-chart-wrap{width:100%; margin-top:2px; position:relative}
+  /* 선택한 은행이 0곳일 때 차트 자리에 보이는 빈 상태 안내 */
+  .ts-empty{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:7px; padding:0 22px; text-align:center; pointer-events:none}
+  .ts-empty[hidden]{display:none}
+  .ts-empty b{font-size:15px; font-weight:800; color:var(--ink-2); line-height:1.45}
+  .ts-empty span{font-size:13px; font-weight:600; color:var(--ink-3); line-height:1.6; max-width:340px}
+  .ts-facts[hidden], #ts-legend[hidden]{display:none}
+  .ts-table tr.ts-empty-row td{padding:30px 12px; text-align:center; white-space:normal;
+    font-size:14px; font-weight:700; color:var(--ink-3)}
   .ts-chart-wrap svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none; touch-action:pan-y}
   .ts-chart-wrap text{font-family:inherit}
   .ts-tick{font-size:11.5px; fill:#64748b; font-weight:600}
@@ -1418,24 +1452,35 @@
   <p class="sec-desc">지표와 은행을 골라 추이를 비교하세요</p>
 
   <div class="card mb34">
-    <div class="chart-head">
-      <div>
-        <h3>지표별 분기 추이</h3>
-        <p class="chart-sub" id="ts-sub">—</p>
-      </div>
+    <!-- 제목·도구 1행 + 부제 2행 고정: 지표명이 길어도 헤더 높이가 변하지 않습니다 -->
+    <div class="chart-head ts-chart-head">
+      <h3>지표별 분기 추이</h3>
       <div class="ts-head-tools">
         <button type="button" class="ts-avg-toggle" id="ts-avg-toggle" aria-pressed="false" aria-label="14개사 평균선">평균선</button>
         <span class="unit" id="ts-unit">단위: 억원</span>
       </div>
+      <p class="chart-sub" id="ts-sub">—</p>
     </div>
 
     <div class="metric-switch" id="ts-metrics" role="group" aria-label="시계열 지표 선택"></div>
 
-    <div class="pick-label">은행 선택 <span class="pick-hint">최대 5개사 · ‘초기화’=자산 상위 5개사</span></div>
+    <!-- 은행 칩줄은 한 줄 가로 스크롤(은행만), ‘전체·초기화’는 스크롤과 상관없이 늘 보이는 줄에 둡니다 -->
+    <div class="pick-label">
+      <span>은행 선택</span>
+      <span class="pick-hint">최대 5개사</span>
+      <span class="pick-actions">
+        <button type="button" id="ts-all" aria-pressed="false">전체</button>
+        <button type="button" id="ts-reset">초기화</button>
+      </span>
+    </div>
     <div class="bank-picker" id="ts-banks" role="group" aria-label="시계열을 볼 은행 선택"></div>
 
     <div class="ts-chart-wrap" id="ts-chart-wrap">
       <svg id="ts-chart" role="img" aria-label="저축은행별 분기 시계열 차트"></svg>
+      <div class="ts-empty" id="ts-empty" hidden>
+        <b>은행을 선택하면 추이를 볼 수 있어요</b>
+        <span>위의 은행 칩에서 1~5개사를 고르세요. ‘평균선’을 켜면 은행을 고르지 않아도 14개사 평균선이 보입니다.</span>
+      </div>
     </div>
 
     <div class="ts-facts" id="ts-facts"></div>
@@ -2853,6 +2898,7 @@ var SB_JA_DICT = {
 "생산적 금융으로의 전환": "生産的金融への転換",
 "선택": "選択",
 "선택 안 함": "選択しない",
+"선택을 모두 해제했습니다.": "選択をすべて解除しました。",
 "선택한 은행 중 가장 좋은 값": "選択した銀行の中で最も良い値",
 "선택한 지표와 은행의 9개 분기 수치, 전분기와 2년 전 대비 변화입니다. 표는 좌우로 넘겨 볼 수 있고 은행 이름 열은 고정됩니다.": "選択した指標と銀行の9四半期の数値、前四半期と2年前からの変化です。表は左右にスクロールでき、銀行名の列は固定されます。",
 "설정 중": "設定中",
@@ -3054,6 +3100,7 @@ var SB_JA_DICT = {
 "웰컴저축은행": "ウェルカム貯蓄銀行",
 "위": "順位",
 "위원 1명 전망": "委員1名の見通し",
+"위의 은행 칩에서 1~5개사를 고르세요. ‘평균선’을 켜면 은행을 고르지 않아도 14개사 평균선이 보입니다.": "上の銀行チップで1〜5社を選んでください。「平均線」をオンにすると、銀行を選ばなくても14社平均線が表示されます。",
 "위치:": "位置：",
 "위험가중자산 증가": "リスク加重資産の増加",
 "위험가중치와 충당금(사업성 평가)을 차등화": "リスク加重値と引当金（事業性評価）を差等化",
@@ -3084,6 +3131,8 @@ var SB_JA_DICT = {
 "은행별 최근 이슈 요약": "銀行別の最近のイシュー要約",
 "은행을 2~3곳 고르면 총자산·누적 순익·BIS·연체율·NPL 5개 지표를 같은 눈금으로 나란히 보여 줍니다.": "銀行を2〜3行選ぶと総資産・累計純利益・BIS・延滞率・NPLの5指標を同じ目盛りで並べて表示します。",
 "은행을 고르면 2026년 3분기 공시값이 기준으로 들어갑니다. 슬라이더를 움직이면 다음 결산(연간) 당기순이익이 얼마나 달라지는지, 어떤 요인이 얼마씩 움직였는지 바로 계산합니다.": "銀行を選ぶと2026年第3四半期の開示値が基準として入ります。スライダーを動かすと、次回決算（年間）の当期純利益がどれだけ変わるか、どの要因がいくら動いたかをその場で計算します。",
+"은행을 선택하면 분기 수치를 볼 수 있어요": "銀行を選ぶと四半期の数値が表示されます",
+"은행을 선택하면 추이를 볼 수 있어요": "銀行を選ぶと推移が表示されます",
 "을 공개하고 있고, 기존 3개월 포워드 가이던스는 이 제도로 대체됐습니다. 따라서 여기서는 가장 최근 공식 전망 분포인": "を公表しており、従来の3か月フォワードガイダンスはこの制度に置き換わりました。したがってここでは直近の公式見通し分布である",
 "을 실었습니다(전망 시점 2027년 5월경). 8월 발표본은 3.00% 5점 · 3.25% 10점 · 3.50% 6점(중앙값 3.25%)이었습니다.": "を掲載しました（見通し時点は2027年5月頃）。8月発表分は3.00％ 5点・3.25％ 10点・3.50％ 6点（中央値3.25％）でした。",
 "의 증시·금리·국채 수치는 2026-12-16 종가(국내 증시 15:30 KST, 미국 16:00 ET) 기준이며 2026-12-17 07:56 KST에 조회한 값입니다. 실시간 시세가 아니며, 기준금리·점도표는 가장 최근 공식 발표본입니다.": "の株式・金利・国債の数値は2026-12-16終値（国内市場15:30 KST、米国16:00 ET）基準で、2026-12-17 07:56 KSTに照会した値です。リアルタイムの相場ではなく、政策金利・ドットチャートは直近の公式発表ベースです。",
@@ -3258,6 +3307,8 @@ var SB_JA_DICT = {
 "최근 동향·이슈": "最近の動向・イシュー",
 "최대 3개사": "最大3社",
 "최대 3개사 5개 지표를 같은 눈금으로": "最大3社の5指標を同じ目盛りで",
+"최대 5개사": "最大5社",
+"최대 5개사 · ‘초기화’=선택 해제": "最大5社 · 「初期化」＝選択解除",
 "최대 5개사 · ‘초기화’=자산 상위 5개사": "最大5社 · 「初期化」＝総資産上位5社",
 "최대 5개사까지 함께 볼 수 있어요 · ‘초기화’를 누르면 자산 상위 5개사": "最大5社まで一緒に表示できます · 「初期化」を押すと総資産上位5社",
 "추가 인상 열어둠": "追加利上げの余地を残す",
@@ -6605,6 +6656,7 @@ tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.data
 /* =========================================================
    시계열 — 14개사 · 2024.09~2026.09 (9개 분기)
    · 지표 10종 × 은행별(최대 5개사 다중 선택, 14개사 평균선 점선 토글)
+   · 처음 화면은 JT저축은행·JT친애 2곳, ‘초기화’는 선택 0곳(빈 상태 안내)
    · 지표·은행 칩 줄은 한 줄 가로 스크롤, 전분기 대비 요약은 차트 아래
    · 값은 모두 실측 공시값이며 없는 분기는 null → 선이 끊기고 표는 – (추정·보간 없음)
    ========================================================= */
@@ -6626,6 +6678,8 @@ const TS_COLORS = ['#1d4ed8','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','
 const TS_PERIODS = TS.periods;
 const TS_LABELS = TS.labels;
 const TS_DEFAULT_N = 5;
+/* 처음 진입할 때 선택해 두는 은행 — 데이터(TS.banks)의 정확한 은행 키 */
+const TS_DEFAULT_BANKS = ['JT저축은행', 'JT친애저축은행'];
 
 let tsMetric = 'assets';
 let tsShowAvg = false;
@@ -6662,7 +6716,8 @@ function tsSeriesList(){
     list.push({ key:b.name, name:tsShort(b.name), full:b.name, color:TS_COLORS[i % TS_COLORS.length],
                 values:b.v[metric], bank:b });
   });
-  if (tsShowAvg && list.length) {
+  /* 평균선은 선택한 은행이 0곳이어도 14개사 평균만 단독으로 그립니다. */
+  if (tsShowAvg) {
     list.push({ key:'avg', name:'14개사 평균', color:'#64748b', dash:'6 4', values:tsAvgSeries(metric), avg:true });
   }
   return list;
@@ -6757,9 +6812,10 @@ function tsChart(){
   svg.setAttribute('height', H);
 
   if (!all.length) {
+    /* 선택한 은행이 없고 평균선도 꺼져 있으면 차트 자리는 비우고 HTML 빈 상태 안내(#ts-empty)가 대신합니다. */
     svg.__tsGeo = null;
-    svg.innerHTML = '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" ' +
-      'style="font-size:14px;fill:#64748b">표시할 값이 없습니다</text>';
+    svg.innerHTML = '';
+    svg.setAttribute('aria-label', m.label + ' 분기 추이 · 2024.09~2026.09');
     return;
   }
 
@@ -6830,7 +6886,9 @@ function tsChart(){
   }
 
   svg.innerHTML = s;
-  svg.setAttribute('aria-label', m.label + ' 분기 추이 · 2024.09~2026.09 · ' + list.length + '개사');
+  const nPicked = list.filter(x => !x.avg).length;
+  svg.setAttribute('aria-label', m.label + ' 분기 추이 · 2024.09~2026.09 · ' +
+    (nPicked ? nPicked + '개사' : '14개사 평균선'));
   svg.__tsGeo = { W:W, H:H, mg:mg, pw:pw, ph:ph, stepX:stepX, X:X, Y:Y, list:list, m:m };
 
   svg.onpointerdown = e => {
@@ -6988,6 +7046,12 @@ function tsTable(list){
     TS_LABELS.map(p => '<th>' + p + '</th>').join('') +
     '<th>전분기</th><th>2년 변화</th></tr>';
   const last = TS_PERIODS.length - 1;
+  if (!list.length) {
+    /* 선택 0곳 — 오류 대신 빈 상태 안내 한 줄(표 구조·분기 열은 그대로) */
+    tbody.innerHTML = '<tr class="ts-empty-row"><td class="ts-empty-cell" colspan="' + (TS_PERIODS.length + 3) +
+      '">은행을 선택하면 분기 수치를 볼 수 있어요</td></tr>';
+    return;
+  }
   tbody.innerHTML = list.map(se => {
     const vals = se.values || [];
     const cells = TS_PERIODS.map((p, i) =>
@@ -7013,22 +7077,54 @@ function tsNoteHTML(){
 }
 
 /* ---------- 선택 UI ---------- */
-function tsShellPicked(){
-  tsPicked = new Set(TS.banks.slice(0, TS_DEFAULT_N).map(b => b.name));
+/* 처음 화면·되돌림 기본값: JT저축은행·JT친애 2곳 */
+function tsDefaultPicked(){
+  tsPicked = new Set(TS_DEFAULT_BANKS.filter(n => TS.banks.some(b => b.name === n)));
+}
+/* ‘초기화’ = 선택 0곳(아무 은행도 선택하지 않음) */
+function tsClearPicked(){
+  tsPicked = new Set();
 }
 function renderTsPickers(){
   const host = document.getElementById('ts-banks');
   if (!host) return;
   const sl = host.scrollLeft;   /* 다시 그려도 한 줄 가로 스크롤 위치를 유지 */
-  const all = tsPicked.size >= TS.banks.length;
-  host.innerHTML =
-    '<button type="button" class="chip" data-ts="all" aria-pressed="' + (all ? 'true' : 'false') + '">전체</button>' +
-    '<button type="button" class="chip" data-ts="reset" aria-pressed="false">초기화</button>' +
-    TS.banks.map((b, i) => '<button type="button" class="chip" data-ts="' + b.name + '" aria-pressed="' +
+  /* 선택한 은행을 앞에 두어, 좁은 화면에서도 지금 고른 은행이 칩줄 안에 늘 보입니다. */
+  const order = TS.banks.filter(b => tsPicked.has(b.name)).concat(TS.banks.filter(b => !tsPicked.has(b.name)));
+  host.innerHTML = order.map(b => {
+    const i = TS.banks.indexOf(b);
+    return '<button type="button" class="chip" data-ts="' + b.name + '" aria-pressed="' +
       (tsPicked.has(b.name) ? 'true' : 'false') + '"><i class="sw" style="background:' +
-      TS_COLORS[i % TS_COLORS.length] + '"></i>' + tsShort(b.name) + '</button>').join('');
+      TS_COLORS[i % TS_COLORS.length] + '"></i>' + tsShort(b.name) + '</button>';
+  }).join('');
   host.scrollLeft = sl;
+  const allBtn = document.getElementById('ts-all');
+  if (allBtn) allBtn.setAttribute('aria-pressed', tsPicked.size >= TS.banks.length ? 'true' : 'false');
   tsUpdateRowEdges(host);
+}
+/* 처음 탭을 볼 때 기본 선택(JT저축은행·JT친애) 칩이 한 줄 스크롤 안에 들어오도록 그 줄만 옮깁니다.
+   ‘전체·초기화’는 칩줄 밖에 있어 가로로 밀어도 가려지지 않습니다. */
+let tsBanksRevealed = false;
+function tsRevealPicked(){
+  if (tsBanksRevealed) return;
+  const host = document.getElementById('ts-banks');
+  if (!host || !host.clientWidth) return;   /* 탭이 숨어 있으면 보일 때 다시 시도 */
+  const maxScroll = Math.max(0, host.scrollWidth - host.clientWidth);
+  if (!maxScroll) { tsBanksRevealed = true; return; }
+  const chips = Array.prototype.slice.call(host.querySelectorAll('button[data-ts]'))
+    .filter(b => tsPicked.has(b.getAttribute('data-ts')));
+  if (!chips.length) return;
+  const hr = host.getBoundingClientRect();
+  const a = chips[0].getBoundingClientRect(), z = chips[chips.length - 1].getBoundingClientRect();
+  const left = a.left - hr.left + host.scrollLeft, right = z.right - hr.left + host.scrollLeft;
+  const pad = 8;
+  if (left >= host.scrollLeft + pad && right <= host.scrollLeft + host.clientWidth - pad) {
+    tsBanksRevealed = true;
+    return;
+  }
+  host.scrollLeft = Math.max(0, Math.min(left - pad, maxScroll));
+  tsUpdateRowEdges(host);
+  tsBanksRevealed = true;
 }
 /* 한 줄 가로 스크롤 줄의 좌우 가장자리 그림자 — 더 볼 칩이 있는 쪽만 보여 줍니다. */
 function tsUpdateRowEdges(host){
@@ -7086,21 +7182,31 @@ function renderTimeseries(){
 
   renderTsPickers();
   const list = tsSeriesList();
+  const empty = !list.length;
 
   const unit = document.getElementById('ts-unit');
-  if (unit) unit.textContent = '단위: ' + m.unit;
+  if (unit) unit.innerHTML = '<span class="unit-k">단위: </span>' + m.unit;
   const sub = document.getElementById('ts-sub');
   if (sub) sub.textContent = m.label + ' · 2024.09~2026.09';
   const facts = document.getElementById('ts-facts');
-  if (facts) facts.innerHTML = tsFactsHTML(list);
+  if (facts) {
+    facts.hidden = empty;
+    facts.innerHTML = empty ? '' : tsFactsHTML(list);
+  }
   const legend = document.getElementById('ts-legend');
-  if (legend) legend.innerHTML = tsLegendHTML(list);
+  if (legend) {
+    legend.hidden = empty;
+    legend.innerHTML = empty ? '' : tsLegendHTML(list);
+  }
+  const emptyBox = document.getElementById('ts-empty');
+  if (emptyBox) emptyBox.hidden = !empty;
 
   tsChart();
   tsTable(list);
   const note = document.getElementById('ts-note');
   if (note) note.innerHTML = tsNoteHTML();
   if (!tsHintKeep) tsSetHint('');
+  if (window.requestAnimationFrame) requestAnimationFrame(tsRevealPicked); else tsRevealPicked();
 }
 function tsRefresh(){
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -7108,7 +7214,7 @@ function tsRefresh(){
   }));
 }
 function tsInit(){
-  tsShellPicked();
+  tsDefaultPicked();
   const mhost = document.getElementById('ts-metrics');
   if (mhost) {
     mhost.innerHTML = TS_KEYS.map(k =>
@@ -7132,31 +7238,14 @@ function tsInit(){
   const banks = document.getElementById('ts-banks');
   if (banks) {
     const findChip = k => Array.prototype.find.call(banks.querySelectorAll('button[data-ts]'), x => x.getAttribute('data-ts') === k);
+    const resetScroll = () => {
+      if (banks.scrollTo) banks.scrollTo({ left: 0, behavior: 'smooth' });
+      else banks.scrollLeft = 0;
+    };
     banks.addEventListener('click', e => {
       const btn = e.target.closest('button[data-ts]');
       if (!btn) return;
       const k = btn.getAttribute('data-ts');
-      if (k === 'reset') {
-        tsShellPicked();
-        renderTimeseries();
-        if (banks.scrollTo) banks.scrollTo({ left: 0, behavior: 'smooth' });
-        else banks.scrollLeft = 0;
-        tsHint('자산 상위 5개사를 다시 골랐습니다.');
-        return;
-      }
-      if (k === 'all') {
-        if (tsPicked.size >= TS.banks.length) {
-          tsShellPicked();
-          renderTimeseries();
-          tsHint('자산 상위 5개사만 남겼습니다.');
-        } else {
-          TS.banks.forEach(b => tsPicked.add(b.name));
-          renderTimeseries();
-          tsHint('14개사를 모두 표시합니다.');
-        }
-        tsRevealChip(banks, findChip(k));
-        return;
-      }
       if (tsPicked.has(k)) {
         tsPicked.delete(k);
         renderTimeseries();
@@ -7170,6 +7259,29 @@ function tsInit(){
       tsPicked.add(k);
       renderTimeseries();
       tsRevealChip(banks, findChip(k));
+    });
+    /* ‘초기화’ = 선택 0곳(아무 은행도 선택하지 않음) */
+    const resetBtn = document.getElementById('ts-reset');
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      tsClearPicked();
+      renderTimeseries();
+      resetScroll();
+      tsSetHint('');
+    });
+    /* ‘전체’ = 14개사 모두 선택 / 모두 선택된 상태에서 한 번 더 누르면 선택 해제 */
+    const allBtn = document.getElementById('ts-all');
+    if (allBtn) allBtn.addEventListener('click', () => {
+      if (tsPicked.size >= TS.banks.length) {
+        tsClearPicked();
+        renderTimeseries();
+        tsHint('선택을 모두 해제했습니다.');
+        resetScroll();
+      } else {
+        TS.banks.forEach(b => tsPicked.add(b.name));
+        renderTimeseries();
+        tsHint('14개사를 모두 표시합니다.');
+      }
+      tsRevealChip(banks, findChip(TS.banks[0].name));
     });
   }
   window.addEventListener('scroll', () => {

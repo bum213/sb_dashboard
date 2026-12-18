@@ -94,6 +94,39 @@ curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization:
 
 `index.html` 의 정적 `URGENT_ISSUES` 배열은 그대로 유지되고, 페이지 로드·탭 복귀·60초마다 `GET /api/banner` 결과를 앞에 합쳐 `#urgent-banner` 와 `이슈` 탭의 `🚨 긴급 이슈` 카드를 다시 그립니다. API 가 실패해도 정적 항목은 그대로 보입니다.
 
+### 직행 웹훅 — `POST /api/webhook-issue` (뮤즈 등 외부 AI 연동)
+
+외부 AI(메타 '뮤즈' 등)가 시장/기업 리스크 이슈를 감지하면 **검수·재배포 없이 1~2초 안에** 대시보드 배너·`이슈` 탭에 등록하고 전체 웹 푸시까지 바로 보내는 엔드포인트입니다. 인증은 `/api/send`·`/api/banner` 와 같은 Vercel 환경변수 `PUSH_ADMIN_SECRET` 을 그대로 씁니다(추가 환경변수 없음).
+
+```bash
+curl -X POST https://sbdashboard-black.vercel.app/api/webhook-issue \
+  -H "Authorization: Bearer $PUSH_ADMIN_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "OO캐피탈 대부업 익스포저 확대",
+    "lead": "저축은행 3개사 관련 채권 1,200억원 — 추가 충당금 우려",
+    "level": "high",
+    "src": "한국경제 2026.12.18",
+    "link": "https://www.hankyung.com/article/...",
+    "points": ["관련 사채 잔액 1,200억원", "3분기 충당금 적립률 82%"]
+  }'
+```
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `title` | ✅ | 이슈 제목(120자 제한, 필수) |
+| `lead` / `body` | | 1~2줄 요약 / 상세(선택) |
+| `level` | | `high`(긴급, 기본) 또는 `watch`(주목 → 대시보드에서는 `notice`) |
+| `date` | | 표시 날짜, 생략 시 오늘(KST) `YYYY.MM.DD` |
+| `src` / `link` / `points` | | 출처명 / 원문 링크(`http://`·`https://`만 허용, `javascript:` 등 제거) / 핵심 포인트 문자열 배열(최대 5개) |
+| `sendPush` | | 기본 `true`. `false` 면 배너만 등록하고 푸시는 보내지 않음 |
+| `pushTitle` / `pushBody` | | 푸시 제목(기본 `🚨 업권현황 이슈 알림`) / 본문(기본 `title`) |
+| `dryRun` | | `true` 면 Redis 배너 저장·실제 푸시 발송 없이 검증 응답만 반환 |
+
+- 동작: Redis `sb:banner:active` 에 새 배너를 **맨 앞**에 추가(최대 10건 유지, 같은 `title`+`date` 는 중복으로 쌓지 않고 맨 앞으로 갱신) → `sendPush !== false` 이면 전체 구독자에게 `urgency: 'high'`, `url: '/?tab=issues'` 로 즉시 발송하고 발송 기록(클릭 집계용 `notificationId`)을 남김(만료 404/410 구독은 정리).
+- 응답: `{ ok: true, dryRun, banner, push: { sent, failed, removed, total, notificationId, recorded } }`
+- 오류: 인증 없음·불일치 `401 unauthorized`, `title` 없음 `400 title_required`, 잘못된 메서드 `405`, Redis 미설정 `503 redis_not_configured`
+
 ## 카카오톡 인앱 브라우저 → 외부 브라우저 전환
 
 카카오톡으로 링크를 열면 카톡 안의 간이 브라우저에서는 웹 푸시(알림) 구독이 막히므로, `index.html` 맨 위(또는 `head`)의 인라인 스크립트가 카톡 UA(`KAKAOTALK`)를 감지해 `kakaotalk://web/openExternal?url=…` 로 외부 브라우저 열기를 시도합니다.

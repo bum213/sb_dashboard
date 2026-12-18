@@ -470,7 +470,7 @@
   /* ---------- 상태 (/api/push-status) ---------- */
   async function loadStatus() {
     try {
-      var res = await fetch('/api/push-status', { cache: 'no-store' });
+      var res = await fetch('/api/push-status?_t=' + Date.now(), { cache: 'no-store' });
       var d = await readJson(res);
       if (!res.ok || !d.ok) throw new Error('status_failed');
       $('sub-count').textContent = (d.subscriberCount == null ? '–' : d.subscriberCount + '대');
@@ -513,7 +513,7 @@
   }
   async function loadBanners() {
     try {
-      var res = await fetch('/api/banner', { cache: 'no-store' });
+      var res = await fetch('/api/banner?_t=' + Date.now(), { cache: 'no-store' });
       var d = await readJson(res);
       if (!res.ok || !d.ok) throw new Error('banner_failed');
       bannerItems = Array.isArray(d.banners) ? d.banners : [];
@@ -560,26 +560,41 @@
       '</article>';
     }).join('');
   }
-  async function loadStats() {
-    if (!requireSecret(false)) {
+  async function loadStats(options) {
+    options = options || {};
+    var interactive = !!options.interactive;
+    var btn = options.button || null;
+    if (!requireSecret(interactive)) {
       $('stats-list').innerHTML = '<p class="empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 발송·클릭 현황을 볼 수 있습니다.</p>';
-      return;
+      return false;
     }
     var includeTest = $('stats-include-test').checked;
-    var url = '/api/push-stats?limit=50' + (includeTest ? '&includeTest=1' : '');
+    var url = '/api/push-stats?limit=50' + (includeTest ? '&includeTest=1' : '') + '&_t=' + Date.now();
+    if (interactive && btn) setBusy(btn, true, '새로고침 중…');
     try {
       var res = await authFetch(url);
       var d = await readJson(res);
       if (!res.ok || !d.ok) {
         handleAuthError(res.status, d);
-        $('stats-list').innerHTML = '<p class="empty">' + esc(errMessage(res.status, d)) + '</p>';
-        return;
+        var errMsg = errMessage(res.status, d);
+        $('stats-list').innerHTML = '<p class="empty">' + esc(errMsg) + '</p>';
+        if (interactive) toast(errMsg, 'err');
+        return false;
       }
       persistSecret();
       setAuthState('ok');
       renderStats(d);
+      if (interactive) {
+        var list = Array.isArray(d.notifications) ? d.notifications : [];
+        toast('발송·클릭 현황을 새로고침했습니다. (' + list.length + '건)', 'ok');
+      }
+      return true;
     } catch (e) {
       $('stats-list').innerHTML = '<p class="empty">현황을 불러오지 못했습니다. 네트워크를 확인해 주세요.</p>';
+      if (interactive) toast('현황을 불러오지 못했습니다. 네트워크를 확인해 주세요.', 'err');
+      return false;
+    } finally {
+      if (interactive && btn) setBusy(btn, false);
     }
   }
 
@@ -618,18 +633,24 @@
       '</article>';
     }).join('');
   }
-  async function loadSubscribers() {
-    if (!requireSecret(false)) {
+  async function loadSubscribers(options) {
+    options = options || {};
+    var interactive = !!options.interactive;
+    var btn = options.button || null;
+    if (!requireSecret(interactive)) {
       $('subs-list').innerHTML = '<p class="empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 구독자 목록을 볼 수 있습니다.</p>';
-      return;
+      return false;
     }
+    if (interactive && btn) setBusy(btn, true, '새로고침 중…');
     try {
-      var res = await authFetch('/api/subscribers');
+      var res = await authFetch('/api/subscribers?_t=' + Date.now());
       var d = await readJson(res);
       if (!res.ok || !d.ok) {
         handleAuthError(res.status, d);
-        $('subs-list').innerHTML = '<p class="empty">' + esc(errMessage(res.status, d)) + '</p>';
-        return;
+        var errMsg = errMessage(res.status, d);
+        $('subs-list').innerHTML = '<p class="empty">' + esc(errMsg) + '</p>';
+        if (interactive) toast(errMsg, 'err');
+        return false;
       }
       persistSecret();
       setAuthState('ok');
@@ -638,8 +659,16 @@
       subCounts.coreCount = typeof d.coreCount === 'number' ? d.coreCount : subscribers.filter(function (s) { return s.group === 'core'; }).length;
       renderSubscribers();
       updateTargetLabels();
+      if (interactive) {
+        toast('구독자 목록을 새로고침했습니다. (전체 ' + subCounts.total + '명 · 그룹 ' + subCounts.coreCount + '명)', 'ok');
+      }
+      return true;
     } catch (e) {
       $('subs-list').innerHTML = '<p class="empty">구독자 목록을 불러오지 못했습니다. 네트워크를 확인해 주세요.</p>';
+      if (interactive) toast('구독자 목록을 불러오지 못했습니다. 네트워크를 확인해 주세요.', 'err');
+      return false;
+    } finally {
+      if (interactive && btn) setBusy(btn, false);
     }
   }
   async function onGroupChange(id, group, btn) {
@@ -670,7 +699,7 @@
     setAuthState('checking');
     setBusy($('btn-auth'), true, '확인 중…');
     try {
-      var res = await authFetch('/api/push-stats?limit=1');
+      var res = await authFetch('/api/push-stats?limit=1&_t=' + Date.now());
       var d = await readJson(res);
       if (!res.ok || !d.ok) {
         handleAuthError(res.status, d);
@@ -975,13 +1004,19 @@
     secret = this.value.trim();
     if (!secret) setAuthState('none');
   });
-  $('refresh-status').addEventListener('click', function () {
-    loadStatus();
-    loadBanners();
-    if (secret) { loadStats(); loadSubscribers(); }
-    toast('상태를 새로고침했습니다.');
+  $('refresh-status').addEventListener('click', async function () {
+    var btn = this;
+    setBusy(btn, true, '새로고침 중…');
+    try {
+      var jobs = [loadStatus(), loadBanners()];
+      if (secret || $('secret-input').value.trim()) { syncSecretFromInput(); jobs.push(loadStats()); jobs.push(loadSubscribers()); }
+      await Promise.all(jobs);
+      toast('상태를 새로고침했습니다.', 'ok');
+    } finally {
+      setBusy(btn, false);
+    }
   });
-  $('refresh-subs').addEventListener('click', function () { loadSubscribers(); });
+  $('refresh-subs').addEventListener('click', function () { loadSubscribers({ interactive: true, button: this }); });
   $('subs-list').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-group-id]') : null;
     if (!btn) return;
@@ -991,7 +1026,7 @@
   $('btn-banner').addEventListener('click', onBannerSave);
   $('btn-banner-clear').addEventListener('click', onBannerClear);
   $('btn-both').addEventListener('click', onBoth);
-  $('refresh-stats').addEventListener('click', function () { loadStats(); });
+  $('refresh-stats').addEventListener('click', function () { loadStats({ interactive: true, button: this }); });
   $('stats-include-test').addEventListener('change', function () { loadStats(); });
   $('banner-list').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-del-banner]') : null;

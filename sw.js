@@ -8,8 +8,11 @@
  * v6: 알림 구독자 그룹('core')·관리자 그룹 관리·대상별 발송 배포 — 이전 캐시 화면을 정리합니다.
  * v7: PWA 앱 아이콘 배지 — 알림마다 고유 tag로 쌓아 안드로이드/One UI 숫자 배지(1,2,3…)를 올리고,
  *     iOS Badging API(setAppBadge/clearAppBadge)로 안 읽은 개수를 표시합니다. 앱을 확인하면 배지·알림을 지웁니다.
+ * v8: 앱을 직접 열어 확인한 경우에도 서버 확인 집계 — 안 읽은 알림 id(unreadIds)를 IndexedDB 에 쌓아 두고
+ *     앱 열기·포커스(CLEAR_BADGE) 시 /api/push-click(tag: 'app-open')으로 보고합니다.
+ *     알림을 눌러 들어온 경우 클릭된 알림은 먼저 unreadIds 에서 빼 같은 클릭이 두 번 집계되지 않게 합니다.
  */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -134,6 +137,8 @@ function readPushPayload(event) {
 const BADGE_DB = 'sb-badge-db';
 const BADGE_STORE = 'kv';
 const BADGE_KEY = 'unreadCount';
+const UNREAD_IDS_KEY = 'unreadIds';
+const MAX_UNREAD_IDS = 50;
 
 function badgeDb() {
   return new Promise((resolve, reject) => {
@@ -174,6 +179,94 @@ function badgeSet(value) {
   })).catch(() => n);
 }
 
+function cleanIdList(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((x) => typeof x === 'string' && x).map((x) => x.slice(0, 64));
+}
+
+// 안 읽은 알림 id 목록 읽기
+function badgeGetIds() {
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const req = db.transaction(BADGE_STORE, 'readonly').objectStore(BADGE_STORE).get(UNREAD_IDS_KEY);
+      req.onsuccess = () => resolve(cleanIdList(req.result));
+      req.onerror = () => reject(req.error || new Error('idb_get_ids_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => []);
+}
+
+// 안 읽은 알림 id 추가(중복 없이, 최신순 — 최대 MAX_UNREAD_IDS 개 유지)
+function badgeAddId(notificationId) {
+  const nid = typeof notificationId === 'string' ? notificationId.slice(0, 64) : '';
+  if (!nid) return Promise.resolve([]);
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readwrite');
+      const store = tx.objectStore(BADGE_STORE);
+      let next = [];
+      const req = store.get(UNREAD_IDS_KEY);
+      req.onsuccess = () => {
+        next = cleanIdList(req.result).filter((x) => x !== nid);
+        next.push(nid);
+        if (next.length > MAX_UNREAD_IDS) next = next.slice(next.length - MAX_UNREAD_IDS);
+        try { store.put(next, UNREAD_IDS_KEY); } catch (e) { /* 저장 실패는 무시 */ }
+      };
+      tx.oncomplete = () => resolve(next);
+      tx.onerror = () => reject(tx.error || new Error('idb_put_ids_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => []);
+}
+
+// 안 읽은 알림 id 하나 빼기(알림 클릭으로 이미 보고한 알림이 app-open 으로 또 보고되지 않게)
+function badgeRemoveId(notificationId) {
+  const nid = typeof notificationId === 'string' ? notificationId.slice(0, 64) : '';
+  if (!nid) return Promise.resolve([]);
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readwrite');
+      const store = tx.objectStore(BADGE_STORE);
+      let next = [];
+      const req = store.get(UNREAD_IDS_KEY);
+      req.onsuccess = () => {
+        next = cleanIdList(req.result).filter((x) => x !== nid);
+        try { store.put(next, UNREAD_IDS_KEY); } catch (e) { /* 저장 실패는 무시 */ }
+      };
+      tx.oncomplete = () => resolve(next);
+      tx.onerror = () => reject(tx.error || new Error('idb_put_ids_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => []);
+}
+
+// 안 읽은 알림 id 목록을 읽는 즉시 비워 돌려줍니다(같은 알림이 두 번 보고되지 않도록 한 트랜잭션에서 처리).
+function badgeDrainIds() {
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readwrite');
+      const store = tx.objectStore(BADGE_STORE);
+      let ids = [];
+      const req = store.get(UNREAD_IDS_KEY);
+      req.onsuccess = () => {
+        ids = cleanIdList(req.result);
+        try { store.put([], UNREAD_IDS_KEY); } catch (e) { /* 저장 실패는 무시 */ }
+      };
+      tx.oncomplete = () => resolve(ids);
+      tx.onerror = () => reject(tx.error || new Error('idb_clear_ids_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => []);
+}
+
+// 안 읽은 알림 id 전부 비우기
+function badgeClearIds() {
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readwrite');
+      tx.objectStore(BADGE_STORE).put([], UNREAD_IDS_KEY);
+      tx.oncomplete = () => resolve([]);
+      tx.onerror = () => reject(tx.error || new Error('idb_clear_ids_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => []);
+}
+
 // 푸시 1건 수신: 안 읽은 개수 +1 → iOS Badging API 로 앱 아이콘 배지에 숫자를 표시합니다.
 async function incrementUnreadBadge() {
   const prev = await badgeGet();
@@ -187,7 +280,32 @@ async function incrementUnreadBadge() {
   return next;
 }
 
+// 앱을 직접 열어 확인한 알림들을 서버 집계(/api/push-click, tag: 'app-open')로 보고합니다.
+// 실패해도 배지·알림 정리에는 영향이 없습니다.
+async function reportAppOpen(notificationIds) {
+  const ids = Array.isArray(notificationIds) ? notificationIds.filter(Boolean) : [];
+  if (!ids.length) return;
+  let endpoint = '';
+  try {
+    const sub = await self.registration.pushManager.getSubscription();
+    if (sub && sub.endpoint) endpoint = sub.endpoint;
+  } catch (e) { /* 구독이 없거나 조회 실패 — 총 확인 수만 셉니다 */ }
+  await Promise.all(ids.map(async (notificationId) => {
+    try {
+      await fetch('/api/push-click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notificationId, tag: 'app-open', endpoint }),
+        keepalive: true,
+        cache: 'no-store',
+        credentials: 'omit'
+      });
+    } catch (e) { /* 집계 실패는 무시 — 앱 동작은 계속 진행 */ }
+  }));
+}
+
 // 앱을 확인했을 때: 안 읽은 개수 0 · 앱 아이콘 배지 지우기 · 쌓인 알림 닫기(안드로이드 OS 배지도 함께 사라짐)
+// · 아직 보고하지 않은 알림 id 는 꺼내서 '앱 열기 확인'(app-open)으로 서버에 보고
 async function clearUnreadBadge() {
   await badgeSet(0);
   try {
@@ -199,6 +317,11 @@ async function clearUnreadBadge() {
     const list = await self.registration.getNotifications();
     list.forEach((n) => { try { n.close(); } catch (e) {} });
   } catch (e) { /* 알림 조회 실패는 무시 */ }
+  try {
+    // 읽는 즉시 비워 두어(중복 전송 방지) 집계 실패가 있어도 다시 보고하지 않습니다.
+    const ids = await badgeDrainIds();
+    if (ids.length) await reportAppOpen(ids);
+  } catch (e) { /* 집계 실패는 무시 — 배지 초기화는 이미 완료 */ }
 }
 
 self.addEventListener('push', (event) => {
@@ -231,7 +354,9 @@ self.addEventListener('push', (event) => {
       // 일부 브라우저는 renotify/badge 를 지원하지 않습니다 — 최소 옵션으로 한 번 더
       return self.registration.showNotification(title, { body: options.body, icon: options.icon, tag: options.tag, data: options.data });
     }),
-    incrementUnreadBadge()
+    incrementUnreadBadge(),
+    // 앱을 직접 열었을 때 서버에 확인으로 보고할 id — notificationId 가 있을 때만 쌓습니다.
+    notificationId ? badgeAddId(notificationId) : Promise.resolve([])
   ]));
 });
 
@@ -274,34 +399,46 @@ self.addEventListener('notificationclick', (event) => {
     target = self.location.origin + '/';
   }
 
-  // 집계 요청을 먼저 띄우고(await 하지 않음) 창 열기를 병행합니다.
-  // 집계가 실패·지연돼도 페이지 열기는 영향을 받지 않습니다.
-  const click = reportClick(event.notification).catch(() => null);
+  const clickedId = readNotificationId({ data: event.notification.data || {} });
 
-  const opened = (async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    // 1) 같은 주소가 이미 열려 있으면 그 창으로
-    for (const client of windows) {
-      if (client.url === target && 'focus' in client) {
-        try { await client.focus(); return; } catch (e) {}
+  const flow = (async () => {
+    // 클릭으로 보고할 알림은 unreadIds 에서 먼저 빼, 아래 clearUnreadBadge 가
+    // 같은 알림을 app-open 으로 한 번 더 보고하지 않게 합니다(clicks 중복 방지).
+    if (clickedId) await badgeRemoveId(clickedId);
+
+    // 집계 요청을 먼저 띄우고(await 하지 않음) 창 열기를 병행합니다.
+    // 집계가 실패·지연돼도 페이지 열기는 영향을 받지 않습니다.
+    const click = reportClick(event.notification).catch(() => null);
+
+    const opened = (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      // 1) 같은 주소가 이미 열려 있으면 그 창으로
+      for (const client of windows) {
+        if (client.url === target && 'focus' in client) {
+          try { await client.focus(); return; } catch (e) {}
+        }
       }
-    }
-    // 2) 같은 사이트 창이 있으면 그 창을 해당 주소로 이동
-    for (const client of windows) {
-      let sameOrigin = false;
-      try { sameOrigin = new URL(client.url).origin === self.location.origin; } catch (e) {}
-      if (sameOrigin && 'navigate' in client) {
-        try { await client.focus(); await client.navigate(target); return; } catch (e) {}
+      // 2) 같은 사이트 창이 있으면 그 창을 해당 주소로 이동
+      for (const client of windows) {
+        let sameOrigin = false;
+        try { sameOrigin = new URL(client.url).origin === self.location.origin; } catch (e) {}
+        if (sameOrigin && 'navigate' in client) {
+          try { await client.focus(); await client.navigate(target); return; } catch (e) {}
+        }
       }
-    }
-    // 3) 새 창
-    if (self.clients.openWindow) await self.clients.openWindow(target);
+      // 3) 새 창
+      if (self.clients.openWindow) await self.clients.openWindow(target);
+    })().catch(() => null);
+
+    // 나머지 안 읽은 알림이 있으면 clearUnreadBadge 가 앱 열기 확인(app-open)으로 함께 보고합니다.
+    await Promise.all([click, opened, clearUnreadBadge()]);
   })().catch(() => null);
 
-  event.waitUntil(Promise.all([click, opened, clearUnreadBadge()]));
+  event.waitUntil(flow);
 });
 
 // 앱 화면(페이지)이 열리거나 포커스를 받으면 안 읽은 배지·알림을 지웁니다.
+// (직접 연 경우도 clearUnreadBadge 안에서 서버 확인(app-open)으로 보고합니다.)
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'CLEAR_BADGE') {
     event.waitUntil(clearUnreadBadge());

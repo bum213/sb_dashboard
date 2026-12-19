@@ -11,8 +11,15 @@
  * v8: 앱을 직접 열어 확인한 경우에도 서버 확인 집계 — 안 읽은 알림 id(unreadIds)를 IndexedDB 에 쌓아 두고
  *     앱 열기·포커스(CLEAR_BADGE) 시 /api/push-click(tag: 'app-open')으로 보고합니다.
  *     알림을 눌러 들어온 경우 클릭된 알림은 먼저 unreadIds 에서 빼 같은 클릭이 두 번 집계되지 않게 합니다.
+ * v9: 대시보드를 이미 열어 둔 상태에서 푸시를 받으면 즉시 반영 —
+ *     · 열려 있는 비-관리자 대시보드 창에 PUSH_RECEIVED 를 보내 index.html 이 1분 주기를 기다리지 않고
+ *       동적 배너를 바로 다시 불러옵니다.
+ *     · 그중 하나라도 사용자가 보고 있으면(visible 또는 focused) 알림은 그대로 띄우되,
+ *       안 읽은 배지(incrementUnreadBadge·badgeAddId)를 건너뛰고 즉시 app-open 으로 확인 집계합니다.
+ *       (unreadIds 에 넣지 않으므로 나중에 CLEAR_BADGE 가 같은 알림을 또 보고하지 않습니다.)
+ *     · 열린 보이는 창이 없을 때만 기존처럼 안 읽은 배지·unreadIds 에 쌓습니다.
  */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -324,6 +331,32 @@ async function clearUnreadBadge() {
   } catch (e) { /* 집계 실패는 무시 — 배지 초기화는 이미 완료 */ }
 }
 
+/* ---------- 열려 있는 대시보드 창 확인 (v9) ---------- */
+// 관리자 페이지(/admin, /admin.html, /admin/*)는 대시보드 창에서 제외합니다.
+function isAdminClientUrl(url) {
+  try {
+    const path = new URL(url).pathname;
+    return path === '/admin' || path === '/admin.html' || path === '/admin/' || path.startsWith('/admin/');
+  } catch (e) {
+    return false;
+  }
+}
+
+// type: 'window' 로 열린 창 중 같은 출처의 비-관리자 대시보드 창만 골라냅니다.
+function isDashboardClient(client) {
+  if (!client) return false;
+  try {
+    if (new URL(client.url).origin !== self.location.origin) return false;
+  } catch (e) { return false; }
+  return !isAdminClientUrl(client.url);
+}
+
+// 사용자가 그 창을 지금 보고 있는지 — 화면이 보이거나(visible) 포커스를 받은(focused) 상태
+function isClientBeingViewed(client) {
+  if (!client) return false;
+  return client.visibilityState === 'visible' || client.focused === true;
+}
+
 self.addEventListener('push', (event) => {
   const data = readPushPayload(event);
   const title = (data.title && String(data.title)) || '저축은행 업권현황';
@@ -349,15 +382,44 @@ self.addEventListener('push', (event) => {
     }
   };
 
-  event.waitUntil(Promise.all([
-    self.registration.showNotification(title, options).catch(() => {
-      // 일부 브라우저는 renotify/badge 를 지원하지 않습니다 — 최소 옵션으로 한 번 더
-      return self.registration.showNotification(title, { body: options.body, icon: options.icon, tag: options.tag, data: options.data });
-    }),
-    incrementUnreadBadge(),
-    // 앱을 직접 열었을 때 서버에 확인으로 보고할 id — notificationId 가 있을 때만 쌓습니다.
-    notificationId ? badgeAddId(notificationId) : Promise.resolve([])
-  ]));
+  // OS 알림은 사용자가 보고 있을 때도 그대로 띄워 방금 온 알림 내용을 볼 수 있게 유지합니다.
+  const notify = self.registration.showNotification(title, options).catch(() => {
+    // 일부 브라우저는 renotify/badge 를 지원하지 않습니다 — 최소 옵션으로 한 번 더
+    return self.registration.showNotification(title, { body: options.body, icon: options.icon, tag: options.tag, data: options.data });
+  });
+
+  // 열려 있는 창 확인 → 대시보드 창이 보이면 PUSH_RECEIVED 로 배너를 즉시 갱신시키고,
+  // 사용자가 보고 있으면 배지에 쌓지 않고 바로 확인(app-open)으로 보고합니다.
+  const handleOpenWindows = (async () => {
+    let windows = [];
+    try {
+      windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    } catch (e) { windows = []; }
+    const dashboards = (windows || []).filter(isDashboardClient);
+
+    const anyBeingViewed = dashboards.some(isClientBeingViewed);
+
+    // 열려 있는 비-관리자 대시보드 창들: 1분 주기를 기다리지 않고 동적 배너를 즉시 다시 불러옵니다.
+    dashboards.forEach((client) => {
+      try { if (client.postMessage) client.postMessage({ type: 'PUSH_RECEIVED', notificationId }); } catch (e) { /* 전달 실패는 무시 */ }
+    });
+
+    if (anyBeingViewed) {
+      // 이미 보고 있는 상태 — 안 읽은 배지·unreadIds 에 쌓지 않고 즉시 확인으로 집계합니다.
+      // (unreadIds 에 넣지 않으므로 추후 CLEAR_BADGE 때 같은 알림이 다시 보고되지 않습니다.)
+      if (notificationId) await reportAppOpen([notificationId]);
+      return;
+    }
+
+    // 열린 보이는 창이 없을 때만 기존처럼 안 읽은 배지 + 앱 열기 보고용 id 를 쌓습니다.
+    await Promise.all([
+      incrementUnreadBadge(),
+      // 앱을 직접 열었을 때 서버에 확인으로 보고할 id — notificationId 가 있을 때만 쌓습니다.
+      notificationId ? badgeAddId(notificationId) : Promise.resolve([])
+    ]);
+  })();
+
+  event.waitUntil(Promise.all([notify, handleOpenWindows]));
 });
 
 // 클릭 1건을 서버에 남깁니다. 실패해도 페이지 열기는 그대로 진행합니다.

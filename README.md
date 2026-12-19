@@ -106,6 +106,12 @@ curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization:
 
 `index.html` 의 정적 `URGENT_ISSUES` 배열은 그대로 유지되고, 페이지 로드·탭 복귀·60초마다 `GET /api/banner` 결과를 앞에 합쳐 `#urgent-banner` 와 `이슈` 탭의 `🚨 긴급 이슈` 카드를 다시 그립니다. API 가 실패해도 정적 항목은 그대로 보입니다.
 
+### 열어 둔 화면 자동 갱신 · 푸시 수신 즉시 반영 (`sw.js` v9)
+
+- **새 배포 자동 반영**: `index.html` 이 `ServiceWorkerRegistration` 을 보관하고 화면이 보일 때(`visibilitychange`)와 보이는 동안 3분마다 `reg.update()` 로 새 서비스워커를 확인합니다(최소 30초 쿨다운). 새 서비스워커(`skipWaiting` + `clients.claim()`)가 활성화돼 `controllerchange` 가 오면 `window.location.reload()` 로 최신 화면을 반영합니다. 최초 방문(컨트롤러 없음)에는 새로고침하지 않고 `reloading` 플래그로 중복 새로고침을 막습니다.
+- **푸시 수신 즉시 배너 갱신**: `sw.js` 의 `push` 핸들러가 열려 있는 비-관리자 대시보드 창에 `postMessage({ type: 'PUSH_RECEIVED', notificationId })` 를 보내면 `index.html` 이 1분 주기를 기다리지 않고 `loadDynamicBanners()` 를 바로 실행합니다.
+- **보고 있는 중이면 즉시 확인 집계**: 열린 대시보드 창 중 하나라도 `visibilityState === 'visible'` 또는 `focused` 이면 알림(`showNotification`)은 그대로 띄우되, 안 읽은 배지(`incrementUnreadBadge`)와 `unreadIds` 적재(`badgeAddId`)는 건너뛰고 바로 `POST /api/push-click`(`tag: 'app-open'`)으로 확인을 보고합니다. `unreadIds` 에 넣지 않으므로 나중에 `CLEAR_BADGE` 가 같은 알림을 다시 보고하지 않습니다. 열린 보이는 창이 없을 때만 기존처럼 배지에 쌓습니다.
+
 ### 직행 웹훅 — `POST /api/webhook-issue` (뮤즈 등 외부 AI 연동)
 
 외부 AI(메타 '뮤즈' 등)가 시장/기업 리스크 이슈를 감지하면 **검수·재배포 없이 1~2초 안에** 대시보드 배너·`이슈` 탭에 등록하고 전체 웹 푸시까지 바로 보내는 엔드포인트입니다. 인증은 `/api/send`·`/api/banner` 와 같은 Vercel 환경변수 `PUSH_ADMIN_SECRET` 을 그대로 씁니다(추가 환경변수 없음).

@@ -8046,12 +8046,57 @@ setInterval(() => {
 })();
 </script>
 <script>
-/* 홈 화면 앱(PWA): Service Worker 등록 */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () { /* 미지원·실패 시 무시 */ });
+/* 홈 화면 앱(PWA): Service Worker 등록 + 열어 둔 화면 자동 갱신
+   · 대시보드를 열어 둔 동안에도 새 배포(기능 수정 / 평일 17시 자동 데이터 업데이트)를 자동 반영합니다.
+     - 화면이 보일 때(visibilitychange)와 보이는 동안 3분마다 reg.update() 로 새 서비스워커를 확인
+       (visibilitychange 중복 호출 방지를 위해 최소 30초 쿨다운)
+     - 새 서비스워커(skipWaiting + clients.claim)가 활성화돼 controllerchange 가 오면 최신 화면으로 자동 새로고침
+       (최초 방문 설치 때는 새로고침하지 않고, reloading 플래그로 중복 새로고침을 막습니다)
+   · 서비스워커가 푸시를 받으면 PUSH_RECEIVED 메시지로 동적 배너를 1분 기다리지 않고 즉시 다시 불러옵니다. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var swReg = null;
+  var lastUpdateCheck = 0;
+  var UPDATE_INTERVAL_MS = 3 * 60 * 1000;   /* 화면이 보이는 동안 주기적 확인: 3분 */
+  var UPDATE_COOLDOWN_MS = 30 * 1000;        /* visibilitychange 중복 호출 방지: 최소 30초 간격 */
+  var hadController = !!navigator.serviceWorker.controller;  /* 최초 방문(첫 설치)이면 false */
+  var reloading = false;
+
+  /* 새 서비스워커가 활성화되면 최신 화면을 자동 반영 — 최초 설치·중복 새로고침은 막습니다. */
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController) return;
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
   });
-}
+
+  /* 푸시 수신 알림 → 1분 주기를 기다리지 않고 동적 배너를 즉시 갱신 */
+  navigator.serviceWorker.addEventListener('message', function (event) {
+    var data = event && event.data;
+    if (!data || data.type !== 'PUSH_RECEIVED') return;
+    if (typeof loadDynamicBanners === 'function') loadDynamicBanners();
+  });
+
+  function checkForServiceWorkerUpdate() {
+    if (document.visibilityState !== 'visible' || !swReg) return;
+    var now = Date.now();
+    if (now - lastUpdateCheck < UPDATE_COOLDOWN_MS) return;
+    lastUpdateCheck = now;
+    try { swReg.update().catch(function () {}); } catch (e) {}
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') checkForServiceWorkerUpdate();
+  });
+  setInterval(checkForServiceWorkerUpdate, UPDATE_INTERVAL_MS);
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+      swReg = reg;
+      checkForServiceWorkerUpdate();
+    }).catch(function () { /* 미지원·실패 시 무시 */ });
+  });
+})();
 </script>
 </body>
 </html>

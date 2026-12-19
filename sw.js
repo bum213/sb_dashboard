@@ -6,8 +6,10 @@
  * v4: 시장현황 `새로고침` 글자 버튼 배포 — 이전에 캐시된 화면을 한 번 정리합니다.
  * v5: 관리자 페이지(/admin, /admin.html)와 /api/* 는 서비스워커가 가로채거나 캐시하지 않습니다.
  * v6: 알림 구독자 그룹('core')·관리자 그룹 관리·대상별 발송 배포 — 이전 캐시 화면을 정리합니다.
+ * v7: PWA 앱 아이콘 배지 — 알림마다 고유 tag로 쌓아 안드로이드/One UI 숫자 배지(1,2,3…)를 올리고,
+ *     iOS Badging API(setAppBadge/clearAppBadge)로 안 읽은 개수를 표시합니다. 앱을 확인하면 배지·알림을 지웁니다.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -127,29 +129,110 @@ function readPushPayload(event) {
   }
 }
 
+/* ---------- 앱 아이콘 배지 (안 읽은 알림 개수) ----------
+ * 서비스워커가 재시작돼도 안 읽은 개수가 유지되도록 IndexedDB 에 보관합니다. */
+const BADGE_DB = 'sb-badge-db';
+const BADGE_STORE = 'kv';
+const BADGE_KEY = 'unreadCount';
+
+function badgeDb() {
+  return new Promise((resolve, reject) => {
+    try {
+      if (typeof indexedDB === 'undefined') { reject(new Error('no_indexeddb')); return; }
+      const req = indexedDB.open(BADGE_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(BADGE_STORE)) db.createObjectStore(BADGE_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('idb_open_failed'));
+      req.onblocked = () => reject(new Error('idb_blocked'));
+    } catch (e) { reject(e); }
+  });
+}
+
+function badgeGet() {
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readonly');
+      const req = tx.objectStore(BADGE_STORE).get(BADGE_KEY);
+      req.onsuccess = () => resolve(Number(req.result) || 0);
+      req.onerror = () => reject(req.error || new Error('idb_get_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => 0);
+}
+
+function badgeSet(value) {
+  const n = Math.max(0, Math.floor(Number(value) || 0));
+  return badgeDb().then((db) => new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction(BADGE_STORE, 'readwrite');
+      tx.objectStore(BADGE_STORE).put(n, BADGE_KEY);
+      tx.oncomplete = () => resolve(n);
+      tx.onerror = () => reject(tx.error || new Error('idb_put_failed'));
+    } catch (e) { reject(e); }
+  })).catch(() => n);
+}
+
+// 푸시 1건 수신: 안 읽은 개수 +1 → iOS Badging API 로 앱 아이콘 배지에 숫자를 표시합니다.
+async function incrementUnreadBadge() {
+  const prev = await badgeGet();
+  const next = prev + 1;
+  await badgeSet(next);
+  try {
+    if (self.navigator && 'setAppBadge' in self.navigator) {
+      self.navigator.setAppBadge(next).catch(() => {});
+    }
+  } catch (e) { /* Badging API 미지원(PC 브라우저 등)은 무시 */ }
+  return next;
+}
+
+// 앱을 확인했을 때: 안 읽은 개수 0 · 앱 아이콘 배지 지우기 · 쌓인 알림 닫기(안드로이드 OS 배지도 함께 사라짐)
+async function clearUnreadBadge() {
+  await badgeSet(0);
+  try {
+    if (self.navigator && 'clearAppBadge' in self.navigator) {
+      self.navigator.clearAppBadge().catch(() => {});
+    }
+  } catch (e) { /* 미지원은 무시 */ }
+  try {
+    const list = await self.registration.getNotifications();
+    list.forEach((n) => { try { n.close(); } catch (e) {} });
+  } catch (e) { /* 알림 조회 실패는 무시 */ }
+}
+
 self.addEventListener('push', (event) => {
   const data = readPushPayload(event);
   const title = (data.title && String(data.title)) || '저축은행 업권현황';
+  const notificationId = readNotificationId(data);
+  // 알림마다 고유 tag — 같은 tag 로 덮어쓰지 않고 안드로이드/One UI 에서 여러 알림이 쌓여
+  // OS 숫자 배지가 1, 2, 3… 으로 올라갑니다(명시적 tag 가 있으면 그대로 사용).
+  // 서버(api/send.js)는 tag 미지정 시 'sb-update' 를 보내므로 이를 "명시 안 됨" 으로 간주합니다.
+  const explicitTag = (data.tag && String(data.tag)) || '';
+  const tag = (explicitTag && explicitTag !== 'sb-update')
+    ? explicitTag
+    : (notificationId ? 'sb-' + notificationId : 'sb-update');
   const options = {
     body: (data.body && String(data.body)) || '새 소식이 올라왔습니다.',
     icon: data.icon || DEFAULT_ICON,
     badge: DEFAULT_ICON,
-    tag: (data.tag && String(data.tag)) || 'sb-update',
+    tag,
     renotify: true,
     data: {
       url: (data.url && String(data.url)) || '/',
       // 클릭 집계용 — 없으면 추적 없이 열기만 합니다.
-      notificationId: readNotificationId(data),
-      tag: (data.tag && String(data.tag)) || 'sb-update'
+      notificationId,
+      tag
     }
   };
 
-  event.waitUntil(
+  event.waitUntil(Promise.all([
     self.registration.showNotification(title, options).catch(() => {
       // 일부 브라우저는 renotify/badge 를 지원하지 않습니다 — 최소 옵션으로 한 번 더
-      return self.registration.showNotification(title, { body: options.body, icon: options.icon, data: options.data });
-    })
-  );
+      return self.registration.showNotification(title, { body: options.body, icon: options.icon, tag: options.tag, data: options.data });
+    }),
+    incrementUnreadBadge()
+  ]));
 });
 
 // 클릭 1건을 서버에 남깁니다. 실패해도 페이지 열기는 그대로 진행합니다.
@@ -215,5 +298,12 @@ self.addEventListener('notificationclick', (event) => {
     if (self.clients.openWindow) await self.clients.openWindow(target);
   })().catch(() => null);
 
-  event.waitUntil(Promise.all([click, opened]));
+  event.waitUntil(Promise.all([click, opened, clearUnreadBadge()]));
+});
+
+// 앱 화면(페이지)이 열리거나 포커스를 받으면 안 읽은 배지·알림을 지웁니다.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_BADGE') {
+    event.waitUntil(clearUnreadBadge());
+  }
 });

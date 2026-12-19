@@ -7860,6 +7860,40 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================
+   🔕 앱 아이콘 배지 초기화 — 앱을 열어 확인하면
+   홈 화면 아이콘의 안 읽은 숫자 배지와 쌓인 알림을 지웁니다.
+   · iOS Badging API(navigator.clearAppBadge)
+   · 서비스워커에 CLEAR_BADGE 메시지 → 안 읽은 개수 0 · 알림 닫기(안드로이드 OS 배지도 사라짐)
+   ========================================================= */
+(function () {
+  function clearAppUnreadBadge() {
+    try {
+      if ('clearAppBadge' in navigator) {
+        Promise.resolve(navigator.clearAppBadge()).catch(function () {});
+      }
+    } catch (e) { /* Badging API 미지원은 무시 */ }
+    if ('serviceWorker' in navigator) {
+      var send = function (sw) {
+        try { if (sw) sw.postMessage({ type: 'CLEAR_BADGE' }); } catch (e) {}
+      };
+      send(navigator.serviceWorker.controller);
+      try {
+        navigator.serviceWorker.ready.then(function (reg) {
+          send(reg && reg.active);
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+  window.clearAppUnreadBadge = clearAppUnreadBadge;
+  clearAppUnreadBadge();
+  window.addEventListener('focus', clearAppUnreadBadge);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') clearAppUnreadBadge();
+  });
+})();
+</script>
+<script>
+/* =========================================================
    주요 증시 시세 — /api/market-quotes
    · 첫 로드 / 시장현황 탭 진입: mode=baseline
        국내 = 가장 최근 장 마감, 해외 = 금일 07:00 KST, 비트코인 = 금일 09:00 KST 일봉

@@ -5,13 +5,17 @@
  * GET    /api/banner (공개)
  *   Redis(sb:banner:active)에 저장된 동적 배너 목록을 돌려줍니다.
  *   응답: { ok, count, banners: [{ id, date, level, title, lead?, body?, src?, link?, createdAt }], checkedAt }
+ *   배너에는 선택 필드인 일본어 번역(title_ja?, lead_ja?, body_ja?, src_ja?, points_ja?[])가 함께 실릴 수 있습니다.
  *   Cache-Control: no-store — 대시보드(index.html)는 페이지 로드 시 이 값을 받아
  *   정적 URGENT_ISSUES 배열과 합쳐 긴급 배너·이슈 카드를 다시 그립니다.
  *
  * POST   /api/banner (관리자)
  *   헤더: Authorization: Bearer <PUSH_ADMIN_SECRET> 또는 x-admin-secret: <PUSH_ADMIN_SECRET>
- *   본문: { title, level?, date?, lead?, body?, src?, link?, points?, id?, mode? }
+ *   본문: { title, level?, date?, lead?, body?, src?, link?, points?, id?, mode?,
+ *           title_ja?, lead_ja?, body_ja?, src_ja?, points_ja?[] }
  *     - 제목(title) 필수. level 은 'high'(긴급, 기본) | 'notice'(주목). date 를 비우면 오늘(KST).
+ *     - 일본어 필드(_ja)는 선택이며, 요청에 들어 있을 때만 저장합니다(기존 값은 보존).
+ *       title_ja ≤200 · lead_ja ≤300 · body_ja ≤1000 · src_ja ≤120 · points_ja 각 ≤200(최대 5개).
  *     - id 가 현재 목록에 있으면 그 항목을 수정합니다.
  *     - mode: 'add' 이면 기존 목록 뒤에 추가합니다(최대 10건).
  *     - 기본은 현재 활성 배너를 이 배너 하나로 교체합니다.
@@ -90,6 +94,14 @@ function readFields(input) {
   };
   if (Array.isArray(input.points)) {
     out.points = input.points.map((p) => str(p, 200)).filter(Boolean).slice(0, 5);
+  }
+  // 선택 필드: 일본어 번역 — 요청에 들어 있을 때만 덮어씁니다(한국어 전용 등록·수정은 그대로 동작).
+  if (typeof input.title_ja === 'string') out.title_ja = str(input.title_ja, 200);
+  if (typeof input.lead_ja === 'string') out.lead_ja = str(input.lead_ja, 300);
+  if (typeof input.body_ja === 'string') out.body_ja = str(input.body_ja, 1000);
+  if (typeof input.src_ja === 'string') out.src_ja = str(input.src_ja, 120);
+  if (Array.isArray(input.points_ja)) {
+    out.points_ja = input.points_ja.map((p) => str(p, 200)).filter(Boolean).slice(0, 5);
   }
   return out;
 }

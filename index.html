@@ -3773,6 +3773,8 @@ var SB_JA_DICT = {
     });
     updateButtons(ja ? 'ja' : 'ko');
     try { localStorage.setItem(LANG_KEY, ja ? 'ja' : 'ko'); } catch (e) {}
+    /* 긴급 배너·이슈 카드는 일본어 필드(_ja)를 직접 골라 그리므로 언어 전환 즉시 다시 그립니다. */
+    try { if (typeof window.renderUrgent === 'function') window.renderUrgent(); } catch (e) {}
   }
 
   function current() {
@@ -7538,11 +7540,30 @@ function urgentList(){
   const fixed = Array.isArray(URGENT_ISSUES) ? URGENT_ISSUES : [];
   return dyn.concat(fixed).filter(it => it && it.title);
 }
-function urgentLinkHTML(it, cls){
+function sbIsJa(){
+  try {
+    if (window.SB_I18N && typeof window.SB_I18N.current === 'function') return window.SB_I18N.current() === 'ja';
+    return localStorage.getItem('sb-lang') === 'ja';
+  } catch (e) { return false; }
+}
+/* 일본어 모드에서는 _ja 필드가 있으면 그것을, 없으면 한국어 원문을 돌려줍니다. */
+function urgentPick(it, key, ja){
+  if (ja) {
+    const v = it[key + '_ja'];
+    if (typeof v === 'string' && v.trim()) return v;
+  }
+  return it[key] || '';
+}
+function urgentPickPoints(it, ja){
+  if (ja && Array.isArray(it.points_ja) && it.points_ja.length) return it.points_ja;
+  return (Array.isArray(it.points) && it.points.length) ? it.points : [];
+}
+function urgentLinkHTML(it, cls, ja){
   if (!it.link) return '';
   const safe = sbEsc(it.link);
   const ext = /^https?:/i.test(it.link) ? ' target="_blank" rel="noopener"' : '';
-  return `<a class="${cls}" href="${safe}"${ext}>원문 보기<span aria-hidden="true">→</span></a>`;
+  const label = ja ? '原文を見る' : '원문 보기';
+  return `<a class="${cls}" href="${safe}"${ext}>${label}<span aria-hidden="true">→</span></a>`;
 }
 function renderUrgent(){
   const list = urgentList();
@@ -7554,34 +7575,61 @@ function renderUrgent(){
     document.documentElement.classList.remove('has-urgent');
     return;
   }
+  const ja = sbIsJa();
+  const L = ja ? {
+    tag: '緊急イシュー',
+    count: (n) => `${n}件`,
+    go: '詳細 →',
+    desc: 'すぐ確認が必要なニュースです。確認済みの項目は削除します。',
+    notice: '注目',
+    high: '緊急',
+    src: '出典:',
+    aria: (n) => `緊急イシュー ${n}件 — イシュータブで見る`
+  } : {
+    tag: '긴급 이슈',
+    count: (n) => `${n}건`,
+    go: '자세히 →',
+    desc: '바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.',
+    notice: '주목',
+    high: '긴급',
+    src: '출처:',
+    aria: (n) => `긴급 이슈 ${n}건 — 이슈 탭에서 보기`
+  };
   const first = list[0];
   if (banner) {
     banner.innerHTML = `
-      <button type="button" class="urgent-banner" data-urgent-go="1" aria-label="긴급 이슈 ${list.length}건 — 이슈 탭에서 보기">
+      <button type="button" class="urgent-banner" data-urgent-go="1" aria-label="${sbEsc(L.aria(list.length))}">
         <span class="ub-ico" aria-hidden="true">🚨</span>
-        <span class="ub-tag">긴급 이슈</span>
-        <span class="ub-title">${sbEsc(first.title)}</span>
-        <span class="ub-count">${list.length}건</span>
-        <span class="ub-go" aria-hidden="true">자세히 →</span>
+        <span class="ub-tag">${L.tag}</span>
+        <span class="ub-title">${sbEsc(urgentPick(first, 'title', ja))}</span>
+        <span class="ub-count">${L.count(list.length)}</span>
+        <span class="ub-go" aria-hidden="true">${L.go}</span>
       </button>`;
   }
   if (host) {
     host.innerHTML = `
-      <h2 class="sec urgent-sec">🚨 긴급 이슈 <span class="tag">${list.length}건</span></h2>
-      <p class="sec-desc">바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.</p>
-      ${list.map(it => `
+      <h2 class="sec urgent-sec">🚨 ${L.tag} <span class="tag">${L.count(list.length)}</span></h2>
+      <p class="sec-desc">${L.desc}</p>
+      ${list.map(it => {
+        const title = urgentPick(it, 'title', ja);
+        const lead = urgentPick(it, 'lead', ja);
+        const body = urgentPick(it, 'body', ja);
+        const src = urgentPick(it, 'src', ja);
+        const pts = urgentPickPoints(it, ja);
+        return `
         <article class="urgent-card">
           <div class="uc-top">
-            <span class="uc-level ${it.level === 'notice' ? 'notice' : ''}">${it.level === 'notice' ? '주목' : '긴급'}</span>
+            <span class="uc-level ${it.level === 'notice' ? 'notice' : ''}">${it.level === 'notice' ? L.notice : L.high}</span>
             ${it.date ? `<span class="uc-date">${sbEsc(it.date)}</span>` : ''}
           </div>
-          <h3>${sbEsc(it.title)}</h3>
-          ${it.lead ? `<p class="uc-lead">${sbEsc(it.lead)}</p>` : ''}
-          ${(Array.isArray(it.points) && it.points.length) ? `<ul class="uc-points">${it.points.map(p => `<li>${sbEsc(p)}</li>`).join('')}</ul>` : ''}
-          ${(it.link || it.body) ? `<div class="uc-actions">${urgentLinkHTML(it, 'uc-link')}</div>` : ''}
-          ${it.body ? `<p class="uc-body">${sbEsc(it.body)}</p>` : ''}
-          ${it.src ? `<p class="uc-src">출처: ${sbEsc(it.src)}</p>` : ''}
-        </article>`).join('')}`;
+          <h3>${sbEsc(title)}</h3>
+          ${lead ? `<p class="uc-lead">${sbEsc(lead)}</p>` : ''}
+          ${pts.length ? `<ul class="uc-points">${pts.map(p => `<li>${sbEsc(p)}</li>`).join('')}</ul>` : ''}
+          ${(it.link || body) ? `<div class="uc-actions">${urgentLinkHTML(it, 'uc-link', ja)}</div>` : ''}
+          ${body ? `<p class="uc-body">${sbEsc(body)}</p>` : ''}
+          ${src ? `<p class="uc-src">${L.src} ${sbEsc(src)}</p>` : ''}
+        </article>`;
+      }).join('')}`;
   }
   document.documentElement.classList.toggle('has-urgent', true);
 }
@@ -7615,15 +7663,21 @@ function sanitizeDynamicBanner(raw){
   let link = s(raw.link, 500);
   if (link && !/^https?:\/\//i.test(link) && !(link.startsWith('/') && !link.startsWith('//'))) link = '';
   const points = Array.isArray(raw.points) ? raw.points.map(p => s(p, 200)).filter(Boolean).slice(0, 5) : [];
+  const points_ja = Array.isArray(raw.points_ja) ? raw.points_ja.map(p => s(p, 200)).filter(Boolean).slice(0, 5) : [];
   return {
     id: s(raw.id, 64),
     date: s(raw.date, 20),
     level: raw.level === 'notice' ? 'notice' : 'high',
     title,
+    title_ja: s(raw.title_ja, 200),
     lead: s(raw.lead, 300),
+    lead_ja: s(raw.lead_ja, 300),
     points,
+    points_ja,
     body: s(raw.body, 1000),
+    body_ja: s(raw.body_ja, 1000),
     src: s(raw.src, 120),
+    src_ja: s(raw.src_ja, 120),
     link,
     dynamic: true
   };

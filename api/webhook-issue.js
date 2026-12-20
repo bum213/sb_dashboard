@@ -13,6 +13,9 @@
  *     "src": "출처명(선택)",
  *     "link": "https://…" (http/https 만 허용, 그 밖의 스킴은 제거),
  *     "points": ["핵심 포인트", …] (최대 5개),
+ *     "title_ja": "일본어 제목(선택, 200자)", "lead_ja": "일본어 요약(선택, 300자)",
+ *     "body_ja": "일본어 상세(선택, 1000자)", "src_ja": "일본어 출처(선택, 120자)",
+ *     "points_ja": ["日本語ポイント", …] (선택, 각 200자·최대 5개),
  *     "sendPush": true | false (기본 true — false 면 배너만 등록),
  *     "pushTitle": "푸시 제목(기본 '🚨 업권현황 이슈 알림')",
  *     "pushBody": "푸시 본문(기본 title)",
@@ -116,6 +119,14 @@ function readFields(input) {
   };
   if (Array.isArray(input.points)) {
     out.points = input.points.map((p) => str(p, 200)).filter(Boolean).slice(0, 5);
+  }
+  // 선택 필드: 일본어 번역 — 요청에 들어 있을 때만 저장합니다(기존 한국어·_ja 값은 보존).
+  if (typeof input.title_ja === 'string') out.title_ja = line(input.title_ja, 200);
+  if (typeof input.lead_ja === 'string') out.lead_ja = str(input.lead_ja, 300);
+  if (typeof input.body_ja === 'string') out.body_ja = str(input.body_ja, 1000);
+  if (typeof input.src_ja === 'string') out.src_ja = str(input.src_ja, 120);
+  if (Array.isArray(input.points_ja)) {
+    out.points_ja = input.points_ja.map((p) => str(p, 200)).filter(Boolean).slice(0, 5);
   }
   return out;
 }

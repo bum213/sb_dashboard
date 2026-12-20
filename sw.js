@@ -18,8 +18,10 @@
  *       안 읽은 배지(incrementUnreadBadge·badgeAddId)를 건너뛰고 즉시 app-open 으로 확인 집계합니다.
  *       (unreadIds 에 넣지 않으므로 나중에 CLEAR_BADGE 가 같은 알림을 또 보고하지 않습니다.)
  *     · 열린 보이는 창이 없을 때만 기존처럼 안 읽은 배지·unreadIds 에 쌓습니다.
+ * v10: 동적 배너 일본어 지원 — 배너의 일본어 필드(_ja)와 언어 전환(한국어↔日本語)에 맞춰
+ *      긴급 배너·이슈 카드를 바로 다시 그립니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v9';
+const VERSION = 'v10';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

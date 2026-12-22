@@ -37,8 +37,12 @@
  *      beforeinstallprompt로 📲 앱으로 설치 버튼을, 아이폰 사파리는 공유(□↑)→홈 화면에 추가 안내를
  *      띄웁니다. 이미 알림을 켴 사용자·×로 닫은 사용자(localStorage)에게는 뜨지 않습니다.
  *      이전 캐시 화면을 정리합니다.
+ * v17: 건전성 탭 3차 ① 리스크 레이더(Risk Radar) — 일간 건전성 브리핑·시장 지표·금융위/금감원 보도자료·
+ *      PF/경공매/취약업종 동향 데이터를 risk-radar.json 으로 분리해 리스크 레이더 탭을 열 때만 지연 로드합니다.
+ *      risk-radar.json 은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시하고,
+ *      평일 17:00 자동 업데이트가 이 파일을 갱신합니다.
  */
-const VERSION = 'v16';
+const VERSION = 'v17';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -133,7 +137,7 @@ self.addEventListener('fetch', (event) => {
 
   // 건전성(Risk Desk) 지연 로드 파일 — 캐시 즉시 응답 + 백그라운드 갱신(Stale-While-Revalidate)
   // · 탭을 열기 전에는 요청 자체가 없고, 한 번 연 뒤에는 캐시로 빠르게 뜨면서 최신 파일로 갱신됩니다.
-  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json') {
+  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json' || url.pathname === '/risk-radar.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

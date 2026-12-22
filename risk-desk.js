@@ -1,7 +1,9 @@
 /* 저축은행 업권현황 — 건전성 탭 (Risk Desk)
  * -----------------------------------------------------------------------------
  * 1차: 실무 계산기 + 규정·판단 가이드
- * 2차: ③ 경쟁사 비교(Peer Monitor) · ④ 업무 캘린더(Risk Calendar) · ⑤ 실무 아카데미(Risk Academy)
+ * 2차: 경쟁사 비교(Peer Monitor) · 업무 캘린더(Risk Calendar) · 실무 아카데미(Risk Academy)
+ * 3차: ① 리스크 레이더(Risk Radar) — 일간 건전성 브리핑·시장 지표·금융위/금감원 보도자료·PF/경공매/취약업종 동향
+ *      (공개 자료를 정리한 risk-radar.json 을 리스크 레이더를 열 때만 지연 로드, 평일 17:00 자동 업데이트가 갱신)
  *
  * · index.html 의 switchTab('risk') / ?tab=risk 진입 시에만 지연 로드됩니다.
  * · 모든 계산·시뮬레이션·체크리스트·퀴즈 점수는 브라우저(기기) 안에서만 처리하며 서버로 전송·저장하지 않습니다.
@@ -70,7 +72,12 @@
     root: null,
     lang: 'ko',
     regime: 'fss',
-    sub: 'calc',
+    sub: 'radar',
+    /* 3차 리스크 레이더 */
+    radarView: 'brief',
+    radar: null,
+    radarLoading: false,
+    radarError: false,
     calcView: 'balance',
     guideView: 'nav',
     standardFilter: 'all',
@@ -127,8 +134,9 @@
       zeroB: 'Zero-Data',
       zeroT: '모든 계산과 시뮬레이션은 이 기기(브라우저) 안에서만 처리됩니다. 입력한 수치는 서버로 전송하거나 저장하지 않습니다.',
       subAria: '건전성 화면 전환',
-      subCalc: '① 실무 계산기',
-      subGuide: '② 규정·판단 가이드',
+      subRadar: '① 리스크 레이더',
+      subCalc: '② 실무 계산기',
+      subGuide: '③ 규정·판단 가이드',
       segPrevAria: '이전 세그먼트로 스크롤',
       segNextAria: '다음 세그먼트로 스크롤',
       calcSubAria: '실무 계산기 화면 전환',
@@ -267,9 +275,36 @@
       guideEmpty: '다른 키워드로 검색하거나 카테고리를 바꿔 보세요.',
       guideBodyNote: '※ 상세 본문은 한국어 원문 표기입니다.',
       basisLabel: '근거',
-      subPeer: '③ 경쟁사 비교',
-      subCalendar: '④ 업무 캘린더',
-      subAcademy: '⑤ 실무 아카데미',
+      subPeer: '④ 경쟁사 비교',
+      subCalendar: '⑤ 업무 캘린더',
+      subAcademy: '⑥ 실무 아카데미',
+      /* ① 리스크 레이더 (Risk Radar) */
+      radarSubAria: '리스크 레이더 화면 전환',
+      radarViewBrief: '일간 브리핑·지표',
+      radarViewPress: '보도자료·PF/업종',
+      radarBriefTitle: '오늘의 건전성 리스크 브리핑',
+      radarBriefSub: '자산건전성 담당자 관점에서 오늘의 감독·시장 동향을 요약했습니다.',
+      radarUpdated: '업데이트',
+      radarPointsTitle: '핵심 판단 포인트',
+      radarIndTitle: '시장·리스크 지표',
+      radarIndSub: '각 지표의 기준일·출처와 전기 대비 방향을 함께 표시합니다.',
+      radarRegTitle: '금융위·금감원 최신 보도자료·감독 동향',
+      radarRegSub: 'PF·가계부채·연체율·보안/검사 등 건전성과 관련된 최근 발표를 모았습니다.',
+      radarSectorTitle: '부동산 PF·경공매·취약업종 동향',
+      radarSectorSub: '요약과 자산건전성에 미치는 영향을 카드로 정리했습니다.',
+      radarLoading: '리스크 레이더 데이터를 불러오는 중…',
+      radarError: '리스크 레이더 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      radarRetry: '다시 시도',
+      radarAsOf: '기준일',
+      radarImpactLabel: '건전성 영향',
+      radarImpactHigh: '높음',
+      radarImpactMedium: '중간',
+      radarImpactLow: '낮음',
+      radarDirUp: '상승',
+      radarDirDown: '하락',
+      radarDirFlat: '보합',
+      radarOpen: '원문 보기',
+      radarJaNote: '※ 상세 본문은 한국어 원문 표기입니다.',
       /* ③ 경쟁사 비교 */
       peerSubAria: '경쟁사 비교 화면 전환',
       peerMetricAria: '비교 지표 선택',
@@ -397,8 +432,9 @@
       zeroB: 'Zero-Data',
       zeroT: 'すべての計算とシミュレーションはこの端末（ブラウザ）内でのみ処理されます。入力した数値はサーバーへ送信・保存しません。',
       subAria: '健全性画面の切り替え',
-      subCalc: '① 実務計算機',
-      subGuide: '② 規程・判断ガイド',
+      subRadar: '① リスクレーダー',
+      subCalc: '② 実務計算機',
+      subGuide: '③ 規程・判断ガイド',
       segPrevAria: '前のセグメントへスクロール',
       segNextAria: '次のセグメントへスクロール',
       calcSubAria: '実務計算機の画面切り替え',
@@ -535,9 +571,36 @@
       guideEmpty: '別のキーワードで検索するか、カテゴリを変えてみてください。',
       guideBodyNote: '※ 詳細本文は韓国語原文表記です。',
       basisLabel: '根拠',
-      subPeer: '③ 競合比較',
-      subCalendar: '④ 業務カレンダー',
-      subAcademy: '⑤ 実務アカデミー',
+      subPeer: '④ 競合比較',
+      subCalendar: '⑤ 業務カレンダー',
+      subAcademy: '⑥ 実務アカデミー',
+      /* ① リスクレーダー (Risk Radar) */
+      radarSubAria: 'リスクレーダー画面の切り替え',
+      radarViewBrief: '日次ブリーフィング・指標',
+      radarViewPress: '報道資料・PF/業種',
+      radarBriefTitle: '本日の健全性リスクブリーフィング',
+      radarBriefSub: '資産健全性担当者の視点から、本日の監督・市場動向を要約しました。',
+      radarUpdated: '更新',
+      radarPointsTitle: '重要な判断ポイント',
+      radarIndTitle: '市場・リスク指標',
+      radarIndSub: '各指標の基準日・出所と前期比の方向を併記しています。',
+      radarRegTitle: '金融委・金監院の最新報道資料・監督動向',
+      radarRegSub: 'PF・家計債務・延滞率・セキュリティ/検査など健全性に関連する最近の発表を集めました。',
+      radarSectorTitle: '不動産PF・競売公売・脆弱業種の動向',
+      radarSectorSub: '要約と資産健全性への影響をカードで整理しました。',
+      radarLoading: 'リスクレーダーデータを読み込み中…',
+      radarError: 'リスクレーダーデータを読み込めませんでした。しばらくしてから再度お試しください。',
+      radarRetry: '再試行',
+      radarAsOf: '基準日',
+      radarImpactLabel: '健全性への影響',
+      radarImpactHigh: '高い',
+      radarImpactMedium: '中程度',
+      radarImpactLow: '低い',
+      radarDirUp: '上昇',
+      radarDirDown: '低下',
+      radarDirFlat: '横ばい',
+      radarOpen: '原文を見る',
+      radarJaNote: '※ 詳細本文は韓国語原文表記です。',
       peerSubAria: '競合比較画面の切り替え',
       peerMetricAria: '比較指標の選択',
       peerPeriodAria: '比較時点の選択',
@@ -1165,7 +1228,7 @@
   .rd-seg.rd-seg-sm button{padding:8px 12px; font-size:13.5px; border-radius:9px; font-weight:700}
   .rd-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   .rd-head .rd-seg button:focus-visible{outline-color:#bfdbfe}
-  /* 상단 5세그먼트 내비: 좌우 화살표 + 페이드 마스크 + 5점 인디케이터 */
+  /* 상단 6세그먼트 내비: 좌우 화살표 + 페이드 마스크 + 6점 인디케이터 */
   .rd-topnav{display:flex; align-items:center; gap:6px; margin-top:16px; max-width:100%}
   .rd-topnav .rd-topseg{flex:1 1 auto; min-width:0; display:flex; background:rgba(255,255,255,.12); border-radius:14px; overflow:hidden}
   .rd-head .rd-topnav .rd-seg{flex:1 1 auto; min-width:0; width:100%; margin-top:0; padding:5px 6px; background:transparent; border-radius:0;
@@ -1483,6 +1546,51 @@
   .rd-quiz-review h4{margin:0 0 6px; font-size:13px; font-weight:800; color:var(--ink-2)}
   .rd-quiz-review li{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.6; margin-bottom:6px; word-break:keep-all}
   .rd-quiz-review li b{color:var(--ink); font-weight:800}
+  /* ① 리스크 레이더 (Risk Radar) */
+  .rd-radar-updated{font-size:12px; font-weight:700; color:var(--ink-3); background:#eef2f8; border:1px solid var(--line-2); border-radius:999px; padding:4px 11px; white-space:nowrap; line-height:1.4}
+  .rd-radar-state{margin:0; padding:18px 4px; font-size:14px; font-weight:600; color:var(--ink-3); text-align:center; line-height:1.6}
+  .rd-radar-headline{margin:2px 0 12px; font-size:17px; font-weight:800; color:var(--ink); line-height:1.5; letter-spacing:-.015em; word-break:keep-all}
+  .rd-radar-lines{list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:8px}
+  .rd-radar-lines li{position:relative; padding:11px 13px 11px 30px; border-radius:12px; background:#f8fafc; border:1px solid var(--line-2); font-size:13.5px; font-weight:600; color:var(--ink-2); line-height:1.7; word-break:keep-all}
+  .rd-radar-lines li:before{content:""; position:absolute; left:13px; top:19px; width:7px; height:7px; border-radius:50%; background:var(--teal)}
+  .rd-radar-points{border-top:1px dashed var(--line); padding-top:13px; display:flex; flex-direction:column; gap:9px}
+  .rd-radar-pt-h{font-size:13px; font-weight:800; color:var(--ink-3); letter-spacing:.01em}
+  .rd-radar-pt{padding:11px 13px; border-radius:12px; background:linear-gradient(135deg,#f4f8ff,#fff); border:1px solid #d5e2ff}
+  .rd-radar-pt .lbl{display:inline-block; font-size:11.5px; font-weight:800; color:var(--teal); background:var(--teal-soft); border-radius:7px; padding:2px 8px; line-height:1.5; margin-bottom:5px}
+  .rd-radar-pt p{margin:0; font-size:13.5px; font-weight:600; color:var(--ink-2); line-height:1.7; word-break:keep-all}
+  .rd-radar-pt .src{display:block; margin-top:5px; font-size:11.5px; font-weight:600; color:var(--ink-3); line-height:1.5; word-break:keep-all}
+  .rd-radar-ind{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:10px}
+  .rd-ind{background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 13px 11px; min-width:0; box-shadow:var(--shadow)}
+  .rd-ind-top{display:flex; align-items:flex-start; justify-content:space-between; gap:6px}
+  .rd-ind-l{font-size:12.5px; font-weight:800; color:var(--ink-2); line-height:1.4; word-break:keep-all; min-width:0}
+  .rd-ind-dir{flex:0 0 auto; font-size:11px; font-weight:800; border-radius:999px; padding:2px 7px; line-height:1.5; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rd-ind-dir.up{color:#b42318; background:#fee4e2}
+  .rd-ind-dir.down{color:#0b6e7c; background:#dff5ef}
+  .rd-ind-dir.flat{color:#475569; background:#eef2f8}
+  .rd-ind-v{margin:6px 0 3px; font-size:clamp(22px,4.4vw,26px); font-weight:800; letter-spacing:-.03em; color:var(--navy); line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+  .rd-ind-v small{font-size:12.5px; font-weight:700; color:var(--ink-3); margin-left:3px; letter-spacing:0}
+  .rd-ind-note{font-size:12px; font-weight:600; color:var(--ink-2); line-height:1.55; word-break:keep-all}
+  .rd-ind-meta{margin-top:6px; font-size:11px; font-weight:600; color:var(--ink-3); line-height:1.5; word-break:keep-all}
+  .rd-reg-list, .rd-sector-list{display:flex; flex-direction:column; gap:10px}
+  .rd-reg, .rd-sector{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px; box-shadow:var(--shadow); min-width:0}
+  .rd-reg-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px}
+  .rd-reg-org{font-size:12px; font-weight:800; color:var(--navy); background:#eef4ff; border:1px solid #d5e2ff; border-radius:7px; padding:1px 8px; line-height:1.6}
+  .rd-reg-date{font-size:12px; font-weight:700; color:var(--ink-3); font-variant-numeric:tabular-nums}
+  .rd-imp{display:inline-block; font-size:11px; font-weight:800; border-radius:999px; padding:2px 8px; line-height:1.5; white-space:nowrap}
+  .rd-imp.high{color:#b42318; background:#fee4e2}
+  .rd-imp.medium{color:#92400e; background:#fdf0d2}
+  .rd-imp.low{color:#475569; background:#eef2f8}
+  .rd-reg-t, .rd-sector-t{margin:0 0 5px; font-size:15.5px; font-weight:800; color:var(--ink); line-height:1.45; letter-spacing:-.01em; word-break:keep-all}
+  .rd-reg-s, .rd-sector-s{margin:0; font-size:13.5px; font-weight:500; color:var(--ink-2); line-height:1.72; word-break:keep-all}
+  .rd-tag{display:inline-block; font-size:11.5px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:7px; padding:2px 8px; line-height:1.5}
+  .rd-reg-foot, .rd-sector-foot{display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:9px}
+  .rd-reg-foot .src, .rd-sector-foot .src{font-size:11.5px; font-weight:600; color:var(--ink-3); line-height:1.5; word-break:keep-all; min-width:0}
+  .rd-reg-foot a, .rd-sector-foot a{font-size:12px; font-weight:800; color:var(--navy-2); text-decoration:none; white-space:nowrap}
+  .rd-reg-foot a:hover, .rd-sector-foot a:hover{text-decoration:underline}
+  .rd-reg-foot a:focus-visible, .rd-sector-foot a:focus-visible{outline:3px solid #93c5fd; outline-offset:2px; border-radius:6px}
+  .rd-sector-imp{margin-top:9px; padding:9px 11px; border-radius:11px; background:#f8fafc; border:1px solid var(--line-2); font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.65; word-break:keep-all}
+  .rd-sector-imp b{display:inline-block; margin-right:5px; color:var(--navy); font-weight:800}
+  .rd-radar-note{margin:2px 0 0; font-size:12px; color:var(--ink-3); font-weight:600; line-height:1.6}
   /* responsive */
   @media (max-width:900px){
     .rd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1547,6 +1655,21 @@
     .rd-quiz-q{font-size:15px}
     .rd-quiz-opt{font-size:13.5px; padding:11px 11px}
     .rd-term{padding:11px 12px}
+    .rd-radar-headline{font-size:15.5px}
+    .rd-radar-lines li{font-size:13px; padding:10px 11px 10px 26px}
+    .rd-radar-lines li:before{left:11px; top:17px; width:6px; height:6px}
+    .rd-radar-pt p{font-size:13px}
+    .rd-radar-ind{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px}
+    .rd-ind{padding:10px 10px 9px; border-radius:12px}
+    .rd-ind-l{font-size:12px}
+    .rd-ind-v{font-size:20px}
+    .rd-ind-v small{font-size:11.5px}
+    .rd-ind-note{font-size:11.5px}
+    .rd-ind-meta{font-size:10.5px}
+    .rd-reg, .rd-sector{padding:12px 12px; border-radius:14px}
+    .rd-reg-t, .rd-sector-t{font-size:14.5px}
+    .rd-reg-s, .rd-sector-s{font-size:13px}
+    .rd-radar-updated{font-size:11.5px; padding:3px 9px}
   }
   @media (max-width:360px){
     .rd-kpi .v{font-size:22px}
@@ -1579,6 +1702,14 @@
 
   function buildSkeleton() {
     var t = T();
+    var radar =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.radarSubAria) + '">' +
+        '<button type="button" data-radar-view="brief">' + esc(t.radarViewBrief) + '</button>' +
+        '<button type="button" data-radar-view="press">' + esc(t.radarViewPress) + '</button>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-radar-panel="brief"><div data-radar-brief><section class="rd-card"><p class="rd-radar-state">' + esc(t.radarLoading) + '</p></section></div></div>' +
+      '<div class="rd-subpanel" data-radar-panel="press" hidden><div data-radar-press><section class="rd-card"><p class="rd-radar-state">' + esc(t.radarLoading) + '</p></section></div></div>';
+
     var calc =
       '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.calcSubAria) + '">' +
         '<button type="button" data-calc-view="balance">' + esc(t.calcSub1) + '</button>' +
@@ -1778,6 +1909,7 @@
           '<button type="button" class="rd-arrow rd-arrow-prev" data-sub-nav="prev" aria-label="' + esc(t.segPrevAria) + '" disabled>‹</button>' +
           '<div class="rd-topseg">' +
             '<div class="rd-seg" role="group" aria-label="' + esc(t.subAria) + '">' +
+              '<button type="button" data-sub="radar">' + esc(t.subRadar) + '</button>' +
               '<button type="button" data-sub="calc">' + esc(t.subCalc) + '</button>' +
               '<button type="button" data-sub="guide">' + esc(t.subGuide) + '</button>' +
               '<button type="button" data-sub="peer">' + esc(t.subPeer) + '</button>' +
@@ -1788,6 +1920,7 @@
           '<button type="button" class="rd-arrow rd-arrow-next" data-sub-nav="next" aria-label="' + esc(t.segNextAria) + '" disabled>›</button>' +
         '</div>' +
         '<div class="rd-dots" role="group" aria-label="' + esc(t.subAria) + '">' +
+          '<button type="button" data-sub-dot="radar" aria-label="' + esc(t.subRadar) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="calc" aria-label="' + esc(t.subCalc) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="guide" aria-label="' + esc(t.subGuide) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="peer" aria-label="' + esc(t.subPeer) + '" aria-pressed="false"><i></i></button>' +
@@ -1795,6 +1928,7 @@
           '<button type="button" data-sub-dot="academy" aria-label="' + esc(t.subAcademy) + '" aria-pressed="false"><i></i></button>' +
         '</div>' +
       '</div>' +
+      '<div class="rd-panel" data-panel="radar">' + radar + '</div>' +
       '<div class="rd-panel" data-panel="calc">' + calc + '</div>' +
       '<div class="rd-panel" data-panel="guide" hidden>' + guide + '</div>' +
       '<div class="rd-panel" data-panel="peer" hidden>' + peer + '</div>' +
@@ -2277,6 +2411,192 @@
         .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
         .then(done).catch(fail);
     } catch (e) { fail(); }
+  }
+
+  /* =========================================================
+     12-A2. 3차: ① 리스크 레이더 (Risk Radar)
+     · risk-radar.json 은 리스크 레이더 세그먼트를 열 때만 fetch 해 메모리에 캐시합니다.
+     · 데이터 구조: updatedAt · dailyBriefing · regulators · marketIndicators · sectorWatch
+     · 평일 17:00 자동 업데이트가 같은 파일을 최신 기준일로 갱신합니다.
+     ========================================================= */
+  function rfield(o, key) {
+    if (!o) return '';
+    if (state.lang === 'ja') { var j = o[key + '_ja']; if (j !== undefined && j !== null && j !== '') return j; }
+    var v = o[key];
+    return (v === undefined || v === null) ? '' : v;
+  }
+  function rlist(o, key) {
+    if (!o) return [];
+    if (state.lang === 'ja') { var j = o[key + '_ja']; if (Array.isArray(j) && j.length) return j; }
+    return Array.isArray(o[key]) ? o[key] : [];
+  }
+  function radarLevel(lv) { return lv === 'high' ? 'high' : (lv === 'medium' ? 'medium' : 'low'); }
+  function radarImpactWord(lv) {
+    var t = T();
+    return lv === 'high' ? t.radarImpactHigh : (lv === 'medium' ? t.radarImpactMedium : t.radarImpactLow);
+  }
+  function radarDirWord(dir) {
+    var t = T();
+    return dir === 'up' ? t.radarDirUp : (dir === 'down' ? t.radarDirDown : t.radarDirFlat);
+  }
+  function radarArrow(dir) { return dir === 'up' ? '▲' : (dir === 'down' ? '▼' : '■'); }
+  function radarSafeUrl(u) { return (typeof u === 'string' && /^https:\/\//.test(u)) ? u : ''; }
+
+  function radarStateHTML() {
+    var t = T();
+    if (state.radarError) {
+      return '<p class="rd-radar-state">' + esc(t.radarError) + '</p>' +
+        '<div class="rd-quiz-actions" style="justify-content:center"><button type="button" class="rd-btn ghost" data-radar-retry>' + esc(t.radarRetry) + '</button></div>';
+    }
+    return '<p class="rd-radar-state">' + esc(t.radarLoading) + '</p>';
+  }
+
+  function renderRadar() {
+    if (!state.root) return;
+    var briefHost = state.root.querySelector('[data-radar-brief]');
+    var pressHost = state.root.querySelector('[data-radar-press]');
+    if (!briefHost || !pressHost) return;
+    var t = T();
+    if (!state.radar) {
+      var msg = radarStateHTML();
+      briefHost.innerHTML = '<section class="rd-card">' + msg + '</section>';
+      pressHost.innerHTML = '<section class="rd-card">' + msg + '</section>';
+      return;
+    }
+    var d = state.radar || {};
+    var b = d.dailyBriefing || {};
+    var meta = d.meta || {};
+    var ja = state.lang === 'ja';
+
+    var lines = rlist(b, 'summary').map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    var points = (b.points || []).map(function (p) {
+      return '<div class="rd-radar-pt">' +
+        '<span class="lbl">' + esc(rfield(p, 'label')) + '</span>' +
+        '<p>' + esc(rfield(p, 'text')) + '</p>' +
+        (p.source ? '<span class="src">' + esc(p.source) + '</span>' : '') +
+      '</div>';
+    }).join('');
+
+    var inds = (d.marketIndicators || []).map(function (m) {
+      var dir = m.dir === 'up' ? 'up' : (m.dir === 'down' ? 'down' : 'flat');
+      var chg = rfield(m, 'change');
+      var badge = radarArrow(dir) + ' ' + (chg || radarDirWord(dir));
+      return '<article class="rd-ind">' +
+        '<div class="rd-ind-top"><span class="rd-ind-l">' + esc(rfield(m, 'label')) + '</span>' +
+          '<span class="rd-ind-dir ' + dir + '">' + esc(badge) + '</span></div>' +
+        '<div class="rd-ind-v">' + esc(String(m.value === undefined || m.value === null ? '' : m.value)) +
+          (m.unit ? '<small>' + esc(m.unit) + '</small>' : '') + '</div>' +
+        (rfield(m, 'note') ? '<div class="rd-ind-note">' + esc(rfield(m, 'note')) + '</div>' : '') +
+        '<div class="rd-ind-meta">' + esc(t.radarAsOf) + ' ' + esc(m.asOf || '-') + ' · ' + esc(rfield(m, 'source')) + '</div>' +
+      '</article>';
+    }).join('');
+
+    var regs = (d.regulators || []).map(function (r) {
+      var lv = radarLevel(r.impact);
+      var url = radarSafeUrl(r.url);
+      var tag = rfield(r, 'tag');
+      var src = rfield(r, 'source');
+      return '<article class="rd-reg">' +
+        '<div class="rd-reg-top"><span class="rd-reg-org">' + esc(rfield(r, 'org')) + '</span>' +
+          '<span class="rd-reg-date">' + esc(r.date || '') + '</span>' +
+          '<span class="rd-imp ' + lv + '">' + esc(t.radarImpactLabel) + ' ' + esc(radarImpactWord(lv)) + '</span></div>' +
+        '<h4 class="rd-reg-t">' + esc(rfield(r, 'title')) + '</h4>' +
+        '<p class="rd-reg-s">' + esc(rfield(r, 'summary')) + '</p>' +
+        '<div class="rd-reg-foot">' +
+          (tag ? '<span class="rd-tag">' + esc(tag) + '</span>' : '') +
+          (src ? '<span class="src">' + esc(src) + '</span>' : '') +
+          (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.radarOpen) + ' ↗</a>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    var sectors = (d.sectorWatch || []).map(function (s) {
+      var lv = radarLevel(s.risk);
+      var url = radarSafeUrl(s.url);
+      var tag = rfield(s, 'tag');
+      var src = rfield(s, 'source');
+      var imp = rfield(s, 'impact');
+      return '<article class="rd-sector">' +
+        '<div class="rd-reg-top">' +
+          (tag ? '<span class="rd-tag">' + esc(tag) + '</span>' : '') +
+          '<span class="rd-imp ' + lv + '">' + esc(t.radarImpactLabel) + ' ' + esc(radarImpactWord(lv)) + '</span>' +
+          (s.asOf ? '<span class="rd-reg-date">' + esc(t.radarAsOf) + ' ' + esc(s.asOf) + '</span>' : '') +
+        '</div>' +
+        '<h4 class="rd-sector-t">' + esc(rfield(s, 'title')) + '</h4>' +
+        '<p class="rd-sector-s">' + esc(rfield(s, 'summary')) + '</p>' +
+        (imp ? '<div class="rd-sector-imp"><b>' + esc(t.radarImpactLabel) + '</b>' + esc(imp) + '</div>' : '') +
+        '<div class="rd-sector-foot">' +
+          (src ? '<span class="src">' + esc(src) + '</span>' : '') +
+          (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.radarOpen) + ' ↗</a>' : '') +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    briefHost.innerHTML =
+      '<section class="rd-card" aria-labelledby="rd-radar-brief-h">' +
+        '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-radar-brief-h"><span class="rd-num">1</span>' + esc(t.radarBriefTitle) + '</h3>' +
+        '<p class="rd-sub">' + esc(t.radarBriefSub) + '</p></div>' +
+        '<span class="rd-radar-updated">' + esc(t.radarUpdated) + ' ' + esc(d.updatedAt || '') + '</span></div>' +
+        (rfield(b, 'headline') ? '<p class="rd-radar-headline">' + esc(rfield(b, 'headline')) + '</p>' : '') +
+        (lines ? '<ul class="rd-radar-lines">' + lines + '</ul>' : '') +
+        (points ? '<div class="rd-radar-points"><div class="rd-radar-pt-h">' + esc(t.radarPointsTitle) + '</div>' + points + '</div>' : '') +
+      '</section>' +
+      '<section class="rd-card" aria-labelledby="rd-radar-ind-h">' +
+        '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-radar-ind-h"><span class="rd-num">2</span>' + esc(t.radarIndTitle) + '</h3>' +
+        '<p class="rd-sub">' + esc(t.radarIndSub) + '</p></div></div>' +
+        '<div class="rd-radar-ind">' + inds + '</div>' +
+      '</section>' +
+      '<p class="rd-foot">' + esc(rfield(meta, 'disclaimer')) + '</p>';
+
+    pressHost.innerHTML =
+      '<section class="rd-card" aria-labelledby="rd-radar-reg-h">' +
+        '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-radar-reg-h"><span class="rd-num">3</span>' + esc(t.radarRegTitle) + '</h3>' +
+        '<p class="rd-sub">' + esc(t.radarRegSub) + '</p></div></div>' +
+        '<div class="rd-reg-list">' + regs + '</div>' +
+      '</section>' +
+      '<section class="rd-card" aria-labelledby="rd-radar-sec-h">' +
+        '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-radar-sec-h"><span class="rd-num">4</span>' + esc(t.radarSectorTitle) + '</h3>' +
+        '<p class="rd-sub">' + esc(t.radarSectorSub) + '</p></div></div>' +
+        '<div class="rd-sector-list">' + sectors + '</div>' +
+      '</section>' +
+      '<p class="rd-foot">' + esc(rfield(meta, 'disclaimer')) + '</p>' +
+      (ja ? '<p class="rd-radar-note">' + esc(t.radarJaNote) + '</p>' : '');
+  }
+
+  function loadRadar() {
+    if (state.radar) { renderRadar(); return; }
+    if (state.radarLoading) return;
+    state.radarLoading = true;
+    state.radarError = false;
+    renderRadar();
+    var done = function (data) {
+      state.radar = data;
+      state.radarLoading = false;
+      state.radarError = false;
+      renderRadar();
+    };
+    var fail = function () {
+      state.radarLoading = false;
+      state.radarError = true;
+      renderRadar();
+    };
+    try {
+      if (typeof window.fetch !== 'function') { fail(); return; }
+      window.fetch('/risk-radar.json', { cache: 'no-cache' })
+        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+        .then(done).catch(fail);
+    } catch (e) { fail(); }
+  }
+
+  function applyRadarView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-radar-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.radarView === state.radarView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-radar-panel]').forEach(function (p) {
+      p.hidden = p.dataset.radarPanel !== state.radarView;
+    });
+    renderRadar();
   }
 
   /* =========================================================
@@ -3008,12 +3328,14 @@
     state.root.querySelectorAll('[data-panel]').forEach(function (p) {
       p.hidden = p.dataset.panel !== state.sub;
     });
+    applyRadarView();
     applyCalcView();
     applyGuideView();
     applyPeerView();
     applyCalView();
     applyAcadView();
     scheduleTopNav();
+    if (state.sub === 'radar' && !state.radar && !state.radarLoading) loadRadar();
     if ((state.sub === 'calendar' || state.sub === 'academy') && !state.phase2 && !state.phase2Loading) loadPhase2();
   }
 
@@ -3100,6 +3422,8 @@
       scheduleTopNav();
       return;
     }
+    if (b.dataset.radarView !== undefined) { state.radarView = b.dataset.radarView; applyRadarView(); return; }
+    if (b.dataset.radarRetry !== undefined) { state.radar = null; state.radarError = false; state.radarLoading = false; loadRadar(); return; }
     if (b.dataset.calcView) { state.calcView = b.dataset.calcView; applyCalcView(); return; }
     if (b.dataset.guideView) { state.guideView = b.dataset.guideView; applyGuideView(); return; }
     if (b.dataset.preset) { applyPreset(b.dataset.preset); return; }

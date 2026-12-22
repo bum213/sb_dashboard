@@ -145,13 +145,15 @@ curl -X POST https://sbdashboard-black.vercel.app/api/webhook-issue \
 - 응답: `{ ok: true, dryRun, banner, push: { sent, failed, removed, total, notificationId, recorded } }`
 - 오류: 인증 없음·불일치 `401 unauthorized`, `title` 없음 `400 title_required`, 잘못된 메서드 `405`, Redis 미설정 `503 redis_not_configured`
 
-## 건전성 탭 (Risk Desk) — 1차·2차
+## 건전성 탭 (Risk Desk) — 1차·2차·3차
 
-`건전성` 탭은 `risk-desk.js`(지연 로드)와 `risk-guide.json`·`risk-phase2.json`(해당 화면을 열 때만 fetch·캐시)으로 동작합니다. 모든 계산·체크리스트·퀴즈 점수는 브라우저 안에서만 처리하고, 저장은 `localStorage`에만 합니다(Zero-Data).
+`건전성` 탭은 `risk-desk.js`(지연 로드)와 `risk-guide.json`·`risk-phase2.json`·`risk-radar.json`(해당 화면을 열 때만 fetch·메모리 캐시)으로 동작합니다. 모든 계산·체크리스트·퀴즈 점수는 브라우저 안에서만 처리하고, 저장은 `localStorage`에만 합니다(Zero-Data).
 
-- 1차: ① 실무 계산기(등급별 잔액·KPI / 시나리오·역산) · ② 규정·판단 가이드(선택형 내비게이터 / 규정 검색)
-- 2차: ③ 경쟁사 비교(지표별 랭킹·평균 / 분기별 개선·악화) · ④ 업무 캘린더(체크리스트 / 주요 금융·공시 일정) · ⑤ 실무 아카데미(용어 사전 / 실무 사례·검사 대응 / 판단 퀴즈 12문항)
-- 상단 세그먼트는 1줄 가로 스크롤 필입니다. 2차 경쟁사 비교는 `index.html`이 노출하는 읽기 전용 브리지 `window.SB_BANKS`·`window.SB_TS`(14개사 공시·9분기 시계열의 최소 필드, `Object.freeze`)만 참조합니다.
+- 1차: ② 실무 계산기(등급별 잔액·KPI / 시나리오·역산) · ③ 규정·판단 가이드(선택형 내비게이터 / 규정 검색)
+- 2차: ④ 경쟁사 비교(지표별 랭킹·평균 / 분기별 개선·악화) · ⑤ 업무 캘린더(체크리스트 / 주요 금융·공시 일정) · ⑥ 실무 아카데미(용어 사전 / 실무 사례·검사 대응 / 판단 퀴즈 12문항)
+- 3차(기본 첫 화면): ① 리스크 레이더(Risk Radar) — `risk-radar.json` 지연 로드. 서브 세그먼트 2개: `일간 브리핑·지표`(일간 건전성 브리핑 3~4줄 + 핵심 판단 포인트 3 + 시장·리스크 지표 카드 10) / `보도자료·PF/업종`(금융위·금감원 최신 보도자료·감독 동향 5 + 부동산 PF·경공매·취약업종 카드 4). AI 자유 질의응답은 넣지 않습니다.
+- `risk-radar.json`은 평일 17:00 자동 업데이트(`🏦 저축은행 대시보드 자동 업데이트`)가 갱신합니다. 최상위 `updatedAt`("YYYY-MM-DD HH:MM KST") · `meta`(asOfDate·disclaimer) · `dailyBriefing` · `regulators` · `marketIndicators` · `sectorWatch` 구조이고, 모든 콘텐츠에 `*_ja` 일본어 필드를 둡니다.
+- 상단 세그먼트는 1줄 가로 스크롤 필(6세그먼트, 좌우 `‹ ›` 화살표·양끝 페이드·6점 인디케이터). 2차 경쟁사 비교는 `index.html`이 노출하는 읽기 전용 브리지 `window.SB_BANKS`·`window.SB_TS`(14개사 공시·9분기 시계열의 최소 필드, `Object.freeze`)만 참조합니다.
 - `localStorage` 키: `sb_risk_checklist_v1`(업무 체크리스트), `sb_risk_inspect_v1`(검사·감사 대응 체크리스트), `sb_risk_quiz_v1`(퀴즈 최고·최근 점수·횟수)
 
 ### K-IFRS 제1109호 확장 포인트

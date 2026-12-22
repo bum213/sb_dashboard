@@ -1486,44 +1486,10 @@
     .home-btn{padding:4px 8px; font-size:12px; gap:4px}
   }
 
-  /* ===== 요약 하단 공유 바 — 링크 복사 · 오프라인 파일 저장 (2026-12-22) ===== */
-  .share-bar{display:flex; align-items:center; justify-content:space-between; gap:16px;
-    margin:22px 0 0; padding:14px 18px; background:#fff; border:1px solid var(--line);
-    border-radius:16px; box-shadow:var(--shadow)}
-  .shb-info{min-width:0}
-  .shb-title{margin:0; font-size:14px; font-weight:800; letter-spacing:-.01em; color:var(--navy); line-height:1.4}
-  .shb-desc{margin:3px 0 0; font-size:12.5px; font-weight:600; color:var(--ink-3); line-height:1.55}
-  .shb-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto}
-  .shb-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; appearance:none; cursor:pointer;
-    height:38px; padding:0 14px; border:1px solid #d5dfed; background:#f5f8fc; color:var(--navy);
-    border-radius:10px; font-family:inherit; font-size:13px; font-weight:700; letter-spacing:-.01em;
-    line-height:1; white-space:nowrap; transition:background .18s, color .18s, border-color .18s, box-shadow .18s}
-  .shb-btn:hover{background:#eaf0fa; border-color:#9fb3cf; box-shadow:0 1px 3px rgba(15,23,42,.08)}
-  .shb-btn:active{background:#dfe8f6}
-  .shb-btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
-  .shb-btn.primary:hover{background:var(--navy-2); border-color:var(--navy-2); box-shadow:0 3px 10px rgba(18,38,78,.2)}
-  .shb-btn.primary:active{background:#0e1f40}
-  .shb-btn[disabled]{opacity:.62; cursor:progress; pointer-events:none}
-  .shb-ico{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 auto}
-  .shb-ico svg{width:16px; height:16px; display:block}
-  .shb-offline-badge{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; padding:5px 11px;
-    border-radius:999px; background:#eef2f8; border:1px solid var(--line); color:var(--navy);
-    font-size:12.5px; font-weight:700; white-space:nowrap}
-  .shb-offline-badge:before{content:""; width:6px; height:6px; border-radius:50%; background:#2f7d4f}
-  .shb-offline-badge[hidden]{display:none}
+  /* 오프라인 저장본에서는 네트워크 전용 버튼을 숨깁니다 */
   html.sb-offline #download-offline-btn,
   html.sb-offline #push-btn,
   html.sb-offline #install-nudge{display:none !important}
-  @media (max-width:640px){
-    .share-bar{flex-direction:column; align-items:stretch; gap:10px; margin:18px 0 0; padding:13px 14px}
-    .shb-desc{font-size:12px}
-    .shb-actions{width:100%; gap:8px}
-    .shb-btn{flex:1 1 0; min-width:0; padding:0 8px; height:40px; font-size:12.5px; gap:5px}
-    .shb-ico, .shb-ico svg{width:15px; height:15px}
-  }
-  @media (max-width:360px){
-    .shb-btn{font-size:12px; padding:0 6px; gap:4px}
-  }
 
   /* ===== 세부 탭 아코디언 (요약 제외) ===== */
   .acc-tools{display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:0 0 10px}
@@ -1581,11 +1547,23 @@
   .view-seg button[aria-pressed="true"]{background:var(--navy); color:#fff; box-shadow:0 3px 10px rgba(18,38,78,.22)}
   .view-seg button[aria-pressed="true"]:hover{background:var(--navy)}
   .view-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  /* 하단 푸터 출처 버튼 · 출처 모달 */
-  footer .foot-links{margin-top:10px}
-  .foot-btn{appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:7px 14px; transition:border-color .15s, background .15s}
+  /* 하단 푸터 링크 — 출처 및 유의사항 · 링크 · 다운로드 · 출처 모달 */
+  footer .foot-links{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; margin-top:10px}
+  .foot-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:800; line-height:1.2; color:var(--navy); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:7px 14px; white-space:nowrap; transition:border-color .15s, background .15s}
   .foot-btn:hover{border-color:#9fb3cf; background:#f8fafc}
   .foot-btn:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .foot-btn[disabled]{opacity:.62; cursor:progress; pointer-events:none}
+  .foot-ico{display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; flex:0 0 auto}
+  .foot-ico svg{width:15px; height:15px; display:block}
+  .foot-offline-badge{display:inline-flex; align-items:center; gap:5px; padding:6px 11px;
+    border-radius:999px; background:#eef2f8; border:1px solid var(--line); color:var(--navy);
+    font-size:12px; font-weight:700; white-space:nowrap}
+  .foot-offline-badge:before{content:""; width:6px; height:6px; border-radius:50%; background:#2f7d4f}
+  .foot-offline-badge[hidden]{display:none}
+  @media (max-width:380px){
+    .foot-btn{font-size:12.5px; padding:6px 11px; gap:5px}
+    .foot-ico, .foot-ico svg{width:14px; height:14px}
+  }
   .modal.sources-modal{max-width:780px}
   .sources-modal .modal-body > .sec-desc:first-child{margin-top:2px}
   .sources-modal .src-list{grid-template-columns:minmax(0,1fr)}
@@ -1702,24 +1680,6 @@
   </div>
   <p class="kpi-cap">지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.</p>
 
-  <!-- ===== 공유 바: 링크 복사 · 오프라인 파일 저장 ===== -->
-  <div class="share-bar" id="overview-share-bar" role="group" aria-label="공유·저장">
-    <div class="shb-info">
-      <p class="shb-title">공유 · 오프라인 저장</p>
-      <p class="shb-desc">주소를 복사해 보내거나, 파일 하나로 저장해 인터넷 없이 열어 볼 수 있어요.</p>
-    </div>
-    <div class="shb-actions">
-      <button type="button" class="shb-btn" id="copy-link-btn" aria-label="대시보드 링크 복사">
-        <span class="shb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
-        <span class="shb-label" id="copy-link-label">링크 복사</span>
-      </button>
-      <button type="button" class="shb-btn primary" id="download-offline-btn" aria-label="오프라인 파일 저장">
-        <span class="shb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span>
-        <span class="shb-label" id="download-offline-label">오프라인 파일 저장</span>
-      </button>
-    </div>
-    <span class="shb-offline-badge" id="offline-badge" hidden>오프라인 저장본</span>
-  </div>
 </section>
 
 <!-- ============ 분석·시계열 (분석 + 시계열 통합) ============ -->
@@ -2460,6 +2420,15 @@
     공개 자료 정리본이며 투자 권유가 아닙니다.
     <div class="foot-links">
       <button type="button" class="foot-btn" id="sources-open" data-sources-open>출처 및 유의사항</button>
+      <button type="button" class="foot-btn" id="copy-link-btn" aria-label="대시보드 링크 복사">
+        <span class="foot-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <span id="copy-link-label">링크</span>
+      </button>
+      <button type="button" class="foot-btn" id="download-offline-btn" aria-label="오프라인 파일 저장">
+        <span class="foot-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+        <span id="download-offline-label">다운로드</span>
+      </button>
+      <span class="foot-offline-badge" id="offline-badge" hidden>오프라인 저장본</span>
     </div>
   </div>
 </footer>
@@ -3484,6 +3453,7 @@ var SB_JA_DICT = {
 "다올저축은행": "ダオル貯蓄銀行",
 "다올저축은행, 유진그룹으로 재편입…4년 만에 배당 재개": "ダオル貯蓄銀行、ユジングループへ再編入…4年ぶりに配当再開",
 "다우존스": "ダウ・ジョーンズ",
+"다운로드": "ダウンロード",
 "다음 FOMC 일정": "次回FOMCの日程",
 "다음 결산 당기순이익 시뮬레이터": "次回決算の当期純利益シミュレーター",
 "다음 결정일": "次回決定日",
@@ -3581,6 +3551,7 @@ var SB_JA_DICT = {
 "를 가정했습니다(공시에 대출 평균금리가 없어 업권 통상 수준을 가정한 값).": "を仮定しました（開示に貸出平均金利がないため、業界の通例水準を仮定した値）。",
 "를 손익 변동분에 적용했습니다(세액공제·이월결손금 미반영).": "を損益変動分に適用しました（税額控除・繰越欠損金は未反映）。",
 "리스크 관리체계가 부족한 업권(저축·상호·여전·새마을)은 PF대출 취급 여부를 자기자본비율 기준으로 판단 — 저축은행에 사실상 새로운 자본 규제.": "リスク管理体制が不十分な業界（貯蓄・相互・与信専門・セマウル）は、PF貸出の取扱い有無を自己資本比率基準で判断 — 貯蓄銀行にとって事実上、新たな資本規制。",
+"링크": "リンク",
 "링크 복사": "リンクをコピー",
 "링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.": "リンクをコピーできませんでした。アドレスバーのURLを直接コピーしてください。",
 "마이데일리 — KB저축은행 9월 말 연체율 5.76%": "マイデイリー — KB貯蓄銀行 9月末の延滞率 5.76％",
@@ -10439,7 +10410,8 @@ setInterval(() => {
   var dlBtn = document.getElementById('download-offline-btn');
   var dlLabel = document.getElementById('download-offline-label');
   var offlineBadge = document.getElementById('offline-badge');
-  var LABEL_DEFAULT = '오프라인 파일 저장';
+  var LABEL_DEFAULT = '다운로드';
+  var LABEL_ARIA_DEFAULT = '오프라인 파일 저장';
   var LABEL_BUSY = '오프라인 파일 만드는 중…';
   var LABEL_READY = '파일 저장 준비됨 (한 번 더 탭)';
   var pendingOfflineFile = null;
@@ -10661,14 +10633,14 @@ setInterval(() => {
       return !!(navigator.canShare && typeof navigator.share === 'function' && navigator.canShare({ files: [file] }));
     } catch (e) { return false; }
   }
-  function setDlLabel(text) {
+  function setDlLabel(text, ariaText) {
     if (dlLabel) dlLabel.textContent = text;
-    if (dlBtn) dlBtn.setAttribute('aria-label', text);
+    if (dlBtn) dlBtn.setAttribute('aria-label', ariaText || text);
   }
   function resetOfflineButton() {
     offlineBusy = false;
     if (dlBtn) { dlBtn.disabled = false; dlBtn.removeAttribute('aria-busy'); }
-    setDlLabel(LABEL_DEFAULT);
+    setDlLabel(LABEL_DEFAULT, LABEL_ARIA_DEFAULT);
   }
   function onShareSettled(file, err) {
     if (!err) {
@@ -10719,7 +10691,7 @@ setInterval(() => {
     if (offlineBusy || window.__SB_OFFLINE__) return;
     offlineBusy = true;
     if (dlBtn) { dlBtn.disabled = true; dlBtn.setAttribute('aria-busy', 'true'); }
-    if (dlLabel) dlLabel.textContent = LABEL_BUSY;
+    setDlLabel(LABEL_BUSY);
 
     var date = kstToday();
     var assets = { js: {}, json: {}, banner: '{"banners":[]}' };

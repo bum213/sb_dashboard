@@ -85,7 +85,9 @@
  *      바로 열리도록 오프라인 파일 저장을 navigator.share(file) 우선으로 변경. NotAllowedError(제스처 만료) 시
  *      파일을 보관하고 버튼을 '파일 저장 준비됨 (한 번 더 탭)'으로 바꿔 다음 탭에서 동기 호출, AbortError 는 조용히 복구.
  *      PC(Mac/Windows Chrome·Edge 등 canShare({files}) 미지원)는 기존 <a download> 1클릭 다운로드 유지. JA 번역 추가.
- *      이전 캐시 화면을 정리합니다.
+ *      요약 탭 맨 아래 공유 바 카드를 없애고 푸터 .foot-links(출처 및 유의사항 옆)에 같은 .foot-btn 톤의
+ *      '링크'(링크 아이콘)·'다운로드'(다운로드 아이콘) 버튼으로 배치. 오프라인 저장본에서는 다운로드 버튼을 숨기고
+ *      푸터에 '오프라인 저장본 · YYYY-MM-DD 기준' 배지를 표시합니다. 이전 캐시 화면을 정리합니다.
  */
 const VERSION = 'v34';
 const HTML_CACHE = `sb-html-${VERSION}`;

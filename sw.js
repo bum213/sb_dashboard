@@ -109,7 +109,7 @@
  *      (SW는 Stale-While-Revalidate 캐시). 오프라인 저장본에 두 파일 내장. 국채금리 모달 만기 버튼 모바일 1줄 배치·
  *      만기 토글 즉시 반응(재애니메이션 제거). 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v38';
+const VERSION = 'v39';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

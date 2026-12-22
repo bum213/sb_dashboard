@@ -1486,6 +1486,45 @@
     .home-btn{padding:4px 8px; font-size:12px; gap:4px}
   }
 
+  /* ===== 요약 하단 공유 바 — 링크 복사 · 오프라인 파일 저장 (2026-12-22) ===== */
+  .share-bar{display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin:22px 0 0; padding:14px 18px; background:#fff; border:1px solid var(--line);
+    border-radius:16px; box-shadow:var(--shadow)}
+  .shb-info{min-width:0}
+  .shb-title{margin:0; font-size:14px; font-weight:800; letter-spacing:-.01em; color:var(--navy); line-height:1.4}
+  .shb-desc{margin:3px 0 0; font-size:12.5px; font-weight:600; color:var(--ink-3); line-height:1.55}
+  .shb-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+  .shb-btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; appearance:none; cursor:pointer;
+    height:38px; padding:0 14px; border:1px solid #d5dfed; background:#f5f8fc; color:var(--navy);
+    border-radius:10px; font-family:inherit; font-size:13px; font-weight:700; letter-spacing:-.01em;
+    line-height:1; white-space:nowrap; transition:background .18s, color .18s, border-color .18s, box-shadow .18s}
+  .shb-btn:hover{background:#eaf0fa; border-color:#9fb3cf; box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  .shb-btn:active{background:#dfe8f6}
+  .shb-btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+  .shb-btn.primary:hover{background:var(--navy-2); border-color:var(--navy-2); box-shadow:0 3px 10px rgba(18,38,78,.2)}
+  .shb-btn.primary:active{background:#0e1f40}
+  .shb-btn[disabled]{opacity:.62; cursor:progress; pointer-events:none}
+  .shb-ico{display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:0 0 auto}
+  .shb-ico svg{width:16px; height:16px; display:block}
+  .shb-offline-badge{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; padding:5px 11px;
+    border-radius:999px; background:#eef2f8; border:1px solid var(--line); color:var(--navy);
+    font-size:12.5px; font-weight:700; white-space:nowrap}
+  .shb-offline-badge:before{content:""; width:6px; height:6px; border-radius:50%; background:#2f7d4f}
+  .shb-offline-badge[hidden]{display:none}
+  html.sb-offline #download-offline-btn,
+  html.sb-offline #push-btn,
+  html.sb-offline #install-nudge{display:none !important}
+  @media (max-width:640px){
+    .share-bar{flex-direction:column; align-items:stretch; gap:10px; margin:18px 0 0; padding:13px 14px}
+    .shb-desc{font-size:12px}
+    .shb-actions{width:100%; gap:8px}
+    .shb-btn{flex:1 1 0; min-width:0; padding:0 8px; height:40px; font-size:12.5px; gap:5px}
+    .shb-ico, .shb-ico svg{width:15px; height:15px}
+  }
+  @media (max-width:360px){
+    .shb-btn{font-size:12px; padding:0 6px; gap:4px}
+  }
+
   /* ===== 세부 탭 아코디언 (요약 제외) ===== */
   .acc-tools{display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:0 0 10px}
   .acc-toggle{appearance:none; cursor:pointer; font-size:12.5px; font-weight:800; color:var(--ink-3);
@@ -1662,6 +1701,25 @@
     </div>
   </div>
   <p class="kpi-cap">지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.</p>
+
+  <!-- ===== 공유 바: 링크 복사 · 오프라인 파일 저장 ===== -->
+  <div class="share-bar" id="overview-share-bar" role="group" aria-label="공유·저장">
+    <div class="shb-info">
+      <p class="shb-title">공유 · 오프라인 저장</p>
+      <p class="shb-desc">주소를 복사해 보내거나, 파일 하나로 저장해 인터넷 없이 열어 볼 수 있어요.</p>
+    </div>
+    <div class="shb-actions">
+      <button type="button" class="shb-btn" id="copy-link-btn" aria-label="대시보드 링크 복사">
+        <span class="shb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+        <span class="shb-label" id="copy-link-label">링크 복사</span>
+      </button>
+      <button type="button" class="shb-btn primary" id="download-offline-btn" aria-label="오프라인 파일 저장">
+        <span class="shb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span>
+        <span class="shb-label" id="download-offline-label">오프라인 파일 저장</span>
+      </button>
+    </div>
+    <span class="shb-offline-badge" id="offline-badge" hidden>오프라인 저장본</span>
+  </div>
 </section>
 
 <!-- ============ 분석·시계열 (분석 + 시계열 통합) ============ -->
@@ -3203,6 +3261,8 @@ var SB_JA_DICT = {
 "공시·보도·정부 자료 23건 · 원문 링크": "開示・報道・政府資料23件 · 原典リンク",
 "공시·보도·정부 자료 원문과 유의사항": "開示・報道・政府資料の原文と留意事項",
 "공시·보도에서 확인되지 않았습니다.": "開示・報道では確認できませんでした。",
+"공유 · 오프라인 저장": "共有・オフライン保存",
+"공유·저장": "共有・保存",
 "공포": "公布",
 "과징금": "過徴金",
 "과태료": "過怠金",
@@ -3464,6 +3524,8 @@ var SB_JA_DICT = {
 "대손비용률 변동(%p)": "貸倒費用率の変動（％p）",
 "대손충당금비율": "貸倒引当金比率",
 "대시보드": "ダッシュボード",
+"대시보드 링크 복사": "ダッシュボードのリンクをコピー",
+"대시보드 링크를 복사했어요!": "ダッシュボードのリンクをコピーしました！",
 "대신": "大信",
 "대신저축은행": "大信貯蓄銀行",
 "대아": "テア",
@@ -3518,6 +3580,8 @@ var SB_JA_DICT = {
 "를 가정했습니다(공시에 대출 평균금리가 없어 업권 통상 수준을 가정한 값).": "を仮定しました（開示に貸出平均金利がないため、業界の通例水準を仮定した値）。",
 "를 손익 변동분에 적용했습니다(세액공제·이월결손금 미반영).": "を損益変動分に適用しました（税額控除・繰越欠損金は未反映）。",
 "리스크 관리체계가 부족한 업권(저축·상호·여전·새마을)은 PF대출 취급 여부를 자기자본비율 기준으로 판단 — 저축은행에 사실상 새로운 자본 규제.": "リスク管理体制が不十分な業界（貯蓄・相互・与信専門・セマウル）は、PF貸出の取扱い有無を自己資本比率基準で判断 — 貯蓄銀行にとって事実上、新たな資本規制。",
+"링크 복사": "リンクをコピー",
+"링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.": "リンクをコピーできませんでした。アドレスバーのURLを直接コピーしてください。",
 "마이데일리 — KB저축은행 9월 말 연체율 5.76%": "マイデイリー — KB貯蓄銀行 9月末の延滞率 5.76％",
 "마진": "マージン",
 "막대 =": "バー ＝",
@@ -3986,6 +4050,11 @@ var SB_JA_DICT = {
 "오전 9시(KST) 일봉": "午前9時（KST）の日足",
 "오투": "オーツー",
 "오투저축은행": "オーツー貯蓄銀行",
+"오프라인 저장본": "オフライン保存版",
+"오프라인 파일 만드는 중…": "オフラインファイルを作成中…",
+"오프라인 파일 저장": "オフライン保存",
+"오프라인 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.": "オフラインファイルを作成できませんでした。しばらくしてからもう一度お試しください。",
+"오프라인 파일을 저장했어요!": "オフラインファイルを保存しました！",
 "와": "と",
 "외부 브라우저로 열기": "外部ブラウザで開く",
 "왼쪽 막대가 공시 평균 수신금리(예수금 평균잔액 대비 이자율, 2026년 1~3분기 누적·연환산), 오른쪽 막대가 12개월 정기예금 최고 우대금리(2026-12-16)입니다.": "左のバーが開示の平均受信金利（預貯金平均残高に対する金利、2026年第1〜3四半期累計・年換算）、右のバーが12か月定期預金の最高優遇金利（2026-12-16）です。",
@@ -4288,6 +4357,7 @@ var SB_JA_DICT = {
 "종전 규정": "従前の規定",
 "종전·개정 탭 전환": "従前・改正タブ切替",
 "주목": "注目",
+"주소를 복사해 보내거나, 파일 하나로 저장해 인터넷 없이 열어 볼 수 있어요.": "アドレスをコピーして送ったり、1つのファイルとして保存し、インターネットなしで開けます。",
 "주요 국채금리": "主要国債金利",
 "주요 시장 현황": "主要市場の状況",
 "주요 저축은행 순위 비교": "主要貯蓄銀行の順位比較",
@@ -10350,6 +10420,247 @@ setInterval(() => {
       if (!GEO || ng.W !== GEO.W) { GEO = ng; drawAll(); }
     }, 150);
   });
+})();
+</script>
+<script>
+/* =========================================================
+   요약 하단 공유 바 — 링크 복사 · 오프라인 파일 저장
+   · 링크 복사: https://sbdashboard-black.vercel.app/ 를 클립보드에 복사
+   · 오프라인 파일 저장: 현재 서버의 원본 index.html + 지연 로딩 JS·JSON + 오늘 배너를
+     하나의 자기완결 HTML(모두의저축은행-YYYY-MM-DD.html)로 묶어 저장합니다.
+     저장본은 file:// 로 열어도 모든 탭이 네트워크 없이 동작합니다.
+   ========================================================= */
+(function () {
+  'use strict';
+  var SHARE_URL = 'https://sbdashboard-black.vercel.app/';
+  var copyBtn = document.getElementById('copy-link-btn');
+  var dlBtn = document.getElementById('download-offline-btn');
+  var dlLabel = document.getElementById('download-offline-label');
+  var offlineBadge = document.getElementById('offline-badge');
+  var LABEL_DEFAULT = '오프라인 파일 저장';
+  var LABEL_BUSY = '오프라인 파일 만드는 중…';
+
+  function kstToday() {
+    var t = new Date(Date.now() + 9 * 3600 * 1000);
+    return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(t.getUTCDate()).padStart(2, '0');
+  }
+  function toast(msg, ms) { if (typeof sbToast === 'function') sbToast(msg, ms || 4200); }
+
+  /* ---------- 1. 링크 복사 ---------- */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyDashboardLink() {
+    var done = function () { toast('대시보드 링크를 복사했어요!', 3600); };
+    var fallback = function () {
+      if (legacyCopy(SHARE_URL)) done();
+      else toast('링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.', 5200);
+    };
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(SHARE_URL).then(done).catch(fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+  if (copyBtn) copyBtn.addEventListener('click', copyDashboardLink);
+
+  /* ---------- 2. 오프라인 자기완결 HTML ---------- */
+  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js'];
+  var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
+    'compliance-data.json', 'compliance-phase2.json'];
+  var FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#12264e"/><path d="M16 33 32 19l16 14v14a2 2 0 0 1-2 2H34V39h-4v10H18a2 2 0 0 1-2-2z" fill="#fff"/></svg>';
+
+  function fetchText(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' · ' + url);
+      return res.text();
+    });
+  }
+  function fetchIndexHtml() {
+    return fetchText('./index.html').catch(function () { return fetchText('./'); });
+  }
+  function fetchBannerSnapshot() {
+    return fetch('/api/banner', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (txt) {
+        try {
+          var data = JSON.parse(txt);
+          if (!data || !Array.isArray(data.banners)) return '{"banners":[]}';
+          return JSON.stringify({ banners: data.banners });
+        } catch (e) { return '{"banners":[]}'; }
+      })
+      .catch(function () { return '{"banners":[]}'; });
+  }
+
+  /* 오프라인 저장본 안에서 실행되는 부트 코드 — toString() 으로 그대로 주입합니다.
+     · fetch 를 감싸 지연 로딩 JSON·배너 스냅샷·네트워크 전용 API 를 오프라인에서도 동작시킵니다.
+     · 동적 스크립트(risk-desk.js·risk-ifrs.js·compliance-desk.js·compliance-p2.js) 로드는
+       네트워크 대신 번들의 코드를 인라인 실행하고 onload 를 부릅니다.
+     · 서비스워커 등록을 막고, 오프라인임을 html.sb-offline 클래스로 표시합니다. */
+  function sbOfflineBoot() {
+    'use strict';
+    var A = window.__SB_OFFLINE_ASSETS__ || { js: {}, json: {}, banner: '{"banners":[]}' };
+    try { document.documentElement.classList.add('sb-offline'); } catch (e) {}
+    function has(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
+    function normPath(input) {
+      var s = '';
+      try {
+        s = typeof input === 'string' ? input : (input && (input.url || input.href)) || String(input == null ? '' : input);
+      } catch (e) { s = ''; }
+      s = String(s).split('#')[0].split('?')[0];
+      var i = s.indexOf('://');
+      if (i >= 0) { s = s.slice(i + 3); var j = s.indexOf('/'); s = j >= 0 ? s.slice(j) : '/'; }
+      return s.replace(/^\.?\//, '').replace(/\/+$/, '');
+    }
+    function jsonRes(text) {
+      return new Response(text, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+    var nativeFetch = typeof window.fetch === 'function' ? window.fetch.bind(window) : null;
+    window.fetch = function (input, init) {
+      var p = normPath(input);
+      try {
+        if (has(A.json, p)) return Promise.resolve(jsonRes(A.json[p]));
+        if (has(A.js, p)) return Promise.resolve(new Response(A.js[p], { status: 200, headers: { 'Content-Type': 'application/javascript; charset=utf-8' } }));
+        if (p === 'api/banner') return Promise.resolve(jsonRes(A.banner || '{"banners":[]}'));
+        if (p === 'api/public-key') return Promise.resolve(jsonRes('{"publicKey":""}'));
+        if (p.indexOf('api/') === 0) return Promise.resolve(jsonRes('{}'));
+      } catch (e) { return Promise.reject(e); }
+      if (nativeFetch) return nativeFetch(input, init);
+      return Promise.reject(new Error('sb-offline-fetch-unavailable'));
+    };
+    try {
+      if (window.ServiceWorkerContainer && ServiceWorkerContainer.prototype) {
+        ServiceWorkerContainer.prototype.register = function () { return Promise.reject(new Error('sb-offline')); };
+        ServiceWorkerContainer.prototype.getRegistration = function () { return Promise.resolve(null); };
+        ServiceWorkerContainer.prototype.getRegistrations = function () { return Promise.resolve([]); };
+      }
+    } catch (e) {}
+    var origAppend = Node.prototype.appendChild;
+    Node.prototype.appendChild = function (child) {
+      if (child && child.tagName === 'SCRIPT' && !child.__sbInline) {
+        var raw = child.getAttribute ? (child.getAttribute('src') || '') : '';
+        var key = normPath(raw);
+        if (key && has(A.js, key)) {
+          var inline = document.createElement('script');
+          inline.__sbInline = true;
+          inline.textContent = A.js[key];
+          var out = origAppend.call(this, inline);
+          setTimeout(function () { try { child.dispatchEvent(new Event('load')); } catch (e) {} }, 0);
+          return child;
+        }
+      }
+      return origAppend.call(this, child);
+    };
+  }
+
+  function buildOfflineHtml(rawHtml, date, assets) {
+    var data = JSON.stringify(assets)
+      .replace(/</g, '\\u003c')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+    var bundle = '<script id="sb-offline-bundle">\n' +
+      '(function () {\n' +
+      '  "use strict";\n' +
+      '  window.__SB_OFFLINE__ = true;\n' +
+      '  window.__SB_OFFLINE_DATE__ = ' + JSON.stringify(date) + ';\n' +
+      '  window.__SB_OFFLINE_ASSETS__ = ' + data + ';\n' +
+      '})();\n' +
+      '(' + sbOfflineBoot.toString() + ')();\n' +
+      '<\/script>';
+
+    var html = rawHtml
+      .replace(/\s*<link\b[^>]*\brel=["']manifest["'][^>]*>/i, '')
+      .replace(/\s*<link\b[^>]*\brel=["'](?:apple-touch-icon|icon)["'][^>]*>/gi, '');
+    var fav = '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(FAVICON_SVG) + '">';
+    if (/<\/title>/i.test(html)) html = html.replace(/<\/title>/i, '<\/title>\n' + fav);
+    else html = html.replace(/<\/head>/i, fav + '\n<\/head>');
+
+    var at = -1;
+    var cm = /<meta\s+charset=["']?utf-8["']?\s*\/?>/i.exec(html);
+    if (cm) at = cm.index + cm[0].length;
+    if (at < 0) {
+      var hm = /<head[^>]*>/i.exec(html);
+      at = hm ? hm.index + hm[0].length : 0;
+    }
+    html = html.slice(0, at) + '\n' + bundle + '\n' + html.slice(at);
+    return '\ufeff' + html;
+  }
+
+  var offlineBusy = false;
+  function downloadOfflineFile() {
+    if (offlineBusy || window.__SB_OFFLINE__) return;
+    offlineBusy = true;
+    if (dlBtn) { dlBtn.disabled = true; dlBtn.setAttribute('aria-busy', 'true'); }
+    if (dlLabel) dlLabel.textContent = LABEL_BUSY;
+
+    var date = kstToday();
+    var assets = { js: {}, json: {}, banner: '{"banners":[]}' };
+    var rawHtml = '';
+    var jobs = [];
+    ASSET_JS.forEach(function (name) {
+      jobs.push(fetchText('./' + name).then(function (t) { assets.js[name] = t; }));
+    });
+    ASSET_JSON.forEach(function (name) {
+      jobs.push(fetchText('./' + name).then(function (t) { assets.json[name] = t; }));
+    });
+    jobs.push(fetchIndexHtml().then(function (t) { rawHtml = t; }));
+    jobs.push(fetchBannerSnapshot().then(function (t) { assets.banner = t; }));
+
+    Promise.all(jobs).then(function () {
+      if (!rawHtml) throw new Error('index.html 을 불러오지 못했습니다');
+      var offlineHtml = buildOfflineHtml(rawHtml, date, assets);
+      var blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '모두의저축은행-' + date + '.html';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 4000);
+      toast('오프라인 파일을 저장했어요!', 4200);
+    }).catch(function (err) {
+      try { console.warn('offline export:', err); } catch (e) {}
+      toast('오프라인 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 6000);
+    }).then(function () {
+      offlineBusy = false;
+      if (dlBtn) { dlBtn.disabled = false; dlBtn.removeAttribute('aria-busy'); }
+      if (dlLabel) dlLabel.textContent = LABEL_DEFAULT;
+    });
+  }
+  if (dlBtn && !window.__SB_OFFLINE__) dlBtn.addEventListener('click', downloadOfflineFile);
+
+  /* ---------- 3. 오프라인 저장본 배지 ---------- */
+  function initOfflineBadge() {
+    if (!window.__SB_OFFLINE__ || !offlineBadge) return;
+    offlineBadge.textContent = '오프라인 저장본 · ' + (window.__SB_OFFLINE_DATE__ || '') + ' 기준';
+    offlineBadge.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initOfflineBadge);
+  else initOfflineBadge();
 })();
 </script>
 <script>

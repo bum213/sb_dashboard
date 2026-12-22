@@ -355,13 +355,13 @@
   /* 모달 */
   .cd-modal-host{position:fixed; inset:0; z-index:1200; display:none}
   .cd-modal-host.open{display:block}
-  .cd-modal-bg{position:absolute; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:flex-end; justify-content:center; padding:0}
+  .cd-modal-bg{position:absolute; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:flex-end; justify-content:center; padding:0; overscroll-behavior:contain}
   .cd-modal{width:min(760px,100%); max-height:92vh; background:#fff; border-radius:20px 20px 0 0; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 -8px 40px rgba(0,0,0,.35)}
   .cd-modal-h{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:16px 18px 12px; border-bottom:1px solid var(--cd-line)}
   .cd-modal-h h3{margin:0; font-size:18px; font-weight:800; color:var(--cd-navy); line-height:1.4}
   .cd-modal-h .sub{font-size:12.5px; font-weight:700; color:#64748b; margin-top:3px}
   .cd-modal-x{appearance:none; border:0; background:#f1f5f9; width:36px; height:36px; border-radius:10px; font-size:18px; font-weight:800; color:#334155; cursor:pointer; flex:0 0 auto}
-  .cd-modal-body{padding:14px 18px 22px; overflow:auto; -webkit-overflow-scrolling:touch}
+  .cd-modal-body{padding:14px 18px 22px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
   .cd-kv{display:grid; grid-template-columns:96px 1fr; gap:6px 10px; font-size:13px; margin:10px 0}
   .cd-kv dt{font-weight:800; color:#64748b}
   .cd-kv dd{margin:0; font-weight:600; color:#1e293b; line-height:1.55; word-break:keep-all}
@@ -447,7 +447,6 @@
         '<div class="cd-dots" role="tablist" aria-label="준법감시 화면 전환">' + dots + '</div>' +
       '</div>' +
       panels +
-      '<div class="cd-modal-host" id="cd-modal-host"></div>' +
     '</div>';
   }
 
@@ -1453,8 +1452,24 @@
   /* =========================================================
      제재 상세 모달 · 복사 · 화면 간 점프
      ========================================================= */
+  function ensureModalHost() {
+    var host = document.getElementById('cd-modal-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.className = 'cd-modal-host';
+      host.id = 'cd-modal-host';
+      document.body.appendChild(host);
+    } else if (host.parentNode !== document.body) {
+      document.body.appendChild(host);
+    }
+    if (!host.dataset.cdBound) {
+      host.dataset.cdBound = '1';
+      host.addEventListener('click', onRootClick);
+    }
+    return host;
+  }
   function closeSanctionModal() {
-    var host = qs('#cd-modal-host');
+    var host = document.getElementById('cd-modal-host');
     state.modalSanction = null;
     if (host) { host.classList.remove('open'); host.innerHTML = ''; }
     try {
@@ -1465,7 +1480,7 @@
     var s = sanctionsById[id];
     if (!s) return;
     state.modalSanction = id;
-    var host = qs('#cd-modal-host');
+    var host = ensureModalHost();
     if (!host) return;
     var viol = (s.violations || []).map(function (v) {
       var chips = (v.provisionRefs || []).map(function (p) {

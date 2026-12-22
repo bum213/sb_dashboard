@@ -1728,11 +1728,6 @@
 <section class="view" id="view-deposits" role="tabpanel" aria-labelledby="tab-deposits">
   <h2 class="sec">수신 구조와 정기예금 금리 <span class="tag">2026.09.30 통일경영공시 · 금리 2026-12-22</span></h2>
 
-  <div class="pick-label">은행 선택 <span class="pick-hint">여러 곳을 눌러 함께 볼 수 있어요 · ‘전체’를 누르면 해제됩니다</span></div>
-  <div class="bank-picker" id="pick-deposits" role="group" aria-label="수신을 볼 은행 선택"></div>
-
-  <div class="fund-kpis" id="dep-kpis"></div>
-
   <div class="card mb34">
     <div class="chart-head">
       <div>
@@ -5879,7 +5874,7 @@ function pickerHtml(){
     BANKS.map(b => `<button type="button" class="chip" data-bank="${b.name}" aria-pressed="${picked.has(b.name) ? 'true' : 'false'}">${b.short}</button>`).join('');
 }
 function renderPickers(){
-  ['pick-banks','pick-deposits','pick-loans'].forEach(id => {
+  ['pick-banks','pick-loans'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = pickerHtml();
   });
@@ -6053,28 +6048,6 @@ const LOAN_STACK_CFGS = [
     tip: b => reTipHtml(b)
   }
 ];
-
-/* ---------------- 수신 KPI ---------------- */
-function renderDepKpis(){
-  const host = document.getElementById('dep-kpis');
-  if (!host) return;
-  const bs = pickedBanks(), n = bs.length;
-  const totDep = fSum(bs, b => b.fund.dep.tot);
-  const demand = totDep ? fSum(bs, b => b.fund.dep.d) / totDep * 100 : 0;
-  const time = totDep ? fSum(bs, b => b.fund.dep.t) / totDep * 100 : 0;
-  const sav = totDep ? fSum(bs, b => b.fund.dep.s) / totDep * 100 : 0;
-  const ind = totDep ? fSum(bs, b => b.fund.own.ind) / totDep * 100 : 0;
-  const wBal = fSum(bs, b => b.fund.avgBal);
-  const wRate = wBal ? fSum(bs, b => b.fund.rate * b.fund.avgBal) / wBal : 0;
-  const simpleRate = fAvg(bs, b => b.fund.rate);
-  const tdAvg = fAvg(bs, b => b.fund.td);
-  const tdTop = bs.slice().sort((a, b) => b.fund.td - a.fund.td)[0];
-  host.innerHTML = `
-    <div class="fk"><div class="l">총수신 (${n}개사)</div><div class="v">${(totDep / 10000).toFixed(1)}<small>조원</small></div><div class="s">요구불 ${demand.toFixed(1)}% · 거치식 ${time.toFixed(1)}% · 합계 ${fEok(totDep)}억원</div></div>
-    <div class="fk"><div class="l">가중평균 공시 수신금리</div><div class="v">${wRate.toFixed(2)}<small>%</small></div><div class="s">예수금 평균잔액 가중(2026 1~3분기) · 단순평균 ${simpleRate.toFixed(2)}%</div></div>
-    <div class="fk"><div class="l">12개월 정기예금 최고금리</div><div class="v">${tdAvg.toFixed(2)}<small>% 평균</small></div><div class="s">최고 ${tdTop ? tdTop.fund.td.toFixed(2) + '% (' + tdTop.short + ')' : '–'} · 기준일 2026-12-22</div></div>
-    <div class="fk"><div class="l">요구불 · 거치식 비중</div><div class="v">${demand.toFixed(1)}<small>% 요구불</small></div><div class="s">거치식 ${time.toFixed(1)}% · 적립식 ${sav.toFixed(1)}% · 개인 예금 ${ind.toFixed(1)}%</div></div>`;
-}
 
 /* ---------------- 여신 KPI ---------------- */
 function renderLoanKpis(){
@@ -6595,7 +6568,6 @@ if (loanSearchEl) loanSearchEl.addEventListener('input', e => { loanQ = e.target
 
 function renderDeposits(){
   if (!document.getElementById('view-deposits')) return;
-  renderDepKpis();
   DEP_STACK_CFGS.forEach(renderStack);
   renderDepRank();
   renderRateCmp();
@@ -8030,7 +8002,6 @@ accBuild();
 renderRanking(currentMetric, false);
 renderPickers();
 bindPicker('pick-banks');
-bindPicker('pick-deposits');
 bindPicker('pick-loans');
 renderBanks();
 fillScatterSelects();

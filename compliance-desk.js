@@ -57,6 +57,8 @@
     mapCenter: null,
     mapSelected: null,
     mapZoom: 1,
+    mapPanX: 0,
+    mapPanY: 0,
     mapQuery: '',
     /* ④ 다단 비교 */
     compareFamily: 'shbsb',
@@ -71,6 +73,7 @@
     sanctionArticle: null,
     /* 공통 */
     modalSanction: null,
+    bodyScrollY: 0,
     favs: []
   };
 
@@ -128,6 +131,53 @@
   }
 
   /* =========================================================
+     스크롤 위치 보존 — panel.innerHTML 교체로 화면이 위로 튀지 않게
+     ========================================================= */
+  var scrollIntentUntil = 0;
+  function markScrollIntent(ms) { scrollIntentUntil = Date.now() + (ms || 900); }
+  function curScrollY() {
+    return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  }
+  /* fn 실행 전후로 window.scrollY를 고정(instant). panel을 주면 교체 직전 높이를 min-height로 잠가
+     내용이 잠시 짧아져도 브라우저가 스크롤을 위로 클램프하지 않게 한다. */
+  function preserveScroll(fn, panel) {
+    var y = curScrollY();
+    var hadMin = false, prevMin = '';
+    if (panel && panel.offsetHeight > 0) {
+      prevMin = panel.style.minHeight;
+      panel.style.minHeight = panel.offsetHeight + 'px';
+      hadMin = true;
+    }
+    function fix() {
+      if (Date.now() < scrollIntentUntil) return;
+      var now = curScrollY();
+      if (Math.abs(now - y) > 0.5) {
+        try { window.scrollTo(0, y); } catch (e) {}
+      }
+    }
+    var r;
+    try { r = fn(); } finally {
+      fix();
+      requestAnimationFrame(function () {
+        fix();
+        requestAnimationFrame(function () {
+          if (hadMin) panel.style.minHeight = prevMin || '';
+          fix();
+        });
+      });
+      setTimeout(function () {
+        if (hadMin) panel.style.minHeight = prevMin || '';
+        fix();
+      }, 80);
+    }
+    return r;
+  }
+  function setPanelHtml(panel, html) {
+    if (!panel) return;
+    preserveScroll(function () { panel.innerHTML = html; }, panel);
+  }
+
+  /* =========================================================
      데이터 인덱싱
      ========================================================= */
   function indexData(d) {
@@ -163,6 +213,7 @@
     state.favs = lsGet(LS_FAVS, []);
     if (!Array.isArray(state.favs)) state.favs = [];
     state.favs = state.favs.filter(function (id) { return !!byId[id]; });
+    _companyGroups = null;
   }
 
   /* =========================================================
@@ -176,9 +227,9 @@
   .cd-head:after{content:""; position:absolute; right:-70px; top:-70px; width:220px; height:220px; border-radius:50%;
     background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%); pointer-events:none}
   .cd-head-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-  .cd-title{margin:0; font-size:clamp(22px,5vw,28px); font-weight:800; letter-spacing:-.02em; line-height:1.25; color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .cd-title{margin:0; font-size:clamp(15px,4.4vw,24px); font-weight:800; letter-spacing:-.02em; line-height:1.25; color:#fff; display:flex; align-items:center; gap:8px; flex-wrap:nowrap; white-space:nowrap; min-width:0}
   .cd-badge{font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#bfdbfe;
-    border:1px solid rgba(191,219,254,.5); background:rgba(255,255,255,.08); border-radius:999px; padding:3px 10px; line-height:1.4}
+    border:1px solid rgba(191,219,254,.5); background:rgba(255,255,255,.08); border-radius:999px; padding:3px 10px; line-height:1.4; flex:0 0 auto}
   .cd-ver{margin-left:auto; font-size:12px; font-weight:700; color:#c7d7f2; background:rgba(255,255,255,.1); border-radius:8px; padding:3px 9px; white-space:nowrap}
   .cd-lead{margin:8px 0 0; font-size:14.5px; line-height:1.65; color:#dbe6f7; font-weight:500; word-break:keep-all; max-width:860px}
   .cd-zero{display:flex; gap:8px; align-items:flex-start; margin:14px 0 0; padding:10px 13px; border-radius:12px;
@@ -314,9 +365,10 @@
   .cd-legend{display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700; color:#475569; margin:2px 0 10px}
   .cd-legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
   .cd-legend svg{flex:0 0 auto}
-  .cd-graph-wrap{width:100%; border:1px solid var(--cd-line); border-radius:16px; background:radial-gradient(circle at 50% 45%, #ffffff 0, #f4f8ff 100%); overflow:hidden; touch-action:pan-x pan-y}
-  .cd-graph-wrap svg{display:block; width:100%; height:auto; min-height:330px; max-height:620px}
-  @media (max-width:720px){ .cd-graph-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch} .cd-graph-wrap svg{min-width:720px; width:720px; height:496px; min-height:0; max-height:none} }
+  .cd-graph-wrap{width:100%; border:1px solid var(--cd-line); border-radius:16px; background:radial-gradient(circle at 50% 45%, #ffffff 0, #f4f8ff 100%); overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none}
+  .cd-graph-wrap svg{display:block; width:100%; height:auto; aspect-ratio:900/620; min-height:0; max-height:620px; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none}
+  .cd-graph-wrap svg.is-dragging{cursor:grabbing}
+  @media (max-width:720px){ .cd-graph-wrap{overflow:hidden} .cd-graph-wrap svg{min-width:0; width:100%; height:auto; aspect-ratio:900/620; min-height:0; max-height:none} }
   .cd-gnode{cursor:pointer}
   .cd-gnode circle, .cd-gnode rect{cursor:pointer}
   .cd-gnode text{pointer-events:none; font-family:inherit}
@@ -382,6 +434,10 @@
   .cd-loading{padding:26px 0; font-size:14px; font-weight:700; color:#475569}
   .cd-toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(12px); background:rgba(15,23,42,.92); color:#fff; font-size:13px; font-weight:700; padding:10px 16px; border-radius:999px; z-index:1400; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:88vw; text-align:center}
   .cd-toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  html.cd-modal-lock, body.cd-modal-lock{overflow:hidden !important; overscroll-behavior:none}
+  body.cd-modal-lock{position:fixed; left:0; right:0; width:100%}
+  @media (max-width:520px){ .cd-title .cd-badge{display:none} .cd-title{gap:6px} }
+  html[lang="ja"] .cd-title{font-size:clamp(12.5px,3.6vw,21px); letter-spacing:-.03em}
   @media (min-width:721px){ .cd-modal-bg{align-items:center; padding:22px} .cd-modal{border-radius:20px} }
   @media (max-width:720px){
     .cd-head{padding:18px 16px 16px; border-radius:16px}
@@ -522,6 +578,7 @@
     if (opts.scroll) {
       try {
         var top = state.root.getBoundingClientRect().top + window.scrollY - 12;
+        markScrollIntent(1000);
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       } catch (e) {}
     }
@@ -616,7 +673,7 @@
     /* KPI */
     html += '<div class="cd-kpis">' +
       '<div class="cd-kpi"><div class="l">수록 법령 조문</div><div class="v">' + st.articleCount + '<small>개</small></div><div class="f">법령 ' + st.lawCount + '개 · 3법 + 시행령·감독규정·시행세칙</div></div>' +
-      '<div class="cd-kpi"><div class="l">공개 제재사례</div><div class="v">' + st.sanctionCount + '<small>건</small></div><div class="f">금감원 검사제재현황 · 2024~2026년 저축은행</div></div>' +
+      '<div class="cd-kpi"><div class="l">공개 제재사례</div><div class="v">' + st.sanctionCount + '<small>건</small></div><div class="f">금감원 검사제재현황 · 2020~2026년 저축은행</div></div>' +
       '<div class="cd-kpi"><div class="l">최다 위반 조문</div><div class="v">' + (topArts[0] ? topArts[0].count : 0) + '<small>건</small></div><div class="f">' + esc(topArts[0] ? topArts[0].label : '-') + '</div></div>' +
       '<div class="cd-kpi"><div class="l">규제·정책 동향</div><div class="v">' + st.regCount + '<small>건</small></div><div class="f">입법예고·추진·시행예정 포함</div></div>' +
     '</div>';
@@ -667,7 +724,7 @@
       DATA.regs.map(regCardHtml).join('') +
     '</section>';
 
-    panel.innerHTML = html;
+    setPanelHtml(panel, html);
   }
 
   /* =========================================================
@@ -860,7 +917,7 @@
     if (state.focusArticle && byId[state.focusArticle]) html += articleDetailHtml(byId[state.focusArticle]);
     if (!shown.length) {
       html += '<div class="cd-card"><p class="cd-empty">조건에 맞는 조문이 없습니다. 약칭(금소법·저축은행법·신정법)이나 조문번호(예: 제19조)로 다시 검색해 보세요.</p></div>';
-      host.innerHTML = html;
+      preserveScroll(function () { host.innerHTML = html; });
       return;
     }
     html += '<div class="cd-results">' + shown.map(function (a) {
@@ -886,7 +943,7 @@
         '</div>' +
       '</article>';
     }).join('') + '</div>';
-    host.innerHTML = html;
+    preserveScroll(function () { host.innerHTML = html; });
   }
 
   function renderSearch() {
@@ -897,7 +954,7 @@
     }));
     var tiers = [['all', '전체 위계'], ['law', '법률'], ['decree', '시행령'], ['rule', '감독규정'], ['detail', '시행세칙']];
     var synList = Object.keys(DATA.synonyms || {}).slice(0, 26);
-    panel.innerHTML =
+    var panelHtml =
       '<section class="cd-card">' +
         '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">②</span>법령 통합 검색 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Legal Search</span></h3>' +
         '<p class="cd-sub">약칭·동의어 사전과 조문번호를 함께 인식하는 규칙 기반 가중치 검색입니다. 3법(상호저축은행법·금소법·신용정보법)과 하위법령 229개 조문에서 찾습니다.</p></div></div>' +
@@ -923,6 +980,7 @@
           return '<button type="button" class="cd-chip" data-action="synonym" data-q="' + esc(k) + '">' + esc(k) + ' <span class="cnt">→ ' + esc(String(DATA.synonyms[k]).slice(0, 18)) + '</span></button>';
         }).join('') + '</div>' +
       '</section>';
+    setPanelHtml(panel, panelHtml);
     updateSearchResults();
     scheduleNav();
   }
@@ -1161,6 +1219,150 @@
     '</div>';
   }
 
+  var MAP_MIN_ZOOM = 0.6, MAP_MAX_ZOOM = 3.0;
+  function mapViewBoxStr() {
+    var zoom = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, state.mapZoom || 1));
+    var vw = MAP_W / zoom, vh = MAP_H / zoom;
+    var cx = MAP_CX + (state.mapPanX || 0), cy = MAP_CY + (state.mapPanY || 0);
+    return [(cx - vw / 2).toFixed(1), (cy - vh / 2).toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' ');
+  }
+  function clampMapPan() {
+    var lx = MAP_W * 0.9, ly = MAP_H * 0.9;
+    state.mapPanX = Math.max(-lx, Math.min(lx, state.mapPanX || 0));
+    state.mapPanY = Math.max(-ly, Math.min(ly, state.mapPanY || 0));
+  }
+  function mapApplyViewBox(svg) {
+    if (!svg) svg = qs('#cd-graph-wrap svg');
+    if (!svg) return;
+    clampMapPan();
+    svg.setAttribute('viewBox', mapViewBoxStr());
+  }
+  function mapSvgPoint(svg, clientX, clientY) {
+    try {
+      var ctm = svg.getScreenCTM();
+      if (ctm) {
+        var pt = svg.createSVGPoint(); pt.x = clientX; pt.y = clientY;
+        var p = pt.matrixTransform(ctm.inverse());
+        return { x: p.x, y: p.y };
+      }
+    } catch (e) {}
+    var r = svg.getBoundingClientRect();
+    var v = (svg.getAttribute('viewBox') || '0 0 900 620').split(/\s+/).map(Number);
+    return { x: v[0] + (clientX - r.left) / Math.max(1, r.width) * v[2], y: v[1] + (clientY - r.top) / Math.max(1, r.height) * v[3] };
+  }
+  function mapZoomAt(z, clientX, clientY, svg) {
+    if (!svg) svg = qs('#cd-graph-wrap svg');
+    if (!svg) return;
+    var anchor = mapSvgPoint(svg, clientX, clientY);
+    state.mapZoom = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, z));
+    mapApplyViewBox(svg);
+    var cur = mapSvgPoint(svg, clientX, clientY);
+    state.mapPanX += anchor.x - cur.x;
+    state.mapPanY += anchor.y - cur.y;
+    mapApplyViewBox(svg);
+  }
+  function bindMapGestures(svg) {
+    if (!svg || svg.dataset.gestureBound) return;
+    svg.dataset.gestureBound = '1';
+    var pointers = {};
+    var mode = 'none';
+    var startX = 0, startY = 0, lastX = 0, lastY = 0;
+    var startDist = 0, startZoom = 1, pinchAnchor = null;
+    var moved = 0, suppressClick = false, suppressTimer = 0;
+    function ids() { return Object.keys(pointers); }
+    function dist(a, b) { var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy) || 1; }
+    function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    function armClickSuppress() {
+      suppressClick = true;
+      clearTimeout(suppressTimer);
+      suppressTimer = setTimeout(function () { suppressClick = false; moved = 0; }, 400);
+    }
+    function onDown(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      /* 탭(클릭)은 캡처하지 않는다 — 캡처하면 click 대상이 svg로 바뀌어 노드 클릭이 먹힌다. */
+      var n = ids().length;
+      if (n === 1) {
+        mode = 'pan'; startX = lastX = e.clientX; startY = lastY = e.clientY; moved = 0; suppressClick = false;
+      } else if (n === 2) {
+        ids().forEach(function (id) { try { svg.setPointerCapture(Number(id)); } catch (err) {} });
+        var ks = ids(); var a = pointers[ks[0]], b = pointers[ks[1]];
+        mode = 'pinch'; startDist = dist(a, b); startZoom = state.mapZoom || 1;
+        var m = mid(a, b);
+        pinchAnchor = mapSvgPoint(svg, m.x, m.y);
+        moved = 999; armClickSuppress();
+      }
+    }
+    function onMove(e) {
+      if (!pointers[e.pointerId]) return;
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var n = ids().length;
+      if (mode === 'pinch' && n >= 2) {
+        e.preventDefault();
+        var ks = ids(); var a = pointers[ks[0]], b = pointers[ks[1]];
+        var m = mid(a, b);
+        state.mapZoom = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, startZoom * (dist(a, b) / startDist)));
+        mapApplyViewBox(svg);
+        var cur = mapSvgPoint(svg, m.x, m.y);
+        state.mapPanX += pinchAnchor.x - cur.x;
+        state.mapPanY += pinchAnchor.y - cur.y;
+        mapApplyViewBox(svg);
+        return;
+      }
+      if (mode === 'pan') {
+        var dx = e.clientX - lastX, dy = e.clientY - lastY;
+        var px = lastX, py = lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
+        if (moved > 6) {
+          e.preventDefault();
+          if (!svg.hasPointerCapture || !svg.hasPointerCapture(e.pointerId)) { try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
+          var p0 = mapSvgPoint(svg, px, py);
+          var p1 = mapSvgPoint(svg, e.clientX, e.clientY);
+          state.mapPanX -= (p1.x - p0.x);
+          state.mapPanY -= (p1.y - p0.y);
+          mapApplyViewBox(svg);
+          svg.classList.add('is-dragging');
+        }
+      }
+    }
+    function onUp(e) {
+      if (pointers[e.pointerId]) delete pointers[e.pointerId];
+      try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
+      svg.classList.remove('is-dragging');
+      var n = ids().length;
+      if (n === 1) {
+        var ks = ids(); var p = pointers[ks[0]];
+        mode = 'pan'; startX = lastX = p.x; startY = lastY = p.y; moved = 999; armClickSuppress();
+      } else if (n === 0) {
+        if (moved > 6 || suppressClick) armClickSuppress();
+        mode = 'none';
+      }
+    }
+    svg.addEventListener('pointerdown', onDown);
+    svg.addEventListener('pointermove', onMove);
+    svg.addEventListener('pointerup', onUp);
+    svg.addEventListener('pointercancel', onUp);
+    svg.addEventListener('pointerleave', function (e) { if (pointers[e.pointerId]) onUp(e); });
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var factor = Math.exp(-e.deltaY * 0.0012);
+      mapZoomAt((state.mapZoom || 1) * factor, e.clientX, e.clientY, svg);
+    }, { passive: false });
+    svg.addEventListener('dblclick', function (e) {
+      e.preventDefault();
+      mapZoomAt(Math.min(MAP_MAX_ZOOM, (state.mapZoom || 1) * 1.5), e.clientX, e.clientY, svg);
+    });
+    svg.addEventListener('click', function (e) {
+      if (suppressClick || moved > 6) {
+        suppressClick = false; moved = 0;
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
+      suppressClick = false; moved = 0;
+    }, true);
+  }
+
   function renderMap() {
     var panel = qs('.cd-panel[data-panel="map"]');
     if (!panel || !DATA) return;
@@ -1168,9 +1370,7 @@
     if (!state.mapSelected) state.mapSelected = state.mapCenter;
     var c = byId[state.mapCenter];
     var graph = buildGraph(state.mapCenter);
-    var zoom = state.mapZoom || 1;
-    var vw = MAP_W / zoom, vh = MAP_H / zoom;
-    var vb = [(MAP_CX - vw / 2).toFixed(1), (MAP_CY - vh / 2).toFixed(1), vw.toFixed(1), vh.toFixed(1)].join(' ');
+    var vb = mapViewBoxStr();
     var legend = Object.keys(EDGE_STYLE).map(function (k) {
       var st = EDGE_STYLE[k];
       return '<span><svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><line x1="1" y1="5" x2="29" y2="5" stroke="' + st.color + '" stroke-width="' + st.width + '"' + (st.dash ? ' stroke-dasharray="' + st.dash + '"' : '') + '/></svg>' + st.label + '</span>';
@@ -1179,7 +1379,7 @@
       var a = byId[t.articleId]; if (!a) return '';
       return '<button type="button" class="cd-chip" data-action="open-map" data-id="' + esc(a.id) + '" aria-pressed="' + (state.mapCenter === a.id ? 'true' : 'false') + '">' + esc(shorten(lawName(a.lawId) + ' ' + a.articleNo, 18)) + '</button>';
     }).join('');
-    panel.innerHTML = '<section class="cd-card">' +
+    var panelHtml = '<section class="cd-card">' +
       '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">③</span>법령 관계도 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Legal Map</span></h3>' +
       '<p class="cd-sub">중심 조항: <b>' + esc(lawName(c.lawId) + ' ' + artLabel(c)) + '</b> · 노드 ' + graph.nodes.length + '개 · 연결 ' + graph.edges.length + '개. 노드를 누르면 상세가 열리고, ‘중심으로 재구성’으로 그 조항을 중심으로 다시 그립니다.</p></div></div>' +
       '<div class="cd-map-ctl">' +
@@ -1200,12 +1400,10 @@
       '</div>' +
       '<div id="cd-map-detail"></div>' +
     '</section>';
+    setPanelHtml(panel, panelHtml);
     renderMapDetail();
     scheduleNav();
-    requestAnimationFrame(function () {
-      var gw = qs('#cd-graph-wrap');
-      if (gw && gw.scrollWidth > gw.clientWidth + 4) { try { gw.scrollLeft = (gw.scrollWidth - gw.clientWidth) / 2; } catch (e) {} }
-    });
+    bindMapGestures(qs('#cd-graph-wrap svg'));
   }
 
   /* =========================================================
@@ -1317,7 +1515,7 @@
       '</div>';
     }
 
-    panel.innerHTML = '<section class="cd-card">' +
+    var panelHtml = '<section class="cd-card">' +
       '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">④</span>조문 다단 비교 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Legal Comparison</span></h3>' +
       '<p class="cd-sub">법률 → 시행령 → 감독규정 → 시행세칙을 PC에서는 가로 다단으로, 모바일에서는 위계 탭으로 전환해 나란히 비교합니다. 기준 조문과 위임·인용으로 연결된 조문은 파란 테두리와 배지로 강조됩니다.</p></div></div>' +
       '<div class="cd-cmp-top">' +
@@ -1331,14 +1529,45 @@
       '<div class="cd-cmp-mtabs" role="group" aria-label="위계 탭 선택(모바일)">' + mtabs + '</div>' +
       '<div class="cd-cmp-grid" data-active-tier="' + esc(state.compareMobileTier) + '">' + colsHtml + '</div>' +
     '</section>';
+    setPanelHtml(panel, panelHtml);
     scheduleNav();
   }
 
   /* =========================================================
      ⑤ 제재사례 분석 (Sanction Monitor)
      ========================================================= */
+  var _companyGroups = null;
+  function companyGroups() {
+    if (_companyGroups) return _companyGroups;
+    var majors = DATA.allBanks || [];
+    var groups = [], covered = {};
+    majors.forEach(function (b) {
+      var names = [b.name].concat(b.aliases || []);
+      names.forEach(function (n) { covered[n] = 1; });
+      var cnt = DATA.sanctions.filter(function (s) { return names.indexOf(s.company) >= 0; }).length;
+      groups.push({ value: b.name, name: b.name, names: names, count: cnt, major: true });
+    });
+    var others = [];
+    DATA.sanctions.forEach(function (s) { if (!covered[s.company] && others.indexOf(s.company) < 0) others.push(s.company); });
+    others.sort();
+    others.forEach(function (c) {
+      var cnt = DATA.sanctions.filter(function (s) { return s.company === c; }).length;
+      groups.push({ value: c, name: c, names: [c], count: cnt, major: false });
+    });
+    _companyGroups = groups;
+    return groups;
+  }
+  function sanctionCompanyGroup(val) {
+    var gs = companyGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].value === val) return gs[i];
+    return null;
+  }
   function sanctionMatches(s) {
-    if (state.sanctionCompany !== 'all' && s.company !== state.sanctionCompany) return false;
+    if (state.sanctionCompany !== 'all') {
+      var grp = sanctionCompanyGroup(state.sanctionCompany);
+      var names = grp ? grp.names : [state.sanctionCompany];
+      if (names.indexOf(s.company) < 0) return false;
+    }
     if (state.sanctionFamily !== 'all') {
       var fams = (s.lawFamilies || []).map(function (f) { return f.family; });
       if (fams.indexOf(state.sanctionFamily) < 0) return false;
@@ -1379,17 +1608,18 @@
     var list = DATA.sanctions.filter(sanctionMatches).slice().sort(function (a, b) {
       return b.sanctionDate.localeCompare(a.sanctionDate);
     });
+    var grp = state.sanctionCompany !== 'all' ? sanctionCompanyGroup(state.sanctionCompany) : null;
+    var zeroBank = !!(grp && grp.count === 0 && !state.sanctionQuery && state.sanctionFamily === 'all' && state.sanctionType === 'all' && !state.sanctionArticle);
     if (countEl) countEl.textContent = '조건에 맞는 공개 제재사례 ' + list.length + '건 / 전체 ' + DATA.sanctions.length + '건';
-    host.innerHTML = list.length ? list.map(sanctionCardHtml).join('') :
-      '<div class="cd-card"><p class="cd-empty">조건에 맞는 제재사례가 없습니다. 필터를 넓혀 보세요.</p></div>';
+    var html = list.length ? list.map(sanctionCardHtml).join('') :
+      '<div class="cd-card"><p class="cd-empty" id="cd-sn-zero">' + (zeroBank ? '선택한 은행은 2020~2026년 금감원 검사제재현황 공개 제재가 0건입니다.' : '조건에 맞는 제재사례가 없습니다. 필터를 넓혀 보세요.') + '</p></div>';
+    preserveScroll(function () { host.innerHTML = html; });
   }
   function renderSanctions() {
     var panel = qs('.cd-panel[data-panel="sanctions"]');
     if (!panel || !DATA) return;
     var st = DATA.stats;
-    var companies = [];
-    DATA.sanctions.forEach(function (s) { if (companies.indexOf(s.company) < 0) companies.push(s.company); });
-    companies.sort();
+    var groups = companyGroups();
     var years = Object.keys(st.yearCounts).sort().map(function (y) { return { label: y + '년', count: st.yearCounts[y] }; });
     var types = Object.keys(st.typeCounts).map(function (k) { return { label: k, count: st.typeCounts[k] }; });
     var fams = Object.keys(st.lawFamilyCounts).map(function (k) { return { label: k, count: st.lawFamilyCounts[k] }; }).sort(function (a, b) { return b.count - a.count; });
@@ -1401,8 +1631,8 @@
     var typeOpts = '<option value="all">전체 유형</option>' + types.map(function (t) {
       return '<option value="' + esc(t.label) + '"' + (state.sanctionType === t.label ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.count + ')</option>';
     }).join('');
-    var coOpts = '<option value="all">전체 회사</option>' + companies.map(function (c) {
-      return '<option value="' + esc(c) + '"' + (state.sanctionCompany === c ? ' selected' : '') + '>' + esc(c) + '</option>';
+    var coOpts = '<option value="all">전체 회사 (주요 14개사 포함)</option>' + groups.map(function (g) {
+      return '<option value="' + esc(g.value) + '"' + (state.sanctionCompany === g.value ? ' selected' : '') + '>' + esc(g.name + ' (' + g.count + '건)') + '</option>';
     }).join('');
     var famOpts = '<option value="all">전체 법령</option>' +
       '<option value="shbsb"' + (state.sanctionFamily === 'shbsb' ? ' selected' : '') + '>상호저축은행법</option>' +
@@ -1410,10 +1640,10 @@
       '<option value="cia"' + (state.sanctionFamily === 'cia' ? ' selected' : '') + '>신용정보의 이용 및 보호에 관한 법률</option>' +
       '<option value="etc"' + (state.sanctionFamily === 'etc' ? ' selected' : '') + '>기타 법령</option>';
 
-    panel.innerHTML =
+    var panelHtml =
       '<section class="cd-card">' +
         '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑤</span>제재사례 분석 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Sanction Monitor</span></h3>' +
-        '<p class="cd-sub">금융감독원 검사제재현황에 공개된 저축은행 제재사례 ' + DATA.sanctions.length + '건(2024~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.</p></div></div>' +
+        '<p class="cd-sub">금융감독원 검사제재현황에 공개된 저축은행 제재사례 ' + DATA.sanctions.length + '건(2020~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.</p></div></div>' +
         '<div class="cd-grid2">' +
           '<div><div class="cd-subhead" style="margin-top:0">연도별 제재 추이</div>' + vbarChart(years, '건') + '</div>' +
           '<div><div class="cd-subhead" style="margin-top:0">유형별 분포</div>' + hbarChart(types.slice(0, 7)) + '</div>' +
@@ -1445,6 +1675,7 @@
         '</div>' +
         '<div id="cd-sn-list" class="cd-sn-list"></div>' +
       '</section>';
+    setPanelHtml(panel, panelHtml);
     updateSanctionList();
     scheduleNav();
   }
@@ -1468,13 +1699,31 @@
     }
     return host;
   }
-  function closeSanctionModal() {
-    var host = document.getElementById('cd-modal-host');
-    state.modalSanction = null;
-    if (host) { host.classList.remove('open'); host.innerHTML = ''; }
+  function lockBodyForModal() {
+    state.bodyScrollY = curScrollY();
     try {
+      document.documentElement.classList.add('cd-modal-lock');
+      document.body.classList.add('cd-modal-lock');
+      document.body.style.top = (-state.bodyScrollY) + 'px';
+    } catch (e) {}
+  }
+  function unlockBodyForModal() {
+    var y = state.bodyScrollY || 0;
+    try {
+      document.documentElement.classList.remove('cd-modal-lock');
+      document.body.classList.remove('cd-modal-lock');
+      document.body.style.top = '';
       if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
     } catch (e) {}
+    try { window.scrollTo(0, y); } catch (e) {}
+    requestAnimationFrame(function () { try { window.scrollTo(0, y); } catch (e) {} });
+  }
+  function closeSanctionModal() {
+    var host = document.getElementById('cd-modal-host');
+    var wasOpen = !!(state.modalSanction || (host && host.classList.contains('open')));
+    state.modalSanction = null;
+    if (host) { host.classList.remove('open'); host.innerHTML = ''; }
+    if (wasOpen) unlockBodyForModal();
   }
   function openSanctionModal(id) {
     var s = sanctionsById[id];
@@ -1527,7 +1776,7 @@
       '</div>' +
     '</div>';
     host.classList.add('open');
-    try { document.body.style.overflow = 'hidden'; } catch (e) {}
+    lockBodyForModal();
     var mb = host.querySelector('.cd-modal-body');
     if (mb) mb.scrollTop = 0;
   }
@@ -1560,7 +1809,7 @@
     if (state.seg !== 'search') { openArticle(id); return; }
     updateSearchResults();
     var el = qs('#cd-article-detail');
-    if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+    if (el && el.scrollIntoView) { try { markScrollIntent(900); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
   }
   function openArticle(id) {
     var a = byId[id];
@@ -1572,7 +1821,7 @@
     state.searchTier = 'all';
     state.searchFavOnly = false;
     state.seg = 'search';
-    applySeg({ scroll: true });
+    applySeg();
   }
   function openMap(id) {
     if (!byId[id]) return;
@@ -1580,8 +1829,10 @@
     state.mapCenter = id;
     state.mapSelected = id;
     state.mapZoom = 1;
+    state.mapPanX = 0;
+    state.mapPanY = 0;
     state.seg = 'map';
-    applySeg({ scroll: true });
+    applySeg();
   }
   function openMapByFamily(fam) { openMap(mapDefaultCenter(fam)); }
   function openCompare(family, topic, article) {
@@ -1601,7 +1852,7 @@
     else state.compareTopic = (ref && ref.topics && ref.topics[0]) || topics[0] || 'all';
     state.compareMobileTier = 'law';
     state.seg = 'compare';
-    applySeg({ scroll: true });
+    applySeg();
   }
   function sancByArticle(id) {
     closeSanctionModal();
@@ -1611,7 +1862,7 @@
     state.sanctionFamily = 'all';
     state.sanctionType = 'all';
     state.seg = 'sanctions';
-    applySeg({ scroll: true });
+    applySeg();
   }
 
   function doMapSearch() {
@@ -1629,6 +1880,8 @@
     state.mapCenter = best.id;
     state.mapSelected = best.id;
     state.mapZoom = 1;
+    state.mapPanX = 0;
+    state.mapPanY = 0;
     renderMap();
     toast(lawName(best.lawId) + ' ' + artLabel(best) + ' 중심으로 재구성했습니다.');
   }
@@ -1680,7 +1933,6 @@
       var inp = qs('#cd-search-q');
       if (inp) inp.value = state.searchQuery;
       updateSearchResults();
-      try { window.scrollTo({ top: state.root.getBoundingClientRect().top + window.scrollY - 12, behavior: 'smooth' }); } catch (err) {}
       return;
     }
     if (act === 'search-family') {
@@ -1707,15 +1959,15 @@
     if (act === 'map-recenter') {
       e.preventDefault();
       var cid = t.dataset.id;
-      if (byId[cid]) { state.mapCenter = cid; state.mapSelected = cid; state.mapZoom = 1; renderMap(); toast(lawName(byId[cid].lawId) + ' ' + artLabel(byId[cid]) + ' 중심으로 재구성했습니다.'); }
+      if (byId[cid]) { state.mapCenter = cid; state.mapSelected = cid; state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0; renderMap(); toast(lawName(byId[cid].lawId) + ' ' + artLabel(byId[cid]) + ' 중심으로 재구성했습니다.'); }
       return;
     }
     if (act === 'map-zoom') {
       e.preventDefault();
       var d = Number(t.dataset.delta);
-      if (d === 0) state.mapZoom = 1;
-      else state.mapZoom = Math.max(0.75, Math.min(2.4, (state.mapZoom || 1) * (d > 0 ? 1.25 : 0.8)));
-      renderMap();
+      if (d === 0) { state.mapZoom = 1; state.mapPanX = 0; state.mapPanY = 0; }
+      else state.mapZoom = Math.max(MAP_MIN_ZOOM, Math.min(MAP_MAX_ZOOM, (state.mapZoom || 1) * (d > 0 ? 1.25 : 0.8)));
+      mapApplyViewBox(qs('#cd-graph-wrap svg'));
       return;
     }
     if (act === 'map-search') { e.preventDefault(); doMapSearch(); return; }
@@ -1737,7 +1989,7 @@
     if (act === 'jump-regs') {
       e.preventDefault();
       var el = qs('#cd-regs');
-      if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+      if (el && el.scrollIntoView) { try { markScrollIntent(900); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
       return;
     }
   }

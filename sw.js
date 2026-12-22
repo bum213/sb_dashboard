@@ -58,8 +58,11 @@
  * v22: 준법감시 제재 상세 모달(#cd-modal-host)을 body 직계로 마운트해 모바일/iOS 화면 멈춤 현상 수정.
  * v23: 12-22 장 마감 반영 — 시장현황(코스피·코스닥·미국 증시·국채금리) 갱신, 12-22 이슈 4건
  *      (대부업 후속·SC제일은행 해킹·공동 AMC·중금리/건설업) 추가, 리스크 레이더·일정 보완. 이전 캐시 화면을 정리합니다.
+ * v24: 준법감시 제재사례 수집 기간을 2020~2026년으로 확대(저축은행 85건, 연도별 추이 7개년)하고
+ *      제재 0건 주요 은행(신한·DB·하나저축은행) 안내를 추가했습니다. panel.innerHTML 교체 시 스크롤 점프를
+ *      preserveScroll로 막고, 법령 관계도 SVG에 핀치 줌·드래그 팬·휠 줌을 추가했습니다. 히어로 제목 한 줄 고정. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v23';
+const VERSION = 'v24';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

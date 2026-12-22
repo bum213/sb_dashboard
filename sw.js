@@ -64,8 +64,11 @@
  * v25: 준법감시 탭 가독성 개편 — ① 종합 대시보드는 중복 통계 차트를 걷어내고 검색·KPI 4개·최근 제재 3건(전체 보기)·예정 규제 3건·
  *      규제·정책 동향 접힘 아코디언으로 줄였고, ⑤ 제재사례 분석은 검색·필터·목록을 맨 위로 올리고 통계는 접이식 카드로 정리했습니다.
  *      제재·검색 카드의 태그/조항 칩을 최대 2개(+N)로 줄이고 요약을 3줄로 제한했습니다. 이전 캐시 화면을 정리합니다.
+ * v26: 준법감시 2단계 — ⑥ 업무별 교차 탐색(Cross-Law Explorer)·⑦ 금융위 법령해석·비조치의견서·⑧ 신·구 조문 비교.
+ *      compliance-p2.js 와 compliance-phase2.json 은 2단계 메뉴를 처음 열 때만 지연 로딩하며,
+ *      아이콘·compliance-desk.js 와 같은 Stale-While-Revalidate 로 캐시합니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v25';
+const VERSION = 'v26';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -166,7 +169,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 준법감시(Compliance Intelligence) 지연 로드 파일 — 탭 진입 전에는 요청 자체가 없습니다.
-  if (url.pathname === '/compliance-desk.js' || url.pathname === '/compliance-data.json') {
+  if (url.pathname === '/compliance-desk.js' || url.pathname === '/compliance-data.json' || url.pathname === '/compliance-p2.js' || url.pathname === '/compliance-phase2.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

@@ -18,7 +18,10 @@
     { id: 'search',    label: '② 법령 통합 검색' },
     { id: 'map',       label: '③ 법령 관계도' },
     { id: 'compare',   label: '④ 조문 다단 비교' },
-    { id: 'sanctions', label: '⑤ 제재사례 분석' }
+    { id: 'sanctions', label: '⑤ 제재사례 분석' },
+    { id: 'cross',     label: '⑥ 업무별 교차 탐색' },
+    { id: 'interp',    label: '⑦ 법령해석·비조치' },
+    { id: 'amend',     label: '⑧ 신·구 조문 비교' }
   ];
   var TIER_LABEL = { law: '법률', decree: '시행령', rule: '감독규정', regulation: '감독규정', detail: '시행세칙' };
   var TIER_COLOR = { law: '#1d4ed8', decree: '#0f766e', rule: '#7c3aed', regulation: '#7c3aed', detail: '#b45309' };
@@ -536,10 +539,10 @@
     return '<div class="cd">' +
       '<div class="cd-head">' +
         '<div class="cd-head-top">' +
-          '<h2 class="cd-title">⚖️ 준법감시 Compliance Intelligence <span class="cd-badge">1단계 MVP</span></h2>' +
+          '<h2 class="cd-title">⚖️ 준법감시 Compliance Intelligence <span class="cd-badge">1·2단계</span></h2>' +
           '<span class="cd-ver">기준일 ' + esc(DATA.meta.asOfDate) + '</span>' +
         '</div>' +
-        '<p class="cd-lead">상호저축은행법·금융소비자 보호에 관한 법률·신용정보법의 현행 조문을 검색·비교하고, 금융감독원 공개 제재사례와 양방향으로 연결해 보는 준법감시 데스크입니다.</p>' +
+        '<p class="cd-lead">상호저축은행법·금융소비자 보호에 관한 법률·신용정보법의 현행 조문을 검색·비교하고, 금융감독원 공개 제재사례와 양방향으로 연결해 보는 준법감시 데스크입니다. 업무별 교차 탐색·금융위 법령해석·신·구 조문 비교는 2단계 메뉴를 열 때만 지연 로딩합니다.</p>' +
         '<div class="cd-zero" role="note">🔒 <span><b>Zero-Data</b> — 내부 문서 업로드·고객정보 수집·외부 AI 호출 없음</span></div>' +
         '<div class="cd-topnav">' +
           '<button type="button" class="cd-arrow cd-arrow-prev" data-action="seg-nav" data-dir="-1" aria-label="이전 화면">‹</button>' +
@@ -619,6 +622,7 @@
     else if (seg === 'map') renderMap();
     else if (seg === 'compare') renderCompare();
     else if (seg === 'sanctions') renderSanctions();
+    else if (seg === 'cross' || seg === 'interp' || seg === 'amend') renderP2(seg);
     centerSegButton(seg);
     scheduleNav();
     if (opts.scroll) {
@@ -2188,8 +2192,81 @@
     else if (!state.loading && !state.dataError) mount(state.root);
   }
 
+  /* =========================================================
+     2단계 (교차 탐색 · 법령해석·비조치 · 신·구 조문 비교) — 지연 로딩
+     · compliance-p2.js 는 ⑥⑦⑧ 메뉴를 처음 열 때만 <script> 로 내려받습니다.
+     · compliance-phase2.json 은 compliance-p2.js 가 해당 메뉴에서 1회 fetch 후 메모리 캐시합니다.
+     ========================================================= */
+  var p2ScriptPromise = null;
+  function p2HostApi() {
+    return {
+      getData: function () { return DATA; },
+      openArticle: openArticle,
+      openMap: openMap,
+      openCompare: openCompare,
+      openSanction: openSanctionModal,
+      openSanctionsByArticle: sancByArticle,
+      setSeg: setSeg,
+      toast: toast,
+      preserveScroll: preserveScroll,
+      setPanelHtml: setPanelHtml,
+      curScrollY: curScrollY,
+      jumpScrollTo: jumpScrollTo
+    };
+  }
+  function ensureP2Script() {
+    if (window.ComplianceP2) {
+      if (window.ComplianceP2 && window.ComplianceP2.init && !window.ComplianceP2.__inited) {
+        window.ComplianceP2.init(p2HostApi());
+        try { window.ComplianceP2.__inited = true; } catch (e) {}
+      }
+      return Promise.resolve(window.ComplianceP2);
+    }
+    if (p2ScriptPromise) return p2ScriptPromise;
+    p2ScriptPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = '/compliance-p2.js';
+      s.async = true;
+      s.onload = function () {
+        if (window.ComplianceP2) {
+          try { window.ComplianceP2.init(p2HostApi()); window.ComplianceP2.__inited = true; } catch (e) {}
+          resolve(window.ComplianceP2);
+        } else {
+          p2ScriptPromise = null;
+          reject(new Error('compliance-p2-no-api'));
+        }
+      };
+      s.onerror = function () { p2ScriptPromise = null; reject(new Error('compliance-p2-load-failed')); };
+      document.head.appendChild(s);
+    });
+    return p2ScriptPromise;
+  }
+  function renderP2(seg) {
+    var panel = qs('.cd-panel[data-panel="' + seg + '"]');
+    if (!panel || !DATA) return;
+    if (window.ComplianceP2) {
+      try { window.ComplianceP2.show(seg, panel); } catch (e) { try { console.warn('compliance p2:', e); } catch (e2) {} }
+      return;
+    }
+    if (panel.dataset.p2State !== 'loading') {
+      panel.dataset.p2State = 'loading';
+      setPanelHtml(panel, '<div class="cd-card"><p class="cd-loading">2단계 기능(업무별 교차 탐색·법령해석·개정 비교)을 불러오는 중…</p></div>');
+    }
+    ensureP2Script().then(function () {
+      if (state.seg === seg) {
+        try { window.ComplianceP2.show(seg, panel); } catch (e) { try { console.warn('compliance p2:', e); } catch (e2) {} }
+      }
+    }).catch(function () {
+      panel.dataset.p2State = 'error';
+      panel.innerHTML = '<div class="cd-card"><p class="cd-empty">2단계 기능을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>' +
+        '<div style="text-align:center"><button type="button" class="cd-btn blue" id="cd-p2-retry">다시 시도</button></div></div>';
+      var b = panel.querySelector('#cd-p2-retry');
+      if (b) b.addEventListener('click', function () { panel.dataset.p2State = ''; renderP2(seg); });
+    });
+  }
+
   window.ComplianceDesk = {
-    version: '1.0',
+    version: '2.0',
     mount: mount,
     activate: activate,
     openArticle: openArticle,

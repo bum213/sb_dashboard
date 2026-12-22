@@ -1029,6 +1029,13 @@
   @media (max-width:640px){
     .yield-modal .rate-stats .rate-stat:nth-child(3):last-child{grid-column:1 / -1}
   }
+  /* 모바일(≤480px)에서 국고채 4개 만기 버튼·미국 국채 3개 버튼을 한 줄에 고르게 배치 */
+  @media (max-width:480px){
+    .yl-toggles{flex-wrap:nowrap; gap:5px; margin:0 0 8px}
+    .yl-toggle{flex:1 1 0; min-width:0; justify-content:center; padding:6px 2px; font-size:11.5px; gap:4px; letter-spacing:-.03em}
+    .yl-toggle .sw{width:9px; height:3px}
+    html[lang="ja"] .yl-toggle{font-size:11px; letter-spacing:-.05em; gap:3px}
+  }
 
   /* ---------- 시장현황 ---------- */
   .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
@@ -1459,6 +1466,97 @@
     .ts-fact{font-size:13px; padding:4px 9px}
   }
   /* ===== timeseries:end ===== */
+
+  /* ===== 시장현황 금리·자금조달 분석 (Market Rate & Funding Intelligence, 1단계) ===== */
+  .mr-brief-host{margin:0 0 18px}
+  .mr-brief .chart-head{margin-bottom:10px}
+  .mr-brief-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+  .mr-brief-item{border:1px solid var(--line-2); border-radius:12px; padding:10px 12px 9px; background:#fbfdff}
+  .mr-brief-top{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:4px}
+  .mr-tag{display:inline-block; font-size:11.5px; font-weight:800; color:var(--navy); background:#e8effa; border:1px solid #c9d9f2; border-radius:999px; padding:2px 8px; line-height:1.45; white-space:nowrap}
+  .mr-tag.alert{color:#b42318; background:#fee4e2; border-color:#fda29b}
+  .mr-tag.ok{color:#0b6e7c; background:#e0f2f1; border-color:#99d5d0}
+  .mr-tag.warn{color:#92400e; background:#fef3c7; border-color:#fcd34d}
+  .mr-brief-item p{margin:0; font-size:13.5px; line-height:1.55; color:var(--ink); font-weight:700; word-break:keep-all}
+  .mr-basis{display:block; margin-top:4px; font-size:12px; line-height:1.45; color:var(--ink-3); font-weight:600; word-break:keep-all}
+  .mr-go{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--navy); font:inherit; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px; white-space:nowrap; line-height:1.3}
+  .mr-go:hover{border-color:#9fb3cf; background:#f3f7fd}
+  .mr-go:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mr-controls{display:grid; gap:10px; margin:0 0 14px}
+  .mr-ctl-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .mr-ctl-label{font-size:12.5px; font-weight:800; color:var(--ink-3); flex:0 0 auto; min-width:34px}
+  .mr-seg{display:inline-flex; gap:4px; background:#edf1f7; border:1px solid var(--line); border-radius:12px; padding:3px; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .mr-seg::-webkit-scrollbar{display:none}
+  .mr-seg button{appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-size:12.5px; font-weight:800; color:var(--ink-2); padding:6px 10px; border-radius:9px; white-space:nowrap; flex:0 0 auto; line-height:1.25}
+  .mr-seg button:hover{color:var(--navy); background:#e2e8f0}
+  .mr-seg button[aria-pressed="true"]{background:var(--navy); color:#fff}
+  .mr-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mr-chips{display:flex; flex-wrap:wrap; gap:6px}
+  .mr-chip{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font:inherit; font-size:12.5px; font-weight:800; border-radius:999px; padding:5px 10px; display:inline-flex; align-items:center; gap:5px; line-height:1.3; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+  .mr-chip .sw{display:inline-block; width:12px; height:4px; border-radius:2px; flex:0 0 auto}
+  .mr-chip[aria-pressed="true"]{border-color:#9fb3cf; color:var(--ink); background:#f5f9ff}
+  .mr-chip[aria-pressed="false"]{opacity:.5}
+  .mr-chip:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mr-chip-group{display:grid; gap:5px}
+  .mr-chip-group + .mr-chip-group{margin-top:9px}
+  .mr-chip-group-name{font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:.02em}
+  .mr-chart-wrap{position:relative; width:100%}
+  .mr-svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none; touch-action:pan-y}
+  .mr-svg text{font-family:inherit}
+  .mr-grid{stroke:#e2e8f0; stroke-width:1}
+  .mr-grid-v{stroke:#eef2f7; stroke-width:1}
+  .mr-tick{font-size:11px; fill:#64748b; font-weight:700}
+  .mr-zero{stroke:#0b1528; stroke-width:1.4; stroke-dasharray:6 4}
+  .mr-avg{stroke:#64748b; stroke-width:1.4; stroke-dasharray:3 3}
+  .mr-base{stroke:#ea580c; stroke-width:1.6; stroke-dasharray:5 4}
+  .mr-tip{position:absolute; z-index:6; pointer-events:none; background:#0b1528; color:#fff; border-radius:10px; padding:8px 10px; font-size:12px; font-weight:700; line-height:1.45; box-shadow:0 6px 18px rgba(2,6,23,.28); max-width:min(280px,78vw); white-space:normal}
+  .mr-tip .t-date{font-size:11.5px; color:#cbd5e1; font-weight:700; margin-bottom:3px}
+  .mr-tip .t-row{display:flex; align-items:center; gap:8px; justify-content:space-between}
+  .mr-tip .t-k{display:inline-flex; align-items:center; gap:5px; color:#e2e8f0; font-weight:600}
+  .mr-tip .t-k i{display:inline-block; width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+  .mr-tip .t-v{font-variant-numeric:tabular-nums; white-space:nowrap}
+  .mr-legend{display:flex; flex-wrap:wrap; gap:6px 12px; margin-top:8px; font-size:12px; font-weight:700; color:var(--ink-2)}
+  .mr-legend .lg{display:inline-flex; align-items:center; gap:5px}
+  .mr-legend .lg i{display:inline-block; width:15px; height:4px; border-radius:2px}
+  .mr-legend .lg i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px); height:2px}
+  .mr-legend small{font-weight:600}
+  .mr-table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line-2); border-radius:12px; background:#fff}
+  .mr-table{width:100%; border-collapse:collapse; font-size:12.5px; min-width:520px}
+  .mr-table th, .mr-table td{padding:8px 10px; border-bottom:1px solid var(--line-2); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .mr-table th{background:#f8fafc; color:var(--ink-3); font-weight:800; font-size:12px}
+  .mr-table th:first-child, .mr-table td:first-child{text-align:left; white-space:normal; word-break:keep-all}
+  .mr-table tr:last-child td{border-bottom:0}
+  .mr-table td small, .mr-table th small{display:block; font-size:11px; color:var(--ink-3); font-weight:700}
+  .mr-up{color:#b42318}
+  .mr-down{color:#1d4ed8}
+  .mr-flat{color:var(--ink-3)}
+  .mr-note{font-size:12px; line-height:1.55; color:var(--ink-3); font-weight:600; margin:8px 0 0; word-break:keep-all}
+  .mr-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px}
+  @media (max-width:760px){ .mr-kpis{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px} }
+  .mr-kpi{border:1px solid var(--line-2); border-radius:12px; background:#fbfdff; padding:10px 12px; min-width:0}
+  .mr-kpi .l{font-size:11.5px; font-weight:800; color:var(--ink-3); line-height:1.3}
+  .mr-kpi .v{font-size:19px; font-weight:800; color:var(--ink); letter-spacing:-.02em; line-height:1.3; margin-top:2px; font-variant-numeric:tabular-nums; word-break:keep-all}
+  .mr-kpi .v small{font-size:.56em; font-weight:700; color:var(--ink-2); margin-left:2px}
+  .mr-kpi .s{font-size:11.5px; font-weight:700; color:var(--ink-3); line-height:1.4; margin-top:2px; word-break:keep-all}
+  .mr-alert-box{border:1px solid #fcd34d; background:#fffbeb; border-radius:12px; padding:10px 12px; display:grid; gap:6px}
+  .mr-alert-box .tt{font-size:12.5px; font-weight:800; color:#92400e}
+  .mr-alert-box ul{margin:0; padding-left:18px; font-size:12.5px; font-weight:600; color:#78350f; line-height:1.5; word-break:keep-all}
+  .mr-subhead{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 0 8px; flex-wrap:wrap}
+  .mr-subhead h4{margin:0; font-size:15px; font-weight:800; color:var(--ink)}
+  .mr-subhead .u{font-size:12px; font-weight:700; color:var(--ink-3)}
+  .mr-pct{position:relative; height:8px; border-radius:4px; background:linear-gradient(90deg,#dbeafe,#e2e8f0,#fde2e2); margin:6px 0 2px}
+  .mr-pct i{position:absolute; top:-3px; width:3px; height:14px; border-radius:2px; background:#0b1528}
+  .mr-event-list{display:grid; gap:4px; margin-top:4px}
+  .mr-event-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; font-weight:700; color:var(--ink-2)}
+  .mr-ev-tag{display:inline-block; font-size:11px; font-weight:800; border-radius:999px; padding:1px 7px; background:#eef2f8; color:var(--navy); border:1px solid var(--line)}
+  @media (max-width:640px){
+    .mr-table{font-size:12px; min-width:480px}
+    .mr-table th,.mr-table td{padding:7px 8px}
+    .mr-seg button{padding:6px 9px; font-size:12px}
+    .mr-chip{font-size:12px; padding:5px 9px}
+    .mr-brief-item p{font-size:13px}
+  }
+
   /* ===== i18n:begin ===== */
   .hero-in{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
   .hero-txt{min-width:0}
@@ -2286,6 +2384,16 @@
 
 <!-- ============ 시장현황 ============ -->
 <section class="view" id="view-market" role="tabpanel" aria-labelledby="tab-market">
+  <div class="view-subnav">
+    <div class="view-seg" role="group" aria-label="시장현황 화면 전환">
+      <button type="button" data-subtab="summary" aria-pressed="true">시장현황 요약</button>
+      <button type="button" data-subtab="rates" aria-pressed="false">금리 통합 추이</button>
+      <button type="button" data-subtab="curve" aria-pressed="false">국고채 수익률 곡선</button>
+      <button type="button" data-subtab="spread" aria-pressed="false">금리 스프레드</button>
+    </div>
+  </div>
+  <div class="subpanel" id="view-market-summary" data-subpanel="summary" role="tabpanel" aria-label="시장현황 요약">
+  <div id="mr-brief" class="mr-brief-host"></div>
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-22 17:08 KST 조회</span></h2>
   <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-22 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.</p>
 
@@ -2488,6 +2596,16 @@
         <span class="u"><a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">ecos.bok.or.kr</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" target="_blank" rel="noopener">home.treasury.gov</a></span></li>
     </ul>
     <p class="mkt-note">금리·점도표·국채 값은 2026-12-22 17:08 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. <b>새로고침</b> 버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.</p>
+  </div>
+  </div>
+  <div class="subpanel" id="view-market-rates" data-subpanel="rates" role="tabpanel" aria-label="금리 통합 추이" hidden>
+    <div id="mr-rates"><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">금리 통합 추이를 불러오는 중…</p></div>
+  </div>
+  <div class="subpanel" id="view-market-curve" data-subpanel="curve" role="tabpanel" aria-label="국고채 수익률 곡선" hidden>
+    <div id="mr-curve"></div>
+  </div>
+  <div class="subpanel" id="view-market-spread" data-subpanel="spread" role="tabpanel" aria-label="금리 스프레드" hidden>
+    <div id="mr-spread"></div>
   </div>
 </section>
 
@@ -3890,6 +4008,8 @@ var SB_JA_DICT = {
 "국고 5년": "国債5年",
 "국고채 3년물은 3.475%로 2026-04-27(3.492%) 이후 약 8개월 만에 3.5%를 밑돌았습니다.": "国債3年物は3.475％と、2026-04-27（3.492％）以来約8か月ぶりに3.5％を下回りました。",
 "국고채 금리는 미국 장기금리 반등과 유가 상승 영향으로 전 구간 상승했고, 10년물은 7.2bp 올라 3.6%대에 다시 들어섰습니다.": "国債金利は米国の長期金利反発と原油高の影響で全区分で上昇し、10年物は7.2bp上昇して3.6％台に戻しました。",
+"국고채 수익률 곡선": "国債利回り曲線",
+"국고채 수익률 곡선 · 금리 스프레드": "国債利回り曲線 · 金利スプレッド",
 "국고채 최종호가수익률": "国債の最終呼び値利回り",
 "국내 저축은행 중 자산 1위(14조112억원). 9월 말 기준 1년 전보다 자산이 3.9% 줄며 OK저축은행과의 격차가 9,519억원으로 좁혀짐.": "国内貯蓄銀行の中で資産1位（14兆ウォン112億ウォン）。9月末基準で1年前より資産が3.9％減り、OK貯蓄銀行との差が9,519億ウォンに縮まった。",
 "국내 증시는": "国内株式市場は",
@@ -3923,6 +4043,10 @@ var SB_JA_DICT = {
 "금리": "金利",
 "금리 (목표 범위)": "金利（目標レンジ）",
 "금리 (연준은 목표 범위)": "金利（FRBは目標レンジ）",
+"금리 스프레드": "金利スプレッド",
+"금리 통합 추이": "金利統合推移",
+"금리 통합 추이 · 국고채 수익률 곡선 · 금리 스프레드": "金利統合推移 · 国債利回り曲線 · 金利スプレッド",
+"금리 통합 추이를 불러오는 중…": "金利統合推移を読み込み中…",
 "금리·약관": "金利・約款",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. 🔄": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。🔄",
@@ -4443,10 +4567,14 @@ var SB_JA_DICT = {
 "시뮬레이션 기준 은행": "シミュレーションの基準銀行",
 "시뮬레이터": "シミュレーター",
 "시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "相場を読み込めませんでした。しばらくしてからもう一度お試しください。",
+"시장 금리 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "市場金利データを読み込めませんでした。少し後でもう一度お試しください。",
+"시장 금리 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "市場金利モジュールを読み込めませんでした。少し後でもう一度お試しください。",
 "시장안정": "市場安定",
 "시장현황": "市場状況",
+"시장현황 요약": "市場現況サマリー",
 "시장현황 출처": "市場状況の出所",
 "시장현황 탭 — 증시·기준금리·점도표·국채금리": "市場状況タブ — 株式・政策金利・ドットチャート・国債金利",
+"시장현황 화면 전환": "市場現況 画面切替",
 "시행": "施行",
 "시행 예정": "施行予定",
 "시행 예정 · 추진 규제": "施行予定・推進中の規制",
@@ -8405,7 +8533,7 @@ function accTitleInfo(mark, item){
 }
 
 /* 통합 탭의 본문 서브패널 — 최상위 section(view-analysis 등)이 아니라 그 안의 본문 패널에 아코디언을 만듭니다. */
-const ACC_ROOT_ID = { analysis: 'view-analysis-main', banks: 'view-banks-main', issues: 'view-issues-main' };
+const ACC_ROOT_ID = { analysis: 'view-analysis-main', banks: 'view-banks-main', issues: 'view-issues-main', market: 'view-market-summary' };
 function accRootId(viewKey){ return ACC_ROOT_ID[viewKey] || ('view-' + viewKey); }
 function accBuildView(viewKey, cfg){
   const view = document.getElementById(accRootId(viewKey));
@@ -8607,14 +8735,49 @@ function ensureComplianceDesk(){
   });
   return complianceDeskPromise;
 }
+/* 시장현황 금리 분석(금리 통합 추이·국고채 수익률 곡선·금리 스프레드·규칙 기반 브리핑) —
+   시장현황 탭에 처음 들어올 때만 market-rates.js 와 market-rates.json 을 내려받습니다. */
+let marketRatesPromise = null;
+function ensureMarketRates(){
+  if (window.MarketRates && window.MarketRates.mounted) return Promise.resolve(window.MarketRates);
+  if (marketRatesPromise) return marketRatesPromise;
+  marketRatesPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/market-rates.js';
+    s.async = true;
+    s.onload = () => {
+      if (window.MarketRates && window.MarketRates.mount) {
+        Promise.resolve(window.MarketRates.mount()).then(() => resolve(window.MarketRates)).catch((e) => {
+          marketRatesPromise = null;
+          reject(e);
+        });
+      } else {
+        marketRatesPromise = null;
+        if (window.console) console.warn('market rates: api missing');
+        reject(new Error('market-rates-no-api'));
+      }
+    };
+    s.onerror = () => {
+      marketRatesPromise = null;
+      ['mr-brief', 'mr-rates', 'mr-curve', 'mr-spread'].forEach((id) => {
+        const r = document.getElementById(id);
+        if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">시장 금리 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      });
+      reject(new Error('market-rates-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return marketRatesPromise;
+}
 /* =========================================================
    통합 탭 서브 세그먼트 (분석·시계열 / 재무·여신)
    ========================================================= */
 const SUB_VIEWS = {
   analysis: ['main', 'ts'],
-  banks: ['main', 'loans']
+  banks: ['main', 'loans'],
+  market: ['summary', 'rates', 'curve', 'spread']
 };
-const activeSub = { analysis: 'main', banks: 'main' };
+const activeSub = { analysis: 'main', banks: 'main', market: 'summary' };
 /* 구 URL 호환: ?tab=timeseries → 분석·시계열(시계열 서브), ?tab=loans → 재무·여신(여신 서브),
    ?tab=regs / #regs / ?tab=issues&sub=regs → 준법감시(compliance) 탭 */
 const LEGACY_TABS = {
@@ -8671,6 +8834,9 @@ function applySubTab(view, sub, opts){
   } else if (view === 'banks') {
     if (sub === 'loans') requestAnimationFrame(() => renderLoans());
     else requestAnimationFrame(() => renderSim());
+  } else if (view === 'market') {
+    requestAnimationFrame(() => { try { renderDotplot(); } catch (e) {} });
+    ensureMarketRates().then(() => { try { window.MarketRates.show(sub); } catch (e) {} }).catch(() => {});
   }
   if (!(opts && opts.silent)) syncTabUrl(view, sub);
 }
@@ -8691,7 +8857,6 @@ function switchTab(view, scroll, opts){
     sub = opts.sub || (wasActive ? activeSub[view] : SUB_VIEWS[view][0]);
     applySubTab(view, sub, { silent: true });
   } else {
-    if (view === 'market') requestAnimationFrame(() => renderDotplot());
     if (view === 'deposits') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
     if (view === 'risk') ensureRiskDesk().catch(() => {});
     if (view === 'compliance') ensureComplianceDesk().catch(() => {});
@@ -11830,8 +11995,8 @@ var YIELD_SER = {
         if (on && visibleAll(curMode).length <= 1) return;
         show[id] = !on;
         b.setAttribute('aria-pressed', show[id] ? 'true' : 'false');
+        /* drawAll()만 즉시 실행 — 모달 전체 재애니메이션(playYieldAnim)을 부르지 않아 버튼 반응이 바로 옵니다. */
         drawAll();
-        playYieldAnim();
       });
     });
   }
@@ -12006,9 +12171,9 @@ var YIELD_SER = {
   if (copyBtn) copyBtn.addEventListener('click', copyDashboardLink);
 
   /* ---------- 2. 오프라인 자기완결 HTML ---------- */
-  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js'];
+  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js'];
   var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
-    'compliance-data.json', 'compliance-phase2.json'];
+    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json'];
   /* 오프라인 저장본이 인터넷 없이도 같은 글꼴(Paperlogy)로 보이도록 웹폰트 5종을 data: URL 로 심습니다. */
   var ASSET_FONT_WEIGHTS = ['4Regular', '5Medium', '6SemiBold', '7Bold', '8ExtraBold'];
   var FONT_BASE_URL = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-';

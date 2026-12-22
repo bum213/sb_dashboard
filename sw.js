@@ -104,8 +104,12 @@
  * v37: 다중 선 차트 색상 대비 개선 — 국채금리 5년 추이 모달의 한국 국고채(3·5·10·30년)·미국 국채(2·10·30년)·한·미 10년물 비교,
  *      기준금리 5년 추이 모달(연준 파랑·한국은행 주황), 1년 금리 추이 모달(최고 우대금리 파랑·기본금리 주황), 시계열 탭(TS_COLORS)
  *      및 시장현황 국채금리 막대·범례를 서로 다른 색상 계열의 고대비 팔레트로 통일. 이전 캐시 화면을 정리합니다.
+ * v38: 시장현황 1단계 금리·자금조달 분석 — 시장현황 탭 상단 하위 메뉴(시장현황 요약 · 금리 통합 추이 · 국고채 수익률 곡선 ·
+ *      금리 스프레드)와 규칙 기반 시장 브리핑. market-rates.js·market-rates.json 을 시장현황 탭 진입 시 1회 지연 로딩
+ *      (SW는 Stale-While-Revalidate 캐시). 오프라인 저장본에 두 파일 내장. 국채금리 모달 만기 버튼 모바일 1줄 배치·
+ *      만기 토글 즉시 반응(재애니메이션 제거). 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v37';
+const VERSION = 'v38';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -207,6 +211,12 @@ self.addEventListener('fetch', (event) => {
 
   // 준법감시(Compliance Intelligence) 지연 로드 파일 — 탭 진입 전에는 요청 자체가 없습니다.
   if (url.pathname === '/compliance-desk.js' || url.pathname === '/compliance-data.json' || url.pathname === '/compliance-p2.js' || url.pathname === '/compliance-phase2.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 시장현황 금리 분석 지연 로드 파일 — 시장현황 탭 진입 전에는 요청 자체가 없습니다.
+  if (url.pathname === '/market-rates.js' || url.pathname === '/market-rates.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

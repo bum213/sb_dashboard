@@ -3262,6 +3262,7 @@ var SB_JA_DICT = {
 "공시·보도·정부 자료 원문과 유의사항": "開示・報道・政府資料の原文と留意事項",
 "공시·보도에서 확인되지 않았습니다.": "開示・報道では確認できませんでした。",
 "공유 · 오프라인 저장": "共有・オフライン保存",
+"공유 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요.": "共有画面を開けませんでした。しばらくしてからもう一度お試しください。",
 "공유·저장": "共有・保存",
 "공포": "公布",
 "과징금": "過徴金",
@@ -4515,6 +4516,7 @@ var SB_JA_DICT = {
 "통일경영공시(일반기업회계기준) 기준 3분기 순손실 39억원, 누적 순손실 101억원. KB금융그룹 발표(연결, K-IFRS) 기준으로는 3분기 순손실 177억원·누적 198억원(전년 동기 −25억원에서 적자 확대) — 부실채권 매각손실과 기업여신 충당금 246억원이 반영된 결과.": "統一経営開示（一般企業会計基準）基準では第3四半期純損失39億ウォン、累計純損失101億ウォン。KB金融グループ発表（連結、K-IFRS）基準では第3四半期純損失177億ウォン・累計198億ウォン（前年同期 −25億ウォンから赤字拡大）— 不良債権の売却損と企業与信の引当金246億ウォンが反映された結果。",
 "통일경영공시는": "統一経営開示は",
 "통합 검색 · 핵심 3법 바로가기": "統合検索・主要3法ショートカット",
+"파일 저장 준비됨 (한 번 더 탭)": "保存準備完了（もう一度タップ）",
 "판관비": "販管費",
 "판관비 변화율(%)": "販管費の変化率（％）",
 "판매대리·중개(대출모집)": "販売代理・仲介（貸出募集）",
@@ -10439,6 +10441,8 @@ setInterval(() => {
   var offlineBadge = document.getElementById('offline-badge');
   var LABEL_DEFAULT = '오프라인 파일 저장';
   var LABEL_BUSY = '오프라인 파일 만드는 중…';
+  var LABEL_READY = '파일 저장 준비됨 (한 번 더 탭)';
+  var pendingOfflineFile = null;
 
   function kstToday() {
     var t = new Date(Date.now() + 9 * 3600 * 1000);
@@ -10641,6 +10645,75 @@ setInterval(() => {
     return '\ufeff' + html;
   }
 
+  /* ---------- 2-1. iOS 공유 시트(iOS 15+ Files/AirDrop/메일) ----------
+     iOS 에서 blob: + <a download> 로 .html 을 내려받으면 .html 문서 타입에 등록된
+     서드파티 앱(PASS 등)의 'Pass에서 열기'가 뜹니다. iOS 에서는 navigator.share 로
+     파일을 넘겨 네이티브 공유 시트가 바로 열리게 하고, canShare({files}) 를 지원하지 않는
+     PC(Mac/Windows Chrome·Edge 등)에서는 기존 <a download> 1클릭 다운로드를 유지합니다. */
+  function isIOSDevice() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    /* iPadOS 13+ 는 데스크톱 모드(Macintosh)로 보고하므로 터치 포인트로 구분 */
+    return /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+  }
+  function canShareFiles(file) {
+    try {
+      return !!(navigator.canShare && typeof navigator.share === 'function' && navigator.canShare({ files: [file] }));
+    } catch (e) { return false; }
+  }
+  function setDlLabel(text) {
+    if (dlLabel) dlLabel.textContent = text;
+    if (dlBtn) dlBtn.setAttribute('aria-label', text);
+  }
+  function resetOfflineButton() {
+    offlineBusy = false;
+    if (dlBtn) { dlBtn.disabled = false; dlBtn.removeAttribute('aria-busy'); }
+    setDlLabel(LABEL_DEFAULT);
+  }
+  function onShareSettled(file, err) {
+    if (!err) {
+      pendingOfflineFile = null;
+      resetOfflineButton();
+      toast('오프라인 파일을 저장했어요!', 4200);
+      return;
+    }
+    var name = (err && err.name) || '';
+    if (name === 'AbortError') {
+      /* 사용자가 공유 시트를 닫음 — 에러 토스트 없이 조용히 복구 */
+      pendingOfflineFile = null;
+      resetOfflineButton();
+      return;
+    }
+    if (name === 'NotAllowedError') {
+      /* Promise.all(fetch) 뒤에는 사용자 제스처가 만료돼 iOS 가 NotAllowedError 를 냅니다.
+         만든 File 을 보관해 두고, 버튼을 '한 번 더 탭'으로 바꿔 다음 탭에서 동기 호출합니다. */
+      pendingOfflineFile = file;
+      offlineBusy = false;
+      if (dlBtn) { dlBtn.disabled = false; dlBtn.removeAttribute('aria-busy'); }
+      setDlLabel(LABEL_READY);
+      return;
+    }
+    try { console.warn('offline share:', err); } catch (e) {}
+    pendingOfflineFile = null;
+    resetOfflineButton();
+    toast('공유 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요.', 6000);
+  }
+  /* 버튼 클릭(사용자 제스처) 안에서 동기적으로 navigator.share 를 호출해야 합니다. */
+  function shareOfflineFileNow(file) {
+    var result;
+    try {
+      result = navigator.share({ files: [file], title: file.name });
+    } catch (e) {
+      onShareSettled(file, e);
+      return;
+    }
+    Promise.resolve(result).then(function () {
+      onShareSettled(file, null);
+    }, function (err) {
+      onShareSettled(file, err);
+    });
+  }
+
   var offlineBusy = false;
   function downloadOfflineFile() {
     if (offlineBusy || window.__SB_OFFLINE__) return;
@@ -10668,11 +10741,22 @@ setInterval(() => {
     Promise.all(jobs).then(function () {
       if (!rawHtml) throw new Error('index.html 을 불러오지 못했습니다');
       var offlineHtml = buildOfflineHtml(rawHtml, date, assets, fonts);
+      var filename = '모두의저축은행-' + date + '.html';
       var blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
+
+      /* iOS: 가능하면 네이티브 공유 시트로 엽니다 — 'Pass에서 열기' 대신 파일에 저장·AirDrop·메일. */
+      if (isIOSDevice() && typeof File === 'function') {
+        var file = new File([blob], filename, { type: 'text/html' });
+        if (canShareFiles(file)) {
+          shareOfflineFileNow(file);
+          return;
+        }
+      }
+
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
       a.href = url;
-      a.download = '모두의저축은행-' + date + '.html';
+      a.download = filename;
       a.style.display = 'none';
       document.body.appendChild(a);
       a.click();
@@ -10681,16 +10765,26 @@ setInterval(() => {
         try { URL.revokeObjectURL(url); } catch (e) {}
       }, 4000);
       toast('오프라인 파일을 저장했어요!', 4200);
+      resetOfflineButton();
     }).catch(function (err) {
       try { console.warn('offline export:', err); } catch (e) {}
       toast('오프라인 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.', 6000);
-    }).then(function () {
-      offlineBusy = false;
-      if (dlBtn) { dlBtn.disabled = false; dlBtn.removeAttribute('aria-busy'); }
-      if (dlLabel) dlLabel.textContent = LABEL_DEFAULT;
+      resetOfflineButton();
     });
   }
-  if (dlBtn && !window.__SB_OFFLINE__) dlBtn.addEventListener('click', downloadOfflineFile);
+  function onDownloadClick() {
+    if (window.__SB_OFFLINE__) return;
+    /* 두 번째 탭: 준비해 둔 File 을 사용자 제스처 안에서 동기적으로 공유 시트에 넘깁니다. */
+    if (pendingOfflineFile) {
+      if (offlineBusy) return;
+      offlineBusy = true;
+      if (dlBtn) { dlBtn.disabled = true; dlBtn.setAttribute('aria-busy', 'true'); }
+      shareOfflineFileNow(pendingOfflineFile);
+      return;
+    }
+    downloadOfflineFile();
+  }
+  if (dlBtn && !window.__SB_OFFLINE__) dlBtn.addEventListener('click', onDownloadClick);
 
   /* ---------- 3. 오프라인 저장본 배지 ---------- */
   function initOfflineBadge() {

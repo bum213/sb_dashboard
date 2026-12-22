@@ -81,8 +81,13 @@
  * v33: 요약 탭 맨 아래(푸터 출처 및 유의사항 위)에 공유 바 추가 — 링크 복사(클립보드 + textarea 폴백),
  *      오프라인 파일 저장(원본 index.html + 지연 로딩 JS·JSON + 오늘 배너를 묶은 자기완결 HTML
  *      모두의저축은행-YYYY-MM-DD.html — file:// 에서도 모든 탭 동작). 버튼 아이콘은 미니멀 선형 SVG. 이전 캐시 화면을 정리합니다.
+ * v34: iOS(아이폰 사파리·PWA)에서 오프라인 저장 시 'Pass에서 열기' 대신 네이티브 공유 시트(파일에 저장·AirDrop·메일)가
+ *      바로 열리도록 오프라인 파일 저장을 navigator.share(file) 우선으로 변경. NotAllowedError(제스처 만료) 시
+ *      파일을 보관하고 버튼을 '파일 저장 준비됨 (한 번 더 탭)'으로 바꿔 다음 탭에서 동기 호출, AbortError 는 조용히 복구.
+ *      PC(Mac/Windows Chrome·Edge 등 canShare({files}) 미지원)는 기존 <a download> 1클릭 다운로드 유지. JA 번역 추가.
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v33';
+const VERSION = 'v34';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

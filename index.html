@@ -8604,7 +8604,7 @@ function renderSimWf(c){
       const py = Y(bars[i - 1].to);
       s += `<line x1="${(padL + (i - 1) * cw + cw / 2 + bw / 2).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(cx - bw / 2).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>`;
     }
-    const vTxt = b.abs ? (b.v < 0 ? '−' : '') + Math.abs(Math.round(b.v)).toLocaleString('ko-KR') : simSigned(b.v);
+    const vTxt = b.abs ? (b.v < 0 ? '−' : '') + Math.abs(Math.round(b.v)).toLocaleString('ko-KR') : (Math.abs(b.v) < 0.5 ? '0' : simSigned(b.v));
     const vY = b.v >= 0 ? yTop - 5 : yBot + 11;
     s += `<text class="wf-lb" x="${cx.toFixed(1)}" y="${vY.toFixed(1)}" text-anchor="middle">${vTxt}</text>`;
     const lblY = H - padB + (rotLb ? 12 : 14);

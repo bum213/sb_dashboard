@@ -2089,14 +2089,14 @@
   }
   function onRootChange(e) {
     var t = e.target;
-    if (!t || !t.id) {
-      if (t && t.matches && t.matches('[data-cmp-ref]')) {
-        state.compareRef = t.value;
-        var ref = byId[t.value];
-        if (ref) { state.compareTopic = (ref.topics && ref.topics[0]) || 'all'; renderCompare(); }
-      }
+    /* ④ 조문 다단 비교 — 기준 조문 선택(select 에 id 가 있어도 동작하도록 id 검사보다 먼저 처리) */
+    if (t && t.matches && t.matches('[data-cmp-ref]')) {
+      state.compareRef = t.value;
+      var ref = byId[t.value];
+      if (ref) { state.compareTopic = (ref.topics && ref.topics[0]) || 'all'; renderCompare(); }
       return;
     }
+    if (!t || !t.id) return;
     if (t.id === 'cd-search-tier') { state.searchTier = t.value; updateSearchResults(); }
     else if (t.id === 'cd-sn-company') { state.sanctionCompany = t.value; updateSanctionList(); }
     else if (t.id === 'cd-sn-family') { state.sanctionFamily = t.value; updateSanctionList(); }

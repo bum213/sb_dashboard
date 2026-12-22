@@ -996,6 +996,40 @@
     .pol-table th,.pol-table td{padding:7px 8px; font-size:12.5px}
   }
 
+  /* ---------- 국채금리 5년 추이 모달 ---------- */
+  .modal.yield-modal{max-width:740px}
+  @media (min-width:641px){ .modal.yield-modal{max-height:calc(100vh - 48px); display:flex; flex-direction:column} }
+  .yield-modal .modal-head{padding:16px 24px 10px; flex:0 0 auto}
+  .yield-modal .modal-head h3{font-size:21px; margin-bottom:2px}
+  .yield-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-top:12px}
+  .yield-modal .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom))}
+  .yl-toggles{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
+  .yl-toggle{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font-size:12.5px; font-weight:800;
+    padding:5px 11px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; line-height:1.3;
+    -webkit-tap-highlight-color:transparent; transition:opacity .15s, border-color .15s}
+  .yl-toggle .sw{display:inline-block; width:14px; height:4px; border-radius:2px}
+  .yl-toggle[aria-pressed="true"]{border-color:#9fb3cf; opacity:1}
+  .yl-toggle[aria-pressed="false"]{opacity:.42}
+  .yl-toggle:hover{opacity:1; border-color:#9fb3cf}
+  .yl-toggle:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .yl-line{fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round}
+  .yl-line.bench{stroke-width:3}
+  .yl-mini-line{fill:none; stroke-width:1.3; stroke-linejoin:round; stroke-linecap:round}
+  .yl-end{stroke:#fff; stroke-width:1.4}
+  .yl-hl{pointer-events:none; stroke:#0b1528; stroke-width:1.8}
+  .yl-pt{cursor:pointer; outline:none}
+  .yl-pt:hover .yl-end, .yl-pt:focus-visible .yl-end{stroke:#0b1528; stroke-width:2}
+  .yield-modal .pol-tip .pt-row{display:flex; justify-content:space-between; gap:10px}
+  .yield-modal .pol-table th{white-space:nowrap}
+  .y-row[role="button"]{cursor:pointer; transition:background .15s}
+  .y-row[role="button"]:hover{background:#f1f6ff}
+  .y-row[role="button"]:focus-visible{outline:3px solid #93c5fd; outline-offset:1px}
+  button.rc-more-pill{cursor:pointer}
+  button.rc-more-pill:hover{background:var(--navy); color:#fff; border-color:var(--navy)}
+  @media (max-width:640px){
+    .yield-modal .rate-stats .rate-stat:nth-child(3):last-child{grid-column:1 / -1}
+  }
+
   /* ---------- 시장현황 ---------- */
   .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
@@ -1619,24 +1653,22 @@
   .trend .bar span{ z-index:1; }
   .trend .bar.sb-gy-host::before{ animation:sbBarGrowY var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
 
-  /* 카드 호버: 살짝 떠오르고 은은한 그림자 (터치 기기는 active 로 부드럽게) */
-  @media (hover:hover){
-    .card, .kpi, .mkt, .rc-card, .issue, .reg, .bank-card, .fk, .sim-out, .rate-stat, .urgent-card, .urgent-banner,
-    details.bi, .rd-card, .rd-kpi, .rd-ind, .rd-reg, .rd-sector, .rd-acc, .rd-prog, .rd-basis-card, .rd-term, .rd-trend-col, .rd-peer-row, .rd-sched, .rd-stat,
-    .cd-card, .cd-kpi, .cd-mini, .cd-sn, .cd-reg, .cd-cmp-card, .cd-res, .p2-card, .p2-mini, .p2-art{
+  /* 카드 호버: 마우스가 있는 PC(호버 가능·정밀 포인터)에서만 — 살짝 떠오르고 은은한 그림자.
+     · 터치 기기(iOS·안드로이드)에서는 hover·active transform 을 걸지 않아 탭할 때 화면이 흔들리지 않습니다.
+     · 카드 전체를 감싸는 큰 컨테이너(.card·.rd-card·.cd-card·.p2-card)는 카드 단위가 아니므로 제외합니다. */
+  @media (hover:hover) and (pointer:fine){
+    .kpi, .mkt, .rc-card, .issue, .reg, .bank-card, .fk, .sim-out, .rate-stat, .urgent-card, .urgent-banner,
+    details.bi, .rd-kpi, .rd-ind, .rd-reg, .rd-sector, .rd-acc, .rd-prog, .rd-basis-card, .rd-term, .rd-trend-col, .rd-peer-row, .rd-sched, .rd-stat,
+    .cd-kpi, .cd-mini, .cd-sn, .cd-reg, .cd-cmp-card, .cd-res, .p2-mini, .p2-art{
       transition:transform .2s ease, box-shadow .2s ease, border-color .15s;
     }
-    .card:hover, .kpi:hover, .mkt:hover, .rc-card:hover, .issue:hover, .reg:hover, .bank-card:hover, .fk:hover, .sim-out:hover, .rate-stat:hover, .urgent-card:hover, .urgent-banner:hover,
-    details.bi:hover, .rd-card:hover, .rd-kpi:hover, .rd-ind:hover, .rd-reg:hover, .rd-sector:hover, .rd-acc:hover, .rd-prog:hover, .rd-basis-card:hover, .rd-term:hover, .rd-trend-col:hover, .rd-peer-row:hover, .rd-sched:hover, .rd-stat:hover,
-    .cd-card:hover, .cd-kpi:hover, .cd-mini:hover, .cd-sn:hover, .cd-reg:hover, .cd-cmp-card:hover, .cd-res:hover, .p2-card:hover, .p2-mini:hover, .p2-art:hover{
+    .kpi:hover, .mkt:hover, .rc-card:hover, .issue:hover, .reg:hover, .bank-card:hover, .fk:hover, .sim-out:hover, .rate-stat:hover, .urgent-card:hover, .urgent-banner:hover,
+    details.bi:hover, .rd-kpi:hover, .rd-ind:hover, .rd-reg:hover, .rd-sector:hover, .rd-acc:hover, .rd-prog:hover, .rd-basis-card:hover, .rd-term:hover, .rd-trend-col:hover, .rd-peer-row:hover, .rd-sched:hover, .rd-stat:hover,
+    .cd-kpi:hover, .cd-mini:hover, .cd-sn:hover, .cd-reg:hover, .cd-cmp-card:hover, .cd-res:hover, .p2-mini:hover, .p2-art:hover{
       transform:translateY(-2px);
       box-shadow:var(--shadow-hover, 0 2px 4px rgba(15,23,42,.07), 0 14px 34px rgba(15,23,42,.11));
     }
     .rc-card:hover{ border-color:#9fb3cf; }
-  }
-  @media (hover:none){
-    .card:active, .kpi:active, .mkt:active, .rc-card:active, .issue:active, .fk:active, .bank-card:active,
-    .rd-card:active, .rd-kpi:active, .rd-ind:active, .cd-card:active, .cd-kpi:active, .p2-card:active{ transform:scale(.995); }
   }
 
   /* 신호등·상태 뱃지·인디케이터: 은은한 발광(과하지 않게) */
@@ -2419,7 +2451,7 @@
   <h3 class="sec-sub"><span class="n">5</span>주요 국채금리</h3>
   <div class="card mb34">
     <div class="chart-head">
-      <div><h3>한국·미국 국채금리</h3><p class="chart-sub">막대 눈금은 3.0~5.2%입니다. 괄호 안은 전 영업일 대비 변동(bp, 1bp=0.01%p)입니다.</p></div>
+      <div><h3>한국·미국 국채금리</h3><p class="chart-sub">막대 눈금은 3.0~5.6%입니다. 괄호 안은 전 영업일 대비 변동(bp, 1bp=0.01%p)입니다.</p></div>
       <span class="unit">2026-12-22 종가</span>
     </div>
     <div class="legend">
@@ -2428,6 +2460,7 @@
     </div>
     <div class="rate-list" id="yield-list"></div>
     <p class="rank-note" id="yield-note"></p>
+    <div class="rc-more"><button type="button" class="rc-more-pill" id="yield-trend-btn" aria-haspopup="dialog">📈 5년 추이 보기 ›</button></div>
   </div>
 
   <div class="card">
@@ -2451,6 +2484,8 @@
         <span class="u"><a href="https://www.yna.co.kr/view/AKR20261222156051008" target="_blank" rel="noopener">연합뉴스·연합인포맥스 2026-12-22 「증시 약세에 국고채 금리 일제히 하락…3년물 연 3.475%(종합)」</a></span></li>
       <li><b>미국 국채 일별 수익률</b> (2026-12-21) · 2년 4.86%, 10년 5.02%, 5년 4.86%, 30년 5.41%
         <span class="u"><a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" target="_blank" rel="noopener">미 재무부 Daily Treasury Par Yield Curve Rates</a></span></li>
+      <li><b>국채금리 5년 추이 (한국 국고채·미국 국채)</b> (2021.12 ~ 2026.11 월평균 + 2026-12 최신 종가) · 한국은행 ECOS 「시장금리(월,분기,년)」 월평균, 미 재무부 Daily Treasury Par Yield Curve 월평균
+        <span class="u"><a href="https://ecos.bok.or.kr/" target="_blank" rel="noopener">ecos.bok.or.kr</a> · <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=2026" target="_blank" rel="noopener">home.treasury.gov</a></span></li>
     </ul>
     <p class="mkt-note">금리·점도표·국채 값은 2026-12-22 17:08 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. <b>새로고침</b> 버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.</p>
   </div>
@@ -2508,8 +2543,8 @@
   var SEL_V_GROW = '.trend .bar, #sim-wf rect, .if-wf rect, .cd-vbar .bf';
   var SEL_MARKS = '.rank-mark, .cmp-avgmark, .dep-base, .rate-ref, .rd-peer-bar u';
   var SEL_FADE = '#scatter > rect, #dotplot > rect, .pol-band-fed, .pol-mini-band, .rank-zero, .cmp-zero';
-  var SEL_POP = '#dotplot .dp-dot, #dotplot > path, #rate-chart .rc-dot-top, #rate-chart .rc-dot-base, #pol-chart .pol-dot, .kdot-dot, #ts-chart > circle';
-  var SEL_LINES = '#ts-chart > path, #rate-chart polyline, #pol-chart .pol-line-fed, #pol-chart .pol-line-fed-lo, #pol-chart .pol-line-bok, #pol-mini .pol-mini-fed, #pol-mini .pol-mini-bok';
+  var SEL_POP = '#dotplot .dp-dot, #dotplot > path, #rate-chart .rc-dot-top, #rate-chart .rc-dot-base, #pol-chart .pol-dot, #yl-chart .yl-end, .kdot-dot, #ts-chart > circle';
+  var SEL_LINES = '#ts-chart > path, #rate-chart polyline, #pol-chart .pol-line-fed, #pol-chart .pol-line-fed-lo, #pol-chart .pol-line-bok, #pol-mini .pol-mini-fed, #pol-mini .pol-mini-bok, #yl-chart .yl-line, #yl-mini .yl-mini-line';
   var SEL_W_FILL = '.rank-fill[data-w], .cmp-fill[data-w]';
   var SEL_W_RESTORE = '.rd-stack i, .rd-prog-track i';
   var SEL_NUM = [
@@ -2809,7 +2844,9 @@
   }
 
   function animateCounts(root) {
-    var els = collect(root, SEL_NUM);
+    var els = collect(root, SEL_NUM).filter(function (el) {
+      try { return !(el.closest && el.closest(CTRL_BAR_SEL)); } catch (e) { return true; }
+    });
     if (!els.length) return;
     /* 가장 안쪽만: 다른 매칭 요소의 자손은 제외 */
     var set = new Set(els);
@@ -2824,6 +2861,21 @@
   }
 
   /* ---------- 스코프 하나를 통째로 재생 ---------- */
+  /* 입력·선택 컨트롤(버튼·셀렉트·세그먼트/칩 줄)과 이를 감싸는 큰 카드 껍데기에는
+     sb-pop·sb-fade·sb-gx·sb-gy 등장 애니메이션을 걸지 않습니다.
+     선택 버튼을 눌렀을 때 버튼 줄이나 카드 껍데기가 통째로 흔들리지 않게 하기 위해서입니다. */
+  var CTRL_BAR_SEL = '.rd-seg, .cd-seg, .p2-seg, .rd-chips, .cd-chips, .view-seg, .chips, .bank-chips, .rmchips, .rd-tabs, .cd-tabs';
+  var CTRL_SELF_SEL = 'button, select, input, textarea, .card, .rd-card, .cd-card, .p2-card';
+  function ctrlBlocked(el) {
+    if (!el || !el.matches) return false;
+    try {
+      if (el.matches(CTRL_SELF_SEL)) return true;                       /* 컨트롤·카드 껍데기 자체 */
+      if (el.closest && el.closest(CTRL_BAR_SEL)) return true;          /* 세그먼트·칩 줄 내부 */
+      if (el.closest && el.closest('button, select, input, textarea')) return true;  /* 버튼 내부 */
+    } catch (e) {}
+    return false;
+  }
+
   function animateScope(root) {
     if (!root || root.nodeType !== 1) root = document.body;
     if (!root || !isVisible(root)) return;
@@ -2832,15 +2884,15 @@
     animateScatterDots(root);
     animateScatterLines(root);
 
-    var hgrow = collect(root, SEL_H_GROW);
-    var vgrow = collect(root, SEL_V_GROW);
+    var hgrow = collect(root, SEL_H_GROW).filter(function (el) { return !ctrlBlocked(el); });
+    var vgrow = collect(root, SEL_V_GROW).filter(function (el) { return !ctrlBlocked(el); });
     var trendBars = [], vRects = [];
     vgrow.forEach(function (el) {
       if (el.matches && el.matches('.trend .bar')) { el.__sbTmpCls = 'sb-gy-host'; trendBars.push(el); }
       else { el.__sbTmpCls = 'sb-gy'; vRects.push(el); }
     });
-    var fades = collect(root, SEL_FADE);
-    var pops = collect(root, SEL_POP);
+    var fades = collect(root, SEL_FADE).filter(function (el) { return !ctrlBlocked(el); });
+    var pops = collect(root, SEL_POP).filter(function (el) { return !ctrlBlocked(el); });
 
     startClasses([
       { els: hgrow, cls: 'sb-gx', delayStep: 12 },
@@ -2897,7 +2949,7 @@
     items.forEach(function (it) {
       var el = it.el;
       if (!el || !el.isConnected) return;
-      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
       if (coveredByAncestor(el, it.t)) return;
       if (!isVisible(el)) return;
       for (var i = list.length - 1; i >= 0; i--) {
@@ -2911,7 +2963,9 @@
 
   function queueScope(el, t) {
     if (!el || el.nodeType !== 1) return;
-    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+    /* 세그먼트·칩 같은 선택 컨트롤 줄 자체가 다시 그려져도 등장·팝 효과를 재생하지 않습니다. */
+    if (el.matches) { try { if (el.matches(CTRL_BAR_SEL) || el.matches('button, select, input, textarea')) return; } catch (e) {} }
     var ae = document.activeElement;
     var isSim = !!(el.closest && el.closest('#sim')) && !!(ae && ae.classList && ae.classList.contains('sim-range'));
     queue.push({ el: el, t: t });
@@ -3036,6 +3090,28 @@
     <div class="modal-body" id="pol-modal-body"></div>
     <div class="modal-foot" id="pol-modal-foot">
       <div class="rm-actions"><button type="button" class="rm-act primary" id="pol-close-btn">닫기</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 국채금리 5년 추이 모달 (시장현황 국채금리 행·추이 보기 버튼 → 모달) ============ -->
+<div class="modal-bg" id="yield-modal-bg" role="dialog" aria-modal="true" aria-labelledby="yield-modal-title">
+  <div class="modal pol-modal yield-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="yield-modal-title">국채금리 5년 추이</h3>
+        <div class="sub2" id="yield-modal-sub">2021.12 ~ 2026.12 · 한국 국고채·미국 국채 월평균 추이</div>
+      </div>
+      <button class="x" id="yield-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="pol-tabs" id="yield-tabs" role="tablist" aria-label="국채 종류 선택">
+      <button type="button" role="tab" class="pol-tab" data-ym="kr" aria-selected="false">한국 국고채</button>
+      <button type="button" role="tab" class="pol-tab" data-ym="us" aria-selected="false">미국 국채</button>
+      <button type="button" role="tab" class="pol-tab" data-ym="cmp" aria-selected="false">한·미 10년물 비교</button>
+    </div>
+    <div class="modal-body" id="yield-modal-body"></div>
+    <div class="modal-foot" id="yield-modal-foot">
+      <div class="rm-actions"><button type="button" class="rm-act primary" id="yield-close-btn">닫기</button></div>
     </div>
   </div>
 </div>
@@ -3169,6 +3245,7 @@ var SB_JA_DICT = {
 "'88클럽' 충족 35곳(44.3%)…2022년 말 75곳에서 40곳 감소": "「88クラブ」充足35社（44.3％）…2022年末の75社から40社減",
 "(14,359억원, 총여신 13,799억원),": "（14,359億ウォン、総与信 13,799億ウォン）、",
 "(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라 비중은 대출금 운용표 합계 기준으로 계산했습니다. 중소기업대출 비율은 개인사업자를 제외한 공시값입니다.": "（18,069億ウォン、総与信 18,074億ウォン）は貸出金運用表の合計と四半期開示の総与信が異なるため、比率は貸出金運用表の合計を基準に計算しました。中小企業貸出比率は個人事業主を除く開示値です。",
+"(2021.12 ~ 2026.11 월평균 + 2026-12 최신 종가) · 한국은행 ECOS 「시장금리(월,분기,년)」 월평균, 미 재무부 Daily Treasury Par Yield Curve 월평균": "（2021.12〜2026.11 月平均＋2026-12 最新終値）· 韓国銀行 ECOS「市場金利（月・四半期・年）」月平均、米財務省 Daily Treasury Par Yield Curve 月平均",
 "(2026-11-11) · KB저축은행 3분기 연체율": "（2026-11-11）· KB貯蓄銀行の第3四半期延滞率",
 "(2026-11-26) · 기준금리 3.25%, 6개월 후 전망 3.75% 7점·3.50% 8점·3.25% 6점(중앙값 3.50%)": "（2026-11-26）· 政策金利3.25％、6か月後の見通し 3.75％ 7点・3.50％ 8点・3.25％ 6点（中央値3.50％）",
 "(2026-11-29) · 업권 총자산·여신·수신·BIS·연체율·NPL·유동성·대손충당금비율": "（2026-11-29）· 業界の総資産・与信・受信・BIS・延滞率・NPL・流動性・貸倒引当金比率",
@@ -3336,6 +3413,8 @@ var SB_JA_DICT = {
 "1분기": "第1四半期",
 "1차 출시: KB·OK·SBI·신한·예가람·한국투자저축은행. 하반기 14개 저축은행과 은행·카드·캐피탈업권에서 추가 출시 예정.": "第1次販売：KB・OK・SBI・新韓・イェガラム・韓国投資貯蓄銀行。下半期には14社の貯蓄銀行と銀行・カード・キャピタル業界で追加販売予定。",
 "2021.12 ~ 2026.12 · 한·미 기준금리 결정 추이": "2021.12〜2026.12 · 韓米政策金利の決定推移",
+"2021.12 ~ 2026.12 · 한국 국고채 10년 vs 미국 국채 10년": "2021.12〜2026.12・韓国国債10年 vs 米国国債10年",
+"2021.12 ~ 2026.12 · 한국 국고채·미국 국채 월평균 추이": "2021.12〜2026.12・韓国国債・米国国債の月平均推移",
 "2023년 1분기부터 2026년 3분기까지 15개 분기 연속 적자. 누적 순손실 153억원(전년 동기 401억원). 희망퇴직 영향으로 임직원이 1년 새 76명 줄었고, BIS비율은 11.32%로 하락.": "2023年第1四半期から2026年第3四半期まで15四半期連続の赤字。累計純損失153億ウォン（前年同期401億ウォン）。希望退職の影響で従業員が1年で76名減り、BIS比率は11.32％へ低下。",
 "2023년 1분기부터 2026년 3분기까지 15개 분기 연속 적자. 누적 순손실 153억원, 임직원은 1년 새 76명 줄어 292명이 됐다.": "2023年第1四半期から2026年第3四半期まで15四半期連続の赤字。累計純損失153億ウォン、従業員は1年で76名減り292名になった。",
 "2024.09~2026.06는 금감원 FISIS 업무보고서(저축은행 단수 통계표), 2026.09는 저축은행중앙회 분기공시(통일경영공시, 2026-11-30 게시)이고, 2026.09 연체율만 공시 기반 보도값입니다.": "2024.09〜2026.06は金融監督院 FISISの業務報告書（貯蓄銀行単数統計表）、2026.09は貯蓄銀行中央会の四半期開示（統一経営開示、2026-11-30 掲載）で、2026.09の延滞率のみ開示に基づく報道値です。",
@@ -3466,6 +3545,7 @@ var SB_JA_DICT = {
 "5년 범위 (2021.12 ~ 2026.12)": "5年レンジ（2021.12〜2026.12）",
 "5년 최고": "5年最高",
 "5년 최저": "5年最低",
+"5년 추이 보기": "5年推移を見る",
 "5년(전체)": "5年（全体）",
 "6개월": "6か月",
 "6개월 연장.": "6か月延長。",
@@ -3803,6 +3883,7 @@ var SB_JA_DICT = {
 "국고 3년": "国債3年",
 "국고 3년 3.475% · 10년 3.573% · 미 10년 4.90%": "国債3年 3.475％ · 10年 3.573％ · 米10年 4.90％",
 "국고 3년 3.475% · 10년 3.651% · 미 10년 5.02%": "国債3年 3.475％ · 10年 3.651％ · 米10年 5.02％",
+"국고 3년 3.475% · 10년 3.651% · 미 10년 5.02% · 미 30년 5.41%": "国債3年 3.475％ · 10年 3.651％ · 米10年 5.02％ · 米30年 5.41％",
 "국고 3년 3.510% · 10년 3.645% · 미 10년 4.90%": "国債3年 3.510％ · 10年 3.645％ · 米10年 4.90％",
 "국고 3년 3.528% · 10년 3.671% · 미 10년 4.98%": "国債3年 3.528％ · 10年 3.671％ · 米10年 4.98％",
 "국고 3년 3.543% · 10년 3.677% · 미 10년 4.99%": "国債3年 3.543％ · 10年 3.677％ · 米10年 4.99％",
@@ -3816,6 +3897,9 @@ var SB_JA_DICT = {
 "국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다. 🔄": "国内指数は韓国取引所の取引終了時の終値、米国3大指数はニューヨーク市場の終了（韓国時間 午前6時）を午前7時基準で、ビットコインはUpbitのウォン市場の日足（午前9時）を基準に表示します。🔄",
 "국제": "国際",
 "국제저축은행": "国際貯蓄銀行",
+"국채 종류 선택": "国債の種類を選択",
+"국채금리 5년 추이": "国債金利5年推移",
+"국채금리 5년 추이 (한국 국고채·미국 국채)": "国債金利5年推移（韓国国債・米国国債）",
 "권고 11%": "勧告11％",
 "규모": "規模",
 "규모 필터": "規模フィルター",
@@ -3827,6 +3911,7 @@ var SB_JA_DICT = {
 "규제·정책 동향": "規制・政策動向",
 "규제·정책 항목": "規制・政策の項目",
 "그 시각의 실시간 시세로 새로고침": "その時点のリアルタイム相場に更新",
+"그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 그래프를 누르거나 마우스를 올리면(키보드는 ←/→) 날짜·금리 툴팁을 보여 줍니다. 최저·최고는 보고 있는 구간에 찍힌 월평균·종가 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。グラフを押すかマウスを合わせると（キーボードは←/→）日付・金利のツールチップを表示します。最低・最高は表示中の期間に記録された月平均・終値基準です。",
 "그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 최저·최고는 보고 있는 구간 기준이고, 연준은 목표 범위 하단·상단 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。点を押すかマウスを合わせると日付・金利・変動幅を表示します。最低・最高は表示中の期間基準で、FRBは目標レンジの下限・上限基準です。",
 "그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.": "グラフの点を押すかマウスを重ねると、日付・金利・変動幅を表示します。FRBの5年最低・最高は目標レンジの下限・上限基準です。",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
@@ -3845,6 +3930,7 @@ var SB_JA_DICT = {
 "금리·점도표·국채 값은 2026-12-21 17:10 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-21 17:10 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-22 17:08 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-22 17:08 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리인하 수혜": "利下げの恩恵",
+"금리차(%p)": "金利差（％p）",
 "금소법": "金消法",
 "금소법상 적합성·적정성 원칙, 설명의무, 불공정영업·부당권유 금지, 광고 규제, 판매대리·중개, 청약철회·위법계약 해지, 분쟁조정과 제재까지 모읍니다.": "金消法上の適合性・適正性原則、説明義務、不公正営業・不当勧誘の禁止、広告規制、販売代理・仲介、申込撤回・違法契約の解除、紛争調停と制裁までをまとめます。",
 "금소보·광고": "金消保・広告",
@@ -3921,6 +4007,7 @@ var SB_JA_DICT = {
 "기준 조문": "基準条文",
 "기준금리 5년 추이": "政策金利5年推移",
 "기준금리와 다음 결정일": "政策金利と次回決定日",
+"기준월": "基準月",
 "기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.": "基準で、政策金利は各中央銀行の直近の決定結果と次回決定日を記載しています。",
 "기준일": "基準日",
 "기준일 2026-12-16": "基準日 2026-12-16",
@@ -3974,6 +4061,7 @@ var SB_JA_DICT = {
 "높을수록 조달비용 낮음": "高いほど調達コストが低い",
 "높음": "高い",
 "높음 ·": "高い ·",
+"누르면 5년 추이 보기": "押すと5年推移を表示",
 "누적 기준": "累計基準",
 "누적 당기순이익": "累計当期純利益",
 "누적 당기순이익은 회계연도 누계라 해마다 1분기(3월)에 0에서 다시 시작합니다.": "累計当期純利益は会計年度の累計のため、毎年第1四半期（3月）に0から始まります。",
@@ -4009,6 +4097,7 @@ var SB_JA_DICT = {
 "단위: 억원": "単位：億ウォン",
 "단위: 연 %": "単位：年％",
 "단위: 연 % · 결정일 계단형": "単位：年％ · 決定日ステップ型",
+"단위: 연 % · 마지막 점은 종가": "単位：年％・最後の点は終値",
 "단위: 연 % · 최근 1년 월별(13개 시점)": "単位：年％ · 直近1年の月別（13時点）",
 "닫기": "閉じる",
 "담보별 대출금": "担保別貸出金",
@@ -4100,9 +4189,11 @@ var SB_JA_DICT = {
 "막대 =": "バー ＝",
 "막대 눈금": "バーの目盛り",
 "막대 눈금은 3.0~5.2%입니다. 괄호 안은 전 영업일 대비 변동(bp, 1bp=0.01%p)입니다.": "バーの目盛りは3.0〜5.2％です。括弧内は前営業日比の変化（bp、1bp＝0.01％p）です。",
+"막대 눈금은 3.0~5.6%입니다. 괄호 안은 전 영업일 대비 변동(bp, 1bp=0.01%p)입니다.": "バーの目盛りは3.0〜5.6％です。括弧内は前営業日比の変化（bp、1bp＝0.01％p）です。",
 "막대에 마우스를 올리거나 누르면": "バーにカーソルを合わせるか押すと",
 "막대의 가는 세로 점선은 업권 평균 위치이고, ★는 선택한 은행 중 가장 좋은 값입니다(자산·순익·BIS는 높을수록, 연체율·NPL은 낮을수록 양호). 은행 줄을 누르면 상세 모달이 열립니다.": "バーの細い縦点線は業界平均の位置で、★は選択した銀行のうち最も良い値です（資産・純利益・BISは高いほど、延滞率・NPLは低いほど良好）。銀行の行を押すと詳細モーダルが開きます。",
 "만": "万",
+"만기 선택": "満期選択",
 "머스트삼일": "マースト三一",
 "머스트삼일저축은행": "マースト三一貯蓄銀行",
 "명 · 제출": "名 · 提出",
@@ -4121,13 +4212,19 @@ var SB_JA_DICT = {
 "미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p": "米 4.00〜4.25％ · 韓 3.25％ · 金利差の上限 1.00％p",
 "미 국채 10년": "米国債10年",
 "미 국채 2년": "米国債2年",
+"미 국채 30년": "米国債30年",
 "미 연준 12월 FOMC 성명·경제전망요약(SEP)·점도표": "米FRB 12月FOMC声明・経済見通し概要（SEP）・ドットチャート",
 "미 재무부 Daily Treasury Par Yield Curve Rates": "米財務省 Daily Treasury Par Yield Curve Rates",
+"미 재무부 수익률": "米財務省利回り",
 "미 중간값(4.125%) 기준": "米中央値（4.125％）基準",
 "미공시": "未開示",
 "미국 3대 지수 종가": "米国3大指数の終値",
 "미국 국채": "米国国債",
+"미국 국채 10년": "米国国債10年",
+"미국 국채 월평균": "米国国債 月平均",
 "미국 국채 일별 수익률": "米国債の日次利回り",
+"미국 국채 최근 5년 추이 차트": "米国国債 直近5年推移チャート",
+"미국 국채는 미 재무부 Daily Treasury Par Yield Curve Rates의 월평균(2021.12~2026.11)이고, 마지막 점은 2026-12-21 일별 수익률입니다.": "米国国債は米財務省 Daily Treasury Par Yield Curve Rates の月平均（2021.12〜2026.11）で、最後の点は2026-12-21の日次利回りです。",
 "미국 연준": "米国連邦準備制度",
 "미국 연준 목표 범위": "米国連邦準備制度の目標レンジ",
 "미국 연준 연방기금금리 목표 범위 최근 5년 추이 차트": "米国連邦準備制度のフェデラルファンド金利目標レンジ 直近5年推移チャート",
@@ -4601,6 +4698,7 @@ var SB_JA_DICT = {
 "원문 복사": "原文コピー",
 "원문 펼치기": "原文を開く",
 "원문에 기재된 내용이 없습니다.": "原文に記載された内容はありません。",
+"월평균": "月平均",
 "웰컴": "ウェルカム",
 "웰컴저축은행": "ウェルカム貯蓄銀行",
 "위": "順位",
@@ -4816,6 +4914,7 @@ var SB_JA_DICT = {
 "전분기말 120.6조 →": "前四半期末 120.6兆ウォン →",
 "전분기말 15.7% → -0.2%p (규제 8%)": "前四半期末 15.7％ → -0.2％p（規制8％）",
 "전분기말 6.3% → -0.1%p": "前四半期末 6.3％ → -0.1％p",
+"전일 대비": "前日比",
 "전자금융·IT보안": "電子金融・ITセキュリティ",
 "전체": "全体",
 "전체 85건 보기 →": "全体85件を見る →",
@@ -4867,6 +4966,7 @@ var SB_JA_DICT = {
 "조회": "照会",
 "조흥": "朝興",
 "조흥저축은행": "朝興貯蓄銀行",
+"종가": "終値",
 "종전 규정": "従前の規定",
 "종전·개정 탭 전환": "従前・改正タブ切替",
 "주목": "注目",
@@ -4912,6 +5012,7 @@ var SB_JA_DICT = {
 "즐겨찾기만": "お気に入りのみ",
 "증권 계열(다올투자증권 → 유진)": "証券系列（ダオル投資証券 → ユジン）",
 "증권 계열(한국투자금융)": "証券系列（韓国投資金融）",
+"증시·금리·점도표 원문 링크 10건": "株式・金利・ドットチャート原典リンク10件",
 "증시·금리·점도표 원문 링크 8건": "株式市場・金利・ドットチャートの原典リンク8件",
 "증시·금리·점도표 원문 링크 9건": "株式・金利・ドットチャート原典リンク9件",
 "지배구조": "支配構造",
@@ -4963,6 +5064,7 @@ var SB_JA_DICT = {
 "최근": "最近",
 "최근 결정 이력": "直近の決定履歴",
 "최근 동향·이슈": "最近の動向・イシュー",
+"최근 월별 금리": "直近の月次金利",
 "최근 제재 공개": "最近の制裁公開",
 "최다 위반 조문": "最多違反条文",
 "최대 3개사": "最大3社",
@@ -4972,7 +5074,9 @@ var SB_JA_DICT = {
 "최대 5개사 · ‘초기화’=자산 상위 5개사": "最大5社 · 「初期化」＝総資産上位5社",
 "최대 5개사까지 함께 볼 수 있어요 · ‘초기화’를 누르면 자산 상위 5개사": "最大5社まで一緒に表示できます · 「初期化」を押すと総資産上位5社",
 "최신 제재조치일 순": "最新の制裁措置日順",
+"최신 종가": "最新終値",
 "최신순": "新しい順",
+"최종호가수익률": "最終呼び値利回り",
 "추가 의혹(12-22)": "追加疑惑（12-22）",
 "추가 인상 열어둠": "追加利上げの余地を残す",
 "추가·변경된 부분": "追加・変更された部分",
@@ -4989,6 +5093,7 @@ var SB_JA_DICT = {
 "출처: 연합뉴스 2026-12-17(코스피·코스닥), 연합뉴스·CNBC 2026-12-17 07:00 KST(뉴욕증시)": "出所：聯合ニュース 2026-12-17（KOSPI・KOSDAQ）、聯合ニュース·CNBC 2026-12-17 07:00 KST（ニューヨーク市場）",
 "출처: 연합인포맥스": "出所：連合インフォマックス",
 "출처: 저축은행중앙회 2026년 3분기 결산(잠정), 2026-11-29": "出所：貯蓄銀行中央会 2026年第3四半期決算（暫定）、2026-11-29",
+"출처: 한국은행 ECOS 통계 721Y001(ecos.bok.or.kr) · 금융투자협회 최종호가수익률(연합인포맥스) · 미 재무부 Daily Treasury Par Yield Curve Rates(home.treasury.gov)": "出所：韓国銀行 ECOS 統計 721Y001（ecos.bok.or.kr）・金融投資協会 最終呼び値利回り（聯合インフォマックス）・米財務省 Daily Treasury Par Yield Curve Rates（home.treasury.gov）",
 "출처: 한국은행 「통화정책방향」(2026-11-26) 조건부 금리전망, 연합뉴스·아이뉴스24 2026-11-26": "出所：韓国銀行「通貨政策方向」（2026-11-26）条件付き金利見通し、聯合ニュース·アイニュース24 2026-11-26",
 "출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문": "出所：韓国銀行「韓国銀行の政策金利推移」（bok.or.kr）、米国連邦準備制度（federalreserve.gov）FOMC決定文",
 "충당금 추가 적립": "引当金の追加積立",
@@ -5058,17 +5163,28 @@ var SB_JA_DICT = {
 "한 번 더 누르면 상세 보기": "もう一度押すと詳細を表示",
 "한 번에 최대 5개사까지 비교할 수 있습니다. 하나를 해제한 뒤 다시 눌러 주세요.": "一度に最大5社まで比較できます。1社を解除してからもう一度押してください。",
 "한 사례가 여러 유형에 해당할 수 있습니다.": "1件の事例が複数の類型に該当することがあります。",
+"한·미 10년물 비교": "韓米10年物比較",
+"한·미 10년물 최근 5년 비교 차트": "韓米10年物 直近5年比較チャート",
 "한·미 기준금리 최근 5년 비교 차트": "韓米政策金利 直近5年比較チャート",
 "한·미 동시 비교": "韓米同時比較",
+"한−미 10년 금리차": "韓米10年金利差",
 "한−미 금리차": "韓米金利差",
+"한−미 금리차(10년)": "韓米金利差（10年）",
 "한−미 금리차(상단)": "韓米金利差（上限）",
 "한계": "限界",
+"한국 국고 10년": "韓国国債10年",
 "한국 국고채": "韓国国債",
+"한국 국고채 10년": "韓国国債10年",
+"한국 국고채 10년과 미국 국채 10년을 같은 축에 겹쳐 비교합니다. 한국은 2026-12-22 최종호가수익률, 미국은 2026-12-21 재무부 수익률이 마지막 점입니다.": "韓国国債10年と米国国債10年を同じ軸に重ねて比較します。韓国は2026-12-22の最終呼び値利回り、米国は2026-12-21の財務省利回りが最後の点です。",
+"한국 국고채 월평균": "韓国国債 月平均",
+"한국 국고채 최근 5년 추이 차트": "韓国国債 直近5年推移チャート",
 "한국 국고채는 2026-12-16 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-16 미 재무부 일별 수익률입니다.": "韓国国債は2026-12-16の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-16の米財務省日次利回りです。",
 "한국 국고채는 2026-12-17 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-16 미 재무부 일별 수익률입니다.": "韓国国債は2026-12-17の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-16の米財務省日次利回りです。",
 "한국 국고채는 2026-12-18 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-17 미 재무부 일별 수익률입니다. 미 10년−2년 스프레드는 12-17 기준 +0.18%p(전일 +0.19%p)이고, 한국은 2년(3.629%)이 3년(3.543%)보다 높은 단기 역전이 남아 있지만 10년(3.677%)이 2년보다 높아 장단기 역전은 해소됐습니다(10년−3년 +0.134%p). 18일 국고채 금리는 코스피 약보합 속 외국인 국채선물 매도와 주요국 금리 오름세에 연동해 전 구간 상승했고, 미 국채는 12-17 2년 4.81%·10년 4.99%로 이틀 연속 올라 2년 +10bp, 10년 +9bp를 기록했습니다. 주간으로는 국고 3년이 1.2bp 하락, 10년이 3.5bp 상승했습니다.": "韓国国債は2026-12-18の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-17の米財務省日次利回りです。 米10年−2年のスプレッドは12-17基準で+0.18％p（前日+0.19％p）で、韓国は2年（3.629％）が3年（3.543％）を上回る短期逆転が残るものの、10年（3.677％）が2年を上回り長短金利の逆転は解消しました（10年−3年 +0.134％p）。 18日の国債金利はKOSPIの小幅安のなか、外国人の国債先物売りと主要国の金利上昇に連動して全期間で上昇し、米国債は12-17に2年4.81％・10年4.99％と2日連続で上昇して2年+10bp、10年+9bpとなりました。週間では国債3年が1.2bp下落、10年が3.5bp上昇しました。",
 "한국 국고채는 2026-12-21 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-18 미 재무부 일별 수익률입니다. 미 10년−2년 스프레드는 12-18 기준 +0.17%p(전일 +0.18%p)이고, 한국은 2년(3.617%)이 3년(3.528%)보다 높은 단기 역전이 남아 있지만 10년(3.671%)이 2년보다 높아 장단기 역전은 해소됐습니다(10년−3년 +0.143%p). 21일 국고채 금리는 코스피가 2.7% 오르는 강세장에서도 미 국채의 방향성 부재와 유가 하락 영향으로 전 구간 하락했고(3년 −1.5bp·10년 −0.6bp), 미 국채는 12-18 2년 4.81% 보합·10년 4.98%(−1bp)로 한 주를 마쳤습니다.": "韓国国債は2026-12-21の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-18の米財務省日次利回りです。 米10年−2年のスプレッドは12-18基準で+0.17％p（前日+0.18％p）で、韓国は2年（3.617％）が3年（3.528％）を上回る短期逆転が残るものの、10年（3.671％）が2年を上回り長短金利の逆転は解消しました（10年−3年 +0.143％p）。 21日の国債金利はKOSPIが2.7％上昇する強気相場のなかでも、米国債の方向感の欠如と原油安の影響で全期間で下落し（3年 −1.5bp・10年 −0.6bp）、米国債は12-18に2年4.81％横ばい・10年4.98％（−1bp）で週を終えました。",
+"한국 국고채는 2026-12-22 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-21 미 재무부 일별 수익률입니다. 미 10년−2년 스프레드는 12-21 기준 +0.16%p(전일 +0.17%p)이고, 한국은 2년(3.565%)이 3년(3.475%)보다 높은 단기 역전이 남아 있지만 10년(3.651%)이 2년보다 높아 장단기 역전은 해소됐습니다(10년−3년 +0.176%p). 22일 국고채 금리는 코스피가 2.2% 하락하는 약세장 속 미 국채 금리 상승에도 전 구간 하락했고(3년 −5.3bp·10년 −2.0bp), 미 국채는 12-21 2년 4.86%(+5bp)·10년 5.02%(+4bp)·30년 5.41%(+4bp)로 10년물이 다시 5%를 넘어섰고 30년물은 10년물보다 0.39%p 높은 수준을 이어갔습니다.": "韓国国債は2026-12-22の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-21の米財務省日次利回りです。 米10年−2年のスプレッドは12-21基準で+0.16％p（前日+0.17％p）で、韓国は2年（3.565％）が3年（3.475％）を上回る短期逆転が残るものの、10年（3.651％）が2年を上回り長短金利の逆転は解消しました（10年−3年 +0.176％p）。 22日の国債金利はKOSPIが2.2％下落する弱気相場のなかでも米国債金利の上昇にかかわらず全期間で下落し（3年 −5.3bp・10年 −2.0bp）、米国債は12-21に2年4.86％（+5bp）・10年5.02％（+4bp）・30年5.41％（+4bp）と10年物が再び5％を上回り、30年物は10年物より0.39％p高い水準を維持しました。",
 "한국 국고채는 2026-12-22 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-21 미 재무부 일별 수익률입니다. 미 10년−2년 스프레드는 12-21 기준 +0.16%p(전일 +0.17%p)이고, 한국은 2년(3.565%)이 3년(3.475%)보다 높은 단기 역전이 남아 있지만 10년(3.651%)이 2년보다 높아 장단기 역전은 해소됐습니다(10년−3년 +0.176%p). 22일 국고채 금리는 코스피가 2.2% 하락하는 약세장 속 미 국채 금리 상승에도 전 구간 하락했고(3년 −5.3bp·10년 −2.0bp), 미 국채는 12-21 2년 4.86%(+5bp)·10년 5.02%(+4bp)로 10년물이 다시 5%를 넘어섰습니다.": "韓国国債は2026-12-22の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-21の米財務省日次利回りです。 米10年−2年のスプレッドは12-21基準で+0.16％p（前日+0.17％p）で、韓国は2年（3.565％）が3年（3.475％）を上回る短期逆転が残るものの、10年（3.651％）が2年を上回り長短金利の逆転は解消しました（10年−3年 +0.176％p）。 22日の国債金利はKOSPIが2.2％下落する弱気相場のなかでも米国債金利の上昇にかかわらず全期間で下落し（3年 −5.3bp・10年 −2.0bp）、米国債は12-21に2年4.86％（+5bp）・10年5.02％（+4bp）と10年物が再び5％を上回りました。",
+"한국 국고채는 한국은행 ECOS 「시장금리(월,분기,년)」의 월평균(2021.12~2026.11)이고, 마지막 점은 2026-12-22 최종호가수익률(금융투자협회 고시)입니다.": "韓国国債は韓国銀行 ECOS「市場金利（月・四半期・年）」の月平均（2021.12〜2026.11）で、最後の点は2026-12-22の最終呼び値利回り（金融投資協会告示）です。",
 "한국·미국 국채금리": "韓国・米国の国債金利",
 "한국경제 2026-12-21 · 뉴데일리 2026-12-21 · 금융위원회 2026-12-18 · 연합뉴스 2026-12-18": "韓国経済 2026-12-21 · ニューデイリー 2026-12-21 · 金融委員会 2026-12-18 · 聯合ニュース 2026-12-18",
 "한국경제·뉴데일리 — 금감원장 “보안 통제 소홀로 침해사고 반복 땐 제재 검토”": "韓国経済・ニューデイリー — 金融監督院長「セキュリティ統制の不足で侵害事故を繰り返した場合は制裁を検討」",
@@ -7834,28 +7950,34 @@ const YIELD_ROWS = [
   {k:'kr', name:'국고 10년', v:3.651, txt:'3.651', bp:-2.0},
   {k:'kr', name:'국고 30년', v:3.825, txt:'3.825', bp:-4.8},
   {k:'us', name:'미 국채 2년', v:4.86, txt:'4.86', bp:5.0},
-  {k:'us', name:'미 국채 10년', v:5.02, txt:'5.02', bp:4.0}
+  {k:'us', name:'미 국채 10년', v:5.02, txt:'5.02', bp:4.0},
+  {k:'us', name:'미 국채 30년', v:5.41, txt:'5.41', bp:4.0}
 ];
 function renderYields(){
   const host = document.getElementById('yield-list');
   if (!host) return;
-  const lo = 3.0, hi = 5.2;
+  const lo = 3.0, hi = 5.6;
   const pos = v => Math.max(1, Math.min(100, (v - lo) / (hi - lo) * 100));
   host.innerHTML = YIELD_ROWS.map(r => {
     const bpTxt = r.bp === 0 ? '보합' : `${r.bp > 0 ? '▲' : '▼'} ${Math.abs(r.bp).toFixed(1)}bp`;
     const cls = r.bp > 0 ? 'up' : r.bp < 0 ? 'down' : '';
-    return `<div class="y-row">
+    return `<div class="y-row" role="button" tabindex="0" data-k="${r.k}" aria-haspopup="dialog" aria-label="${r.name} ${r.txt}%, ${bpTxt}. 누르면 5년 추이 보기">
       <span class="y-name">${r.name}</span>
       <span class="y-track"><span class="y-fill${r.k === 'us' ? ' us' : ''}" style="width:${pos(r.v).toFixed(1)}%"></span></span>
       <span class="y-val">${r.txt}%</span>
       <span class="y-chg ${cls}">${bpTxt}</span>
     </div>`;
   }).join('');
+  host.querySelectorAll('.y-row').forEach(row => {
+    const open = () => { if (window.__openYieldModal) window.__openYieldModal(row.dataset.k === 'us' ? 'us' : 'kr'); };
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
   const note = document.getElementById('yield-note');
   if (note) note.textContent =
     `한국 국고채는 2026-12-22 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-21 미 재무부 일별 수익률입니다. ` +
     `미 10년−2년 스프레드는 12-21 기준 +0.16%p(전일 +0.17%p)이고, 한국은 2년(3.565%)이 3년(3.475%)보다 높은 단기 역전이 남아 있지만 10년(3.651%)이 2년보다 높아 장단기 역전은 해소됐습니다(10년−3년 +0.176%p). ` +
-    `22일 국고채 금리는 코스피가 2.2% 하락하는 약세장 속 미 국채 금리 상승에도 전 구간 하락했고(3년 −5.3bp·10년 −2.0bp), 미 국채는 12-21 2년 4.86%(+5bp)·10년 5.02%(+4bp)로 10년물이 다시 5%를 넘어섰습니다.`;
+    `22일 국고채 금리는 코스피가 2.2% 하락하는 약세장 속 미 국채 금리 상승에도 전 구간 하락했고(3년 −5.3bp·10년 −2.0bp), 미 국채는 12-21 2년 4.86%(+5bp)·10년 5.02%(+4bp)·30년 5.41%(+4bp)로 10년물이 다시 5%를 넘어섰고 30년물은 10년물보다 0.39%p 높은 수준을 이어갔습니다.`;
 }
 
 const FED_DOT = {
@@ -8247,8 +8369,8 @@ const ACC_CFG = {
       { key:'market-rate',   sum:'미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p' },
       { key:'market-feddot', sum:'2026년 12월 SEP · 2027년 중앙값 4.625%' },
       { key:'market-bokdot', sum:'6개월 후 전망 중앙값 3.50% · 3.75%가 7점' },
-      { key:'market-yield',  sum:'국고 3년 3.475% · 10년 3.651% · 미 10년 5.02%' },
-      { key:'market-src',    sum:'증시·금리·점도표 원문 링크 9건' }
+      { key:'market-yield',  sum:'국고 3년 3.475% · 10년 3.651% · 미 10년 5.02% · 미 30년 5.41%' },
+      { key:'market-src',    sum:'증시·금리·점도표 원문 링크 10건' }
     ]
   },
   issues: {
@@ -10945,6 +11067,869 @@ setInterval(() => {
     if (!svg) return;
     if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
     if (e.target.closest && e.target.closest('#pol-mini')) return;
+    hideTooltip();
+  });
+  var rszTimer = null;
+  window.addEventListener('resize', function () {
+    if (!BG.classList.contains('open')) return;
+    clearTimeout(rszTimer);
+    rszTimer = setTimeout(function () {
+      var ng = makeGeo();
+      if (!GEO || ng.W !== GEO.W) { GEO = ng; drawAll(); }
+    }, 150);
+  });
+})();
+</script>
+
+<script>
+/* =========================================================
+   국채금리 5년 추이 모달 데이터 — 실제 공개 통계
+   · 한국 국고채: 한국은행 ECOS 721Y001 「시장금리(월,분기,년)」 월평균 (2021.12 ~ 2026.11)
+     + 2026-12-22 최종호가수익률(금융투자협회 고시 · ECOS 817Y002 일별과 동일)
+   · 미국 국채: 미 재무부 Daily Treasury Par Yield Curve 월평균 (2021.12 ~ 2026.11)
+     + 2026-12-21 일별 수익률
+   ========================================================= */
+var YIELD_MONTHS = ["2021-12-31", "2022-01-31", "2022-02-28", "2022-03-31", "2022-04-30", "2022-05-31", "2022-06-30", "2022-07-31", "2022-08-31", "2022-09-30", "2022-10-31", "2022-11-30", "2022-12-31", "2023-01-31", "2023-02-28", "2023-03-31", "2023-04-30", "2023-05-31", "2023-06-30", "2023-07-31", "2023-08-31", "2023-09-30", "2023-10-31", "2023-11-30", "2023-12-31", "2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30", "2024-05-31", "2024-06-30", "2024-07-31", "2024-08-31", "2024-09-30", "2024-10-31", "2024-11-30", "2024-12-31", "2025-01-31", "2025-02-28", "2025-03-31", "2025-04-30", "2025-05-31", "2025-06-30", "2025-07-31", "2025-08-31", "2025-09-30", "2025-10-31", "2025-11-30", "2025-12-31", "2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30", "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30"];
+var YIELD_SER = {
+  kr: [
+    { id:'kr3', name:'국고 3년', c:'#5ec8bb', vals:[1.8,2.06,2.285,2.369,2.941,3.019,3.477,3.238,3.247,3.903,4.235,3.895,3.63,3.46,3.47,3.461,3.263,3.33,3.548,3.638,3.727,3.842,4.031,3.771,3.35,3.266,3.351,3.31,3.439,3.432,3.262,3.083,2.924,2.868,2.911,2.858,2.59,2.571,2.611,2.59,2.395,2.331,2.441,2.465,2.427,2.464,2.601,2.88,3.01,3.044,3.167,3.378,3.413,3.682,3.794,3.828,3.788,3.991,3.861,3.683], close:3.475, closeD:'2026-12-22', bp:-5.3 },
+    { id:'kr5', name:'국고 5년', c:'#1a9e93', vals:[1.981,2.279,2.495,2.6,3.14,3.227,3.651,3.299,3.304,3.94,4.286,3.946,3.588,3.418,3.471,3.445,3.253,3.323,3.552,3.64,3.771,3.881,4.142,3.818,3.371,3.302,3.388,3.342,3.495,3.467,3.284,3.107,2.948,2.918,2.974,2.909,2.683,2.694,2.71,2.665,2.492,2.469,2.601,2.622,2.584,2.615,2.726,3.057,3.251,3.317,3.437,3.616,3.598,3.896,4.007,4.069,4.026,4.216,4.019,3.773], close:3.557, closeD:'2026-12-22', bp:-4.3 },
+    { id:'kr10', name:'국고 10년', c:'#0b6e7c', vals:[2.187,2.492,2.69,2.784,3.219,3.295,3.64,3.3,3.322,3.897,4.267,3.915,3.541,3.411,3.45,3.448,3.319,3.402,3.611,3.681,3.86,3.949,4.272,3.89,3.415,3.353,3.429,3.39,3.567,3.527,3.337,3.171,2.999,3.011,3.07,3.006,2.771,2.821,2.83,2.795,2.658,2.71,2.842,2.84,2.815,2.849,2.933,3.248,3.366,3.485,3.612,3.728,3.737,4.075,4.181,4.286,4.286,4.454,4.21,3.902], close:3.651, closeD:'2026-12-22', bp:-2 },
+    { id:'kr30', name:'국고 30년', c:'#0b3a52', vals:[2.221,2.423,2.618,2.693,3.122,3.173,3.415,3.139,3.249,3.69,4.058,3.885,3.531,3.414,3.379,3.383,3.3,3.442,3.659,3.637,3.753,3.802,4.162,3.727,3.316,3.242,3.333,3.295,3.397,3.378,3.223,3.06,2.906,2.912,2.921,2.865,2.635,2.696,2.669,2.581,2.507,2.584,2.737,2.738,2.74,2.754,2.819,3.169,3.239,3.358,3.549,3.618,3.615,4.026,4.268,4.496,4.612,4.636,4.309,4.004], close:3.825, closeD:'2026-12-22', bp:-4.8 }
+  ],
+  us: [
+    { id:'us2', name:'미 국채 2년', c:'#7b9ad6', vals:[0.68,0.98,1.435,1.91,2.538,2.617,2.998,3.036,3.25,3.857,4.375,4.503,4.289,4.208,4.534,4.303,4.016,4.132,4.64,4.829,4.902,5.022,5.068,4.882,4.457,4.323,4.544,4.588,4.873,4.856,4.737,4.496,3.965,3.623,3.972,4.257,4.226,4.272,4.21,3.97,3.778,3.92,3.889,3.882,3.704,3.569,3.521,3.55,3.501,3.537,3.472,3.715,3.799,3.995,4.113,4.223,4.216,4.651,4.743,4.679], close:4.86, closeD:'2026-12-21', bp:5 },
+    { id:'us10', name:'미 국채 10년', c:'#1c3d7a', vals:[1.465,1.764,1.934,2.128,2.748,2.898,3.143,2.896,2.898,3.519,3.984,3.891,3.616,3.531,3.747,3.663,3.46,3.574,3.748,3.899,4.168,4.379,4.798,4.503,4.02,4.058,4.208,4.208,4.539,4.482,4.305,4.249,3.871,3.724,4.095,4.356,4.391,4.629,4.451,4.28,4.279,4.424,4.383,4.392,4.265,4.12,4.062,4.094,4.143,4.213,4.126,4.246,4.319,4.484,4.47,4.6,4.684,4.989,5.131,4.967], close:5.02, closeD:'2026-12-21', bp:4 },
+    { id:'us30', name:'미 국채 30년', c:'#0b1f4b', vals:[1.848,2.099,2.246,2.407,2.812,3.066,3.246,3.103,3.13,3.558,4.04,3.999,3.659,3.665,3.802,3.771,3.684,3.855,3.868,3.959,4.28,4.473,4.947,4.66,4.144,4.258,4.377,4.36,4.659,4.62,4.445,4.461,4.154,4.045,4.375,4.537,4.58,4.854,4.681,4.598,4.711,4.905,4.891,4.922,4.869,4.743,4.637,4.702,4.801,4.838,4.763,4.845,4.909,5.031,4.948,5.099,5.224,5.366,5.471,5.337], close:5.41, closeD:'2026-12-21', bp:4 }
+  ]
+};
+</script>
+<script>
+/* =========================================================
+   국채금리 5년 추이 모달 — 시장현황 탭의 한국·미국 국채금리 카드
+   · 한국 국고채(3·5·10·30년): 한국은행 ECOS 「시장금리(월,분기,년)」(721Y001) 월평균
+     2021.12 ~ 2026.11 + 2026-12-22 최종호가수익률(금융투자협회 고시)
+   · 미국 국채(2·10·30년): 미 재무부 Daily Treasury Par Yield Curve 월평균
+     2021.12 ~ 2026.11 + 2026-12-21 일별 수익률
+   · 상단 탭: 한국 국고채 / 미국 국채 / 한·미 10년물 비교 (누른 행의 국가 탭이 기본 선택)
+   · 기간 프리셋(6개월·1년·2년·3년·5년(전체), 기본 2년) + 좌우 드래그 패닝
+     + 두 손가락 핀치·마우스 휠 줌(최소 3개월 ~ 최대 5년) + 차트 아래 미니 타임라인 스크러버
+   · 보고 있는 기간에 맞춰 X축 눈금(월/분기/연도)·Y축 범위·구간 최저·최고·현재 요약을 실시간 재계산
+   · 호버·터치·키보드(←/→)로 날짜·금리 툴팁, 최근 월별 금리 표(최신순 스크롤)
+   ========================================================= */
+(function () {
+  'use strict';
+  var BG = document.getElementById('yield-modal-bg');
+  var BODY = document.getElementById('yield-modal-body');
+  if (!BG || !BODY || typeof YIELD_SER === 'undefined') return;
+
+  var Y_START = '2021-12-22', Y_END = '2026-12-22';
+  var T0 = Date.parse(Y_START + 'T00:00:00Z'), T1 = Date.parse(Y_END + 'T00:00:00Z');
+  var DAY = 86400000, FULL = T1 - T0;
+  var MONTHS = YIELD_MONTHS;
+
+  function ts(d) { return Date.parse(d + 'T00:00:00Z'); }
+  function isoDate(t) { return new Date(t).toISOString().slice(0, 10); }
+  function dotDate(t) { return isoDate(t).replace(/-/g, '.'); }
+  function nfmt(v) { return String(Math.round(v * 1000) / 1000); }
+  function pct(v) { return nfmt(v) + '%'; }
+  function addMonths(t, n) {
+    var d = new Date(t);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, d.getUTCDate());
+  }
+
+  function mkPts(s) {
+    var pts = MONTHS.map(function (d, i) {
+      return { d: d, t: ts(d), lab: d.slice(0, 4) + '.' + d.slice(5, 7), v: s.vals[i], kind: 'M' };
+    });
+    pts.push({ d: s.closeD, t: ts(s.closeD), lab: s.closeD.replace(/-/g, '.'), v: s.close, kind: 'C' });
+    return pts;
+  }
+  function mkSer(list) {
+    return list.map(function (s) {
+      return { id: s.id, name: s.name, c: s.c, close: s.close, closeD: s.closeD, bp: s.bp, pts: mkPts(s) };
+    });
+  }
+  var SERIES = { kr: mkSer(YIELD_SER.kr), us: mkSer(YIELD_SER.us) };
+  var CMP = [SERIES.kr[2], SERIES.us[1]];   /* 국고 10년 vs 미국 국채 10년 */
+  var ALL_SERIES = SERIES.kr.concat(SERIES.us);
+
+  function seriesFor(mode) {
+    if (mode === 'kr') return SERIES.kr;
+    if (mode === 'us') return SERIES.us;
+    return CMP;
+  }
+  var show = {};   /* 만기 토글 상태 — 모달을 열 때 모두 켬 */
+  function resetShow() { ALL_SERIES.forEach(function (s) { show[s.id] = true; }); }
+  function visibleAll(mode) {
+    if (mode === 'cmp') return CMP;
+    return seriesFor(mode).filter(function (s) { return show[s.id] !== false; });
+  }
+
+  var PRESETS = [
+    { id: '6m', label: '6개월', months: 6 },
+    { id: '1y', label: '1년', months: 12 },
+    { id: '2y', label: '2년', months: 24 },
+    { id: '3y', label: '3년', months: 36 },
+    { id: '5y', label: '5년(전체)', months: 60 }
+  ];
+  var DEFAULT_PRESET = '2y';
+  var MIN_SPAN = T1 - addMonths(T1, -3);   /* 최소 3개월 */
+  function presetRange(p) {
+    var a = addMonths(T1, -p.months);
+    if (a < T0) a = T0;
+    return [a, T1];
+  }
+  var viewA = 0, viewB = 0;
+  function setView(a, b) {
+    var span = b - a;
+    if (span < MIN_SPAN) span = MIN_SPAN;
+    if (span > FULL) span = FULL;
+    if (a < T0) a = T0;
+    if (a + span > T1) a = T1 - span;
+    if (a < T0) a = T0;
+    viewA = a; viewB = a + span;
+  }
+
+  var cur = 'kr', curMode = 'kr';
+  var GEO = null, curDm = null, rafPending = false;
+
+  function makeGeo() {
+    var small = window.innerWidth <= 640;
+    if (small) return { W: 360, H: 300, MH: 38, MG: { l: 38, r: 12, t: 20, b: 30 } };
+    return { W: 680, H: 322, MH: 42, MG: { l: 46, r: 18, t: 22, b: 34 } };
+  }
+  function plotW() { return GEO.W - GEO.MG.l - GEO.MG.r; }
+  function plotH() { return GEO.H - GEO.MG.t - GEO.MG.b; }
+  function xT(t) { return GEO.MG.l + plotW() * (t - viewA) / (viewB - viewA); }
+  function yV(v, dm) { return GEO.MG.t + plotH() * (dm.yHi - v) / (dm.yHi - dm.yLo); }
+
+  /* [a, b] 구간에 찍힌 점(월평균·종가)만 */
+  function ptsIn(pts, a, b) {
+    return pts.filter(function (p) { return p.t >= a - 1 && p.t <= b + 1; });
+  }
+  /* 선을 끊김 없이 그리기 위한 점 목록: 구간 직전 점 + 구간 안 점 + 구간 직후 점 */
+  function ptsForLine(pts, a, b) {
+    var prev = null, inside = [], after = null;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (p.t < a - 1) { prev = p; continue; }
+      if (p.t <= b + 1) { inside.push(p); continue; }
+      after = p; break;
+    }
+    var out = [];
+    if (prev) out.push(prev);
+    out = out.concat(inside);
+    if (after) out.push(after);
+    return out;
+  }
+
+  function domainFor(vis, a, b) {
+    var vals = [];
+    vis.forEach(function (s) { ptsForLine(s.pts, a, b).forEach(function (p) { vals.push(p.v); }); });
+    if (!vals.length) return { yLo: 0, yHi: 1, step: 0.25 };
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var span = mx - mn;
+    var step = span > 2.2 ? 1 : span > 1.2 ? 0.5 : 0.25;
+    var yLo = Math.floor((mn - 0.06) / step + 1e-9) * step;
+    var yHi = Math.ceil((mx + 0.06) / step - 1e-9) * step;
+    if ((yHi - yLo) / step < 2) yHi = yLo + step * 2;
+    return { yLo: Math.round(yLo * 100) / 100, yHi: Math.round(yHi * 100) / 100, step: step };
+  }
+
+  /* 보고 있는 구간에 맞는 X축 눈금 — 월/분기/반기/연도 자동 간격 (기준금리 모달과 동일) */
+  function xTickList(a, b) {
+    var maxTicks = GEO.W < 480 ? 5 : 8;
+    var steps = [1, 2, 3, 6, 12, 24];
+    for (var s = 0; s < steps.length; s++) {
+      var stepM = steps[s], arr = [];
+      var d = new Date(a);
+      var mc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      if (mc < a - 1) mc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+      var guard = 0;
+      while (mc <= b + 1 && guard++ < 400) {
+        var cd = new Date(mc), mm = cd.getUTCMonth();
+        if (mm % stepM === 0) arr.push({ t: mc, y: cd.getUTCFullYear(), m: mm + 1, stepM: stepM });
+        mc = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1);
+      }
+      if (arr.length && arr.length <= maxTicks) return arr;
+    }
+    return [];
+  }
+
+  function linePath(pts, dm) {
+    var s = '';
+    for (var i = 0; i < pts.length; i++) {
+      s += (i ? ' L' : 'M') + xT(pts[i].t).toFixed(1) + ' ' + yV(pts[i].v, dm).toFixed(1);
+    }
+    return s;
+  }
+
+  function chartInner(mode, dm) {
+    var MG = GEO.MG, PW = plotW(), PH = plotH(), endX = MG.l + PW;
+    var dec = dm.step >= 1 ? 0 : dm.step >= 0.5 ? 1 : 2;
+    var vis = visibleAll(mode);
+    var s = '';
+    for (var v = dm.yLo; v <= dm.yHi + 1e-9; v += dm.step) {
+      var gy = yV(v, dm);
+      s += '<line class="pol-grid" x1="' + MG.l + '" y1="' + gy.toFixed(1) + '" x2="' + endX + '" y2="' + gy.toFixed(1) + '"/>';
+      s += '<text class="pol-tick" x="' + (MG.l - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + v.toFixed(dec) + '</text>';
+    }
+    xTickList(viewA, viewB).forEach(function (tk) {
+      var gx = xT(tk.t);
+      s += '<line class="pol-grid-v" x1="' + gx.toFixed(1) + '" y1="' + MG.t + '" x2="' + gx.toFixed(1) + '" y2="' + (MG.t + PH) + '"/>';
+      var lab = tk.stepM >= 12 ? String(tk.y) : tk.y + '.' + (tk.m < 10 ? '0' + tk.m : tk.m);
+      var anc = 'middle', tx = gx;
+      if (gx > endX - 28) { anc = 'end'; tx = endX; }
+      else if (gx < MG.l + 28) { anc = 'start'; tx = MG.l; }
+      s += '<text class="pol-year" x="' + tx.toFixed(1) + '" y="' + (MG.t + PH + 19) + '" text-anchor="' + anc + '">' + lab + '</text>';
+    });
+    s += '<clipPath id="yl-clip"><rect x="' + MG.l + '" y="' + (MG.t - 12) + '" width="' + PW + '" height="' + (PH + 24) + '"/></clipPath>';
+    s += '<g clip-path="url(#yl-clip)">';
+    vis.forEach(function (ser) {
+      var pts = ptsForLine(ser.pts, viewA, viewB);
+      if (pts.length < 2) return;
+      s += '<path class="yl-line' + (/10년/.test(ser.name) ? ' bench' : '') + '" data-s="' + ser.id + '" style="stroke:' + ser.c + '" d="' + linePath(pts, dm) + '"/>';
+    });
+    s += '</g>';
+    /* 마지막 점(최신 종가) 표시 — 포커스하면 그 날짜 툴팁 */
+    vis.forEach(function (ser) {
+      var lp = ser.pts[ser.pts.length - 1];
+      if (lp.t < viewA - 1 || lp.t > viewB + 1) return;
+      var px = xT(lp.t), py = yV(lp.v, dm);
+      var lab = ser.name + ' ' + ser.closeD + ' 종가 ' + pct(lp.v);
+      s += '<g class="yl-pt" data-s="' + ser.id + '" tabindex="0" role="button" aria-label="' + lab + '">'
+        + '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="11" fill="transparent"/>'
+        + '<circle class="yl-end" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="3.6" fill="' + ser.c + '"/></g>';
+    });
+    s += '<line id="yl-guide" class="pol-guide" x1="0" y1="' + MG.t + '" x2="0" y2="' + (MG.t + PH) + '" visibility="hidden"/>';
+    vis.forEach(function (ser) {
+      s += '<circle id="yl-hl-' + ser.id + '" class="yl-hl" r="5.2" cx="0" cy="0" fill="' + ser.c + '" visibility="hidden"/>';
+    });
+    return s;
+  }
+
+  /* 차트 아래 미니 타임라인 — 전체 5년 미니 실선 + 현재 구간 창·양끝 핸들 */
+  function miniInner(mode) {
+    var MG = GEO.MG, PW = plotW(), MH = GEO.MH, top = 4, bot = MH - 4, ph = bot - top;
+    var vis = visibleAll(mode);
+    var dm = domainFor(vis, T0, T1);
+    function xm(t) { return MG.l + PW * (t - T0) / FULL; }
+    function ym(v) { return top + ph * (dm.yHi - v) / (dm.yHi - dm.yLo); }
+    var endX = MG.l + PW;
+    var s = '<rect class="pol-mini-track" x="' + MG.l + '" y="' + top + '" width="' + PW + '" height="' + ph + '" rx="4"/>';
+    vis.forEach(function (ser) {
+      var d = '';
+      ser.pts.forEach(function (p, i) { d += (i ? ' L' : 'M') + xm(p.t).toFixed(1) + ' ' + ym(p.v).toFixed(1); });
+      s += '<path class="yl-mini-line" style="stroke:' + ser.c + '" d="' + d + '"/>';
+    });
+    var x0 = xm(viewA), x1 = xm(viewB);
+    if (x0 - MG.l > 0.5) s += '<rect class="pol-mini-out" x="' + MG.l + '" y="' + top + '" width="' + (x0 - MG.l).toFixed(1) + '" height="' + ph + '"/>';
+    if (endX - x1 > 0.5) s += '<rect class="pol-mini-out" x="' + x1.toFixed(1) + '" y="' + top + '" width="' + (endX - x1).toFixed(1) + '" height="' + ph + '"/>';
+    s += '<rect id="yl-mini-win" class="pol-mini-win" data-t0="' + isoDate(viewA) + '" data-t1="' + isoDate(viewB) + '" x="' + x0.toFixed(1) + '" y="' + top + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + ph + '" rx="4"/>';
+    s += '<rect class="pol-mini-h" data-h="l" x="' + (x0 - 4).toFixed(1) + '" y="1" width="8" height="' + (MH - 2) + '" rx="3"/>';
+    s += '<rect class="pol-mini-h" data-h="r" x="' + (x1 - 4).toFixed(1) + '" y="1" width="8" height="' + (MH - 2) + '" rx="3"/>';
+    s += '<line class="pol-mini-grip" x1="' + x0.toFixed(1) + '" y1="' + (MH / 2 - 4) + '" x2="' + x0.toFixed(1) + '" y2="' + (MH / 2 + 4) + '"/>';
+    s += '<line class="pol-mini-grip" x1="' + x1.toFixed(1) + '" y1="' + (MH / 2 - 4) + '" x2="' + x1.toFixed(1) + '" y2="' + (MH / 2 + 4) + '"/>';
+    return s;
+  }
+
+  function chgTxt(bp) { return bp > 0 ? '+' + bp.toFixed(1) + 'bp' : bp < 0 ? '−' + Math.abs(bp).toFixed(1) + 'bp' : '보합'; }
+  function ptLabel(p) { return p.kind === 'C' ? p.lab + ' 종가' : p.lab; }
+
+  function extrema(vis, a, b) {
+    var lo = null, hi = null;
+    vis.forEach(function (ser) {
+      ptsIn(ser.pts, a, b).forEach(function (p) {
+        if (!lo || p.v < lo.v) lo = { v: p.v, s: ser, p: p };
+        if (!hi || p.v > hi.v) hi = { v: p.v, s: ser, p: p };
+      });
+    });
+    return { lo: lo, hi: hi };
+  }
+  function rangeOf(ser, a, b) {
+    var w = ptsIn(ser.pts, a, b);
+    if (!w.length) return null;
+    var vs = w.map(function (p) { return p.v; });
+    return { lo: Math.min.apply(null, vs), hi: Math.max.apply(null, vs), first: w[0], last: w[w.length - 1] };
+  }
+
+  function statsHtml(mode) {
+    if (mode === 'cmp') {
+      var kr = SERIES.kr[2], us = SERIES.us[1];
+      var diff = us.close - kr.close;
+      var rk = rangeOf(kr, viewA, viewB), ru = rangeOf(us, viewA, viewB);
+      var sgn = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + 'bp'; };
+      var kd = rk ? Math.round((rk.last.v - rk.first.v) * 100) : 0;
+      var ud = ru ? Math.round((ru.last.v - ru.first.v) * 100) : 0;
+      return '<div class="rate-stats">'
+        + '<div class="rate-stat main"><div class="l">한−미 10년 금리차</div><div class="v">' + diff.toFixed(2) + '<small>%p</small></div>'
+        + '<div class="s">미국 국채 10년 ' + pct(us.close) + ' − 한국 국고 10년 ' + pct(kr.close) + '</div></div>'
+        + '<div class="rate-stat"><div class="l">한국 국고 10년</div><div class="v">' + nfmt(kr.close) + '<small>%</small></div><div class="s">2026-12-22 최종호가수익률</div></div>'
+        + '<div class="rate-stat"><div class="l">미국 국채 10년</div><div class="v">' + nfmt(us.close) + '<small>%</small></div><div class="s">2026-12-21 미 재무부 수익률</div></div>'
+        + (rk && ru
+          ? '<div class="rate-stat wide"><div class="l">구간 범위 (' + dotDate(viewA) + ' ~ ' + dotDate(viewB) + ')</div>'
+            + '<div class="v sm"><span>한국 국고 10년</span> ' + pct(rk.lo) + '~' + pct(rk.hi) + ' <span>/</span> <span>미국 국채 10년</span> ' + pct(ru.lo) + '~' + pct(ru.hi) + '</div>'
+            + '<div class="s">구간 변동 <b><span>한국 국고 10년</span> ' + sgn(kd) + ' · <span>미국 국채 10년</span> ' + sgn(ud) + '</b></div></div>'
+          : '')
+        + '</div>';
+    }
+    var vis = visibleAll(mode);
+    if (!vis.length) return '';
+    var bench = vis.filter(function (s) { return /10년/.test(s.name); })[0] || vis[0];
+    var others = vis.filter(function (s) { return s !== bench; })
+      .map(function (s) { return s.name + ' ' + pct(s.close); }).join(' · ');
+    var ex = extrema(vis, viewA, viewB);
+    var dateLbl = mode === 'kr' ? '2026-12-22 최종호가수익률' : '2026-12-21 미 재무부 수익률';
+    return '<div class="rate-stats">'
+      + '<div class="rate-stat main"><div class="l">현재 금리 · ' + bench.name + '</div><div class="v">' + nfmt(bench.close) + '<small>%</small></div>'
+      + '<div class="s">' + dateLbl + ' · 전일 대비 ' + chgTxt(bench.bp) + (others ? ' · ' + others : '') + '</div></div>'
+      + '<div class="rate-stat"><div class="l">구간 최저</div><div class="v sm">' + (ex.lo ? pct(ex.lo.v) : '–') + '</div><div class="s">' + (ex.lo ? ex.lo.s.name + ' · ' + ptLabel(ex.lo.p) : '') + '</div></div>'
+      + '<div class="rate-stat"><div class="l">구간 최고</div><div class="v sm">' + (ex.hi ? pct(ex.hi.v) : '–') + '</div><div class="s">' + (ex.hi ? ex.hi.s.name + ' · ' + ptLabel(ex.hi.p) : '') + '</div></div>'
+      + '</div>';
+  }
+
+  function togglesHtml(mode) {
+    if (mode === 'cmp') return '';
+    return '<div class="yl-toggles" id="yl-toggles" role="group" aria-label="만기 선택">'
+      + seriesFor(mode).map(function (s) {
+        return '<button type="button" class="yl-toggle" data-s="' + s.id + '" aria-pressed="' + (show[s.id] !== false ? 'true' : 'false') + '">'
+          + '<i class="sw" style="background:' + s.c + '"></i>' + s.name + '</button>';
+      }).join('')
+      + '</div>';
+  }
+
+  function legendHtml(mode) {
+    if (mode === 'kr') {
+      return '<div class="rate-legend pol-legend">'
+        + '<span class="lg"><i class="sw" style="background:#0b6e7c"></i>한국 국고채 월평균</span>'
+        + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
+    }
+    if (mode === 'us') {
+      return '<div class="rate-legend pol-legend">'
+        + '<span class="lg"><i class="sw" style="background:#1c3d7a"></i>미국 국채 월평균</span>'
+        + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
+    }
+    return '<div class="rate-legend pol-legend">'
+      + '<span class="lg"><i class="sw" style="background:#0b6e7c"></i>한국 국고채 10년</span>'
+      + '<span class="lg"><i class="sw" style="background:#1c3d7a"></i>미국 국채 10년</span>'
+      + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
+  }
+
+  function histHtml(mode) {
+    var cols = mode === 'cmp' ? CMP : seriesFor(mode);
+    var rows = [];
+    var closeLbl = mode === 'us' ? '2026-12-21 종가' : mode === 'cmp' ? '최신 종가' : '2026-12-22 종가';
+    var cc = cols.map(function (s) { return '<td>' + pct(s.close) + '</td>'; }).join('');
+    if (mode === 'cmp') cc += '<td>' + (cols[1].close - cols[0].close).toFixed(2) + '%p</td>';
+    rows.push('<tr><td>' + closeLbl + '</td>' + cc + '</tr>');
+    for (var i = MONTHS.length - 1; i >= MONTHS.length - 12; i--) {
+      var m = MONTHS[i], lab = m.slice(0, 4) + '.' + m.slice(5, 7);
+      var cells = cols.map(function (s) { return '<td>' + pct(s.pts[i].v) + '</td>'; }).join('');
+      if (mode === 'cmp') cells += '<td>' + (cols[1].pts[i].v - cols[0].pts[i].v).toFixed(2) + '%p</td>';
+      rows.push('<tr><td>' + lab + '</td>' + cells + '</tr>');
+    }
+    var head = mode === 'cmp'
+      ? '<tr><th>기준월</th><th>한국 국고 10년</th><th>미국 국채 10년</th><th>금리차(%p)</th></tr>'
+      : '<tr><th>기준월</th>' + cols.map(function (s) { return '<th>' + s.name + '</th>'; }).join('') + '</tr>';
+    return '<h4 class="pol-sec"><span>최근 월별 금리</span><small>최신순</small></h4>'
+      + '<div class="pol-table-wrap"><table class="pol-table"><thead>' + head + '</thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+
+  function notesHtml(mode) {
+    var n1 = mode === 'kr'
+      ? '한국 국고채는 한국은행 ECOS 「시장금리(월,분기,년)」의 월평균(2021.12~2026.11)이고, 마지막 점은 2026-12-22 최종호가수익률(금융투자협회 고시)입니다.'
+      : mode === 'us'
+      ? '미국 국채는 미 재무부 Daily Treasury Par Yield Curve Rates의 월평균(2021.12~2026.11)이고, 마지막 점은 2026-12-21 일별 수익률입니다.'
+      : '한국 국고채 10년과 미국 국채 10년을 같은 축에 겹쳐 비교합니다. 한국은 2026-12-22 최종호가수익률, 미국은 2026-12-21 재무부 수익률이 마지막 점입니다.';
+    return '<p class="rate-note">' + n1 + '</p>'
+      + '<p class="rate-note">그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 그래프를 누르거나 마우스를 올리면(키보드는 ←/→) 날짜·금리 툴팁을 보여 줍니다. 최저·최고는 보고 있는 구간에 찍힌 월평균·종가 기준입니다.</p>'
+      + '<p class="rate-note">출처: 한국은행 ECOS 통계 721Y001(ecos.bok.or.kr) · 금융투자협회 최종호가수익률(연합인포맥스) · 미 재무부 Daily Treasury Par Yield Curve Rates(home.treasury.gov)</p>';
+  }
+
+  function activePresetId() {
+    var span = viewB - viewA;
+    for (var i = 0; i < PRESETS.length; i++) {
+      var r = presetRange(PRESETS[i]);
+      if (Math.abs(span - (r[1] - r[0])) < DAY * 2) return PRESETS[i].id;
+    }
+    return '';
+  }
+
+  function hideTipOnly() {
+    var tip = BODY.querySelector('#yl-tip');
+    if (tip) tip.hidden = true;
+  }
+  function hideTooltip() {
+    hideTipOnly();
+    var svg = BODY.querySelector('#yl-chart');
+    if (!svg) return;
+    var g = svg.querySelector('#yl-guide');
+    if (g) g.setAttribute('visibility', 'hidden');
+    svg.querySelectorAll('.yl-hl').forEach(function (c) { c.setAttribute('visibility', 'hidden'); });
+  }
+
+  function scheduleDraw() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () { rafPending = false; drawAll(); });
+  }
+
+  function drawAll() {
+    if (!GEO) return;
+    curDm = domainFor(visibleAll(curMode), viewA, viewB);
+    var stats = BODY.querySelector('#yl-stats');
+    if (stats) stats.innerHTML = statsHtml(curMode);
+    var rng = BODY.querySelector('#yl-range-dates');
+    if (rng) rng.textContent = dotDate(viewA) + ' ~ ' + dotDate(viewB);
+    var ap = activePresetId();
+    BODY.querySelectorAll('#yl-presets .pol-preset').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-yl-preset') === ap ? 'true' : 'false');
+    });
+    var svg = BODY.querySelector('#yl-chart');
+    if (svg) { svg.setAttribute('viewBox', '0 0 ' + GEO.W + ' ' + GEO.H); svg.innerHTML = chartInner(curMode, curDm); }
+    var mini = BODY.querySelector('#yl-mini');
+    if (mini) { mini.setAttribute('viewBox', '0 0 ' + GEO.W + ' ' + GEO.MH); mini.innerHTML = miniInner(curMode); }
+    hideTipOnly();
+  }
+
+  function zoomAt(sx, factor) {
+    var span = viewB - viewA;
+    var x = Math.max(GEO.MG.l, Math.min(GEO.MG.l + plotW(), sx));
+    var frac = (x - GEO.MG.l) / plotW();
+    var anchorT = viewA + frac * span;
+    var newSpan = Math.max(MIN_SPAN, Math.min(FULL, span / factor));
+    var a = anchorT - frac * newSpan;
+    setView(a, a + newSpan);
+  }
+
+  /* 구간 안의 점 날짜(월평균 말일·최신 종가) — 포인터에 가장 가까운 날짜로 스냅 */
+  function unionDates(vis) {
+    var map = {}, out = [];
+    vis.forEach(function (s) {
+      s.pts.forEach(function (p) {
+        if (p.t < viewA - 1 || p.t > viewB + 1) return;
+        if (!map[p.t]) { map[p.t] = p; out.push(p); }
+      });
+    });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+  function snapPoint(t, vis) {
+    var arr = unionDates(vis);
+    if (!arr.length) return null;
+    var best = arr[0], bd = Math.abs(arr[0].t - t);
+    for (var i = 1; i < arr.length; i++) {
+      var d = Math.abs(arr[i].t - t);
+      if (d < bd) { bd = d; best = arr[i]; }
+    }
+    return best;
+  }
+  function valAt(pts, t) {
+    if (t <= pts[0].t) return { v: pts[0].v, p: pts[0] };
+    var last = pts[pts.length - 1];
+    if (t >= last.t) return { v: last.v, p: last };
+    for (var i = 1; i < pts.length; i++) {
+      if (t <= pts[i].t + 1) {
+        var a = pts[i - 1], b = pts[i];
+        if (Math.abs(t - b.t) <= 1) return { v: b.v, p: b };
+        if (Math.abs(t - a.t) <= 1) return { v: a.v, p: a };
+        var f = (t - a.t) / (b.t - a.t);
+        return { v: a.v + (b.v - a.v) * f, p: null };
+      }
+    }
+    return { v: last.v, p: last };
+  }
+
+  function tipHtml(best, mode) {
+    var vis = visibleAll(mode);
+    var html = '<b>' + best.lab + '</b> <span class="pt-k">' + (best.kind === 'M' ? '월평균' : '종가') + '</span>';
+    var vals = {};
+    vis.forEach(function (ser) {
+      var r = valAt(ser.pts, best.t);
+      vals[ser.id] = r.v;
+      html += '<div class="pt-row"><span class="pt-k">' + ser.name + '</span><b>' + pct(r.v) + '</b></div>';
+      if (r.p && r.p.t !== best.t) html += '<div class="pt-sub">' + r.p.lab + ' ' + (r.p.kind === 'M' ? '월평균' : '종가') + '</div>';
+    });
+    if (mode === 'cmp') {
+      var d = vals[CMP[1].id] - vals[CMP[0].id];
+      html += '<div class="pt-row"><span class="pt-k">한−미 금리차(10년)</span><b>' + d.toFixed(2) + '%p</b></div>';
+    }
+    return html;
+  }
+
+  function paint(t) {
+    var vis = visibleAll(curMode);
+    var svg = BODY.querySelector('#yl-chart'), tip = BODY.querySelector('#yl-tip'), wrap = BODY.querySelector('.pol-chart-wrap');
+    if (!svg || !tip || !wrap || !curDm) return;
+    var dm = curDm;
+    var best = snapPoint(t, vis);
+    if (!best) return;
+    var sxx = xT(best.t);
+    tip.innerHTML = tipHtml(best, curMode);
+    tip.hidden = false;
+    var guide = svg.querySelector('#yl-guide');
+    if (guide) { guide.setAttribute('x1', sxx.toFixed(1)); guide.setAttribute('x2', sxx.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
+    vis.forEach(function (ser) {
+      var hl = svg.querySelector('#yl-hl-' + ser.id);
+      if (!hl) return;
+      var r = valAt(ser.pts, best.t);
+      hl.setAttribute('cx', sxx.toFixed(1));
+      hl.setAttribute('cy', yV(r.v, dm).toFixed(1));
+      hl.setAttribute('visibility', 'visible');
+    });
+    var r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    var k = r.width / GEO.W;
+    var px = r.left - wr.left + sxx * k;
+    var minY = 1e9;
+    vis.forEach(function (ser) { var y = yV(valAt(ser.pts, best.t).v, dm); if (y < minY) minY = y; });
+    var py = r.top - wr.top + minY * k;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = Math.max(4, Math.min(px - tw / 2, wr.width - tw - 4));
+    var topPx = py - th - 14;
+    if (topPx < 4) topPx = py + 16;
+    if (topPx + th > wr.height - 2) topPx = Math.max(4, wr.height - th - 4);
+    tip.style.left = left + 'px';
+    tip.style.top = topPx + 'px';
+  }
+
+  function bindChart(mode) {
+    var svg = BODY.querySelector('#yl-chart');
+    var wrap = BODY.querySelector('.pol-chart-wrap');
+    var tip = BODY.querySelector('#yl-tip');
+    if (!svg || !wrap || !tip) return;
+    var kbT = null;
+
+    function hide() { hideTooltip(); }
+    function svgXOf(clientX) {
+      var r = svg.getBoundingClientRect();
+      return (clientX - r.left) * (GEO.W / r.width);
+    }
+    function clampSx(sx) { return Math.max(GEO.MG.l, Math.min(GEO.MG.l + plotW(), sx)); }
+    function paintAtSx(sx) {
+      sx = clampSx(sx);
+      paint(viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA));
+    }
+
+    var activePtr = {};
+    var down = null, pinch = null;
+
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      activePtr[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      var ids = Object.keys(activePtr);
+      if (ids.length >= 2) {
+        var p1 = activePtr[ids[0]], p2 = activePtr[ids[1]];
+        var d0 = Math.abs(p1.x - p2.x) || 1;
+        var mid = (p1.x + p2.x) / 2;
+        var sxc = clampSx(svgXOf(mid));
+        pinch = { d0: d0, span0: viewB - viewA, midT: viewA + (sxc - GEO.MG.l) / plotW() * (viewB - viewA) };
+        down = null;
+        hide();
+      } else if (ids.length === 1) {
+        down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(), moved: false, vA0: viewA, vB0: viewB };
+        if (e.pointerType !== 'mouse') paintAtSx(svgXOf(e.clientX));
+      }
+      svg.classList.add('dragging');
+    });
+
+    svg.addEventListener('pointermove', function (e) {
+      if (activePtr[e.pointerId]) { activePtr[e.pointerId].x = e.clientX; activePtr[e.pointerId].y = e.clientY; }
+      var ids = Object.keys(activePtr);
+      if (ids.length >= 2 && pinch) {
+        e.preventDefault();
+        var p1 = activePtr[ids[0]], p2 = activePtr[ids[1]];
+        var d = Math.abs(p1.x - p2.x) || 1;
+        var span = pinch.span0 * (pinch.d0 / d);
+        span = Math.max(MIN_SPAN, Math.min(FULL, span));
+        var mid = (p1.x + p2.x) / 2;
+        var cx = clampSx(svgXOf(mid));
+        var frac = (cx - GEO.MG.l) / plotW();
+        var a = pinch.midT - frac * span;
+        setView(a, a + span);
+        hide();
+        scheduleDraw();
+        return;
+      }
+      if (down && down.id === e.pointerId) {
+        var dx = e.clientX - down.x0, dy = e.clientY - down.y0;
+        if (!down.moved && Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy)) { down.moved = true; hide(); }
+        if (down.moved) {
+          e.preventDefault();
+          var r = svg.getBoundingClientRect();
+          var pxPerMs = r.width / (down.vB0 - down.vA0);
+          var a2 = down.vA0 - dx / pxPerMs;
+          a2 = Math.max(T0, Math.min(T1 - (down.vB0 - down.vA0), a2));
+          viewA = a2; viewB = a2 + (down.vB0 - down.vA0);
+          hide();
+          scheduleDraw();
+          return;
+        }
+      }
+      if (!down && e.pointerType !== 'touch') paintAtSx(svgXOf(e.clientX));
+    });
+
+    function ptrEnd(e) {
+      delete activePtr[e.pointerId];
+      var ids = Object.keys(activePtr);
+      if (ids.length < 2) pinch = null;
+      if (down && down.id === e.pointerId) {
+        var wasMoved = down.moved, t0 = down.t0;
+        down = null;
+        if (!wasMoved && Date.now() - t0 < 700) {
+          if (e.pointerType === 'touch') paintAtSx(svgXOf(e.clientX));
+          kbT = null;
+        }
+      }
+      if (ids.length === 1) {
+        var rem = activePtr[ids[0]];
+        down = { id: Number(ids[0]), x0: rem.x, y0: rem.y, t0: 0, moved: true, vA0: viewA, vB0: viewB };
+      }
+      if (!ids.length) svg.classList.remove('dragging');
+    }
+    svg.addEventListener('pointerup', ptrEnd);
+    svg.addEventListener('pointercancel', function (e) {
+      delete activePtr[e.pointerId];
+      if (Object.keys(activePtr).length < 2) pinch = null;
+      down = null;
+      svg.classList.remove('dragging');
+    });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !down) hide(); });
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = svg.getBoundingClientRect();
+      var sx = (e.clientX - r.left) * (GEO.W / r.width);
+      var dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 32;
+      zoomAt(sx, Math.exp(-dy * 0.0012));
+      hide();
+      scheduleDraw();
+    }, { passive: false });
+
+    /* 키보드: ←/→ 로 날짜 이동, Home/End 로 구간 양끝 */
+    svg.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      var arr = unionDates(visibleAll(mode));
+      if (!arr.length) return;
+      var i = kbT ? arr.findIndex(function (p) { return p.t === kbT.t; }) : -1;
+      if (i < 0) i = arr.length - 1;
+      if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
+      else if (e.key === 'ArrowRight') i = Math.min(arr.length - 1, i + 1);
+      else if (e.key === 'Home') i = 0;
+      else i = arr.length - 1;
+      kbT = arr[i];
+      paint(kbT.t);
+    });
+    svg.addEventListener('blur', function () { hide(); });
+
+    svg.addEventListener('focusin', function (e) {
+      var g = e.target.closest ? e.target.closest('.yl-pt') : null;
+      if (!g) return;
+      var id = g.getAttribute('data-s'), ser = null;
+      visibleAll(mode).forEach(function (s) { if (s.id === id) ser = s; });
+      if (!ser) return;
+      var lp = ser.pts[ser.pts.length - 1];
+      paint(lp.t);
+    });
+    svg.addEventListener('focusout', function (e) {
+      if (e.target.closest && e.target.closest('.yl-pt')) hide();
+    });
+  }
+
+  function bindMini() {
+    var svg = BODY.querySelector('#yl-mini');
+    if (!svg) return;
+    var drag = null;
+    function xmOf(e) { var r = svg.getBoundingClientRect(); return (e.clientX - r.left) * (GEO.W / r.width); }
+    function tmOf(xm) { return T0 + (xm - GEO.MG.l) / plotW() * FULL; }
+    function xmOfT(t) { return GEO.MG.l + plotW() * (t - T0) / FULL; }
+    function closeTo(xm, x0, x1) {
+      var hit = GEO.W < 480 ? 16 : 12;
+      var dL = Math.abs(xm - x0), dR = Math.abs(xm - x1);
+      if (Math.min(dL, dR) > hit) return '';
+      if (x1 - x0 < hit * 2.2) return xm <= (x0 + x1) / 2 ? 'l' : 'r';
+      return dL <= dR ? 'l' : 'r';
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      var xm = xmOf(e);
+      var x0 = xmOfT(viewA), x1 = xmOfT(viewB);
+      var kind = closeTo(xm, x0, x1);
+      if (!kind) kind = (xm > x0 && xm < x1) ? 'move' : 'jump';
+      var span = viewB - viewA;
+      if (kind === 'jump') {
+        var tc = tmOf(xm);
+        var na = Math.max(T0, Math.min(T1 - span, tc - span / 2));
+        viewA = na; viewB = na + span;
+        kind = 'move';
+      }
+      drag = { kind: kind, id: e.pointerId, off: viewA - tmOf(xm), span: viewB - viewA };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      svg.classList.add('dragging');
+      hideTooltip();
+      scheduleDraw();
+    });
+    svg.addEventListener('pointermove', function (e) {
+      var xm = xmOf(e);
+      if (!drag) {
+        var x0 = xmOfT(viewA), x1 = xmOfT(viewB);
+        var near = closeTo(xm, x0, x1);
+        svg.style.cursor = near ? 'ew-resize' : (xm > x0 && xm < x1 ? 'grab' : 'pointer');
+        return;
+      }
+      e.preventDefault();
+      var t = tmOf(xm);
+      if (drag.kind === 'l') {
+        viewA = Math.max(T0, Math.min(viewB - MIN_SPAN, t));
+      } else if (drag.kind === 'r') {
+        viewB = Math.min(T1, Math.max(viewA + MIN_SPAN, t));
+      } else {
+        var a = Math.max(T0, Math.min(T1 - drag.span, t + drag.off));
+        viewA = a; viewB = a + drag.span;
+      }
+      scheduleDraw();
+    });
+    function end(e) { if (!drag) return; if (drag.id === e.pointerId) drag = null; svg.classList.remove('dragging'); }
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+  }
+
+  /* 국채금리 모달 차트 효과 — 모달 열기·탭 전환·기간 프리셋·만기 토글 때만 재생합니다.
+     드래그 팬·핀치/휠 줌·미니 타임라인 드래그(scheduleDraw→drawAll 매 프레임)에서는 재생하지 않습니다. */
+  function playYieldAnim() {
+    requestAnimationFrame(function () {
+      if (!BG.classList.contains('open')) return;
+      if (window.__sbAnimateScope) {
+        try { window.__sbAnimateScope(BODY); } catch (e) {}
+      }
+    });
+  }
+
+  function bindPresets() {
+    BODY.querySelectorAll('#yl-presets .pol-preset').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-yl-preset'), p = null;
+        PRESETS.forEach(function (x) { if (x.id === id) p = x; });
+        if (!p) return;
+        var r = presetRange(p);
+        viewA = r[0]; viewB = r[1];
+        drawAll();
+        playYieldAnim();
+      });
+    });
+  }
+
+  function bindToggles() {
+    BODY.querySelectorAll('#yl-toggles .yl-toggle').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-s');
+        var on = show[id] !== false;
+        if (on && visibleAll(curMode).length <= 1) return;
+        show[id] = !on;
+        b.setAttribute('aria-pressed', show[id] ? 'true' : 'false');
+        drawAll();
+        playYieldAnim();
+      });
+    });
+  }
+
+  function render(mode) {
+    cur = mode; curMode = mode;
+    GEO = makeGeo();
+    var aria = mode === 'kr' ? '한국 국고채 최근 5년 추이 차트'
+      : mode === 'us' ? '미국 국채 최근 5년 추이 차트'
+      : '한·미 10년물 최근 5년 비교 차트';
+    BODY.innerHTML = '<div id="yl-stats"></div>'
+      + togglesHtml(mode)
+      + '<div class="pol-tools">'
+      +   '<div class="pol-presets" id="yl-presets" role="group" aria-label="기간 선택">'
+      +   PRESETS.map(function (p) { return '<button type="button" class="pol-preset" data-yl-preset="' + p.id + '" aria-pressed="false">' + p.label + '</button>'; }).join('')
+      +   '</div>'
+      +   '<div class="pol-rangebar"><span class="pol-range-dates" id="yl-range-dates"></span><span class="pol-range-hint">구간 드래그·확대 가능</span></div>'
+      +   '<div class="rate-chart-wrap pol-chart-wrap">'
+      +     '<svg id="yl-chart" class="pol-svg" viewBox="0 0 ' + GEO.W + ' ' + GEO.H + '" role="img" tabindex="0" aria-label="' + aria + '"></svg>'
+      +     '<div class="rate-tip pol-tip" id="yl-tip" hidden></div>'
+      +   '</div>'
+      +   '<svg id="yl-mini" class="pol-mini" viewBox="0 0 ' + GEO.W + ' ' + GEO.MH + '" role="img" aria-label="구간 선택 타임라인"></svg>'
+      + '</div>'
+      + legendHtml(mode)
+      + histHtml(mode)
+      + notesHtml(mode);
+    bindToggles();
+    bindPresets();
+    bindChart(mode);
+    bindMini();
+    drawAll();
+    playYieldAnim();
+  }
+
+  function setTab(mode) {
+    document.querySelectorAll('#yield-tabs .pol-tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-ym') === mode ? 'true' : 'false');
+    });
+    var sub = document.getElementById('yield-modal-sub');
+    if (sub) sub.textContent = mode === 'cmp'
+      ? '2021.12 ~ 2026.12 · 한국 국고채 10년 vs 미국 국채 10년'
+      : '2021.12 ~ 2026.12 · 한국 국고채·미국 국채 월평균 추이';
+    render(mode);
+    BODY.scrollTop = 0;
+  }
+
+  var lastFocus = null;
+  function openYieldModal(mode) {
+    lastFocus = document.activeElement;
+    try { if (typeof hideTip === 'function') hideTip(); } catch (e) {}
+    resetShow();
+    BG.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    BG.scrollTop = 0;
+    var dp = PRESETS[2];
+    PRESETS.forEach(function (p) { if (p.id === DEFAULT_PRESET) dp = p; });
+    var r = presetRange(dp);
+    viewA = r[0]; viewB = r[1];
+    setTab(mode === 'us' ? 'us' : mode === 'cmp' ? 'cmp' : 'kr');
+    BODY.scrollTop = 0;
+    try { document.getElementById('yield-modal-close').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeYieldModal() {
+    if (!BG.classList.contains('open')) return;
+    BG.classList.remove('open');
+    if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  window.__openYieldModal = openYieldModal;
+
+  var trendBtn = document.getElementById('yield-trend-btn');
+  if (trendBtn) trendBtn.addEventListener('click', function () { openYieldModal('kr'); });
+
+  var tabs = document.querySelectorAll('#yield-tabs .pol-tab');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { if (b.getAttribute('data-ym') !== cur) setTab(b.getAttribute('data-ym')); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var list = Array.prototype.slice.call(tabs);
+      var i = list.indexOf(b);
+      var n = list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+      if (n) { n.focus(); setTab(n.getAttribute('data-ym')); }
+    });
+  });
+  document.getElementById('yield-modal-close').addEventListener('click', closeYieldModal);
+  document.getElementById('yield-close-btn').addEventListener('click', closeYieldModal);
+  BG.addEventListener('click', function (e) { if (e.target === BG) closeYieldModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && BG.classList.contains('open')) { e.preventDefault(); closeYieldModal(); }
+  });
+  /* 차트·타임라인 밖(모달 본문의 다른 곳)을 누르면 툴팁을 닫습니다. */
+  document.addEventListener('pointerdown', function (e) {
+    if (!BG.classList.contains('open')) return;
+    var svg = BODY.querySelector('#yl-chart');
+    if (!svg) return;
+    if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
+    if (e.target.closest && e.target.closest('#yl-mini')) return;
     hideTooltip();
   });
   var rszTimer = null;

@@ -1558,6 +1558,44 @@
     .mr-brief-item p{font-size:13px}
   }
 
+  /* ===== 수신 탭 2단계 (funding-desk) — 은행·저축은행 비교 / 선행·후행 / 포지셔닝 ===== */
+  .mt10{margin-top:10px}
+  .mt14{margin-top:14px}
+  .fd-sel{appearance:none; -webkit-appearance:none; font:inherit; font-size:12.5px; font-weight:800; color:var(--ink);
+    background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:7px 10px; max-width:100%; min-width:0; line-height:1.3;
+    -webkit-tap-highlight-color:transparent}
+  .fd-sel:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  #view-deposits #fd-pick-banks{display:flex; flex-wrap:nowrap; justify-content:flex-start; gap:7px; margin:0 0 12px;
+    padding:2px 1px 4px; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; -ms-overflow-style:none; touch-action:pan-x pan-y}
+  #view-deposits #fd-pick-banks::-webkit-scrollbar{display:none}
+  #view-deposits #fd-pick-banks .chip{flex:0 0 auto; white-space:nowrap; padding:7px 13px; font-size:13.5px}
+  #view-deposits #fd-pick-banks .chip[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .fd-pos-tip{pointer-events:none}
+  .fd-pos-tip .mr-go{pointer-events:auto}
+  .fd-pos-dot{cursor:pointer}
+  #fd-pos-wrap .mr-tip{max-width:min(300px,84vw)}
+  #fd-cmp-kpis{margin-bottom:12px}
+  #fd-pt-kpis{margin-bottom:4px}
+  #view-deposits .mr-controls{min-width:0}
+  #view-deposits .mr-ctl-row{min-width:0; max-width:100%}
+  #view-deposits .mr-seg{max-width:100%; min-width:0}
+  #view-deposits .mr-seg button, #view-deposits .mr-go, #view-deposits .fd-sel, #view-deposits #fd-pick-banks .chip, #fd-pos-svg .fd-pos-dot{touch-action:manipulation}
+  #fd-method-table{min-width:760px}
+  #fd-ev-table td:first-child, #fd-hist-table td:first-child{white-space:nowrap}
+  #fd-pos-table{min-width:780px}
+  #fd-pick-table{min-width:720px}
+  #fd-disc-table{min-width:680px}
+  #fd-mattable{min-width:680px}
+  #fd-regime-table{min-width:720px}
+  #fd-method-table th:first-child, #fd-method-table td:first-child{min-width:150px; white-space:normal}
+  #fd-method-table th:last-child, #fd-method-table td:last-child{min-width:280px; max-width:460px; white-space:normal; line-height:1.55; text-align:left}
+  .mr-event-list[hidden]{display:none}
+  @media (max-width:640px){
+    .fd-sel{font-size:12px; padding:6px 8px}
+    #view-deposits #fd-pick-banks .chip{padding:7px 11px; font-size:13px}
+  }
+
   /* ===== i18n:begin ===== */
   .hero-in{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
   .hero-txt{min-width:0}
@@ -2046,6 +2084,15 @@
 
 <!-- ============ 수신 ============ -->
 <section class="view" id="view-deposits" role="tabpanel" aria-labelledby="tab-deposits">
+  <div class="view-subnav">
+    <div class="view-seg" role="group" aria-label="수신 화면 전환">
+      <button type="button" data-subtab="rank" aria-pressed="true">정기예금 순위</button>
+      <button type="button" data-subtab="compare" aria-pressed="false">은행·저축은행 비교</button>
+      <button type="button" data-subtab="lag" aria-pressed="false">선행·후행 분석</button>
+      <button type="button" data-subtab="pos" aria-pressed="false">수신 경쟁 포지셔닝</button>
+    </div>
+  </div>
+  <div class="subpanel" id="view-deposits-rank" data-subpanel="rank" role="tabpanel" aria-label="정기예금 순위">
   <h2 class="sec">수신 구조와 정기예금 금리 <span class="tag">2026.09.30 통일경영공시 · 금리 2026-12-22</span></h2>
 
   <div class="card mb34">
@@ -2155,6 +2202,16 @@
     ‘평균수신금리’는 공시의 예수금 평균 이자율(2026년 1~9월 누적, 연환산)이고, ‘12M 최고·기본’은 저축은행중앙회 소비자포털 상품공시(2026-12-22 조회)의 12개월 만기 정기예금 금리입니다(최고금리는 우대조건이 붙은 상품이 있습니다. 단리·복리 중 높은 최고 우대금리를 썼습니다). 12개월 정기예금 금리 순위 카드는 저축은행 79개사 전체를 같은 공시 기준(2026-12-22)으로 보여 줍니다.
     비중(%)은 공시 금액으로 계산해 반올림한 값이라 공시에 표기된 구성비와 0.01%p 차이가 날 수 있으며, KB저축은행의 개인·법인 구분은 공시표대로 개인사업자를 포함합니다.
   </p>
+  </div>
+  <div class="subpanel" id="view-deposits-compare" data-subpanel="compare" role="tabpanel" aria-label="은행·저축은행 비교" hidden>
+    <div id="fd-compare"><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">은행·저축은행 비교를 불러오는 중…</p></div>
+  </div>
+  <div class="subpanel" id="view-deposits-lag" data-subpanel="lag" role="tabpanel" aria-label="선행·후행 분석" hidden>
+    <div id="fd-lag"><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">선행·후행 분석을 불러오는 중…</p></div>
+  </div>
+  <div class="subpanel" id="view-deposits-pos" data-subpanel="pos" role="tabpanel" aria-label="수신 경쟁 포지셔닝" hidden>
+    <div id="fd-pos"><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">수신 경쟁 포지셔닝을 불러오는 중…</p></div>
+  </div>
 </section>
 
 <!-- ============ 재무·여신 (재무현황 + 여신 통합) ============ -->
@@ -4507,6 +4564,8 @@ var SB_JA_DICT = {
 "선택을 모두 해제했습니다.": "選択をすべて解除しました。",
 "선택한 은행 중 가장 좋은 값": "選択した銀行の中で最も良い値",
 "선택한 지표와 은행의 9개 분기 수치, 전분기와 2년 전 대비 변화입니다. 표는 좌우로 넘겨 볼 수 있고 은행 이름 열은 고정됩니다.": "選択した指標と銀行の9四半期の数値、前四半期と2年前からの変化です。表は左右にスクロールでき、銀行名の列は固定されます。",
+"선행·후행 분석": "先行・後行 分析",
+"선행·후행 분석을 불러오는 중…": "先行・後行分析を読み込み中…",
 "설정 중": "設定中",
 "성명·점도표 발표 2026-12-10 04:00 KST": "声明・ドットチャート発表 2026-12-10 04:00 KST",
 "세람": "セラム",
@@ -4530,14 +4589,18 @@ var SB_JA_DICT = {
 "수도권 쏠림 완화": "首都圏への集中の緩和",
 "수록 법령 조문": "収録法令条文",
 "수신": "受信",
+"수신 경쟁 포지셔닝": "受信競争 ポジショニング",
+"수신 경쟁 포지셔닝을 불러오는 중…": "受信競争ポジショニングを読み込み中…",
 "수신 구조": "受信構造",
 "수신 구조 (2026.09.30 통일경영공시)": "受信構造（2026.09.30 統一経営開示）",
 "수신 구조와 정기예금 금리": "受信構造と定期預金の金利",
+"수신 비교·분석 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "受信比較・分析モジュールを読み込めませんでした。少し後でもう一度お試しください。",
 "수신 상세 보기": "受信の詳細を見る",
 "수신 상세 보기\">": "受信の詳細を見る",
 "수신 정렬 지표": "受信の並べ替え指標",
 "수신 지표 은행명 검색": "受信指標の銀行名検索",
 "수신 탭에서 보기": "受信タブで見る",
+"수신 화면 전환": "受信 画面切替",
 "수신·금리": "受信・金利",
 "수신·금리·약관": "受信・金利・約款",
 "수신·여신 구조(형태별·예금자별 예수금, 용도별·담보별 대출금, 부동산업종별 신용공여, 중소기업대출 비율, 예수금 평균 이자율)는 각사 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다. 웰컴저축은행(대출금 운용 합계 41,687억원, 공시 총여신 44,038억원)·상상인저축은행(14,359억원, 총여신 13,799억원)·JT저축은행(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라, 비중은 대출금 운용표 합계 기준으로 계산했습니다.": "受信・与信の構造（形態別・預金者別預貯金、用途別・担保別貸出金、不動産業種別与信供与、中小企業貸出比率、預貯金平均金利）は各社の第3四半期定期開示（統一経営開示、2026.09.30基準）の原文で確認しました。ウェルカム貯蓄銀行（貸出金運用合計 41,687億ウォン、開示総与信 44,038億ウォン）・想像人貯蓄銀行（14,359億ウォン、総与信 13,799億ウォン）・JT貯蓄銀行（18,069億ウォン、総与信 18,074億ウォン）は貸出金運用表の合計と四半期開示の総与信が異なるため、比率は貸出金運用表の合計を基準に計算しました。",
@@ -4875,6 +4938,8 @@ var SB_JA_DICT = {
 "은행 선택": "銀行の選択",
 "은행 선택은": "銀行選択は",
 "은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.": "銀行カードを押すと詳細指標と最近のイシュー、出所が表示されます。",
+"은행·저축은행 비교": "銀行・貯蓄銀行 比較",
+"은행·저축은행 비교를 불러오는 중…": "銀行・貯蓄銀行比較を読み込み中…",
 "은행·저축은행·보험·금융투자·종합금융회사와 농협·수협·신협·새마을금고·산림조합 모두 1억원으로 상향. 원금과 이자를 합쳐 금융회사별 1인당 1억원.": "銀行・貯蓄銀行・保険・金融投資・総合金融会社と農協・水協・信協・セマウル金庫・山林組合すべて1億ウォンに引き上げ。元本と利息を合わせて金融会社ごとに1人当たり1億ウォン。",
 "은행명": "銀行名",
 "은행명 검색": "銀行名で検索",
@@ -5059,6 +5124,7 @@ var SB_JA_DICT = {
 "접기": "折りたたむ",
 "접기 ▴": "閉じる ▴",
 "정기예금": "定期預金",
+"정기예금 순위": "定期預金 順位",
 "정기예금(1년변동금리)": "定期預金（1年変動金利）",
 "정렬": "並べ替え",
 "정렬 기준을 바꾸면 순서가 바뀝니다. 행을 누르면 은행 상세가 열립니다.": "並べ替えの基準を変えると順序が変わります。行を押すと銀行の詳細が開きます。",
@@ -6582,7 +6648,7 @@ function goFromRank(){
   } else if (m.go === 'deposits') {
     const sel = document.getElementById('dep-sort');
     if (sel && sel.value !== 'totDep') { sel.value = 'totDep'; sel.dispatchEvent(new Event('change')); }
-    switchTab('deposits', false);
+    switchTab('deposits', false, { sub: 'rank' });
     accOpen('deposits-table');
     scrollToEl(document.querySelector('#view-deposits .toolbar-sub'));
   } else if (m.go === 'loans') {
@@ -8534,7 +8600,7 @@ function accTitleInfo(mark, item){
 }
 
 /* 통합 탭의 본문 서브패널 — 최상위 section(view-analysis 등)이 아니라 그 안의 본문 패널에 아코디언을 만듭니다. */
-const ACC_ROOT_ID = { analysis: 'view-analysis-main', banks: 'view-banks-main', issues: 'view-issues-main', market: 'view-market-summary' };
+const ACC_ROOT_ID = { analysis: 'view-analysis-main', banks: 'view-banks-main', issues: 'view-issues-main', market: 'view-market-summary', deposits: 'view-deposits-rank' };
 function accRootId(viewKey){ return ACC_ROOT_ID[viewKey] || ('view-' + viewKey); }
 function accBuildView(viewKey, cfg){
   const view = document.getElementById(accRootId(viewKey));
@@ -8770,15 +8836,50 @@ function ensureMarketRates(){
   });
   return marketRatesPromise;
 }
+/* 수신 탭 2단계(은행·저축은행 비교·선행후행 분석·수신 경쟁 포지셔닝) —
+   수신 탭에 처음 들어올 때만 funding-desk.js 와 funding-data.json 을 내려받습니다. */
+let fundingDeskPromise = null;
+function ensureFundingDesk(){
+  if (window.FundingDesk && window.FundingDesk.mounted) return Promise.resolve(window.FundingDesk);
+  if (fundingDeskPromise) return fundingDeskPromise;
+  fundingDeskPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/funding-desk.js';
+    s.async = true;
+    s.onload = () => {
+      if (window.FundingDesk && window.FundingDesk.mount) {
+        Promise.resolve(window.FundingDesk.mount()).then(() => resolve(window.FundingDesk)).catch((e) => {
+          fundingDeskPromise = null;
+          reject(e);
+        });
+      } else {
+        fundingDeskPromise = null;
+        if (window.console) console.warn('funding desk: api missing');
+        reject(new Error('funding-desk-no-api'));
+      }
+    };
+    s.onerror = () => {
+      fundingDeskPromise = null;
+      ['fd-compare', 'fd-lag', 'fd-pos'].forEach((id) => {
+        const r = document.getElementById(id);
+        if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">수신 비교·분석 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      });
+      reject(new Error('funding-desk-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return fundingDeskPromise;
+}
 /* =========================================================
    통합 탭 서브 세그먼트 (분석·시계열 / 재무·여신)
    ========================================================= */
 const SUB_VIEWS = {
   analysis: ['main', 'ts'],
+  deposits: ['rank', 'compare', 'lag', 'pos'],
   banks: ['main', 'loans'],
   market: ['summary', 'rates', 'curve', 'spread']
 };
-const activeSub = { analysis: 'main', banks: 'main', market: 'summary' };
+const activeSub = { analysis: 'main', deposits: 'rank', banks: 'main', market: 'summary' };
 /* 구 URL 호환: ?tab=timeseries → 분석·시계열(시계열 서브), ?tab=loans → 재무·여신(여신 서브),
    ?tab=regs / #regs / ?tab=issues&sub=regs → 준법감시(compliance) 탭 */
 const LEGACY_TABS = {
@@ -8832,6 +8933,10 @@ function applySubTab(view, sub, opts){
     } else {
       requestAnimationFrame(() => renderScatter());
     }
+  } else if (view === 'deposits') {
+    /* 수신 탭: 순위 서브는 기존 렌더, 비교·선행후행·포지셔닝 서브는 funding-desk.js 를 탭 진입 시 1회 지연 로딩 */
+    if (sub === 'rank') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
+    ensureFundingDesk().then(() => { try { window.FundingDesk.show(sub); } catch (e) {} }).catch(() => {});
   } else if (view === 'banks') {
     if (sub === 'loans') requestAnimationFrame(() => renderLoans());
     else requestAnimationFrame(() => renderSim());
@@ -8858,7 +8963,6 @@ function switchTab(view, scroll, opts){
     sub = opts.sub || (wasActive ? activeSub[view] : SUB_VIEWS[view][0]);
     applySubTab(view, sub, { silent: true });
   } else {
-    if (view === 'deposits') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
     if (view === 'risk') ensureRiskDesk().catch(() => {});
     if (view === 'compliance') ensureComplianceDesk().catch(() => {});
   }
@@ -12172,9 +12276,9 @@ var YIELD_SER = {
   if (copyBtn) copyBtn.addEventListener('click', copyDashboardLink);
 
   /* ---------- 2. 오프라인 자기완결 HTML ---------- */
-  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js'];
+  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js', 'funding-desk.js'];
   var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
-    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json'];
+    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json', 'funding-data.json'];
   /* 오프라인 저장본이 인터넷 없이도 같은 글꼴(Paperlogy)로 보이도록 웹폰트 5종을 data: URL 로 심습니다. */
   var ASSET_FONT_WEIGHTS = ['4Regular', '5Medium', '6SemiBold', '7Bold', '8ExtraBold'];
   var FONT_BASE_URL = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-';

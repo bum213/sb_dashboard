@@ -108,8 +108,13 @@
  *      금리 스프레드)와 규칙 기반 시장 브리핑. market-rates.js·market-rates.json 을 시장현황 탭 진입 시 1회 지연 로딩
  *      (SW는 Stale-While-Revalidate 캐시). 오프라인 저장본에 두 파일 내장. 국채금리 모달 만기 버튼 모바일 1줄 배치·
  *      만기 토글 즉시 반응(재애니메이션 제거). 이전 캐시 화면을 정리합니다.
+ * v39: 수익률 곡선 장단기 판정 기준을 ±3bp 로 조정(1개월 10Y−3Y −3.9bp 판정 모순 제거), 수익률 곡선 모달의 iOS :hover 잔상·
+ *      backdrop-filter 를 없애고 터치 동작을 정리.
+ * v40: 수신 탭 2단계 금리비교·선행후행·포지셔닝 — 수신 탭 상단 하위 메뉴(정기예금 순위 · 은행·저축은행 비교 · 선행·후행 분석 ·
+ *      수신 경쟁 포지셔닝). funding-desk.js·funding-data.json 을 수신 탭 진입 시 1회 지연 로딩(SW는 Stale-While-Revalidate 캐시).
+ *      오프라인 저장본에 두 파일 내장. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v39';
+const VERSION = 'v40';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -217,6 +222,12 @@ self.addEventListener('fetch', (event) => {
 
   // 시장현황 금리 분석 지연 로드 파일 — 시장현황 탭 진입 전에는 요청 자체가 없습니다.
   if (url.pathname === '/market-rates.js' || url.pathname === '/market-rates.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 수신 탭 2단계(은행·저축은행 비교·선행후행·포지셔닝) 지연 로드 파일 — 수신 탭 진입 전에는 요청 자체가 없습니다.
+  if (url.pathname === '/funding-desk.js' || url.pathname === '/funding-data.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

@@ -96,6 +96,16 @@ Redis 키(모두 90일 TTL): `sb:push:notifs`(최근 id 목록) · `sb:push:noti
 curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization: Bearer $PUSH_ADMIN_SECRET"
 ```
 
+### 일별 중복 제거 방문자 카운터 (`/api/visit`)
+
+| 엔드포인트 | 인증 | 설명 |
+| --- | --- | --- |
+| `POST /api/visit` | 공개 | 본문 `{ visitorId, mode }` (`visitorId`: 영숫자·하이픈 8~64자, `mode`: `'pwa'` \| `'web'`). 오늘(`Asia/Seoul`) 기준 `sb:visits:YYYY-MM-DD`(전체) · `:pwa` · `:web` Set 에 중복 제거 저장하고 `sb:visit_hits:YYYY-MM-DD` 를 1 올림. 응답 `{ ok: true, date, uniqueToday }`. IP·UA·개인정보 원문은 저장하지 않음 |
+| `GET /api/visit?days=7` | 관리자 | 최근 `days`일(기본 7, 최대 31, 오늘 포함 내림차순)의 `{ date, unique, pwa, web, hits }` 목록과 `today` 반환 |
+| `DELETE /api/visit?date=YYYY-MM-DD&visitorId=...&hits=N` | 관리자 | 검증용 방문 기록 정리(`date` 생략 시 오늘 KST). `visitorId` 를 세 Set 에서 빼고, `hits=N` 이면 총 열람도 N회 되돌림 |
+
+Redis 키(모두 90일 TTL): `sb:visits:<YYYY-MM-DD>` · `sb:visits:<YYYY-MM-DD>:pwa` · `sb:visits:<YYYY-MM-DD>:web` · `sb:visit_hits:<YYYY-MM-DD>`. `index.html` 은 `localStorage` `sb_visitor_id`(브라우저마다 랜덤 UUID 1개)와 `sessionStorage` `sb_visit_sent_date`(같은 탭·같은 날 중복 요청 방지)를 쓰고, 홈 화면 앱(`display-mode: standalone`)이면 `pwa`, 아니면 `web` 으로 보냅니다. `sw.js` 는 `/api/*` 를 가로채거나 캐시하지 않습니다(네트워크 전용).
+
 ## 관리자 페이지(`/admin`)와 동적 긴급 배너
 
 관리자 전용 빠른 발송·배너 관리 페이지는 `admin.html`이며 `https://sbdashboard-black.vercel.app/admin.html`(cleanUrls 로 `/admin` 리다이렉트)에서 엽니다. `noindex, nofollow` 메타와 `X-Robots-Tag` 헤더가 붙고, 서비스워커(`sw.js`)는 `/admin`·`/api/*` 요청을 가로채거나 캐시하지 않습니다.
@@ -104,7 +114,7 @@ curl -s "https://sbdashboard-black.vercel.app/api/push-stats" -H "Authorization:
 - **즉시 알림**: 제목(기본 `업권현황 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. **발송 대상**에서 `전체 구독자` / `기존 5인 그룹` 을 골라 보내고(실제 인원 표시), ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다. 발송 기록에는 `전체` / `그룹` 뱃지가 붙습니다.
 - **구독자·그룹 관리**: `GET /api/subscribers` 로 구독자별 기기 요약·푸시 서비스·구독 시각·그룹 상태를 보고 `[그룹 지정]` / `[그룹 해제]`(`PATCH /api/subscribers`)로 `core` 그룹을 관리합니다.
 - **즉시 배너**: 배너 문구를 `POST /api/banner` 로 등록하면 재배포 없이 1~2초 내 대시보드 배너와 이슈 탭 카드가 갱신됩니다. ‘배너 내리기’는 `DELETE /api/banner`(전체), 개별 ‘내리기’는 `DELETE /api/banner?id=…` 입니다. ‘알림 + 배너 함께 보내기’는 배너 등록 후 알림을 발송합니다.
-- **현황**: `GET /api/push-status`(구독자 수), `GET /api/push-stats`(최근 발송별 `sent`·`clicks`·`uniqueClicks`), `DELETE /api/push-stats?id=…`(기록 삭제).
+- **현황**: `GET /api/push-status`(구독자 수), `GET /api/push-stats`(최근 발송별 `sent`·`clicks`·`uniqueClicks`), `DELETE /api/push-stats?id=…`(기록 삭제), `GET /api/visit?days=7`(오늘·최근 7일 일별 유니크 방문자 · PWA 앱/웹 링크 구분 · 총 열람).
 
 ### 동적 배너 API
 

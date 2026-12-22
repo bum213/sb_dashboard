@@ -48,8 +48,11 @@
  * v19: 건전성 탭 IFRS Risk Desk(K-IFRS 제1109호·제1107호) — 히어로의 기준 체계 전환에서
  *      `📘 K-IFRS 9호·7호`를 선택할 때만 risk-ifrs.js·risk-ifrs.json 을 지연 로딩합니다.
  *      두 파일은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시하고, 이전 캐시 화면을 정리합니다.
+ * v20: 일별 중복 제거 방문자 카운터 — index.html 이 하루 한 번 POST /api/visit(익명 visitorId·mode)을
+ *      보내고 /admin 에 오늘·최근 7일 방문자 카드를 표시합니다. /api/* 는 기존대로 서비스워커가
+ *      가로채거나 캐시하지 않고 네트워크로만 나갑니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v19';
+const VERSION = 'v20';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

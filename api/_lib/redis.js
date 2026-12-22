@@ -352,6 +352,107 @@ async function saveBanners(list) {
   await redis('SET', BANNER_KEY, JSON.stringify(list));
 }
 
+/* ---------- 일별 중복 제거 방문자 ----------
+ * sb:visits:<YYYY-MM-DD>        SET    전체 유니크 방문자 (익명 visitorId)
+ * sb:visits:<YYYY-MM-DD>:pwa    SET    홈 화면 앱(PWA) 유니크 방문자
+ * sb:visits:<YYYY-MM-DD>:web    SET    웹 링크 유니크 방문자
+ * sb:visit_hits:<YYYY-MM-DD>    STRING 총 열람(중복 포함, INCR)
+ * IP·UA·개인정보 원문은 저장하지 않으며, 모든 키에 90일 TTL 을 겁니다.
+ */
+const VISIT_TTL_SEC = 90 * 24 * 60 * 60;
+const VISIT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const VISITOR_ID_RE = /^[A-Za-z0-9-]{8,64}$/;
+
+function visitKeys(date) {
+  return {
+    all: `sb:visits:${date}`,
+    pwa: `sb:visits:${date}:pwa`,
+    web: `sb:visits:${date}:web`,
+    hits: `sb:visit_hits:${date}`,
+  };
+}
+
+function toInt(v) {
+  return typeof v === 'number' ? v : parseInt(v, 10) || 0;
+}
+
+/** 방문 1건 기록: 전체·모드별 Set 에 중복 제거로 넣고 총 열람을 1 올립니다. */
+async function registerVisit(date, visitorId, mode) {
+  if (!VISIT_DATE_RE.test(String(date || ''))) throw new Error('invalid_date');
+  if (!VISITOR_ID_RE.test(String(visitorId || ''))) throw new Error('invalid_visitor_id');
+  const keys = visitKeys(date);
+  const modeKey = mode === 'pwa' ? keys.pwa : keys.web;
+  const results = await redisPipeline([
+    ['SADD', keys.all, visitorId],
+    ['SADD', modeKey, visitorId],
+    ['INCR', keys.hits],
+    ['EXPIRE', keys.all, VISIT_TTL_SEC],
+    ['EXPIRE', keys.pwa, VISIT_TTL_SEC],
+    ['EXPIRE', keys.web, VISIT_TTL_SEC],
+    ['EXPIRE', keys.hits, VISIT_TTL_SEC],
+    ['SCARD', keys.all],
+  ]);
+  return {
+    added: toInt(results[0]),
+    hits: toInt(results[2]),
+    uniqueToday: toInt(results[7]),
+  };
+}
+
+/** 여러 날짜의 방문자 집계를 한 번에 읽기 → [{ date, unique, pwa, web, hits }] */
+async function loadVisitStats(dates) {
+  if (!Array.isArray(dates) || !dates.length) return [];
+  const commands = [];
+  dates.forEach((date) => {
+    const k = visitKeys(date);
+    commands.push(['SCARD', k.all], ['SCARD', k.pwa], ['SCARD', k.web], ['GET', k.hits]);
+  });
+  const results = await redisPipeline(commands);
+  return dates.map((date, i) => {
+    const o = i * 4;
+    return {
+      date,
+      unique: toInt(results[o]),
+      pwa: toInt(results[o + 1]),
+      web: toInt(results[o + 2]),
+      hits: toInt(results[o + 3]),
+    };
+  });
+}
+
+/**
+ * 검증용으로 넣은 방문 1건 정리(관리자 전용).
+ * - visitorId 를 전체·PWA·웹 Set 에서 뺍니다.
+ * - hitsToRemove > 0 이면 총 열람도 그만큼 되돌립니다(0 미만으로는 내리지 않음).
+ */
+async function deleteVisitVisitor(date, visitorId, hitsToRemove) {
+  if (!VISIT_DATE_RE.test(String(date || ''))) throw new Error('invalid_date');
+  if (!VISITOR_ID_RE.test(String(visitorId || ''))) throw new Error('invalid_visitor_id');
+  const keys = visitKeys(date);
+  const n = Math.max(0, Math.min(1000, parseInt(hitsToRemove, 10) || 0));
+  const commands = [
+    ['SREM', keys.all, visitorId],
+    ['SREM', keys.pwa, visitorId],
+    ['SREM', keys.web, visitorId],
+  ];
+  if (n > 0) commands.push(['DECRBY', keys.hits, n]);
+  const hitsIndex = n > 0 ? 3 : -1;
+  const cardIndex = commands.length;
+  commands.push(['SCARD', keys.all], ['GET', keys.hits]);
+  const results = await redisPipeline(commands);
+  let hits = toInt(results[cardIndex + 1]);
+  if (hits < 0) {
+    await redisPipeline([['SET', keys.hits, 0, 'KEEPTTL']]);
+    hits = 0;
+  }
+  return {
+    removed: toInt(results[0]),
+    hitsRemoved: hitsIndex >= 0 ? n : 0,
+    uniqueRemaining: toInt(results[cardIndex]),
+    hits,
+  };
+}
+
 module.exports = {
   SUBS_KEY,
   NOTIFS_KEY,
@@ -377,4 +478,11 @@ module.exports = {
   SUB_FIELD_RE,
   removeSubscription,
   removeSubscriptionField,
+  VISIT_TTL_SEC,
+  VISIT_DATE_RE,
+  VISITOR_ID_RE,
+  visitKeys,
+  registerVisit,
+  loadVisitStats,
+  deleteVisitVisitor,
 };

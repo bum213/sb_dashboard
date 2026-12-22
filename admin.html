@@ -170,6 +170,28 @@
   .mini-totals span{display:block; font-size:11.5px; font-weight:600; color:var(--ink-4); white-space:nowrap}
   .mini-totals strong{display:block; font-size:19px; font-weight:800; font-variant-numeric:tabular-nums}
 
+  /* 일별 방문자 */
+  .visit-today{display:flex; align-items:flex-end; justify-content:space-between; gap:10px 16px; flex-wrap:wrap;
+    background:#f8fafc; border:1px solid var(--line-2); border-radius:14px; padding:12px 14px; margin-bottom:11px}
+  .visit-big{display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap; min-width:0}
+  .visit-label{font-size:12.5px; font-weight:700; color:var(--ink-3)}
+  .visit-big strong{font-size:30px; line-height:1.1; font-weight:800; font-variant-numeric:tabular-nums; color:var(--navy)}
+  .visit-date{font-size:11.5px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums}
+  .visit-split{display:flex; align-items:center; gap:2px 6px; flex-wrap:wrap; font-size:12.5px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums}
+  .visit-split b{font-weight:800; color:var(--ink)}
+  .visit-split .sep{color:var(--ink-4)}
+  .visit-table-wrap{overflow-x:auto; border:1px solid var(--line-2); border-radius:12px}
+  .visit-table{width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums}
+  .visit-table th, .visit-table td{padding:8px 5px; text-align:right; border-bottom:1px solid var(--line-2); white-space:nowrap}
+  .visit-table th:first-child, .visit-table td:first-child{text-align:left; padding-left:10px}
+  .visit-table th:last-child, .visit-table td:last-child{padding-right:10px}
+  .visit-table thead th{font-size:11.5px; font-weight:700; color:var(--ink-4); background:#f8fafc}
+  .visit-table tbody tr:last-child td{border-bottom:0}
+  .visit-table td.visit-num{font-weight:800; color:var(--ink)}
+  .visit-table td.visit-muted{font-weight:600; color:var(--ink-3)}
+  .visit-table tr.visit-today-row td{background:#eef4ff}
+  .visit-table td.visit-empty{text-align:center; font-weight:600; color:var(--ink-4); padding:14px 10px; white-space:normal}
+
   /* 토스트 */
   .toast{position:fixed; left:50%; bottom:20px; z-index:90; transform:translate(-50%, 14px);
     max-width:min(520px, calc(100vw - 28px)); background:#12264e; color:#fff; border-radius:14px;
@@ -362,6 +384,39 @@
       <div><span>확인 기기</span><strong id="tot-unique">0</strong></div>
     </div>
     <div id="stats-list" class="list"><p class="empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 발송·클릭 현황을 볼 수 있습니다.</p></div>
+  </section>
+
+  <!-- 일별 방문자 -->
+  <section class="card" id="visits-card">
+    <div class="card-head">
+      <h2>👣 오늘 방문자 (중복 제거)</h2>
+      <div class="head-tools">
+        <button class="btn btn-soft btn-small" id="refresh-visits" type="button">새로고침</button>
+      </div>
+    </div>
+    <div class="visit-today" aria-label="오늘 방문자 요약">
+      <div class="visit-big">
+        <span class="visit-label">오늘 유니크 방문자</span>
+        <strong id="visits-today-unique">–</strong>
+        <span class="visit-date" id="visits-today-date">–</span>
+      </div>
+      <div class="visit-split">
+        <span>PWA 앱 <b id="visits-today-pwa">–</b>명</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>웹 링크 <b id="visits-today-web">–</b>명</span>
+        <span class="sep" aria-hidden="true">·</span>
+        <span>총 열람 <b id="visits-today-hits">–</b>회</span>
+      </div>
+    </div>
+    <div class="visit-table-wrap">
+      <table class="visit-table" aria-label="최근 7일 일별 방문자">
+        <thead>
+          <tr><th>날짜</th><th>유니크</th><th>앱</th><th>웹</th><th>총 열람</th></tr>
+        </thead>
+        <tbody id="visits-body"><tr><td colspan="5" class="visit-empty">관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 방문자 현황을 볼 수 있습니다.</td></tr></tbody>
+      </table>
+    </div>
+    <p class="help">익명 방문자 ID(브라우저마다 랜덤 1개 · IP·기기 정보 저장 없음)로 하루 한 번 중복을 제거해 셉니다. 홈 화면 앱(PWA)과 웹 링크 접속을 나눠 보여 줍니다.</p>
   </section>
 
   <p class="footnote">이 페이지는 검색 엔진에 노출되지 않도록 설정되어 있습니다(noindex, nofollow). 입력한 비밀번호는 이 브라우저에서 서버 API로만 전송됩니다.</p>
@@ -618,6 +673,71 @@
     }
   }
 
+  /* ---------- 일별 방문자 (/api/visit) ---------- */
+  function renderVisits(d) {
+    var rows = Array.isArray(d.visits) ? d.visits : [];
+    var today = d.today || rows[0] || { date: '', unique: 0, pwa: 0, web: 0, hits: 0 };
+    $('visits-today-unique').textContent = String(today.unique || 0);
+    $('visits-today-date').textContent = today.date || '';
+    $('visits-today-pwa').textContent = String(today.pwa || 0);
+    $('visits-today-web').textContent = String(today.web || 0);
+    $('visits-today-hits').textContent = String(today.hits || 0);
+    var host = $('visits-body');
+    if (!rows.length) {
+      host.innerHTML = '<tr><td colspan="5" class="visit-empty">아직 방문 기록이 없습니다.</td></tr>';
+      return;
+    }
+    host.innerHTML = rows.map(function (r, i) {
+      return '<tr' + (i === 0 ? ' class="visit-today-row"' : '') + '>' +
+        '<td>' + esc(r.date) + '</td>' +
+        '<td class="visit-num">' + esc(r.unique) + '</td>' +
+        '<td class="visit-muted">' + esc(r.pwa) + '</td>' +
+        '<td class="visit-muted">' + esc(r.web) + '</td>' +
+        '<td class="visit-muted">' + esc(r.hits) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+  function clearVisits(message) {
+    $('visits-today-unique').textContent = '–';
+    $('visits-today-date').textContent = '–';
+    $('visits-today-pwa').textContent = '–';
+    $('visits-today-web').textContent = '–';
+    $('visits-today-hits').textContent = '–';
+    $('visits-body').innerHTML = '<tr><td colspan="5" class="visit-empty">' + esc(message) + '</td></tr>';
+  }
+  async function loadVisits(options) {
+    options = options || {};
+    var interactive = !!options.interactive;
+    var btn = options.button || null;
+    if (!requireSecret(interactive)) {
+      clearVisits('관리자 비밀번호를 입력하고 ‘연결 확인’을 누르면 방문자 현황을 볼 수 있습니다.');
+      return false;
+    }
+    if (interactive && btn) setBusy(btn, true, '새로고침 중…');
+    try {
+      var res = await authFetch('/api/visit?days=7&_t=' + Date.now());
+      var d = await readJson(res);
+      if (!res.ok || !d.ok) {
+        handleAuthError(res.status, d);
+        var errMsg = errMessage(res.status, d);
+        clearVisits(errMsg);
+        if (interactive) toast(errMsg, 'err');
+        return false;
+      }
+      persistSecret();
+      setAuthState('ok');
+      renderVisits(d);
+      if (interactive) toast('오늘 방문자 현황을 새로고침했습니다.', 'ok');
+      return true;
+    } catch (e) {
+      clearVisits('방문자 현황을 불러오지 못했습니다. 네트워크를 확인해 주세요.');
+      if (interactive) toast('방문자 현황을 불러오지 못했습니다. 네트워크를 확인해 주세요.', 'err');
+      return false;
+    } finally {
+      if (interactive && btn) setBusy(btn, false);
+    }
+  }
+
   /* ---------- 구독자·그룹 관리 (/api/subscribers) ---------- */
   var subscribers = [];
   var subCounts = { total: null, coreCount: null };
@@ -732,6 +852,7 @@
       if (!silent) toast('연결되었습니다.', 'ok');
       await loadStats();
       await loadSubscribers();
+      await loadVisits();
     } catch (e) {
       setAuthState('none');
       if (!silent) toast('연결 확인에 실패했습니다. 네트워크를 확인해 주세요.', 'err');
@@ -1029,7 +1150,7 @@
     setBusy(btn, true, '새로고침 중…');
     try {
       var jobs = [loadStatus(), loadBanners()];
-      if (secret || $('secret-input').value.trim()) { syncSecretFromInput(); jobs.push(loadStats()); jobs.push(loadSubscribers()); }
+      if (secret || $('secret-input').value.trim()) { syncSecretFromInput(); jobs.push(loadStats()); jobs.push(loadSubscribers()); jobs.push(loadVisits()); }
       await Promise.all(jobs);
       toast('상태를 새로고침했습니다.', 'ok');
     } finally {
@@ -1051,7 +1172,8 @@
   $('btn-banner').addEventListener('click', onBannerSave);
   $('btn-banner-clear').addEventListener('click', onBannerClear);
   $('btn-both').addEventListener('click', onBoth);
-  $('refresh-stats').addEventListener('click', function () { loadStats({ interactive: true, button: this }); });
+  $('refresh-stats').addEventListener('click', function () { loadStats({ interactive: true, button: this }); loadVisits(); });
+  $('refresh-visits').addEventListener('click', function () { loadVisits({ interactive: true, button: this }); });
   $('stats-include-test').addEventListener('change', function () { loadStats(); });
   $('banner-list').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-del-banner]') : null;
@@ -1067,7 +1189,7 @@
     if (document.visibilityState !== 'visible') return;
     loadStatus();
     loadBanners();
-    if (secret) { loadStats(); loadSubscribers(); }
+    if (secret) { loadStats(); loadSubscribers(); loadVisits(); }
   });
 
   /* ---------- 시작 ---------- */

@@ -9076,6 +9076,80 @@ setInterval(() => {
 })();
 </script>
 <script>
+/* 일별 중복 제거 방문자 카운터: 페이지에 들어올 때 하루 한 번 조용히 /api/visit 으로 익명 방문을 기록합니다.
+   · visitorId: localStorage sb_visitor_id — 브라우저마다 랜덤 UUID 1개를 1회 생성해 재사용(개인정보·IP·UA 저장 없음)
+   · mode: 홈 화면 앱(PWA, standalone)은 'pwa', 브라우저 링크는 'web'
+   · 같은 탭에서 오늘(KST) 이미 보냈으면 sessionStorage sb_visit_sent_date 로 건너뛰고, 날짜가 바뀌면 다시 보냅니다.
+   · 전송 실패는 조용히 무시합니다(화면 동작에 영향 없음). */
+(function () {
+  try {
+    var LS_ID = 'sb_visitor_id';
+    var SS_DAY = 'sb_visit_sent_date';
+    function makeUuid() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      } catch (e) {}
+      var bytes = new Uint8Array(16);
+      try {
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+        else for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+      } catch (e) {
+        for (var j = 0; j < 16; j++) bytes[j] = Math.floor(Math.random() * 256);
+      }
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      var hex = [];
+      for (var k = 0; k < 16; k++) hex.push((bytes[k] + 256).toString(16).slice(1));
+      return hex.slice(0, 4).join('') + '-' + hex.slice(4, 6).join('') + '-' + hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' + hex.slice(10, 16).join('');
+    }
+    function getVisitorId() {
+      var id = '';
+      try { id = localStorage.getItem(LS_ID) || ''; } catch (e) {}
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+        id = makeUuid();
+        try { localStorage.setItem(LS_ID, id); } catch (e) {}
+      }
+      return id;
+    }
+    function todayKst() {
+      var t = new Date(Date.now() + 9 * 3600 * 1000);
+      return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0') + '-' + String(t.getUTCDate()).padStart(2, '0');
+    }
+    function visitMode() {
+      try {
+        if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true) return 'pwa';
+      } catch (e) {}
+      return 'web';
+    }
+    var sending = false;
+    function sendVisit() {
+      if (sending) return;
+      var day = todayKst();
+      try { if (sessionStorage.getItem(SS_DAY) === day) return; } catch (e) {}
+      var id = getVisitorId();
+      if (!id) return;
+      sending = true;
+      try { sessionStorage.setItem(SS_DAY, day); } catch (e) {}
+      fetch('/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visitorId: id, mode: visitMode() }),
+        keepalive: true,
+        cache: 'no-store'
+      }).then(function (res) {
+        if (!res.ok) throw new Error('visit_failed');
+      }).catch(function () {
+        try { if (sessionStorage.getItem(SS_DAY) === day) sessionStorage.removeItem(SS_DAY); } catch (e) {}
+      }).then(function () { sending = false; });
+    }
+    sendVisit();
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') sendVisit();
+    });
+  } catch (e) { /* 방문 집계 실패는 무시 */ }
+})();
+</script>
+<script>
 /* 홈 화면 앱(PWA): Service Worker 등록 + 열어 둔 화면 자동 갱신
    · 대시보드를 열어 둔 동안에도 새 배포(기능 수정 / 평일 17시 자동 데이터 업데이트)를 자동 반영합니다.
      - 화면이 보일 때(visibilitychange)와 보이는 동안 3분마다 reg.update() 로 새 서비스워커를 확인

@@ -403,15 +403,15 @@
       var prev103 = null;
       if (j >= 0 && D.daily.ktb10[j] != null && D.daily.ktb3[j] != null) prev103 = Math.round((D.daily.ktb10[j] - D.daily.ktb3[j]) * 1000) / 10;
       var d103 = prev103 == null ? null : Math.round((sp103 - prev103) * 10) / 10;
-      var move = d103 == null ? null : d103 >= 5 ? T('스티프닝(가팔라짐)', 'スティープニング（急勾配化）') : d103 <= -5 ? T('플래트닝(평탄화)', 'フラットニング（平坦化）') : T('유지', '維持');
+      var move = d103 == null ? null : d103 >= 3 ? T('스티프닝(가팔라짐)', 'スティープニング（急勾配化）') : d103 <= -3 ? T('플래트닝(평탄화)', 'フラットニング（平坦化）') : T('유지', '維持');
       var t2 = T('국고채 수익률 곡선은 10년−1년 금리차 ' + fmtSigned(sp101, 1) + 'bp로 ' + shape + '(기준 ±30bp)으로 분류됩니다.',
         '国債利回り曲線は10年−1年金利差 ' + fmtSigned(sp101, 1) + 'bpで' + shape + '（基準±30bp）に分類されます。');
-      if (d103 != null) t2 += T(' 10년−3년 금리차는 1개월 전 ' + prev103.toFixed(1) + 'bp에서 ' + sp103.toFixed(1) + 'bp로 ' + Math.abs(d103).toFixed(1) + 'bp ' + (d103 > 0 ? '확대' : d103 < 0 ? '축소' : '유지') + '(스티프닝/플래트닝 기준 ±5bp: ' + move + ').',
-        ' 10年−3年金利差は1ヶ月前 ' + prev103.toFixed(1) + 'bpから ' + sp103.toFixed(1) + 'bpへ ' + Math.abs(d103).toFixed(1) + 'bp' + (d103 > 0 ? '拡大' : d103 < 0 ? '縮小' : '維持') + '（基準±5bp: ' + move + '）。');
+      if (d103 != null) t2 += T(' 10년−3년 금리차는 1개월 전 ' + prev103.toFixed(1) + 'bp에서 ' + sp103.toFixed(1) + 'bp로 ' + Math.abs(d103).toFixed(1) + 'bp ' + (d103 > 0 ? '확대' : d103 < 0 ? '축소' : '유지') + '(스티프닝/플래트닝 기준 ±3bp: ' + move + ').',
+        ' 10年−3年金利差は1ヶ月前 ' + prev103.toFixed(1) + 'bpから ' + sp103.toFixed(1) + 'bpへ ' + Math.abs(d103).toFixed(1) + 'bp' + (d103 > 0 ? '拡大' : d103 < 0 ? '縮小' : '維持') + '（基準±3bp: ' + move + '）。');
       out.push({
         cat: T('수익률 곡선', '利回り曲線'), tone: shapeTone, text: t2,
-        basis: T('근거: ' + last + ' 10년 ' + fmtRate(ktb10) + '% · 3년 ' + fmtRate(ktb3) + '% · 1년 ' + fmtRate(ktb1) + '% · 분류: 10Y−1Y ±30bp, 스티프닝/플래트닝: 10Y−3Y ±5bp(1개월)',
-          '根拠: ' + last + ' 10年 ' + fmtRate(ktb10) + '% · 3年 ' + fmtRate(ktb3) + '% · 1年 ' + fmtRate(ktb1) + '% · 分類: 10Y−1Y ±30bp、スティープニング/フラットニング: 10Y−3Y ±5bp（1ヶ月）'),
+        basis: T('근거: ' + last + ' 10년 ' + fmtRate(ktb10) + '% · 3년 ' + fmtRate(ktb3) + '% · 1년 ' + fmtRate(ktb1) + '% · 분류: 10Y−1Y ±30bp, 스티프닝/플래트닝: 10Y−3Y ±3bp(1개월)',
+          '根拠: ' + last + ' 10年 ' + fmtRate(ktb10) + '% · 3年 ' + fmtRate(ktb3) + '% · 1年 ' + fmtRate(ktb1) + '% · 分類: 10Y−1Y ±30bp、スティープニング/フラットニング: 10Y−3Y ±3bp（1ヶ月）'),
         go: 'curve'
       });
     }
@@ -821,8 +821,8 @@
   }
   function moveOf(delta) {
     if (delta == null) return { label: '–', tone: '' };
-    if (delta >= 5) return { label: T('스티프닝', 'スティープニング'), tone: 'warn' };
-    if (delta <= -5) return { label: T('플래트닝', 'フラットニング'), tone: 'ok' };
+    if (delta >= 3) return { label: T('스티프닝', 'スティープニング'), tone: 'warn' };
+    if (delta <= -3) return { label: T('플래트닝', 'フラットニング'), tone: 'ok' };
     return { label: T('유지', '維持'), tone: '' };
   }
 
@@ -846,10 +846,10 @@
       + '<div class="mr-legend" id="mr-curve-legend"></div>'
       + '</div>'
       + '<div class="mr-kpis" id="mr-curve-kpis"></div>'
-      + '<div class="card"><div class="mr-subhead"><h4>' + j('비교 기준별 요약', '比較基準別の要約') + '</h4><span class="u">' + j('10년−3년 · 10년−1년 · 판정 기준 ±5bp', '10年−3年・10年−1年・判定基準 ±5bp') + '</span></div>'
+      + '<div class="card"><div class="mr-subhead"><h4>' + j('비교 기준별 요약', '比較基準別の要約') + '</h4><span class="u">' + j('10년−3년 · 10년−1년 · 판정 기준 ±3bp', '10年−3年・10年−1年・判定基準 ±3bp') + '</span></div>'
       + '<div class="mr-table-wrap"><table class="mr-table" id="mr-curve-cmp"><thead><tr><th>' + j('비교 기준', '比較基準') + '</th><th>' + j('기준일', '基準日') + '</th><th>10년−3년</th><th>10년−1년</th><th>' + j('10년−3년 변화', '10年−3年 変化') + '</th><th>' + j('장단기 판정', '長短金利 判定') + '</th></tr></thead><tbody></tbody></table></div>'
-      + '<p class="mr-note">' + j('형태 분류 기준(10년−1년 스프레드): +30bp 이상 정상형 · −30bp 초과 +30bp 미만 평탄형 · −30bp 이하 역전형. 스티프닝/플래트닝은 현재 대비 10년−3년 스프레드 변화가 ±5bp 이상일 때만 표시합니다.',
-        '形状分類基準（10年−1年スプレッド）: +30bp以上 正常型 · −30bp超 +30bp未満 平坦型 · −30bp以下 逆転型。スティープニング/フラットニングは現在比10年−3年スプレッドの変化が±5bp以上のときのみ表示します。') + '</p></div>'
+      + '<p class="mr-note">' + j('형태 분류 기준(10년−1년 스프레드): +30bp 이상 정상형 · −30bp 초과 +30bp 미만 평탄형 · −30bp 이하 역전형. 스티프닝/플래트닝은 현재 대비 10년−3년 스프레드 변화가 ±3bp 이상일 때만 표시합니다.',
+        '形状分類基準（10年−1年スプレッド）: +30bp以上 正常型 · −30bp超 +30bp未満 平坦型 · −30bp以下 逆転型。スティープニング/フラットニングは現在比10年−3年スプレッドの変化が±3bp以上のときのみ表示します。') + '</p></div>'
       + '<div class="card"><div class="mr-subhead"><h4>' + j('만기별 수익률과 변동폭', '満期別利回りと変動幅') + '</h4><span class="u">' + j('괄호 안은 현재 대비 bp', '括弧内は現在比 bp') + '</span></div>'
       + '<div class="mr-table-wrap"><table class="mr-table" id="mr-curve-table"><thead></thead><tbody></tbody></table></div>'
       + '<p class="mr-note">' + j('출처: 한국은행 ECOS 「시장금리(일별)」 817Y002 국고채 1·2·3·5·10·20·30·50년 최종호가수익률. 사용자 지정일이 비영업일이면 그 이전 가장 가까운 영업일 값을 쓰며, 실제 적용된 기준일을 표시합니다. 50년물을 포함한 모든 만기는 ECOS 공표값 그대로이며 결측이면 null로 둡니다.',
@@ -1024,7 +1024,7 @@
     html += '<div class="mr-kpi"><div class="l">10년 − 3년</div><div class="v">' + fmtSigned(cur.s103, 1) + '<small>bp</small></div><div class="s">' + (nearest ? esc(nearest.labelText) + ' 대비 ' + fmtBp(dval) : T('비교 기준을 켜면 변화를 표시합니다', '比較基準をオンにすると変化を表示します')) + '</div></div>';
     html += '<div class="mr-kpi"><div class="l">10년 − 1년</div><div class="v">' + fmtSigned(cur.s101, 1) + '<small>bp</small></div><div class="s">' + T('만기차가 0bp보다 크면 정상 방향', '満期差が0bpより大きければ正常方向') + '</div></div>';
     html += '<div class="mr-kpi"><div class="l">' + T('곡선 형태', '曲線形状') + '</div><div class="v" style="font-size:17px">' + esc(shape.label) + '</div><div class="s">' + T('기준: 10년−1년 ±30bp', '基準: 10年−1年 ±30bp') + '</div></div>';
-    html += '<div class="mr-kpi"><div class="l">' + T('장단기 판정', '長短金利判定') + '</div><div class="v" style="font-size:17px">' + esc(mv.label) + '</div><div class="s">' + (nearest ? esc(nearest.labelText) + ' · 10년−3년 ' + fmtBp(dval) : T('기준: 10년−3년 ±5bp', '基準: 10年−3年 ±5bp')) + '</div></div>';
+    html += '<div class="mr-kpi"><div class="l">' + T('장단기 판정', '長短金利判定') + '</div><div class="v" style="font-size:17px">' + esc(mv.label) + '</div><div class="s">' + (nearest ? esc(nearest.labelText) + ' · 10년−3년 ' + fmtBp(dval) : T('기준: 10년−3년 ±3bp', '基準: 10年−3年 ±3bp')) + '</div></div>';
     el.innerHTML = html;
   }
 

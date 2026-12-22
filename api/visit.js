@@ -21,6 +21,9 @@
  * DELETE /api/visit?date=YYYY-MM-DD&visitorId=...&hits=N (관리자)
  *   검증용으로 넣은 방문 기록을 정리합니다(date 생략 시 오늘 KST).
  *   visitorId 를 세 Set 에서 빼고, hits=N 을 주면 총 열람도 N회 되돌립니다.
+ * DELETE /api/visit?date=YYYY-MM-DD&reset=1 (관리자)
+ *   그 날짜의 방문자 집계 키 4개(sb:visits:<date>, :pwa, :web, sb:visit_hits:<date>)를 DEL 로 일괄 삭제합니다.
+ *   date 생략 시 오늘 KST.
  */
 const crypto = require('crypto');
 const {
@@ -28,6 +31,7 @@ const {
   registerVisit,
   loadVisitStats,
   deleteVisitVisitor,
+  resetVisitStats,
   VISIT_DATE_RE,
   VISITOR_ID_RE,
 } = require('./_lib/redis');
@@ -127,6 +131,16 @@ module.exports = async (req, res) => {
   if (req.method === 'DELETE') {
     const rawDate = typeof q.date === 'string' && q.date.trim() ? q.date.trim() : kstDate(0);
     if (!isValidDate(rawDate)) return send(res, 400, { ok: false, error: 'invalid_date' });
+    /* 관리자 전용: reset=1 이면 그 날짜의 방문자 집계 키 4개를 통째로 삭제합니다. */
+    if (String(q.reset || '') === '1' || q.reset === true) {
+      try {
+        const result = await resetVisitStats(rawDate);
+        const stats = await loadVisitStats([rawDate]);
+        return send(res, 200, { ok: true, date: rawDate, reset: true, deleted: result.deleted, today: stats[0], visits: stats });
+      } catch (e) {
+        return send(res, 502, { ok: false, error: 'redis_request_failed' });
+      }
+    }
     const visitorId = typeof q.visitorId === 'string' ? q.visitorId.trim() : '';
     if (!VISITOR_ID_RE.test(visitorId)) return send(res, 400, { ok: false, error: 'invalid_visitor_id' });
     const hits = typeof q.hits === 'string' ? parseInt(q.hits, 10) || 0 : 0;

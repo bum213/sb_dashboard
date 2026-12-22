@@ -453,6 +453,17 @@ async function deleteVisitVisitor(date, visitorId, hitsToRemove) {
   };
 }
 
+/**
+ * 하루치 방문자 집계 키 4개를 한 번에 삭제(관리자 전용 reset).
+ * - sb:visits:<date>, sb:visits:<date>:pwa, sb:visits:<date>:web, sb:visit_hits:<date>
+ */
+async function resetVisitStats(date) {
+  if (!VISIT_DATE_RE.test(String(date || ''))) throw new Error('invalid_date');
+  const keys = visitKeys(date);
+  const deleted = await redis('DEL', keys.all, keys.pwa, keys.web, keys.hits);
+  return { deleted: toInt(deleted), keys: [keys.all, keys.pwa, keys.web, keys.hits] };
+}
+
 module.exports = {
   SUBS_KEY,
   NOTIFS_KEY,
@@ -485,4 +496,5 @@ module.exports = {
   registerVisit,
   loadVisitStats,
   deleteVisitVisitor,
+  resetVisitStats,
 };

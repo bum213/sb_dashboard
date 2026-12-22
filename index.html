@@ -879,18 +879,18 @@
   .rate-legend{display:flex; flex-wrap:wrap; gap:6px 14px; margin:0 0 8px; font-size:13px; color:var(--ink-2); font-weight:700}
   .rate-legend .lg{display:inline-flex; align-items:center; gap:6px}
   .rate-legend .sw{display:inline-block; width:20px; height:4px; border-radius:2px}
-  .rate-legend .sw.top{background:#1c3d7a}
-  .rate-legend .sw.base{background:repeating-linear-gradient(90deg,#d97706 0 5px,transparent 5px 8px)}
+  .rate-legend .sw.top{background:#2563eb}
+  .rate-legend .sw.base{background:repeating-linear-gradient(90deg,#ea580c 0 5px,transparent 5px 8px)}
   .rate-chart-wrap{position:relative; border:1px solid var(--line); border-radius:14px; background:#fff; padding:4px 2px 0; overflow:hidden}
   .rate-chart-wrap svg{display:block; width:100%; height:auto}
   .rc-grid{stroke:#e2e8f0; stroke-width:1}
   .rc-tick{font-size:11px; fill:#64748b; font-weight:600}
-  .rc-line-top{fill:none; stroke:#1c3d7a; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round}
-  .rc-line-base{fill:none; stroke:#d97706; stroke-width:2.2; stroke-dasharray:6 4; stroke-linejoin:round; stroke-linecap:round}
-  .rc-dot-top{fill:#1c3d7a; stroke:#fff; stroke-width:1.6}
-  .rc-dot-base{fill:#fff; stroke:#d97706; stroke-width:2}
-  .rc-lab{font-size:11.5px; font-weight:800; fill:#1c3d7a}
-  .rc-lab.base{fill:#b45309}
+  .rc-line-top{fill:none; stroke:#2563eb; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round}
+  .rc-line-base{fill:none; stroke:#ea580c; stroke-width:2.4; stroke-dasharray:6 4; stroke-linejoin:round; stroke-linecap:round}
+  .rc-dot-top{fill:#2563eb; stroke:#fff; stroke-width:1.6}
+  .rc-dot-base{fill:#fff; stroke:#ea580c; stroke-width:2}
+  .rc-lab{font-size:11.5px; font-weight:800; fill:#2563eb}
+  .rc-lab.base{fill:#c2410c}
   .rc-pt{cursor:pointer; outline:none}
   .rc-pt:hover .rc-dot-top, .rc-pt:focus-visible .rc-dot-top{fill:#2563eb}
   .rate-tip{position:absolute; z-index:2; pointer-events:none; background:#0f172a; color:#fff; font-size:12.5px; line-height:1.5; padding:8px 10px; border-radius:10px; box-shadow:0 8px 22px rgba(15,23,42,.28); white-space:nowrap}
@@ -924,22 +924,22 @@
   .pol-grid-v{stroke:#eef2f7; stroke-width:1}
   .pol-tick{font-size:11px; fill:#64748b; font-weight:700}
   .pol-year{font-size:11.5px; fill:#64748b; font-weight:700}
-  .pol-band-fed{fill:rgba(28,61,122,.13)}
-  .pol-line-fed{fill:none; stroke:#1c3d7a; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round}
-  .pol-line-fed-lo{fill:none; stroke:#1c3d7a; stroke-width:1.4; stroke-dasharray:4 3; opacity:.55; stroke-linejoin:round}
-  .pol-line-bok{fill:none; stroke:#d97706; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round}
+  .pol-band-fed{fill:rgba(29,78,216,.13)}
+  .pol-line-fed{fill:none; stroke:#1d4ed8; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round}
+  .pol-line-fed-lo{fill:none; stroke:#1d4ed8; stroke-width:1.4; stroke-dasharray:4 3; opacity:.55; stroke-linejoin:round}
+  .pol-line-bok{fill:none; stroke:#ea580c; stroke-width:3; stroke-linejoin:round; stroke-linecap:round}
   .pol-dot{stroke:#fff; stroke-width:1.4}
-  .pol-dot.fed{fill:#1c3d7a}
-  .pol-dot.bok{fill:#d97706}
+  .pol-dot.fed{fill:#1d4ed8}
+  .pol-dot.bok{fill:#ea580c}
   .pol-pt{cursor:pointer; outline:none}
   .pol-pt:hover .pol-dot, .pol-pt:focus-visible .pol-dot{stroke:#0b1528; stroke-width:2}
   .pol-guide{stroke:#94a3b8; stroke-width:1; stroke-dasharray:4 3; pointer-events:none}
   .pol-hl{pointer-events:none; stroke:#0b1528; stroke-width:2}
-  .pol-hl.fed{fill:#1c3d7a}
-  .pol-hl.bok{fill:#d97706}
+  .pol-hl.fed{fill:#1d4ed8}
+  .pol-hl.bok{fill:#ea580c}
   .pol-lab{font-size:11.5px; font-weight:800; paint-order:stroke; stroke:#fff; stroke-width:3px; stroke-linejoin:round}
-  .pol-lab.fed{fill:#1c3d7a}
-  .pol-lab.bok{fill:#b45309}
+  .pol-lab.fed{fill:#1d4ed8}
+  .pol-lab.bok{fill:#c2410c}
   .pol-tip{white-space:normal; width:max-content; max-width:min(270px, 80vw)}
   .pol-tip .pt-row{display:flex; justify-content:space-between; gap:10px}
   .pol-tip .pt-k{color:#cbd5e1}
@@ -965,20 +965,20 @@
     touch-action:pan-y; cursor:pointer; outline:none}
   .pol-mini:focus, .pol-mini:focus-visible{outline:none}
   .pol-mini-track{fill:#f1f5f9; stroke:#e2e8f0; stroke-width:1}
-  .pol-mini-band{fill:rgba(28,61,122,.12)}
-  .pol-mini-fed{fill:none; stroke:#1c3d7a; stroke-width:1.5; stroke-linejoin:round}
-  .pol-mini-bok{fill:none; stroke:#d97706; stroke-width:1.7; stroke-linejoin:round}
+  .pol-mini-band{fill:rgba(29,78,216,.12)}
+  .pol-mini-fed{fill:none; stroke:#1d4ed8; stroke-width:1.5; stroke-linejoin:round}
+  .pol-mini-bok{fill:none; stroke:#ea580c; stroke-width:1.7; stroke-linejoin:round}
   .pol-mini-out{fill:rgba(248,250,252,.72)}
-  .pol-mini-win{fill:rgba(28,61,122,.10); stroke:#1c3d7a; stroke-width:1.4; pointer-events:none}
-  .pol-mini-h{fill:#1c3d7a; pointer-events:none}
+  .pol-mini-win{fill:rgba(100,116,139,.10); stroke:#64748b; stroke-width:1.4; pointer-events:none}
+  .pol-mini-h{fill:#64748b; pointer-events:none}
   .pol-mini-grip{stroke:#fff; stroke-width:1.4; stroke-linecap:round; pointer-events:none}
   .pol-tools + .rate-legend{margin:10px 2px 10px}
   @media (max-width:640px){
     .pol-modal .rate-stats .rate-stat:nth-child(3):last-child{grid-column:1 / -1}
     .pol-preset{font-size:12.5px; padding:6px 12px}
   }
-  .rate-legend .sw.band{background:rgba(28,61,122,.16); border-top:2.5px solid #1c3d7a; height:7px; border-radius:2px}
-  .rate-legend .sw.bok{background:#d97706}
+  .rate-legend .sw.band{background:rgba(29,78,216,.16); border-top:2.5px solid #1d4ed8; height:7px; border-radius:2px}
+  .rate-legend .sw.bok{background:#ea580c}
   .pol-table-wrap{max-height:240px; overflow-y:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px}
   .pol-table{width:100%; border-collapse:collapse; margin:0}
   .pol-table th,.pol-table td{padding:7px 10px; font-size:13px; border-bottom:1px solid var(--line-2); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink)}
@@ -1012,8 +1012,8 @@
   .yl-toggle[aria-pressed="false"]{opacity:.42}
   .yl-toggle:hover{opacity:1; border-color:#9fb3cf}
   .yl-toggle:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .yl-line{fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round}
-  .yl-line.bench{stroke-width:3}
+  .yl-line{fill:none; stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
+  .yl-line.bench{stroke-width:3.2}
   .yl-mini-line{fill:none; stroke-width:1.3; stroke-linejoin:round; stroke-linecap:round}
   .yl-end{stroke:#fff; stroke-width:1.4}
   .yl-hl{pointer-events:none; stroke:#0b1528; stroke-width:1.8}
@@ -1120,8 +1120,8 @@
     padding:6px 8px; margin:0 -8px; border-radius:10px}
   .y-name{font-size:14px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .y-track{position:relative; height:22px; background:#edf1f7; border-radius:7px; overflow:hidden}
-  .y-fill{position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:linear-gradient(90deg,#0b6e7c,#2bb3a3)}
-  .y-fill.us{background:linear-gradient(90deg,#1c3d7a,#4f7ac7)}
+  .y-fill{position:absolute; left:0; top:0; bottom:0; border-radius:7px; background:linear-gradient(90deg,#b91c1c,#ef4444)}
+  .y-fill.us{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
   .y-val{font-size:14.5px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap}
   .y-chg{font-size:13.5px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
   @media (max-width:560px){
@@ -2455,8 +2455,8 @@
       <span class="unit">2026-12-22 종가</span>
     </div>
     <div class="legend">
-      <span class="lg"><i class="sw" style="background:linear-gradient(90deg,#0b6e7c,#2bb3a3)"></i>한국 국고채</span>
-      <span class="lg"><i class="sw" style="background:linear-gradient(90deg,#1c3d7a,#4f7ac7)"></i>미국 국채</span>
+      <span class="lg"><i class="sw" style="background:linear-gradient(90deg,#b91c1c,#ef4444)"></i>한국 국고채</span>
+      <span class="lg"><i class="sw" style="background:linear-gradient(90deg,#1d4ed8,#60a5fa)"></i>미국 국채</span>
     </div>
     <div class="rate-list" id="yield-list"></div>
     <p class="rank-note" id="yield-note"></p>
@@ -8822,8 +8822,8 @@ const TS_METRICS = {
   liquidityRatio: { label:'유동성비율',       short:'유동성',       unit:'%',   dec:2 }
 };
 const TS_KEYS = Object.keys(TS_METRICS);
-const TS_COLORS = ['#1d4ed8','#0f766e','#b45309','#7c3aed','#be123c','#0369a1','#4d7c0f','#a21caf',
-                   '#0e7490','#c2410c','#4338ca','#15803d','#9f1239','#6d28d9'];
+const TS_COLORS = ['#2563eb','#ea580c','#059669','#7c3aed','#db2777','#0891b2','#ca8a04','#dc2626',
+                   '#4f46e5','#65a30d','#b45309','#0369a1','#9333ea','#9f1239'];
 const TS_PERIODS = TS.periods;
 const TS_LABELS = TS.labels;
 const TS_DEFAULT_N = 5;
@@ -11092,15 +11092,15 @@ setInterval(() => {
 var YIELD_MONTHS = ["2021-12-31", "2022-01-31", "2022-02-28", "2022-03-31", "2022-04-30", "2022-05-31", "2022-06-30", "2022-07-31", "2022-08-31", "2022-09-30", "2022-10-31", "2022-11-30", "2022-12-31", "2023-01-31", "2023-02-28", "2023-03-31", "2023-04-30", "2023-05-31", "2023-06-30", "2023-07-31", "2023-08-31", "2023-09-30", "2023-10-31", "2023-11-30", "2023-12-31", "2024-01-31", "2024-02-29", "2024-03-31", "2024-04-30", "2024-05-31", "2024-06-30", "2024-07-31", "2024-08-31", "2024-09-30", "2024-10-31", "2024-11-30", "2024-12-31", "2025-01-31", "2025-02-28", "2025-03-31", "2025-04-30", "2025-05-31", "2025-06-30", "2025-07-31", "2025-08-31", "2025-09-30", "2025-10-31", "2025-11-30", "2025-12-31", "2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30", "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-31", "2026-11-30"];
 var YIELD_SER = {
   kr: [
-    { id:'kr3', name:'국고 3년', c:'#5ec8bb', vals:[1.8,2.06,2.285,2.369,2.941,3.019,3.477,3.238,3.247,3.903,4.235,3.895,3.63,3.46,3.47,3.461,3.263,3.33,3.548,3.638,3.727,3.842,4.031,3.771,3.35,3.266,3.351,3.31,3.439,3.432,3.262,3.083,2.924,2.868,2.911,2.858,2.59,2.571,2.611,2.59,2.395,2.331,2.441,2.465,2.427,2.464,2.601,2.88,3.01,3.044,3.167,3.378,3.413,3.682,3.794,3.828,3.788,3.991,3.861,3.683], close:3.475, closeD:'2026-12-22', bp:-5.3 },
-    { id:'kr5', name:'국고 5년', c:'#1a9e93', vals:[1.981,2.279,2.495,2.6,3.14,3.227,3.651,3.299,3.304,3.94,4.286,3.946,3.588,3.418,3.471,3.445,3.253,3.323,3.552,3.64,3.771,3.881,4.142,3.818,3.371,3.302,3.388,3.342,3.495,3.467,3.284,3.107,2.948,2.918,2.974,2.909,2.683,2.694,2.71,2.665,2.492,2.469,2.601,2.622,2.584,2.615,2.726,3.057,3.251,3.317,3.437,3.616,3.598,3.896,4.007,4.069,4.026,4.216,4.019,3.773], close:3.557, closeD:'2026-12-22', bp:-4.3 },
-    { id:'kr10', name:'국고 10년', c:'#0b6e7c', vals:[2.187,2.492,2.69,2.784,3.219,3.295,3.64,3.3,3.322,3.897,4.267,3.915,3.541,3.411,3.45,3.448,3.319,3.402,3.611,3.681,3.86,3.949,4.272,3.89,3.415,3.353,3.429,3.39,3.567,3.527,3.337,3.171,2.999,3.011,3.07,3.006,2.771,2.821,2.83,2.795,2.658,2.71,2.842,2.84,2.815,2.849,2.933,3.248,3.366,3.485,3.612,3.728,3.737,4.075,4.181,4.286,4.286,4.454,4.21,3.902], close:3.651, closeD:'2026-12-22', bp:-2 },
-    { id:'kr30', name:'국고 30년', c:'#0b3a52', vals:[2.221,2.423,2.618,2.693,3.122,3.173,3.415,3.139,3.249,3.69,4.058,3.885,3.531,3.414,3.379,3.383,3.3,3.442,3.659,3.637,3.753,3.802,4.162,3.727,3.316,3.242,3.333,3.295,3.397,3.378,3.223,3.06,2.906,2.912,2.921,2.865,2.635,2.696,2.669,2.581,2.507,2.584,2.737,2.738,2.74,2.754,2.819,3.169,3.239,3.358,3.549,3.618,3.615,4.026,4.268,4.496,4.612,4.636,4.309,4.004], close:3.825, closeD:'2026-12-22', bp:-4.8 }
+    { id:'kr3', name:'국고 3년', c:'#0284c7', vals:[1.8,2.06,2.285,2.369,2.941,3.019,3.477,3.238,3.247,3.903,4.235,3.895,3.63,3.46,3.47,3.461,3.263,3.33,3.548,3.638,3.727,3.842,4.031,3.771,3.35,3.266,3.351,3.31,3.439,3.432,3.262,3.083,2.924,2.868,2.911,2.858,2.59,2.571,2.611,2.59,2.395,2.331,2.441,2.465,2.427,2.464,2.601,2.88,3.01,3.044,3.167,3.378,3.413,3.682,3.794,3.828,3.788,3.991,3.861,3.683], close:3.475, closeD:'2026-12-22', bp:-5.3 },
+    { id:'kr5', name:'국고 5년', c:'#059669', vals:[1.981,2.279,2.495,2.6,3.14,3.227,3.651,3.299,3.304,3.94,4.286,3.946,3.588,3.418,3.471,3.445,3.253,3.323,3.552,3.64,3.771,3.881,4.142,3.818,3.371,3.302,3.388,3.342,3.495,3.467,3.284,3.107,2.948,2.918,2.974,2.909,2.683,2.694,2.71,2.665,2.492,2.469,2.601,2.622,2.584,2.615,2.726,3.057,3.251,3.317,3.437,3.616,3.598,3.896,4.007,4.069,4.026,4.216,4.019,3.773], close:3.557, closeD:'2026-12-22', bp:-4.3 },
+    { id:'kr10', name:'국고 10년', c:'#dc2626', vals:[2.187,2.492,2.69,2.784,3.219,3.295,3.64,3.3,3.322,3.897,4.267,3.915,3.541,3.411,3.45,3.448,3.319,3.402,3.611,3.681,3.86,3.949,4.272,3.89,3.415,3.353,3.429,3.39,3.567,3.527,3.337,3.171,2.999,3.011,3.07,3.006,2.771,2.821,2.83,2.795,2.658,2.71,2.842,2.84,2.815,2.849,2.933,3.248,3.366,3.485,3.612,3.728,3.737,4.075,4.181,4.286,4.286,4.454,4.21,3.902], close:3.651, closeD:'2026-12-22', bp:-2 },
+    { id:'kr30', name:'국고 30년', c:'#7c3aed', vals:[2.221,2.423,2.618,2.693,3.122,3.173,3.415,3.139,3.249,3.69,4.058,3.885,3.531,3.414,3.379,3.383,3.3,3.442,3.659,3.637,3.753,3.802,4.162,3.727,3.316,3.242,3.333,3.295,3.397,3.378,3.223,3.06,2.906,2.912,2.921,2.865,2.635,2.696,2.669,2.581,2.507,2.584,2.737,2.738,2.74,2.754,2.819,3.169,3.239,3.358,3.549,3.618,3.615,4.026,4.268,4.496,4.612,4.636,4.309,4.004], close:3.825, closeD:'2026-12-22', bp:-4.8 }
   ],
   us: [
-    { id:'us2', name:'미 국채 2년', c:'#7b9ad6', vals:[0.68,0.98,1.435,1.91,2.538,2.617,2.998,3.036,3.25,3.857,4.375,4.503,4.289,4.208,4.534,4.303,4.016,4.132,4.64,4.829,4.902,5.022,5.068,4.882,4.457,4.323,4.544,4.588,4.873,4.856,4.737,4.496,3.965,3.623,3.972,4.257,4.226,4.272,4.21,3.97,3.778,3.92,3.889,3.882,3.704,3.569,3.521,3.55,3.501,3.537,3.472,3.715,3.799,3.995,4.113,4.223,4.216,4.651,4.743,4.679], close:4.86, closeD:'2026-12-21', bp:5 },
-    { id:'us10', name:'미 국채 10년', c:'#1c3d7a', vals:[1.465,1.764,1.934,2.128,2.748,2.898,3.143,2.896,2.898,3.519,3.984,3.891,3.616,3.531,3.747,3.663,3.46,3.574,3.748,3.899,4.168,4.379,4.798,4.503,4.02,4.058,4.208,4.208,4.539,4.482,4.305,4.249,3.871,3.724,4.095,4.356,4.391,4.629,4.451,4.28,4.279,4.424,4.383,4.392,4.265,4.12,4.062,4.094,4.143,4.213,4.126,4.246,4.319,4.484,4.47,4.6,4.684,4.989,5.131,4.967], close:5.02, closeD:'2026-12-21', bp:4 },
-    { id:'us30', name:'미 국채 30년', c:'#0b1f4b', vals:[1.848,2.099,2.246,2.407,2.812,3.066,3.246,3.103,3.13,3.558,4.04,3.999,3.659,3.665,3.802,3.771,3.684,3.855,3.868,3.959,4.28,4.473,4.947,4.66,4.144,4.258,4.377,4.36,4.659,4.62,4.445,4.461,4.154,4.045,4.375,4.537,4.58,4.854,4.681,4.598,4.711,4.905,4.891,4.922,4.869,4.743,4.637,4.702,4.801,4.838,4.763,4.845,4.909,5.031,4.948,5.099,5.224,5.366,5.471,5.337], close:5.41, closeD:'2026-12-21', bp:4 }
+    { id:'us2', name:'미 국채 2년', c:'#059669', vals:[0.68,0.98,1.435,1.91,2.538,2.617,2.998,3.036,3.25,3.857,4.375,4.503,4.289,4.208,4.534,4.303,4.016,4.132,4.64,4.829,4.902,5.022,5.068,4.882,4.457,4.323,4.544,4.588,4.873,4.856,4.737,4.496,3.965,3.623,3.972,4.257,4.226,4.272,4.21,3.97,3.778,3.92,3.889,3.882,3.704,3.569,3.521,3.55,3.501,3.537,3.472,3.715,3.799,3.995,4.113,4.223,4.216,4.651,4.743,4.679], close:4.86, closeD:'2026-12-21', bp:5 },
+    { id:'us10', name:'미 국채 10년', c:'#2563eb', vals:[1.465,1.764,1.934,2.128,2.748,2.898,3.143,2.896,2.898,3.519,3.984,3.891,3.616,3.531,3.747,3.663,3.46,3.574,3.748,3.899,4.168,4.379,4.798,4.503,4.02,4.058,4.208,4.208,4.539,4.482,4.305,4.249,3.871,3.724,4.095,4.356,4.391,4.629,4.451,4.28,4.279,4.424,4.383,4.392,4.265,4.12,4.062,4.094,4.143,4.213,4.126,4.246,4.319,4.484,4.47,4.6,4.684,4.989,5.131,4.967], close:5.02, closeD:'2026-12-21', bp:4 },
+    { id:'us30', name:'미 국채 30년', c:'#db2777', vals:[1.848,2.099,2.246,2.407,2.812,3.066,3.246,3.103,3.13,3.558,4.04,3.999,3.659,3.665,3.802,3.771,3.684,3.855,3.868,3.959,4.28,4.473,4.947,4.66,4.144,4.258,4.377,4.36,4.659,4.62,4.445,4.461,4.154,4.045,4.375,4.537,4.58,4.854,4.681,4.598,4.711,4.905,4.891,4.922,4.869,4.743,4.637,4.702,4.801,4.838,4.763,4.845,4.909,5.031,4.948,5.099,5.224,5.366,5.471,5.337], close:5.41, closeD:'2026-12-21', bp:4 }
   ]
 };
 </script>
@@ -11402,17 +11402,17 @@ var YIELD_SER = {
   function legendHtml(mode) {
     if (mode === 'kr') {
       return '<div class="rate-legend pol-legend">'
-        + '<span class="lg"><i class="sw" style="background:#0b6e7c"></i>한국 국고채 월평균</span>'
+        + '<span class="lg"><i class="sw" style="background:#dc2626"></i>한국 국고채 월평균</span>'
         + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
     }
     if (mode === 'us') {
       return '<div class="rate-legend pol-legend">'
-        + '<span class="lg"><i class="sw" style="background:#1c3d7a"></i>미국 국채 월평균</span>'
+        + '<span class="lg"><i class="sw" style="background:#2563eb"></i>미국 국채 월평균</span>'
         + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
     }
     return '<div class="rate-legend pol-legend">'
-      + '<span class="lg"><i class="sw" style="background:#0b6e7c"></i>한국 국고채 10년</span>'
-      + '<span class="lg"><i class="sw" style="background:#1c3d7a"></i>미국 국채 10년</span>'
+      + '<span class="lg"><i class="sw" style="background:#dc2626"></i>한국 국고채 10년</span>'
+      + '<span class="lg"><i class="sw" style="background:#2563eb"></i>미국 국채 10년</span>'
       + '<span class="lg">단위: 연 % · 마지막 점은 종가</span></div>';
   }
 

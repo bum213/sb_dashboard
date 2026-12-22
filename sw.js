@@ -101,8 +101,11 @@
  *      카드 호버 리프트는 (hover:hover) and (pointer:fine)에서만 큰 컨테이너(.card·.rd-card·.cd-card·.p2-card)를 제외해 적용.
  *      애니메이션 엔진은 버튼·셀렉트·세그먼트/칩 줄에는 등장·팝 효과를 걸지 않음. 준법감시 ④ 조문 비교 '기준 조문' select 동작 수정.
  *      이전 캐시 화면을 정리합니다.
+ * v37: 다중 선 차트 색상 대비 개선 — 국채금리 5년 추이 모달의 한국 국고채(3·5·10·30년)·미국 국채(2·10·30년)·한·미 10년물 비교,
+ *      기준금리 5년 추이 모달(연준 파랑·한국은행 주황), 1년 금리 추이 모달(최고 우대금리 파랑·기본금리 주황), 시계열 탭(TS_COLORS)
+ *      및 시장현황 국채금리 막대·범례를 서로 다른 색상 계열의 고대비 팔레트로 통일. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v36';
+const VERSION = 'v37';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

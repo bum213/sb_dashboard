@@ -135,6 +135,20 @@
      ========================================================= */
   var scrollIntentUntil = 0;
   function markScrollIntent(ms) { scrollIntentUntil = Date.now() + (ms || 900); }
+  /* html{scroll-behavior:smooth} 때문에 window.scrollTo(0,y)가 애니메이션으로 움직인다.
+     스크롤 위치 고정/복원은 반드시 instant로 해야 1px도 튀지 않는다. */
+  function jumpScrollTo(y) {
+    var de = document.documentElement;
+    var prev = de.style.scrollBehavior;
+    try {
+      de.style.scrollBehavior = 'auto';
+      window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    } catch (e) {
+      try { window.scrollTo(0, y); } catch (e2) {}
+    } finally {
+      try { de.style.scrollBehavior = prev; } catch (e) {}
+    }
+  }
   function curScrollY() {
     return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
   }
@@ -152,7 +166,7 @@
       if (Date.now() < scrollIntentUntil) return;
       var now = curScrollY();
       if (Math.abs(now - y) > 0.5) {
-        try { window.scrollTo(0, y); } catch (e) {}
+        try { jumpScrollTo(y); } catch (e) {}
       }
     }
     var r;
@@ -1715,8 +1729,15 @@
       document.body.style.top = '';
       if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
     } catch (e) {}
-    try { window.scrollTo(0, y); } catch (e) {}
-    requestAnimationFrame(function () { try { window.scrollTo(0, y); } catch (e) {} });
+    /* 스크롤바 복귀·리플로우 중 chrome 스크롤 앵커링이 위치를 밀지 않도록 잠시 끄고 복원 */
+    try { document.documentElement.style.overflowAnchor = 'none'; document.body.style.overflowAnchor = 'none'; } catch (e) {}
+    function restore() { try { jumpScrollTo(y); } catch (e) {} }
+    restore();
+    requestAnimationFrame(function () { restore(); requestAnimationFrame(restore); });
+    setTimeout(function () {
+      restore();
+      try { document.documentElement.style.overflowAnchor = ''; document.body.style.overflowAnchor = ''; } catch (e) {}
+    }, 80);
   }
   function closeSanctionModal() {
     var host = document.getElementById('cd-modal-host');

@@ -950,6 +950,37 @@
   .pol-tip .pt-sub{color:#cbd5e1; font-size:11.5px; line-height:1.35; margin:-2px 0 4px}
   .pol-tip b.up{color:#fca5a5}
   .pol-tip b.down{color:#93c5fd}
+  /* 기간 프리셋·구간 표시·인터랙티브 차트·미니 타임라인 스크러버 */
+  .pol-tools{margin-top:2px}
+  .pol-presets{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
+  .pol-preset{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font-size:12.5px; font-weight:800;
+    padding:5px 11px; border-radius:999px; white-space:nowrap; line-height:1.3; -webkit-tap-highlight-color:transparent;
+    transition:background .15s, color .15s, border-color .15s}
+  .pol-preset:hover{border-color:#9fb3cf; color:var(--navy)}
+  .pol-preset[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .pol-preset:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .pol-rangebar{display:flex; align-items:baseline; justify-content:space-between; gap:4px 10px; flex-wrap:wrap; margin:0 2px 6px}
+  .pol-range-dates{font-size:13px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.01em}
+  .pol-range-hint{font-size:11.5px; font-weight:700; color:var(--ink-3)}
+  .pol-svg{touch-action:pan-y; cursor:grab; outline:none}
+  .pol-svg:focus, .pol-svg:focus-visible{outline:none}
+  .pol-svg.dragging{cursor:grabbing}
+  .pol-mini{display:block; width:100%; height:auto; margin:8px 0 0; -webkit-user-select:none; user-select:none;
+    touch-action:pan-y; cursor:pointer; outline:none}
+  .pol-mini:focus, .pol-mini:focus-visible{outline:none}
+  .pol-mini-track{fill:#f1f5f9; stroke:#e2e8f0; stroke-width:1}
+  .pol-mini-band{fill:rgba(28,61,122,.12)}
+  .pol-mini-fed{fill:none; stroke:#1c3d7a; stroke-width:1.5; stroke-linejoin:round}
+  .pol-mini-bok{fill:none; stroke:#d97706; stroke-width:1.7; stroke-linejoin:round}
+  .pol-mini-out{fill:rgba(248,250,252,.72)}
+  .pol-mini-win{fill:rgba(28,61,122,.10); stroke:#1c3d7a; stroke-width:1.4; pointer-events:none}
+  .pol-mini-h{fill:#1c3d7a; pointer-events:none}
+  .pol-mini-grip{stroke:#fff; stroke-width:1.4; stroke-linecap:round; pointer-events:none}
+  .pol-tools + .rate-legend{margin:10px 2px 10px}
+  @media (max-width:640px){
+    .pol-modal .rate-stats .rate-stat:nth-child(3):last-child{grid-column:1 / -1}
+    .pol-preset{font-size:12.5px; padding:6px 12px}
+  }
   .rate-legend .sw.band{background:rgba(28,61,122,.16); border-top:2.5px solid #1c3d7a; height:7px; border-radius:2px}
   .rate-legend .sw.bok{background:#d97706}
   .pol-table-wrap{max-height:240px; overflow-y:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px}
@@ -2700,6 +2731,7 @@ var SB_JA_DICT = {
 "1~3분기 누적 순이익": "1〜3四半期累計純利益",
 "1~3분기 평균 수신금리 vs 12월 최고금리": "第1〜3四半期の平均受信金利 vs 12月の最高金利",
 "1·2단계": "1・2段階",
+"1년": "1年",
 "1년 금리 추이": "1年間の金利推移",
 "1년 전 대비": "1年前比",
 "1년 최고 / 최저": "1年間の最高／最低",
@@ -2792,6 +2824,7 @@ var SB_JA_DICT = {
 "2028년 말": "2028年末",
 "2029년 말": "2029年末",
 "23건 · 카테고리 7종 · 필터로 골라 보기": "23件 · カテゴリ7種 · フィルターで絞り込み",
+"2년": "2年",
 "2년 변화": "2年変化",
 "2년 분기 추이(시계열)": "2年の四半期推移（時系列）",
 "2단계 기능(업무별 교차 탐색·법령해석·개정 비교)을 불러오는 중…": "2段階機能（業務別クロス探索・法令解釈・改正比較）を読み込んでいます…",
@@ -2807,6 +2840,7 @@ var SB_JA_DICT = {
 "3Q 순익(억원)": "3Q純利益（億ウォン）",
 "3Q 연환산 · 단순 민감도 모형": "3Q年換算 · 単純感応度モデル",
 "3Q순익": "3Q純利益",
+"3년": "3年",
 "3분기": "第3四半期",
 "3분기 감소는 예금금리 상승에 따른 이자비용 증가(8,484억원, +1,182억원)와 비이자손익의 적자 전환(2분기 +1,420억 → 3분기 −2,066억) 때문입니다.": "第3四半期の減少は、預金金利上昇による利息費用の増加（8,484億ウォン、+1,182億ウォン）と非利息損益の赤字転落（第2四半期 +1,420億 → 第3四半期 −2,066億）によるものです。",
 "3분기 누적 당기순이익": "第3四半期累計当期純利益",
@@ -2835,6 +2869,8 @@ var SB_JA_DICT = {
 "5년 범위 (2021.12 ~ 2026.12)": "5年レンジ（2021.12〜2026.12）",
 "5년 최고": "5年最高",
 "5년 최저": "5年最低",
+"5년(전체)": "5年（全体）",
+"6개월": "6か月",
 "6개월 연장.": "6か月延長。",
 "6개월 후 전망 중앙값 3.50% · 3.75%가 7점": "6か月後の見通し中央値 3.50％ · 3.75％が7点",
 "6개월 후 조건부 기준금리 전망(K점도표)": "6か月後の条件付き政策金利見通し（Kドットチャート）",
@@ -3152,6 +3188,12 @@ var SB_JA_DICT = {
 "관심 은행 나란히 비교": "関心銀行の並列比較",
 "교보SBI": "SBI",
 "교보SBI저축은행": "SBI貯蓄銀行",
+"구간 드래그·확대 가능": "期間ドラッグ・拡大可能",
+"구간 범위": "期間範囲",
+"구간 변동": "期間変動",
+"구간 선택 타임라인": "期間選択タイムライン",
+"구간 최고": "期間内最高",
+"구간 최저": "期間内最低",
 "구조조정": "構造調整",
 "구조조정·M&A": "構造調整・M&A",
 "구체적 정상화 시기는 2026년 상반기 중 PF 여건을 감안해 판단한다고 밝힘.": "具体的な正常化の時期は2026年上半期中にPFの状況を踏まえて判断すると明らかにした。",
@@ -3185,6 +3227,7 @@ var SB_JA_DICT = {
 "규제·정책 동향": "規制・政策動向",
 "규제·정책 항목": "規制・政策の項目",
 "그 시각의 실시간 시세로 새로고침": "その時点のリアルタイム相場に更新",
+"그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 최저·최고는 보고 있는 구간 기준이고, 연준은 목표 범위 하단·상단 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。点を押すかマウスを合わせると日付・金利・変動幅を表示します。最低・最高は表示中の期間基準で、FRBは目標レンジの下限・上限基準です。",
 "그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.": "グラフの点を押すかマウスを重ねると、日付・金利・変動幅を表示します。FRBの5年最低・最高は目標レンジの下限・上限基準です。",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
 "금감원 검사제재현황 · 2020~2026년 저축은행": "金融監督院 検査制裁現況・2020〜2026年 貯蓄銀行",
@@ -3256,6 +3299,7 @@ var SB_JA_DICT = {
 "금통위원의 6개월 후 기준금리 전망": "金融通貨委員の6か月後の政策金利見通し",
 "금화": "クムファ",
 "금화저축은행": "クムファ貯蓄銀行",
+"기간 선택": "期間選択",
 "기관": "機関",
 "기본": "基本",
 "기본(현재 추세)": "基本（現在のトレンド）",
@@ -9449,7 +9493,10 @@ setInterval(() => {
    · 연준(Fed): 연방기금금리 목표 범위 하단~상단을 음영 밴드 + 상단 실선 · 하단 점선으로 표시
    · 한국은행(BOK): 단일 실선
    · 모달 상단 탭: 미국 연준(Fed) / 한국은행(BOK) / 한·미 동시 비교 (기본값 = 누른 카드)
-   · 포인트 호버·터치·키보드 포커스 시 날짜·금리·변동폭 툴팁, 최근 결정 이력 표(최신순 스크롤)
+   · 기간 프리셋(6개월·1년·2년·3년·5년(전체), 기본 2년) + 좌우 드래그 패닝
+     + 두 손가락 핀치·마우스 휠 줌(최소 3개월 ~ 최대 5년) + 차트 아래 미니 타임라인 스크러버
+   · 보고 있는 기간에 맞춰 X축 눈금(월/분기/연도)·Y축 범위·구간 최저·최고·시작/끝 라벨을 실시간 재계산
+   · 짧은 탭·마우스 호버·키보드 포커스 시 날짜·금리·변동폭 툴팁, 최근 결정 이력 표(최신순 스크롤)
    · 출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문
    ========================================================= */
 (function () {
@@ -9460,6 +9507,7 @@ setInterval(() => {
 
   var POL_START = '2021-12-22', POL_END = '2026-12-22';
   var T0 = Date.parse(POL_START + 'T00:00:00Z'), T1 = Date.parse(POL_END + 'T00:00:00Z');
+  var DAY = 86400000, FULL = T1 - T0;
 
   /* 연준 날짜는 FOMC 결정일(현지 기준), 한국은행은 금통위 결정일 기준. 첫 항목은 2021-12-22 기준점입니다. */
   var FED = [
@@ -9513,8 +9561,9 @@ setInterval(() => {
   var FEDP = prep(FED, 'fed'), BOKP = prep(BOK, 'bok');
 
   function ts(d) { return Date.parse(d + 'T00:00:00Z'); }
-  function dayBefore(d) { return new Date(ts(d) - 86400000).toISOString().slice(0, 10); }
+  function dayBefore(d) { return new Date(ts(d) - DAY).toISOString().slice(0, 10); }
   function isoDate(t) { return new Date(t).toISOString().slice(0, 10); }
+  function dotDate(t) { return isoDate(t).replace(/-/g, '.'); }
   function pct(v) { return v.toFixed(2) + '%'; }
   function fedRange(p) { return p.lo.toFixed(2) + '~' + p.hi.toFixed(2) + '%'; }
   function chgTxt(chg) { return chg > 0 ? '+' + chg + 'bp' : chg < 0 ? '−' + Math.abs(chg) + 'bp' : ''; }
@@ -9522,146 +9571,273 @@ setInterval(() => {
     if (!chg) return '<span class="pt-k">기준</span>';
     return '<b class="' + (chg > 0 ? 'up' : 'down') + '">' + chgTxt(chg) + '</b>';
   }
+  function addMonths(t, n) {
+    var d = new Date(t);
+    return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, d.getUTCDate());
+  }
 
-  var W = 680, H = 318, MG = { l: 46, r: 18, t: 18, b: 34 };
-  var PW = W - MG.l - MG.r, PH = H - MG.t - MG.b;
-  function xOf(d) { return MG.l + PW * (ts(d) - T0) / (T1 - T0); }
-  function domain(mode) {
+  /* 기간 프리셋 — 모두 최신 시점(2026-12-22)에 맞춘 창 */
+  var PRESETS = [
+    { id: '6m', label: '6개월', months: 6 },
+    { id: '1y', label: '1년', months: 12 },
+    { id: '2y', label: '2년', months: 24 },
+    { id: '3y', label: '3년', months: 36 },
+    { id: '5y', label: '5년(전체)', months: 60 }
+  ];
+  var DEFAULT_PRESET = '2y';
+  var MIN_SPAN = T1 - addMonths(T1, -3);   /* 최소 3개월 */
+  function presetRange(p) {
+    var a = addMonths(T1, -p.months);
+    if (a < T0) a = T0;
+    return [a, T1];
+  }
+  function setView(a, b) {
+    var span = b - a;
+    if (span < MIN_SPAN) span = MIN_SPAN;
+    if (span > FULL) span = FULL;
+    if (a < T0) a = T0;
+    if (a + span > T1) a = T1 - span;
+    if (a < T0) a = T0;
+    viewA = a; viewB = a + span;
+  }
+
+  var cur = 'fed';             /* 현재 탭 모드: fed | bok | both */
+  var curMode = 'fed';         /* 현재 그려진 차트 모드 */
+  var viewA = 0, viewB = 0;    /* 현재 보고 있는 기간 (ms) */
+  var GEO = null;              /* 이번 렌더의 SVG 크기·여백 (모바일 360 / PC 680) */
+  var curDm = null;            /* 현재 구간 Y축 범위 */
+  var rafPending = false;
+
+  function makeGeo() {
+    var small = window.innerWidth <= 640;
+    if (small) return { W: 360, H: 300, MH: 38, MG: { l: 38, r: 12, t: 20, b: 30 } };
+    return { W: 680, H: 322, MH: 42, MG: { l: 46, r: 18, t: 22, b: 34 } };
+  }
+  function plotW() { return GEO.W - GEO.MG.l - GEO.MG.r; }
+  function plotH() { return GEO.H - GEO.MG.t - GEO.MG.b; }
+  function xT(t) { return GEO.MG.l + plotW() * (t - viewA) / (viewB - viewA); }
+  function yV(v, dm) { return GEO.MG.t + plotH() * (dm.yHi - v) / (dm.yHi - dm.yLo); }
+
+  function activeAt(arr, t) {
+    var idx = 0;
+    for (var i = 0; i < arr.length; i++) { if (ts(arr[i].d) <= t + 1) idx = i; else break; }
+    return idx;
+  }
+
+  /* [a, b] 구간에 보이는 계단 값 목록: 첫 항목은 a 시점에 유효한 값, 이후는 구간 안의 결정일 */
+  function visibleEntries(arr, a, b) {
+    var i0 = activeAt(arr, a);
+    var out = [{ p: arr[i0], t: a, ti: ts(arr[i0].d), inWin: ts(arr[i0].d) >= a - 1 }];
+    for (var i = i0 + 1; i < arr.length; i++) {
+      var t = ts(arr[i].d);
+      if (t > b + 1) break;
+      out.push({ p: arr[i], t: t, ti: t, inWin: true });
+    }
+    return out;
+  }
+
+  /* 보고 있는 구간의 Y축 범위 — 해당 구간의 최소·최대에 여유 패딩 */
+  function domainFor(mode, a, b) {
     var vals = [];
-    if (mode !== 'bok') FEDP.forEach(function (p) { vals.push(p.lo, p.hi); });
-    if (mode !== 'fed') BOKP.forEach(function (p) { vals.push(p.r); });
+    if (mode !== 'bok') visibleEntries(FEDP, a, b).forEach(function (e) { vals.push(e.p.lo, e.p.hi); });
+    if (mode !== 'fed') visibleEntries(BOKP, a, b).forEach(function (e) { vals.push(e.p.r); });
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
     var span = mx - mn;
-    var step = span > 4 ? 1 : span > 1.5 ? 0.5 : 0.25;
-    var yLo = Math.max(0, Math.floor((mn - 0.25) / step) * step);
-    var yHi = Math.ceil((mx + 0.25) / step) * step;
+    var pad = span < 0.75 ? 0.5 : 0.25;
+    var range = (mx + pad) - Math.max(0, mn - pad);
+    var step = range > 4.2 ? 1 : range > 1.3 ? 0.5 : 0.25;
+    var yLo = Math.max(0, Math.floor((mn - pad) / step + 1e-9) * step);
+    var yHi = Math.ceil((mx + pad) / step - 1e-9) * step;
+    if ((yHi - yLo) / step < 2) yHi = yLo + step * 2;
     return { yLo: yLo, yHi: yHi, step: step };
   }
-  function yOf(v, dm) { return MG.t + PH * (dm.yHi - v) / (dm.yHi - dm.yLo); }
-  function stepPoly(pts, endX) {
-    var s = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-    for (var i = 1; i < pts.length; i++) s += ' H' + pts[i][0].toFixed(1) + ' V' + pts[i][1].toFixed(1);
-    if (endX != null) s += ' H' + endX.toFixed(1);
-    return s;
-  }
-  function bandD(dm) {
-    var endX = MG.l + PW;
-    var up = FEDP.map(function (p) { return [xOf(p.d), yOf(p.hi, dm)]; });
-    var lo = FEDP.map(function (p) { return [xOf(p.d), yOf(p.lo, dm)]; });
-    var d = stepPoly(up, endX) + ' V' + lo[lo.length - 1][1].toFixed(1);
-    for (var i = lo.length - 1; i >= 1; i--) d += ' H' + lo[i][0].toFixed(1) + ' V' + lo[i - 1][1].toFixed(1);
-    d += ' H' + lo[0][0].toFixed(1) + ' Z';
-    return d;
+
+  /* 보고 있는 구간에 맞는 X축 눈금 — 월/분기/반기/연도 자동 간격 */
+  function xTickList(a, b) {
+    var maxTicks = GEO.W < 480 ? 5 : 8;
+    var steps = [1, 2, 3, 6, 12, 24];
+    for (var s = 0; s < steps.length; s++) {
+      var stepM = steps[s], arr = [];
+      var d = new Date(a);
+      var mc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+      if (mc < a - 1) mc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+      var guard = 0;
+      while (mc <= b + 1 && guard++ < 400) {
+        var cd = new Date(mc), mm = cd.getUTCMonth();
+        if (mm % stepM === 0) arr.push({ t: mc, y: cd.getUTCFullYear(), m: mm + 1, stepM: stepM });
+        mc = Date.UTC(cd.getUTCFullYear(), cd.getUTCMonth() + 1, 1);
+      }
+      if (arr.length && arr.length <= maxTicks) return arr;
+    }
+    return [];
   }
 
-  function chartSvg(mode) {
-    var dm = domain(mode), endX = MG.l + PW;
-    var dec = dm.step < 1 ? 1 : 0;
+  function stepPath(pts, endX) {
+    var s = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 1; i < pts.length; i++) s += ' H' + pts[i][0].toFixed(1) + ' V' + pts[i][1].toFixed(1);
+    return s + ' H' + endX.toFixed(1);
+  }
+  function bandPath(up, lo, endX) {
+    var d = 'M' + up[0][0].toFixed(1) + ' ' + up[0][1].toFixed(1);
+    for (var i = 1; i < up.length; i++) d += ' H' + up[i][0].toFixed(1) + ' V' + up[i][1].toFixed(1);
+    d += ' H' + endX.toFixed(1);
+    d += ' V' + lo[lo.length - 1][1].toFixed(1);
+    for (var j = lo.length - 1; j >= 0; j--) {
+      d += ' H' + lo[j][0].toFixed(1);
+      if (j > 0) d += ' V' + lo[j - 1][1].toFixed(1);
+    }
+    return d + ' Z';
+  }
+
+  function chartInner(mode, dm) {
+    var MG = GEO.MG, PW = plotW(), PH = plotH(), endX = MG.l + PW;
+    var dec = dm.step >= 1 ? 0 : dm.step >= 0.5 ? 1 : 2;
     var s = '';
-    for (var t = dm.yLo; t <= dm.yHi + 1e-9; t += dm.step) {
-      var gy = yOf(t, dm);
+    for (var v = dm.yLo; v <= dm.yHi + 1e-9; v += dm.step) {
+      var gy = yV(v, dm);
       s += '<line class="pol-grid" x1="' + MG.l + '" y1="' + gy.toFixed(1) + '" x2="' + endX + '" y2="' + gy.toFixed(1) + '"/>';
-      s += '<text class="pol-tick" x="' + (MG.l - 7) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + t.toFixed(dec) + '</text>';
+      s += '<text class="pol-tick" x="' + (MG.l - 6) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + v.toFixed(dec) + '</text>';
     }
-    for (var yy = 2022; yy <= 2026; yy++) {
-      var gx = xOf(yy + '-01-01');
+    xTickList(viewA, viewB).forEach(function (tk) {
+      var gx = xT(tk.t);
       s += '<line class="pol-grid-v" x1="' + gx.toFixed(1) + '" y1="' + MG.t + '" x2="' + gx.toFixed(1) + '" y2="' + (MG.t + PH) + '"/>';
-      var cx = xOf(yy + '-07-01');
-      s += '<text class="pol-year" x="' + cx.toFixed(1) + '" y="' + (MG.t + PH + 20) + '" text-anchor="middle">' + yy + '</text>';
+      var lab = tk.stepM >= 12 ? String(tk.y) : tk.y + '.' + (tk.m < 10 ? '0' + tk.m : tk.m);
+      var anc = 'middle', tx = gx;
+      if (gx > endX - 28) { anc = 'end'; tx = endX; }
+      else if (gx < MG.l + 28) { anc = 'start'; tx = MG.l; }
+      s += '<text class="pol-year" x="' + tx.toFixed(1) + '" y="' + (MG.t + PH + 19) + '" text-anchor="' + anc + '">' + lab + '</text>';
+    });
+    var eF = mode !== 'bok' ? visibleEntries(FEDP, viewA, viewB) : null;
+    var eB = mode !== 'fed' ? visibleEntries(BOKP, viewA, viewB) : null;
+    var upPts = eF ? eF.map(function (e) { return [xT(e.t), yV(e.p.hi, dm)]; }) : null;
+    var loPts = eF ? eF.map(function (e) { return [xT(e.t), yV(e.p.lo, dm)]; }) : null;
+    var bokPts = eB ? eB.map(function (e) { return [xT(e.t), yV(e.p.r, dm)]; }) : null;
+    s += '<clipPath id="pol-clip"><rect x="' + MG.l + '" y="' + (MG.t - 12) + '" width="' + PW + '" height="' + (PH + 24) + '"/></clipPath>';
+    s += '<g clip-path="url(#pol-clip)">';
+    if (eF) {
+      s += '<path class="pol-band-fed" d="' + bandPath(upPts, loPts, endX) + '"/>';
+      s += '<path class="pol-line-fed-lo" d="' + stepPath(loPts, endX) + '"/>';
+      s += '<path class="pol-line-fed" d="' + stepPath(upPts, endX) + '"/>';
     }
-    if (mode !== 'bok') {
-      var upPts = FEDP.map(function (p) { return [xOf(p.d), yOf(p.hi, dm)]; });
-      var loPts = FEDP.map(function (p) { return [xOf(p.d), yOf(p.lo, dm)]; });
-      s += '<path class="pol-band-fed" d="' + bandD(dm) + '"/>';
-      s += '<path class="pol-line-fed-lo" d="' + stepPoly(loPts, endX) + '"/>';
-      s += '<path class="pol-line-fed" d="' + stepPoly(upPts, endX) + '"/>';
+    if (eB) s += '<path class="pol-line-bok" d="' + stepPath(bokPts, endX) + '"/>';
+    s += '</g>';
+    /* 구간 시작·끝 값 라벨 */
+    if (eF) {
+      var firstF = eF[0].p, lastF = eF[eF.length - 1].p;
+      s += '<text class="pol-lab fed" x="' + (MG.l + 9) + '" y="' + (yV(firstF.hi, dm) - 7).toFixed(1) + '" text-anchor="start">' + fedRange(firstF) + '</text>';
+      s += '<text class="pol-lab fed" x="' + (endX - 4) + '" y="' + (yV(lastF.hi, dm) - 7).toFixed(1) + '" text-anchor="end">' + fedRange(lastF) + '</text>';
     }
-    if (mode !== 'fed') {
-      var bokPts = BOKP.map(function (p) { return [xOf(p.d), yOf(p.r, dm)]; });
-      s += '<path class="pol-line-bok" d="' + stepPoly(bokPts, endX) + '"/>';
-    }
-    /* 끝값 라벨 */
-    var lx = endX - 5;
-    if (mode !== 'bok') {
-      var fLast = FEDP[FEDP.length - 1];
-      s += '<text class="pol-lab fed" x="' + lx + '" y="' + (yOf(fLast.hi, dm) - 7).toFixed(1) + '" text-anchor="end">' + pct(fLast.hi) + '</text>';
-    }
-    if (mode !== 'fed') {
-      var bLast = BOKP[BOKP.length - 1];
-      s += '<text class="pol-lab bok" x="' + lx + '" y="' + (yOf(bLast.r, dm) - 8).toFixed(1) + '" text-anchor="end">' + pct(bLast.r) + '</text>';
+    if (eB) {
+      var firstB = eB[0].p, lastB = eB[eB.length - 1].p;
+      var below = mode === 'both' ? 15 : -8;
+      s += '<text class="pol-lab bok" x="' + (MG.l + 9) + '" y="' + (yV(firstB.r, dm) + below).toFixed(1) + '" text-anchor="start">' + pct(firstB.r) + '</text>';
+      s += '<text class="pol-lab bok" x="' + (endX - 4) + '" y="' + (yV(lastB.r, dm) + below).toFixed(1) + '" text-anchor="end">' + pct(lastB.r) + '</text>';
     }
     /* 포인트(결정일) — tabindex는 단일 보기에서만 0 (동시 비교는 아래 결정 이력 표로 모두 확인 가능) */
     var ptab = mode === 'both' ? '-1' : '0';
-    function drawPts(arr, kind) {
-      arr.forEach(function (p, i) {
-        var px = xOf(p.d), py = yOf(kind === 'fed' ? p.hi : p.r, dm);
-        var lab = p.d + ' ' + (kind === 'fed' ? '연방기금금리 목표 범위 ' + fedRange(p) : '한국은행 기준금리 ' + pct(p.r));
-        if (p.chg) lab += ', ' + chgTxt(p.chg);
+    function drawPts(entries, arr, kind) {
+      entries.forEach(function (en) {
+        if (!en.inWin || en.t < viewA - 1 || en.t > viewB + 1) return;
+        var i = arr.indexOf(en.p);
+        var px = xT(en.t), py = yV(kind === 'fed' ? en.p.hi : en.p.r, dm);
+        var lab = en.p.d + ' ' + (kind === 'fed' ? '연방기금금리 목표 범위 ' + fedRange(en.p) : '한국은행 기준금리 ' + pct(en.p.r));
+        if (en.p.chg) lab += ', ' + chgTxt(en.p.chg);
         s += '<g class="pol-pt" data-bank="' + kind + '" data-i="' + i + '" tabindex="' + ptab + '" role="button" aria-label="' + lab + '">'
           + '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="10" fill="transparent"/>'
-          + '<circle class="pol-dot ' + kind + '" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (i === arr.length - 1 ? 4 : 2.6) + '"/></g>';
+          + '<circle class="pol-dot ' + kind + '" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (i === arr.length - 1 ? 4 : 2.8) + '"/></g>';
       });
     }
-    if (mode !== 'bok') drawPts(FEDP, 'fed');
-    if (mode !== 'fed') drawPts(BOKP, 'bok');
+    if (eF) drawPts(eF, FEDP, 'fed');
+    if (eB) drawPts(eB, BOKP, 'bok');
     s += '<line id="pol-guide" class="pol-guide" x1="0" y1="' + MG.t + '" x2="0" y2="' + (MG.t + PH) + '" visibility="hidden"/>';
     if (mode !== 'bok') s += '<circle id="pol-hl-fed" class="pol-hl fed" r="5.4" cx="0" cy="0" visibility="hidden"/>';
     if (mode !== 'fed') s += '<circle id="pol-hl-bok" class="pol-hl bok" r="5.4" cx="0" cy="0" visibility="hidden"/>';
-    var aria = mode === 'fed' ? '미국 연준 연방기금금리 목표 범위 최근 5년 추이 차트'
-      : mode === 'bok' ? '한국은행 기준금리 최근 5년 추이 차트'
-      : '한·미 기준금리 최근 5년 비교 차트';
-    return '<svg id="pol-chart" class="pol-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+    return s;
   }
 
-  function minMax(arr, kind) {
-    var loP = arr[0], hiP = arr[0];
-    arr.forEach(function (p) {
-      var v = kind === 'fed' ? p.lo : p.r;
-      if (v < (kind === 'fed' ? loP.lo : loP.r)) loP = p;
-    });
-    arr.forEach(function (p) {
-      var v = kind === 'fed' ? p.hi : p.r;
-      if (v > (kind === 'fed' ? hiP.hi : hiP.r)) hiP = p;
-    });
-    function span(p) {
-      var idx = arr.indexOf(p);
-      var next = arr[idx + 1];
-      return p.d + ' ~ ' + (next ? dayBefore(next.d) : POL_END);
+  /* 차트 아래 미니 타임라인 — 전체 5년 미니 실선 + 현재 구간 창·양끝 핸들 */
+  function miniInner(mode) {
+    var MG = GEO.MG, PW = plotW(), MH = GEO.MH, top = 4, bot = MH - 4, ph = bot - top;
+    var dm = domainFor(mode, T0, T1);
+    function xm(t) { return MG.l + PW * (t - T0) / FULL; }
+    function ym(v) { return top + ph * (dm.yHi - v) / (dm.yHi - dm.yLo); }
+    var endX = MG.l + PW;
+    var s = '<rect class="pol-mini-track" x="' + MG.l + '" y="' + top + '" width="' + PW + '" height="' + ph + '" rx="4"/>';
+    if (mode !== 'bok') {
+      var ef = visibleEntries(FEDP, T0, T1);
+      var up = ef.map(function (e) { return [xm(e.t), ym(e.p.hi)]; });
+      var lo = ef.map(function (e) { return [xm(e.t), ym(e.p.lo)]; });
+      s += '<path class="pol-mini-band" d="' + bandPath(up, lo, endX) + '"/>';
+      s += '<path class="pol-mini-fed" d="' + stepPath(up, endX) + '"/>';
     }
-    return { lo: loP, hi: hiP, loSpan: span(loP), hiSpan: span(hiP) };
+    if (mode !== 'fed') {
+      var eb = visibleEntries(BOKP, T0, T1);
+      var pr = eb.map(function (e) { return [xm(e.t), ym(e.p.r)]; });
+      s += '<path class="pol-mini-bok" d="' + stepPath(pr, endX) + '"/>';
+    }
+    var x0 = xm(viewA), x1 = xm(viewB);
+    if (x0 - MG.l > 0.5) s += '<rect class="pol-mini-out" x="' + MG.l + '" y="' + top + '" width="' + (x0 - MG.l).toFixed(1) + '" height="' + ph + '"/>';
+    if (endX - x1 > 0.5) s += '<rect class="pol-mini-out" x="' + x1.toFixed(1) + '" y="' + top + '" width="' + (endX - x1).toFixed(1) + '" height="' + ph + '"/>';
+    s += '<rect id="pol-mini-win" class="pol-mini-win" data-t0="' + isoDate(viewA) + '" data-t1="' + isoDate(viewB) + '" x="' + x0.toFixed(1) + '" y="' + top + '" width="' + Math.max(2, x1 - x0).toFixed(1) + '" height="' + ph + '" rx="4"/>';
+    s += '<rect class="pol-mini-h" data-h="l" x="' + (x0 - 4).toFixed(1) + '" y="1" width="8" height="' + (MH - 2) + '" rx="3"/>';
+    s += '<rect class="pol-mini-h" data-h="r" x="' + (x1 - 4).toFixed(1) + '" y="1" width="8" height="' + (MH - 2) + '" rx="3"/>';
+    s += '<line class="pol-mini-grip" x1="' + x0.toFixed(1) + '" y1="' + (MH / 2 - 4) + '" x2="' + x0.toFixed(1) + '" y2="' + (MH / 2 + 4) + '"/>';
+    s += '<line class="pol-mini-grip" x1="' + x1.toFixed(1) + '" y1="' + (MH / 2 - 4) + '" x2="' + x1.toFixed(1) + '" y2="' + (MH / 2 + 4) + '"/>';
+    return s;
+  }
+
+  /* 보고 있는 구간 안의 최저·최고와 유지 기간 */
+  function windowStats(arr, kind, a, b) {
+    var entries = visibleEntries(arr, a, b);
+    var loKey = kind === 'fed' ? 'lo' : 'r', hiKey = kind === 'fed' ? 'hi' : 'r';
+    var loIdx = 0, hiIdx = 0;
+    entries.forEach(function (e, i) {
+      if (e.p[loKey] < entries[loIdx].p[loKey]) loIdx = i;
+      if (e.p[hiKey] > entries[hiIdx].p[hiKey]) hiIdx = i;
+    });
+    function spanOf(idx, key) {
+      var v = entries[idx].p[key], start = entries[idx].t, end = viewB;
+      for (var j = idx + 1; j < entries.length; j++) {
+        if (entries[j].p[key] !== v) { end = entries[j].t - DAY; break; }
+      }
+      return isoDate(start) + ' ~ ' + isoDate(end);
+    }
+    return { lo: entries[loIdx].p, hi: entries[hiIdx].p, loSpan: spanOf(loIdx, loKey), hiSpan: spanOf(hiIdx, hiKey) };
   }
 
   function statsHtml(mode) {
     var curF = FEDP[FEDP.length - 1], curB = BOKP[BOKP.length - 1];
     var prevF = FEDP[FEDP.length - 2], prevB = BOKP[BOKP.length - 2];
     if (mode === 'fed') {
-      var mmF = minMax(FEDP, 'fed');
+      var wsF = windowStats(FEDP, 'fed', viewA, viewB);
       return '<div class="rate-stats">'
         + '<div class="rate-stat main"><div class="l">현재 금리</div><div class="v">' + curF.lo.toFixed(2) + '~' + curF.hi.toFixed(2) + '<small>%</small></div>'
         + '<div class="s">' + curF.d + ' FOMC · ' + fedRange(prevF) + ' → ' + fedRange(curF) + '</div></div>'
-        + '<div class="rate-stat"><div class="l">5년 최저</div><div class="v sm">' + fedRange(mmF.lo) + '</div><div class="s">' + mmF.loSpan + '</div></div>'
-        + '<div class="rate-stat"><div class="l">5년 최고</div><div class="v sm">' + fedRange(mmF.hi) + '</div><div class="s">' + mmF.hiSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">구간 최저</div><div class="v sm">' + fedRange(wsF.lo) + '</div><div class="s">' + wsF.loSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">구간 최고</div><div class="v sm">' + fedRange(wsF.hi) + '</div><div class="s">' + wsF.hiSpan + '</div></div>'
         + '</div>';
     }
     if (mode === 'bok') {
-      var mmB = minMax(BOKP, 'bok');
+      var wsB = windowStats(BOKP, 'bok', viewA, viewB);
       return '<div class="rate-stats">'
         + '<div class="rate-stat main"><div class="l">현재 금리</div><div class="v">' + curB.r.toFixed(2) + '<small>%</small></div>'
         + '<div class="s">' + curB.d + ' 금통위 · ' + pct(prevB.r) + ' → ' + pct(curB.r) + ' (' + chgTxt(curB.chg) + ')</div></div>'
-        + '<div class="rate-stat"><div class="l">5년 최저</div><div class="v sm">' + pct(mmB.lo.r) + '</div><div class="s">' + mmB.loSpan + '</div></div>'
-        + '<div class="rate-stat"><div class="l">5년 최고</div><div class="v sm">' + pct(mmB.hi.r) + '</div><div class="s">' + mmB.hiSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">구간 최저</div><div class="v sm">' + pct(wsB.lo.r) + '</div><div class="s">' + wsB.loSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">구간 최고</div><div class="v sm">' + pct(wsB.hi.r) + '</div><div class="s">' + wsB.hiSpan + '</div></div>'
         + '</div>';
     }
-    var mmF2 = minMax(FEDP, 'fed'), mmB2 = minMax(BOKP, 'bok');
+    var wf = windowStats(FEDP, 'fed', viewA, viewB), wb = windowStats(BOKP, 'bok', viewA, viewB);
+    var ef = visibleEntries(FEDP, viewA, viewB), eb = visibleEntries(BOKP, viewA, viewB);
+    var fedD = Math.round((ef[ef.length - 1].p.hi - ef[0].p.hi) * 100);
+    var bokD = Math.round((eb[eb.length - 1].p.r - eb[0].p.r) * 100);
     var gapHi = (curF.hi - curB.r).toFixed(2), gapLo = (curF.lo - curB.r).toFixed(2);
-    var fed5 = Math.round((curF.hi - FEDP[0].hi) * 100), bok5 = Math.round((curB.r - BOKP[0].r) * 100);
     function sgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + 'bp'; }
     return '<div class="rate-stats">'
       + '<div class="rate-stat main"><div class="l">미국 연준(Fed)</div><div class="v">' + curF.lo.toFixed(2) + '~' + curF.hi.toFixed(2) + '<small>%</small></div><div class="s">' + curF.d + ' FOMC</div></div>'
       + '<div class="rate-stat"><div class="l">한국은행(BOK)</div><div class="v">' + curB.r.toFixed(2) + '<small>%</small></div><div class="s">' + curB.d + ' 금통위</div></div>'
       + '<div class="rate-stat"><div class="l">한−미 금리차</div><div class="v sm">' + gapHi + '%p</div><div class="s">상단 기준 · 하단 기준 ' + gapLo + '%p</div></div>'
-      + '<div class="rate-stat wide"><div class="l">5년 범위 (2021.12 ~ 2026.12)</div><div class="v sm"><span>미국 연준</span> ' + mmF2.lo.lo.toFixed(2) + '~' + mmF2.hi.hi.toFixed(2) + '% <span>/</span> <span>한국은행</span> ' + pct(mmB2.lo.r) + ' ~ ' + pct(mmB2.hi.r) + '</div>'
-      + '<div class="s">상단 기준 5년 변동 <b><span>미국 연준</span> ' + sgn(fed5) + ' · <span>한국은행</span> ' + sgn(bok5) + '</b></div></div>'
+      + '<div class="rate-stat wide"><div class="l">구간 범위 (' + dotDate(viewA) + ' ~ ' + dotDate(viewB) + ')</div><div class="v sm"><span>미국 연준</span> ' + wf.lo.lo.toFixed(2) + '~' + wf.hi.hi.toFixed(2) + '% <span>/</span> <span>한국은행</span> ' + pct(wb.lo.r) + ' ~ ' + pct(wb.hi.r) + '</div>'
+      + '<div class="s">구간 변동 상단 기준 <b><span>미국 연준</span> ' + sgn(fedD) + ' · <span>한국은행</span> ' + sgn(bokD) + '</b></div></div>'
       + '</div>';
   }
 
@@ -9714,16 +9890,69 @@ setInterval(() => {
       ? '한국은행 기준금리는 금통위 결정일에 바로 바뀌는 계단형으로 그렸습니다. 2021-12-22 기준점(1.00%)은 2021-11-25 금통위 결정으로 유지된 수준입니다.'
       : '미국은 연방기금금리 목표 범위(하단~상단 음영), 한국은 단일 기준금리입니다. 연준은 FOMC 결정일(현지 날짜), 한국은행은 금통위 결정일 기준의 계단형입니다.';
     return '<p class="rate-note">' + n1 + '</p>'
-      + '<p class="rate-note">그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.</p>'
+      + '<p class="rate-note">그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 최저·최고는 보고 있는 구간 기준이고, 연준은 목표 범위 하단·상단 기준입니다.</p>'
       + '<p class="rate-note">출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문</p>';
   }
 
-  var cur = 'fed';
+  function activePresetId() {
+    var span = viewB - viewA;
+    for (var i = 0; i < PRESETS.length; i++) {
+      var r = presetRange(PRESETS[i]);
+      if (Math.abs(span - (r[1] - r[0])) < DAY * 2) return PRESETS[i].id;
+    }
+    return '';
+  }
 
-  function activeAt(arr, t) {
-    var idx = 0;
-    for (var i = 0; i < arr.length; i++) { if (ts(arr[i].d) <= t + 1) idx = i; else break; }
-    return idx;
+  function hideTipOnly() {
+    var tip = BODY.querySelector('#pol-tip');
+    if (tip) tip.hidden = true;
+  }
+  function hideTooltip() {
+    var tip = BODY.querySelector('#pol-tip');
+    if (tip) tip.hidden = true;
+    var svg = BODY.querySelector('#pol-chart');
+    if (!svg) return;
+    var g = svg.querySelector('#pol-guide');
+    if (g) g.setAttribute('visibility', 'hidden');
+    var f = svg.querySelector('#pol-hl-fed'), b = svg.querySelector('#pol-hl-bok');
+    if (f) f.setAttribute('visibility', 'hidden');
+    if (b) b.setAttribute('visibility', 'hidden');
+  }
+
+  function scheduleDraw() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(function () { rafPending = false; drawAll(); });
+  }
+
+  /* 현재 viewA~viewB 기준으로 통계·구간 표시·프리셋·차트·미니 타임라인을 다시 그립니다. */
+  function drawAll() {
+    if (!GEO) return;
+    curDm = domainFor(curMode, viewA, viewB);
+    var stats = BODY.querySelector('#pol-stats');
+    if (stats) stats.innerHTML = statsHtml(curMode);
+    var rng = BODY.querySelector('#pol-range-dates');
+    if (rng) rng.textContent = dotDate(viewA) + ' ~ ' + dotDate(viewB);
+    var ap = activePresetId();
+    BODY.querySelectorAll('#pol-presets .pol-preset').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-pol-preset') === ap ? 'true' : 'false');
+    });
+    var svg = BODY.querySelector('#pol-chart');
+    if (svg) { svg.setAttribute('viewBox', '0 0 ' + GEO.W + ' ' + GEO.H); svg.innerHTML = chartInner(curMode, curDm); }
+    var mini = BODY.querySelector('#pol-mini');
+    if (mini) { mini.setAttribute('viewBox', '0 0 ' + GEO.W + ' ' + GEO.MH); mini.innerHTML = miniInner(curMode); }
+    hideTipOnly();
+  }
+
+  /* 마우스 휠·핀치 줌: sx(화면 기준 svg x) 위치의 시점을 고정한 채 기간 폭을 factor 배로 */
+  function zoomAt(sx, factor) {
+    var span = viewB - viewA;
+    var x = Math.max(GEO.MG.l, Math.min(GEO.MG.l + plotW(), sx));
+    var frac = (x - GEO.MG.l) / plotW();
+    var anchorT = viewA + frac * span;
+    var newSpan = Math.max(MIN_SPAN, Math.min(FULL, span / factor));
+    var a = anchorT - frac * newSpan;
+    setView(a, a + newSpan);
   }
 
   function bindChart(mode) {
@@ -9731,17 +9960,9 @@ setInterval(() => {
     var wrap = BODY.querySelector('.pol-chart-wrap');
     var tip = BODY.querySelector('#pol-tip');
     if (!svg || !wrap || !tip) return;
-    var dm = domain(mode);
-    var guide = svg.querySelector('#pol-guide');
-    var hlFed = svg.querySelector('#pol-hl-fed');
-    var hlBok = svg.querySelector('#pol-hl-bok');
 
-    function hide() {
-      tip.hidden = true;
-      if (guide) guide.setAttribute('visibility', 'hidden');
-      if (hlFed) hlFed.setAttribute('visibility', 'hidden');
-      if (hlBok) hlBok.setAttribute('visibility', 'hidden');
-    }
+    function hide() { hideTooltip(); }
+
     function tipFor(iF, iB, t) {
       if (mode === 'fed') {
         var pf = FEDP[iF];
@@ -9763,24 +9984,34 @@ setInterval(() => {
         + '<div class="pt-sub">' + bb.d + (bb.chg ? ' · ' + chgTxt(bb.chg) : '') + '</div>'
         + '<div class="pt-row"><span class="pt-k">한−미 금리차(상단)</span><b>' + (bf.hi - bb.r).toFixed(2) + '%p</b></div>';
     }
-    function paint(t, sxSvg) {
-      t = Math.max(T0, Math.min(T1, t));
+
+    function paint(t, sx) {
+      if (!curDm) return;
+      var dm = curDm;
+      t = Math.max(viewA, Math.min(viewB, t));
+      var sxx = Math.max(GEO.MG.l, Math.min(GEO.MG.l + plotW(), sx == null ? xT(t) : sx));
       var iF = activeAt(FEDP, t), iB = activeAt(BOKP, t);
       var showF = mode !== 'bok', showB = mode !== 'fed';
-      var yF = yOf(FEDP[iF].hi, dm), yB = yOf(BOKP[iB].r, dm);
+      var yF = yV(FEDP[iF].hi, dm), yB = yV(BOKP[iB].r, dm);
       tip.innerHTML = tipFor(iF, iB, t);
       tip.hidden = false;
-      if (guide) { guide.setAttribute('x1', sxSvg.toFixed(1)); guide.setAttribute('x2', sxSvg.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
-      if (showF && hlFed) {
-        hlFed.setAttribute('cx', xOf(FEDP[iF].d).toFixed(1)); hlFed.setAttribute('cy', yF.toFixed(1)); hlFed.setAttribute('visibility', 'visible');
+      var guide = svg.querySelector('#pol-guide');
+      if (guide) { guide.setAttribute('x1', sxx.toFixed(1)); guide.setAttribute('x2', sxx.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
+      var hlF = svg.querySelector('#pol-hl-fed'), hlB = svg.querySelector('#pol-hl-bok');
+      var endX = GEO.MG.l + plotW();
+      if (showF && hlF) {
+        var tf = Math.max(viewA, ts(FEDP[iF].d));
+        hlF.setAttribute('cx', Math.max(GEO.MG.l, Math.min(endX, xT(tf))).toFixed(1)); hlF.setAttribute('cy', yF.toFixed(1)); hlF.setAttribute('visibility', 'visible');
       }
-      if (showB && hlBok) {
-        hlBok.setAttribute('cx', xOf(BOKP[iB].d).toFixed(1)); hlBok.setAttribute('cy', yB.toFixed(1)); hlBok.setAttribute('visibility', 'visible');
+      if (showB && hlB) {
+        var tb = Math.max(viewA, ts(BOKP[iB].d));
+        hlB.setAttribute('cx', Math.max(GEO.MG.l, Math.min(endX, xT(tb))).toFixed(1)); hlB.setAttribute('cy', yB.toFixed(1)); hlB.setAttribute('visibility', 'visible');
       }
       var r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-      var px = r.left - wr.left + sxSvg * (r.width / W);
+      var k = r.width / GEO.W;
+      var px = r.left - wr.left + sxx * k;
       var yAnchor = mode === 'bok' ? yB : mode === 'fed' ? yF : Math.min(yF, yB);
-      var py = r.top - wr.top + yAnchor * (r.height / H);
+      var py = r.top - wr.top + yAnchor * k;
       var tw = tip.offsetWidth, th = tip.offsetHeight;
       var left = Math.max(4, Math.min(px - tw / 2, wr.width - tw - 4));
       var topPx = py - th - 14;
@@ -9789,41 +10020,222 @@ setInterval(() => {
       tip.style.left = left + 'px';
       tip.style.top = topPx + 'px';
     }
-    function fromEvent(e) {
+
+    function svgXOf(clientX) {
       var r = svg.getBoundingClientRect();
-      var sx = (e.clientX - r.left) * (W / r.width);
-      sx = Math.max(MG.l, Math.min(MG.l + PW, sx));
-      return { sx: sx, t: T0 + (sx - MG.l) / PW * (T1 - T0) };
+      return (clientX - r.left) * (GEO.W / r.width);
     }
-    svg.addEventListener('pointermove', function (e) { var q = fromEvent(e); paint(q.t, q.sx); });
-    svg.addEventListener('pointerdown', function (e) { var q = fromEvent(e); paint(q.t, q.sx); });
-    svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
-    svg.addEventListener('pointercancel', hide);
-    document.addEventListener('pointerdown', function (e) {
-      if (!BG.classList.contains('open')) return;
-      if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
-      if (e.target.closest && e.target.closest('.pol-pt')) return;
-      hide();
+    function clampSx(sx) { return Math.max(GEO.MG.l, Math.min(GEO.MG.l + plotW(), sx)); }
+    function paintAtSx(sx) {
+      sx = clampSx(sx);
+      paint(viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA), sx);
+    }
+
+    var activePtr = {};
+    var down = null, pinch = null;
+
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      activePtr[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      var ids = Object.keys(activePtr);
+      if (ids.length >= 2) {
+        var p1 = activePtr[ids[0]], p2 = activePtr[ids[1]];
+        var d0 = Math.abs(p1.x - p2.x) || 1;
+        var mid = (p1.x + p2.x) / 2;
+        var sxc = clampSx(svgXOf(mid));
+        pinch = { d0: d0, span0: viewB - viewA, midT: viewA + (sxc - GEO.MG.l) / plotW() * (viewB - viewA) };
+        down = null;
+        hide();
+      } else if (ids.length === 1) {
+        down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(), moved: false, vA0: viewA, vB0: viewB };
+        if (e.pointerType !== 'mouse') paintAtSx(svgXOf(e.clientX));
+      }
+      svg.classList.add('dragging');
     });
-    svg.querySelectorAll('.pol-pt').forEach(function (g) {
+
+    svg.addEventListener('pointermove', function (e) {
+      if (activePtr[e.pointerId]) { activePtr[e.pointerId].x = e.clientX; activePtr[e.pointerId].y = e.clientY; }
+      var ids = Object.keys(activePtr);
+      if (ids.length >= 2 && pinch) {
+        e.preventDefault();
+        var p1 = activePtr[ids[0]], p2 = activePtr[ids[1]];
+        var d = Math.abs(p1.x - p2.x) || 1;
+        var span = pinch.span0 * (pinch.d0 / d);
+        span = Math.max(MIN_SPAN, Math.min(FULL, span));
+        var mid = (p1.x + p2.x) / 2;
+        var cx = clampSx(svgXOf(mid));
+        var frac = (cx - GEO.MG.l) / plotW();
+        var a = pinch.midT - frac * span;
+        setView(a, a + span);
+        hide();
+        scheduleDraw();
+        return;
+      }
+      if (down && down.id === e.pointerId) {
+        var dx = e.clientX - down.x0, dy = e.clientY - down.y0;
+        if (!down.moved && Math.abs(dx) >= 6 && Math.abs(dx) > Math.abs(dy)) { down.moved = true; hide(); }
+        if (down.moved) {
+          e.preventDefault();
+          var r = svg.getBoundingClientRect();
+          var pxPerMs = r.width / (down.vB0 - down.vA0);
+          var a2 = down.vA0 - dx / pxPerMs;
+          a2 = Math.max(T0, Math.min(T1 - (down.vB0 - down.vA0), a2));
+          viewA = a2; viewB = a2 + (down.vB0 - down.vA0);
+          hide();
+          scheduleDraw();
+          return;
+        }
+      }
+      if (!down && e.pointerType !== 'touch') paintAtSx(svgXOf(e.clientX));
+    });
+
+    function ptrEnd(e) {
+      delete activePtr[e.pointerId];
+      var ids = Object.keys(activePtr);
+      if (ids.length < 2) pinch = null;
+      if (down && down.id === e.pointerId) {
+        var wasMoved = down.moved, t0 = down.t0;
+        down = null;
+        if (!wasMoved && Date.now() - t0 < 700) paintAtSx(svgXOf(e.clientX));
+      }
+      if (ids.length === 1) {
+        var rem = activePtr[ids[0]];
+        down = { id: Number(ids[0]), x0: rem.x, y0: rem.y, t0: 0, moved: true, vA0: viewA, vB0: viewB };
+      }
+      if (!ids.length) svg.classList.remove('dragging');
+    }
+    svg.addEventListener('pointerup', ptrEnd);
+    svg.addEventListener('pointercancel', function (e) {
+      delete activePtr[e.pointerId];
+      if (Object.keys(activePtr).length < 2) pinch = null;
+      down = null;
+      svg.classList.remove('dragging');
+    });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !down) hide(); });
+    svg.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var r = svg.getBoundingClientRect();
+      var sx = (e.clientX - r.left) * (GEO.W / r.width);
+      var dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 32;
+      zoomAt(sx, Math.exp(-dy * 0.0012));
+      hide();
+      scheduleDraw();
+    }, { passive: false });
+    svg.addEventListener('focusin', function (e) {
+      var g = e.target.closest ? e.target.closest('.pol-pt') : null;
+      if (!g) return;
       var bank = g.getAttribute('data-bank'), i = +g.getAttribute('data-i');
       var arr = bank === 'fed' ? FEDP : BOKP;
-      g.addEventListener('focus', function () { paint(ts(arr[i].d), xOf(arr[i].d)); });
-      g.addEventListener('blur', hide);
+      var t = ts(arr[i].d);
+      paint(Math.max(viewA, Math.min(viewB, t)), xT(Math.max(viewA, Math.min(viewB, t))));
+    });
+    svg.addEventListener('focusout', function (e) {
+      if (e.target.closest && e.target.closest('.pol-pt')) hide();
+    });
+  }
+
+  function bindMini() {
+    var svg = BODY.querySelector('#pol-mini');
+    if (!svg) return;
+    var drag = null;
+    function xmOf(e) { var r = svg.getBoundingClientRect(); return (e.clientX - r.left) * (GEO.W / r.width); }
+    function tmOf(xm) { return T0 + (xm - GEO.MG.l) / plotW() * FULL; }
+    function xmOfT(t) { return GEO.MG.l + plotW() * (t - T0) / FULL; }
+    function closeTo(xm, x0, x1) {
+      var hit = GEO.W < 480 ? 16 : 12;
+      var dL = Math.abs(xm - x0), dR = Math.abs(xm - x1);
+      if (Math.min(dL, dR) > hit) return '';
+      if (x1 - x0 < hit * 2.2) return xm <= (x0 + x1) / 2 ? 'l' : 'r';
+      return dL <= dR ? 'l' : 'r';
+    }
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      var xm = xmOf(e);
+      var x0 = xmOfT(viewA), x1 = xmOfT(viewB);
+      var kind = closeTo(xm, x0, x1);
+      if (!kind) kind = (xm > x0 && xm < x1) ? 'move' : 'jump';
+      var span = viewB - viewA;
+      if (kind === 'jump') {
+        var tc = tmOf(xm);
+        var na = Math.max(T0, Math.min(T1 - span, tc - span / 2));
+        viewA = na; viewB = na + span;
+        kind = 'move';
+      }
+      drag = { kind: kind, id: e.pointerId, off: viewA - tmOf(xm), span: viewB - viewA };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      svg.classList.add('dragging');
+      hideTooltip();
+      scheduleDraw();
+    });
+    svg.addEventListener('pointermove', function (e) {
+      var xm = xmOf(e);
+      if (!drag) {
+        var x0 = xmOfT(viewA), x1 = xmOfT(viewB);
+        var near = closeTo(xm, x0, x1);
+        svg.style.cursor = near ? 'ew-resize' : (xm > x0 && xm < x1 ? 'grab' : 'pointer');
+        return;
+      }
+      e.preventDefault();
+      var t = tmOf(xm);
+      if (drag.kind === 'l') {
+        viewA = Math.max(T0, Math.min(viewB - MIN_SPAN, t));
+      } else if (drag.kind === 'r') {
+        viewB = Math.min(T1, Math.max(viewA + MIN_SPAN, t));
+      } else {
+        var a = Math.max(T0, Math.min(T1 - drag.span, t + drag.off));
+        viewA = a; viewB = a + drag.span;
+      }
+      scheduleDraw();
+    });
+    function end(e) { if (!drag) return; if (drag.id === e.pointerId) drag = null; svg.classList.remove('dragging'); }
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+  }
+
+  function bindPresets() {
+    BODY.querySelectorAll('#pol-presets .pol-preset').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-pol-preset'), p = null;
+        PRESETS.forEach(function (x) { if (x.id === id) p = x; });
+        if (!p) return;
+        var r = presetRange(p);
+        viewA = r[0]; viewB = r[1];
+        drawAll();
+      });
     });
   }
 
   function render(mode) {
-    BODY.innerHTML = statsHtml(mode)
+    cur = mode; curMode = mode;
+    GEO = makeGeo();
+    var aria = mode === 'fed' ? '미국 연준 연방기금금리 목표 범위 최근 5년 추이 차트'
+      : mode === 'bok' ? '한국은행 기준금리 최근 5년 추이 차트'
+      : '한·미 기준금리 최근 5년 비교 차트';
+    BODY.innerHTML = '<div id="pol-stats"></div>'
+      + '<div class="pol-tools">'
+      +   '<div class="pol-presets" id="pol-presets" role="group" aria-label="기간 선택">'
+      +   PRESETS.map(function (p) { return '<button type="button" class="pol-preset" data-pol-preset="' + p.id + '" aria-pressed="false">' + p.label + '</button>'; }).join('')
+      +   '</div>'
+      +   '<div class="pol-rangebar"><span class="pol-range-dates" id="pol-range-dates"></span><span class="pol-range-hint">구간 드래그·확대 가능</span></div>'
+      +   '<div class="rate-chart-wrap pol-chart-wrap">'
+      +     '<svg id="pol-chart" class="pol-svg" viewBox="0 0 ' + GEO.W + ' ' + GEO.H + '" role="img" aria-label="' + aria + '"></svg>'
+      +     '<div class="rate-tip pol-tip" id="pol-tip" hidden></div>'
+      +   '</div>'
+      +   '<svg id="pol-mini" class="pol-mini" viewBox="0 0 ' + GEO.W + ' ' + GEO.MH + '" role="img" aria-label="구간 선택 타임라인"></svg>'
+      + '</div>'
       + legendHtml(mode)
-      + '<div class="rate-chart-wrap pol-chart-wrap">' + chartSvg(mode) + '<div class="rate-tip pol-tip" id="pol-tip" hidden></div></div>'
       + histHtml(mode)
       + notesHtml(mode);
+    bindPresets();
     bindChart(mode);
+    bindMini();
+    drawAll();
   }
 
   function setTab(mode) {
-    cur = mode;
     document.querySelectorAll('#pol-tabs .pol-tab').forEach(function (b) {
       b.setAttribute('aria-selected', b.getAttribute('data-pol') === mode ? 'true' : 'false');
     });
@@ -9835,10 +10247,14 @@ setInterval(() => {
   function openPolModal(mode) {
     lastFocus = document.activeElement;
     try { if (typeof hideTip === 'function') hideTip(); } catch (e) {}
-    setTab(mode === 'bok' ? 'bok' : 'fed');
     BG.classList.add('open');
     document.body.style.overflow = 'hidden';
     BG.scrollTop = 0;
+    var dp = PRESETS[2];
+    PRESETS.forEach(function (p) { if (p.id === DEFAULT_PRESET) dp = p; });
+    var r = presetRange(dp);
+    viewA = r[0]; viewB = r[1];
+    setTab(mode === 'bok' ? 'bok' : 'fed');
     BODY.scrollTop = 0;
     try { document.getElementById('pol-modal-close').focus({ preventScroll: true }); } catch (e) {}
   }
@@ -9873,6 +10289,24 @@ setInterval(() => {
   BG.addEventListener('click', function (e) { if (e.target === BG) closePolModal(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && BG.classList.contains('open')) { e.preventDefault(); closePolModal(); }
+  });
+  /* 차트·타임라인 밖(모달 본문의 다른 곳)을 누르면 툴팁을 닫습니다. */
+  document.addEventListener('pointerdown', function (e) {
+    if (!BG.classList.contains('open')) return;
+    var svg = BODY.querySelector('#pol-chart');
+    if (!svg) return;
+    if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
+    if (e.target.closest && e.target.closest('#pol-mini')) return;
+    hideTooltip();
+  });
+  var rszTimer = null;
+  window.addEventListener('resize', function () {
+    if (!BG.classList.contains('open')) return;
+    clearTimeout(rszTimer);
+    rszTimer = setTimeout(function () {
+      var ng = makeGeo();
+      if (!GEO || ng.W !== GEO.W) { GEO = ng; drawAll(); }
+    }, 150);
   });
 })();
 </script>

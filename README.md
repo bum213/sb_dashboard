@@ -145,6 +145,20 @@ curl -X POST https://sbdashboard-black.vercel.app/api/webhook-issue \
 - 응답: `{ ok: true, dryRun, banner, push: { sent, failed, removed, total, notificationId, recorded } }`
 - 오류: 인증 없음·불일치 `401 unauthorized`, `title` 없음 `400 title_required`, 잘못된 메서드 `405`, Redis 미설정 `503 redis_not_configured`
 
+## 건전성 탭 (Risk Desk) — 1차·2차
+
+`건전성` 탭은 `risk-desk.js`(지연 로드)와 `risk-guide.json`·`risk-phase2.json`(해당 화면을 열 때만 fetch·캐시)으로 동작합니다. 모든 계산·체크리스트·퀴즈 점수는 브라우저 안에서만 처리하고, 저장은 `localStorage`에만 합니다(Zero-Data).
+
+- 1차: ① 실무 계산기(등급별 잔액·KPI / 시나리오·역산) · ② 규정·판단 가이드(선택형 내비게이터 / 규정 검색)
+- 2차: ③ 경쟁사 비교(지표별 랭킹·평균 / 분기별 개선·악화) · ④ 업무 캘린더(체크리스트 / 주요 금융·공시 일정) · ⑤ 실무 아카데미(용어 사전 / 실무 사례·검사 대응 / 판단 퀴즈 12문항)
+- 상단 세그먼트는 1줄 가로 스크롤 필입니다. 2차 경쟁사 비교는 `index.html`이 노출하는 읽기 전용 브리지 `window.SB_BANKS`·`window.SB_TS`(14개사 공시·9분기 시계열의 최소 필드, `Object.freeze`)만 참조합니다.
+- `localStorage` 키: `sb_risk_checklist_v1`(업무 체크리스트), `sb_risk_inspect_v1`(검사·감사 대응 체크리스트), `sb_risk_quiz_v1`(퀴즈 최고·최근 점수·횟수)
+
+### K-IFRS 제1109호 확장 포인트
+
+- **계산 체계 레지스트리**: `risk-desk.js`의 `CALC_REGIMES`에 체계별 플러그인을 등록합니다. 현재 `fss`(감독규정 최저 적립률)만 등록되어 있고, `window.RiskDesk.registerRegime('ifrs9', { standard: 'ifrs9', rates(state), computeBase(state), cleanup(state, base), target(state, base), downgrade(state, base) })`로 K-IFRS 9호 계산기를 추가할 수 있습니다. 화면 코드는 `computeBase()`·`calcCleanup()`·`calcTarget()`·`calcDowngrade()`·`effRates()` 래퍼와 `state.regime`만 사용합니다.
+- **기준 태그**: `risk-guide.json`·`risk-phase2.json`의 모든 카드·용어·사례·퀴즈에 `standard: "fss" | "ifrs9" | "common"`을 두고 `meta.standards`에 목록을 둡니다. `matchesStandard()` 필터 훅과 `state.standardFilter`(기본 `all`)가 있어 K-IFRS 9호 기준 전환·비교 필터를 바로 얹을 수 있습니다.
+
 ## 카카오톡 인앱 브라우저 → 외부 브라우저 전환
 
 카카오톡으로 링크를 열면 카톡 안의 간이 브라우저에서는 웹 푸시(알림) 구독이 막히므로, `index.html` 맨 위(또는 `head`)의 인라인 스크립트가 카톡 UA(`KAKAOTALK`)를 감지해 `kakaotalk://web/openExternal?url=…` 로 외부 브라우저 열기를 시도합니다.

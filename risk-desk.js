@@ -1,11 +1,18 @@
-/* 저축은행 업권현황 — 건전성 탭 (Risk Desk 1차: 실무 계산기 + 규정·판단 가이드)
+/* 저축은행 업권현황 — 건전성 탭 (Risk Desk)
  * -----------------------------------------------------------------------------
+ * 1차: 실무 계산기 + 규정·판단 가이드
+ * 2차: ③ 경쟁사 비교(Peer Monitor) · ④ 업무 캘린더(Risk Calendar) · ⑤ 실무 아카데미(Risk Academy)
+ *
  * · index.html 의 switchTab('risk') / ?tab=risk 진입 시에만 지연 로드됩니다.
- * · 모든 계산·시뮬레이션은 브라우저(기기) 안에서만 처리하며 서버로 전송·저장하지 않습니다.
- *   (Zero-Data)
+ * · 모든 계산·시뮬레이션·체크리스트·퀴즈 점수는 브라우저(기기) 안에서만 처리하며 서버로 전송·저장하지 않습니다.
+ *   (Zero-Data / localStorage 전용)
  * · 규정 근거: 「상호저축은행업감독규정」(2026-10-02 시행, 금융위 고시 제2026-40호)
  *   제36조·제38조, <별표 7>·<별표 7-1>·<별표 7-2>, K-IFRS 제1109호.
- * · 가이드 본문은 risk-guide.json 에서 함께 지연 로드합니다.
+ * · 가이드 본문은 risk-guide.json, 2차 콘텐츠(체크리스트·일정·용어·사례·퀴즈)는 risk-phase2.json 에서
+ *   함께 지연 로드합니다.
+ * · 계산 엔진은 체계(Regime) 플러그인 레지스트리(CALC_REGIMES)로 분리되어 있어, 향후 K-IFRS 제1109호
+ *   계산기를 registerRegime('ifrs9', {...}) 로 추가할 수 있습니다.
+ * · 경쟁사 비교는 index.html 이 노출하는 읽기 전용 브리지(window.SB_BANKS / window.SB_TS)만 사용합니다.
  * -----------------------------------------------------------------------------
  */
 (function () {
@@ -62,9 +69,11 @@
     mounted: false,
     root: null,
     lang: 'ko',
+    regime: 'fss',
     sub: 'calc',
     calcView: 'balance',
     guideView: 'nav',
+    standardFilter: 'all',
     bal: { normal: 5000, watch: 600, fixed: 300, doubtful: 150, loss: 50 },
     overdue: 250,
     provision: 380,
@@ -80,7 +89,29 @@
     guideError: false,
     guideCat: 'all',
     guideQuery: '',
-    guideOpen: {}
+    guideOpen: {},
+    /* 2차 */
+    peerView: 'rank',
+    peerMetric: 'delinq',
+    trendMetric: 'delinq',
+    trendPeriod: 'qoq',
+    calView: 'check',
+    checkGroup: 'daily',
+    schedKind: 'all',
+    showPast: false,
+    acadView: 'terms',
+    caseView: 'cases',
+    termCat: 'all',
+    termQuery: '',
+    caseCat: 'all',
+    caseOpen: {},
+    inspectOpen: {},
+    checks: {},
+    inspectChecks: {},
+    quiz: { idx: 0, selected: null, answers: [], score: 0, finished: false, plays: 0, best: null, last: null },
+    phase2: null,
+    phase2Loading: false,
+    phase2Error: false
   };
   var langObserver = null;
 
@@ -234,6 +265,125 @@
       guideEmpty: '다른 키워드로 검색하거나 카테고리를 바꿔 보세요.',
       guideBodyNote: '※ 상세 본문은 한국어 원문 표기입니다.',
       basisLabel: '근거',
+      subPeer: '③ 경쟁사 비교',
+      subCalendar: '④ 업무 캘린더',
+      subAcademy: '⑤ 실무 아카데미',
+      /* ③ 경쟁사 비교 */
+      peerSubAria: '경쟁사 비교 화면 전환',
+      peerMetricAria: '비교 지표 선택',
+      peerPeriodAria: '비교 시점 선택',
+      peerViewRank: '지표별 랭킹·평균',
+      peerViewTrend: '분기별 개선·악화',
+      peerTitle: '14개사 경쟁사 비교 (Peer Monitor)',
+      peerSub: '2026.09.30 통일경영공시 14개사. 지표 칩을 누르면 순위와 평균 비교가 바로 바뀝니다.',
+      peerRankSub: '지표별 랭킹과 업권 평균을 비교합니다.',
+      peerAvg: '14개사 평균',
+      peerMedian: '중앙값',
+      peerBest: '가장 양호',
+      peerWorst: '가장 취약',
+      peerHigherBetter: '높을수록 양호',
+      peerLowerBetter: '낮을수록 양호',
+      peerVsAvg: '평균 대비',
+      peerSummary: '14개사 평균 {m} {avg} · 가장 양호 {best}({bv}) · 가장 취약 {worst}({wv}) · 평균보다 양호한 은행 {n}곳',
+      peerNoData: '공시 데이터를 불러오지 못했습니다. 페이지를 새로고침해 주세요.',
+      peerNote: '14개사 공시 수치(2026.09.30)를 단순 비교한 참고값입니다. 고정이하여신 추정액 = 총여신 × 고정이하여신비율, 대손 흡수 여력 = 자기자본 ÷ 고정이하여신 추정액으로 공시에 직접 없는 충당금 관련 여력을 대용했습니다. 막대 세로선은 14개사 평균 위치입니다.',
+      peerTrendTitle: '분기별 개선·악화 추이',
+      peerTrendSub: '선택한 지표가 전분기·전년동기 대비 얼마나 좋아졌거나 나빠졌는지 봅니다.',
+      peerQoq: '전분기 대비',
+      peerYoy: '전년동기 대비',
+      peerImproved: '개선 상위',
+      peerWorsened: '악화 주의',
+      peerImprovedCount: '{n}곳 개선',
+      peerWorsenedCount: '{n}곳 악화',
+      peerFlatCount: '{n}곳 변동 없음',
+      peerTrendSummary: '{period} {m}: {imp}곳 개선 · {wor}곳 악화 · {flat}곳 변동 없음. 가장 크게 개선 {best}({bd}), 가장 크게 악화 {worst}({wd}).',
+      peerTrendNoChange: '이 구간에서 변동이 없습니다.',
+      peerTrendNote: '자동 요약은 14개사 공시 시계열의 단순 차이(%p 또는 배·억원)입니다. 비율 지표는 분모(총여신) 변동의 영향을 받으며, 2026.09 연체율은 공시 기반 보도값입니다.',
+      metricDelinq: '연체율',
+      metricNpl: '고정이하여신비율',
+      metricBis: 'BIS비율',
+      metricNplAmt: '고정이하여신 추정액',
+      metricAbsorb: '대손 흡수 여력',
+      metricLiq: '유동성비율',
+      /* ④ 업무 캘린더 */
+      calSubAria: '업무 캘린더 화면 전환',
+      calViewCheck: '업무 체크리스트',
+      calViewSched: '주요 금융·공시 일정',
+      checkTitle: '건전성 업무 체크리스트',
+      checkSub: '일별·월말·분기말·연간 점검 항목을 하나씩 보여 줍니다. 체크 상태는 이 기기(localStorage)에만 저장됩니다.',
+      checkOverall: '전체 진행률',
+      checkDone: '{d}/{t} 완료',
+      checkGroupDone: '{d}/{t}',
+      checkReset: '초기화',
+      checkLoading: '캘린더 데이터를 불러오는 중…',
+      checkError: '캘린더 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      checkJaNote: '※ 項目本文は韓国語原文表記です。',
+      checkGroupAria: '체크리스트 구분',
+      schedTitle: '주요 금융·공시 일정',
+      schedSub: '오늘부터 다가오는 일정을 D-day와 함께 보여 줍니다. ‘예정’ 표시는 통상 일정·계획으로 확정된 날짜가 아닙니다.',
+      schedKindAria: '일정 구분',
+      schedToday: '오늘',
+      schedDday: 'D-{n}',
+      schedDplus: 'D+{n}',
+      schedTentative: '예정',
+      schedUpcoming: '다가오는 일정',
+      schedPastShow: '지난 일정 보기 ({n})',
+      schedPastHide: '지난 일정 숨기기',
+      schedEmpty: '이 구분의 일정이 없습니다.',
+      schedSource: '출처',
+      schedNote: '기준일 2026-12-22. ‘예정’ 표시는 통상 일정·발표 계획으로 확정된 날짜가 아닙니다. 공시 일정은 저축은행중앙회 공지, 금통위·FOMC 일정은 한국은행·연준 공표를 확인하세요.',
+      /* ⑤ 실무 아카데미 */
+      acadSubAria: '실무 아카데미 화면 전환',
+      acadViewTerms: '용어 사전',
+      acadViewCases: '실무 사례·검사 대비',
+      acadViewQuiz: '판단 퀴즈',
+      acadJaNote: '※ 詳細本文は韓国語原文表記です。',
+      acadLoading: '아카데미 데이터를 불러오는 중…',
+      acadError: '아카데미 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      termTitle: '자산건전성·리스크 용어 사전',
+      termSub: '용어를 검색하거나 카테고리로 좁혀 볼 수 있습니다.',
+      termPh: '용어 검색 (예: 회수예상가액, 다중채무자, ECL)',
+      termAria: '용어 검색',
+      termCatsAria: '용어 카테고리',
+      termCount: '{n}개 용어',
+      termEmptyTitle: '검색 결과가 없습니다',
+      termEmpty: '다른 키워드로 검색하거나 카테고리를 바꿔 보세요.',
+      termBasis: '근거',
+      caseViewAria: '실무 사례·검사 대비 구분',
+      caseViewCases: '실무 사례',
+      caseViewInspect: '검사·감사 대응',
+      caseTitle: '실무 사례',
+      caseSub: '사례 카드를 누르면 상황·판단·근거 조항이 펼쳐집니다.',
+      caseCatAria: '사례 카테고리',
+      caseCount: '{n}개 사례',
+      caseSituation: '상황',
+      caseJudgment: '판단·계산',
+      caseBasis: '근거 조항',
+      inspectTitle: '금감원 검사·감사 대응 체크리스트',
+      inspectSub: '사전 준비부터 현장 대응·사후 관리까지 아코디언으로 확인합니다. 체크 상태는 이 기기(localStorage)에만 저장됩니다.',
+      inspectDone: '{d}/{t} 완료',
+      inspectReset: '초기화',
+      quizTitle: '가상 사례 건전성 판단 퀴즈',
+      quizSub: '한 문제씩 풀고 즉시 정답·해설·근거 조항을 확인합니다.',
+      quizProgress: '문제 {i} / {n}',
+      quizScore: '정답 {s}',
+      quizBest: '최고 {s}/{n}',
+      quizResultTitle: '퀴즈 결과',
+      quizResultScore: '{s} / {n}점',
+      quizResultMsg1: '실무 판단 기준을 충분히 이해하고 있습니다.',
+      quizResultMsg2: '핵심 기준은 잡았습니다. 틀린 문제의 근거 조항을 다시 확인하세요.',
+      quizResultMsg3: '기본 기준부터 다시 정리해 보세요. 용어 사전과 규정 가이드를 참고하세요.',
+      quizNext: '다음 문제',
+      quizSeeResult: '결과 보기',
+      quizRetry: '다시 풀기',
+      quizCorrect: '정답입니다',
+      quizWrong: '오답입니다',
+      quizAnswer: '정답',
+      quizExplanation: '해설',
+      quizReview: '틀린 문제 복습',
+      quizPlays: '푼 횟수 {n}회',
+      quizWrongListNone: '틀린 문제가 없습니다!',
+      quizStored: '퀴즈 점수는 이 브라우저(localStorage)에만 저장됩니다.',
       loading: '건전성 탭을 불러오는 중…',
       loadFail: '건전성 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
     },
@@ -381,6 +531,122 @@
       guideEmpty: '別のキーワードで検索するか、カテゴリを変えてみてください。',
       guideBodyNote: '※ 詳細本文は韓国語原文表記です。',
       basisLabel: '根拠',
+      subPeer: '③ 競合比較',
+      subCalendar: '④ 業務カレンダー',
+      subAcademy: '⑤ 実務アカデミー',
+      peerSubAria: '競合比較画面の切り替え',
+      peerMetricAria: '比較指標の選択',
+      peerPeriodAria: '比較時点の選択',
+      peerViewRank: '指標別ランキング・平均',
+      peerViewTrend: '四半期別 改善・悪化',
+      peerTitle: '14社 競合比較（Peer Monitor）',
+      peerSub: '2026.09.30 統一経営開示 14社。指標チップを押すと順位と平均比較がすぐ切り替わります。',
+      peerRankSub: '指標別のランキングと業界平均を比較します。',
+      peerAvg: '14社平均',
+      peerMedian: '中央値',
+      peerBest: '最も良好',
+      peerWorst: '最も脆弱',
+      peerHigherBetter: '高いほど良好',
+      peerLowerBetter: '低いほど良好',
+      peerVsAvg: '平均比',
+      peerSummary: '14社平均 {m} {avg} · 最も良好 {best}（{bv}）· 最も脆弱 {worst}（{wv}）· 平均より良好な銀行 {n}社',
+      peerNoData: '開示データを読み込めませんでした。ページを再読み込みしてください。',
+      peerNote: '14社の開示数値（2026.09.30）を単純比較した参考値です。固定以下与信推定額 = 総与信 × 固定以下与信比率、貸倒吸収余力 = 自己資本 ÷ 固定以下与信推定額で、開示に直接ない引当金関連の余力を代替しました。棒の縦線は14社平均の位置です。',
+      peerTrendTitle: '四半期別 改善・悪化の推移',
+      peerTrendSub: '選択した指標が前四半期・前年同期比でどれだけ良化・悪化したかを見ます。',
+      peerQoq: '前四半期比',
+      peerYoy: '前年同期比',
+      peerImproved: '改善上位',
+      peerWorsened: '悪化注意',
+      peerImprovedCount: '{n}社 改善',
+      peerWorsenedCount: '{n}社 悪化',
+      peerFlatCount: '{n}社 変動なし',
+      peerTrendSummary: '{period} {m}：{imp}社 改善・{wor}社 悪化・{flat}社 変動なし。最も改善 {best}（{bd}）、最も悪化 {worst}（{wd}）。',
+      peerTrendNoChange: 'この区間の変動はありません。',
+      peerTrendNote: '自動要約は14社の開示時系列の単純差（%p・倍・億ウォン）です。比率指標は分母（総与信）の変動の影響を受け、2026.09の延滞率は開示に基づく報道値です。',
+      metricDelinq: '延滞率',
+      metricNpl: '固定以下与信比率',
+      metricBis: 'BIS比率',
+      metricNplAmt: '固定以下与信 推定額',
+      metricAbsorb: '貸倒吸収余力',
+      metricLiq: '流動性比率',
+      calSubAria: '業務カレンダー画面の切り替え',
+      calViewCheck: '業務チェックリスト',
+      calViewSched: '主要金融・開示日程',
+      checkTitle: '健全性 業務チェックリスト',
+      checkSub: '日次・月末・四半期末・年間の点検項目を1つずつ表示します。チェック状態はこの端末（localStorage）にのみ保存されます。',
+      checkOverall: '全体の進捗率',
+      checkDone: '{d}/{t} 完了',
+      checkGroupDone: '{d}/{t}',
+      checkReset: '初期化',
+      checkLoading: 'カレンダーデータを読み込み中…',
+      checkError: 'カレンダーデータを読み込めませんでした。しばらくしてから再度お試しください。',
+      checkJaNote: '※ 項目本文は韓国語原文表記です。',
+      checkGroupAria: 'チェックリスト区分',
+      schedTitle: '主要金融・開示日程',
+      schedSub: '今日から近い日程をD-dayとともに表示します。「予定」表示は通常の日程・計画で確定日ではありません。',
+      schedKindAria: '日程区分',
+      schedToday: '本日',
+      schedDday: 'D-{n}',
+      schedDplus: 'D+{n}',
+      schedTentative: '予定',
+      schedUpcoming: '今後の日程',
+      schedPastShow: '過去の日程を見る（{n}）',
+      schedPastHide: '過去の日程を隠す',
+      schedEmpty: 'この区分の日程はありません。',
+      schedSource: '出典',
+      schedNote: '基準日 2026-12-22。「予定」表示は通常の日程・発表計画で確定日ではありません。開示日程は貯蓄銀行中央会のお知らせ、金融通貨委・FOMC日程は韓国銀行・連邦準備制度の公表を確認してください。',
+      acadSubAria: '実務アカデミー画面の切り替え',
+      acadViewTerms: '用語辞典',
+      acadViewCases: '実務事例・検査対策',
+      acadViewQuiz: '判断クイズ',
+      acadJaNote: '※ 詳細本文は韓国語原文表記です。',
+      acadLoading: 'アカデミーデータを読み込み中…',
+      acadError: 'アカデミーデータを読み込めませんでした。しばらくしてから再度お試しください。',
+      termTitle: '資産健全性・リスク用語辞典',
+      termSub: '用語を検索するかカテゴリで絞り込めます。',
+      termPh: '用語検索（例：回収見込額、多重債務者、ECL）',
+      termAria: '用語検索',
+      termCatsAria: '用語カテゴリ',
+      termCount: '{n}件の用語',
+      termEmptyTitle: '検索結果がありません',
+      termEmpty: '別のキーワードで検索するか、カテゴリを変えてみてください。',
+      termBasis: '根拠',
+      caseViewAria: '実務事例・検査対策の区分',
+      caseViewCases: '実務事例',
+      caseViewInspect: '検査・監査対応',
+      caseTitle: '実務事例',
+      caseSub: '事例カードを押すと状況・判断・根拠条文が開きます。',
+      caseCatAria: '事例カテゴリ',
+      caseCount: '{n}件の事例',
+      caseSituation: '状況',
+      caseJudgment: '判断・計算',
+      caseBasis: '根拠条文',
+      inspectTitle: '金融監督院 検査・監査対応チェックリスト',
+      inspectSub: '事前準備から現場対応・事後管理までアコーディオンで確認します。チェック状態はこの端末（localStorage）にのみ保存されます。',
+      inspectDone: '{d}/{t} 完了',
+      inspectReset: '初期化',
+      quizTitle: '仮想事例 健全性判断クイズ',
+      quizSub: '1問ずつ解いて、正解・解説・根拠条文をすぐに確認します。',
+      quizProgress: '問題 {i} / {n}',
+      quizScore: '正解 {s}',
+      quizBest: '最高 {s}/{n}',
+      quizResultTitle: 'クイズ結果',
+      quizResultScore: '{s} / {n}点',
+      quizResultMsg1: '実務判断の基準を十分に理解しています。',
+      quizResultMsg2: '核心基準は押さえました。間違えた問題の根拠条文を再確認してください。',
+      quizResultMsg3: '基本基準から整理しましょう。用語辞典と規程ガイドを参考にしてください。',
+      quizNext: '次の問題',
+      quizSeeResult: '結果を見る',
+      quizRetry: 'もう一度解く',
+      quizCorrect: '正解です',
+      quizWrong: '不正解です',
+      quizAnswer: '正解',
+      quizExplanation: '解説',
+      quizReview: '間違えた問題の復習',
+      quizPlays: '解答回数 {n}回',
+      quizWrongListNone: '間違えた問題はありません！',
+      quizStored: 'クイズ点数はこのブラウザ（localStorage）にのみ保存されます。',
       loading: '健全性タブを読み込み中…',
       loadFail: '健全性モジュールを読み込めませんでした。しばらくしてから再度お試しください。'
     }
@@ -441,31 +707,53 @@
   }
 
   /* =========================================================
-     5. 계산 로직
+     5. 계산 로직 — 체계(Regime) 플러그인 레지스트리
+     ---------------------------------------------------------
+     · 체계는 { standard, label, rates(state), computeBase(state),
+       cleanup(state, base), target(state, base), downgrade(state, base) } 를 구현해
+       registerRegime(id, def) 로 꽂습니다.
+     · 현재는 감독규정 체계 'fss'만 등록되어 있습니다. K-IFRS 제1109호 체계는
+       registerRegime('ifrs9', { standard: 'ifrs9', ... }) 로 추가하면
+       입력·시나리오·요약 배지가 같은 인터페이스로 그대로 동작합니다.
+     · computeBase 반환 모양(계약):
+       { b:[5], rates:[5], prov:[5], total, npe, sub, overdue, held, minProv,
+         npl, subRatio, delinqRatio, coverage, holdVsMin, gap }
      ========================================================= */
-  function baseRates() {
-    if (state.assetType === 'corporate') return RATE_TABLE.corporate.slice();
-    if (state.assetType === 'pf') return (state.pfAged ? RATE_TABLE.pfAged : RATE_TABLE.pfFresh).slice();
+  var CALC_REGIMES = {};
+  function registerRegime(id, def) {
+    if (!id || !def) return false;
+    def.id = id;
+    CALC_REGIMES[id] = def;
+    return true;
+  }
+  function currentRegime() {
+    return CALC_REGIMES[state.regime] || CALC_REGIMES.fss;
+  }
+
+  /* --- 감독규정 체계 (fss): 제38조 제1항 최저 적립률 --- */
+  function fssBaseRates(s) {
+    if (s.assetType === 'corporate') return RATE_TABLE.corporate.slice();
+    if (s.assetType === 'pf') return (s.pfAged ? RATE_TABLE.pfAged : RATE_TABLE.pfFresh).slice();
     return RATE_TABLE.general.slice();
   }
-  function effRates() {
-    var r = baseRates();
-    if (state.assetType === 'general' && state.multi !== 'none') {
-      var k = state.multi === 'm7' ? 1.5 : 1.3;
+  function fssRates(s) {
+    var r = fssBaseRates(s);
+    if (s.assetType === 'general' && s.multi !== 'none') {
+      var k = s.multi === 'm7' ? 1.5 : 1.3;
       r = r.map(function (x) { return Math.min(100, x * k); });
     }
     return r;
   }
-  function computeBase() {
-    var b = GRADES.map(function (g) { return num(state.bal[g.key]); });
-    var total = b.reduce(function (s, x) { return s + x; }, 0);
+  function fssComputeBase(s) {
+    var b = GRADES.map(function (g) { return num(s.bal[g.key]); });
+    var total = b.reduce(function (sum, x) { return sum + x; }, 0);
     var npe = b[2] + b[3] + b[4];
     var sub = b[1] + npe;
-    var ov = num(state.overdue);
-    var held = num(state.provision);
-    var rates = effRates();
+    var ov = num(s.overdue);
+    var held = num(s.provision);
+    var rates = fssRates(s);
     var prov = b.map(function (x, i) { return x * rates[i] / 100; });
-    var minProv = prov.reduce(function (s, x) { return s + x; }, 0);
+    var minProv = prov.reduce(function (sum, x) { return sum + x; }, 0);
     return {
       b: b, rates: rates, prov: prov, total: total, npe: npe, sub: sub,
       overdue: ov, held: held, minProv: minProv,
@@ -479,11 +767,11 @@
   }
 
   /* 매각·상각 효과: 정리 대상 등급에서 amount 만큼 정리 */
-  function calcCleanup(base) {
+  function fssCleanup(s, base) {
     if (base.total <= 0) return null;
-    var req = num(state.cleanup.amount);
+    var req = num(s.cleanup.amount);
     if (req <= 0) return null;
-    var g = state.cleanup.grade;
+    var g = s.cleanup.grade;
     var alloc = [0, 0, 0, 0, 0];
     var capped = false;
     var amt = Math.min(req, base.npe);
@@ -504,7 +792,7 @@
     var removedMin = 0;
     for (var i = 2; i < 5; i++) removedMin += alloc[i] * base.rates[i] / 100;
     var released = Math.min(base.held, removedMin);
-    var saleRate = Math.min(100, Math.max(0, num(state.cleanup.saleRate)));
+    var saleRate = Math.min(100, Math.max(0, num(s.cleanup.saleRate)));
     var proceeds = amt * saleRate / 100;
     var pnl = proceeds + released - amt;
     var total2 = base.total - amt;
@@ -522,10 +810,10 @@
   }
 
   /* 목표 NPL 역산 */
-  function calcTarget(base) {
+  function fssTarget(s, base) {
     if (base.total <= 0) return null;
     var cur = base.npl * 100;
-    var t = num(state.target.npl);
+    var t = num(s.target.npl);
     if (t > 99.9) t = 99.9;
     if (t <= 0) t = 0;
     if (t >= cur) return { already: true, current: cur, need: 0 };
@@ -538,7 +826,7 @@
       for (var i = 2; i < 5; i++) removedMin += need * (base.b[i] / base.npe) * base.rates[i] / 100;
     }
     var released = Math.min(base.held, removedMin);
-    var saleRate = Math.min(100, Math.max(0, num(state.target.saleRate)));
+    var saleRate = Math.min(100, Math.max(0, num(s.target.saleRate)));
     var proceeds = need * saleRate / 100;
     return {
       already: false, current: cur, target: t, need: need,
@@ -549,9 +837,9 @@
   }
 
   /* 신규 부실·등급 하향 */
-  function calcDowngrade(base) {
+  function fssDowngrade(s, base) {
     if (base.total <= 0) return null;
-    var d = state.downgrade;
+    var d = s.downgrade;
     var nAmt = Math.min(num(d.nAmt), base.b[0]);
     var wAmt = Math.min(num(d.wAmt), base.b[1]);
     var nCapped = num(d.nAmt) > base.b[0];
@@ -573,6 +861,23 @@
       subAfter: newSub / base.total
     };
   }
+
+  registerRegime('fss', {
+    standard: 'fss',
+    label: { ko: '감독규정 최저 적립률', ja: '監督規程 最低積立率' },
+    rates: fssRates,
+    computeBase: fssComputeBase,
+    cleanup: fssCleanup,
+    target: fssTarget,
+    downgrade: fssDowngrade
+  });
+
+  /* 현재 체계로 위임하는 공통 래퍼 — 화면 코드는 regime을 직접 알지 못합니다. */
+  function effRates() { return currentRegime().rates(state); }
+  function computeBase() { return currentRegime().computeBase(state); }
+  function calcCleanup(base) { return currentRegime().cleanup(state, base); }
+  function calcTarget(base) { return currentRegime().target(state, base); }
+  function calcDowngrade(base) { return currentRegime().downgrade(state, base); }
 
   /* =========================================================
      6. 내비게이터 데이터 (근거·유의 문구 사전)
@@ -841,13 +1146,15 @@
     background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); font-size:13px; line-height:1.55; color:#dbe6f7; font-weight:600; word-break:keep-all}
   .rd-zero b{color:#fff; font-weight:800; white-space:nowrap}
   .rd-seg{display:flex; gap:4px; background:#edf1f7; border-radius:14px; padding:5px; max-width:100%}
-  .rd-head .rd-seg{background:rgba(255,255,255,.12); margin-top:16px}
+  .rd-head .rd-seg{background:rgba(255,255,255,.12); margin-top:16px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scrollbar-width:none; touch-action:pan-x pan-y; scroll-snap-type:x proximity}
+  .rd-head .rd-seg::-webkit-scrollbar{display:none}
   .rd-seg button{appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-2);
     font-size:14px; font-weight:800; padding:9px 14px; border-radius:10px; white-space:nowrap; line-height:1.35;
     transition:background .18s, color .18s, box-shadow .18s; -webkit-tap-highlight-color:transparent}
   .rd-seg button:hover{color:var(--navy); background:#e2e8f0}
   .rd-seg button[aria-pressed="true"]{background:var(--navy); color:#fff; box-shadow:0 3px 10px rgba(18,38,78,.22)}
-  .rd-head .rd-seg button{flex:1 1 0; color:#e2eaf8; padding:12px 10px; font-size:15.5px}
+  .rd-head .rd-seg button{flex:0 0 auto; color:#e2eaf8; padding:11px 13px; font-size:14.5px; scroll-snap-align:start}
   .rd-head .rd-seg button:hover{background:rgba(255,255,255,.16); color:#fff}
   .rd-head .rd-seg button[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 4px 14px rgba(0,0,0,.18)}
   .rd-seg.rd-seg-sm{border-radius:12px; padding:4px; gap:3px}
@@ -1032,6 +1339,122 @@
   .rd-basis-line{display:inline-block; font-size:12.5px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:8px; padding:6px 10px; margin-top:10px; line-height:1.5}
   .rd-guide-empty{padding:26px 14px; text-align:center; border:1px dashed var(--line); border-radius:14px; background:#f8fafc; color:var(--ink-3); font-size:13.5px; line-height:1.7}
   .rd-guide-empty b{display:block; font-size:15px; color:var(--ink-2); margin-bottom:2px}
+  /* ===== 2차: 경쟁사 비교 ===== */
+  .rd-stat-strip{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0 0 12px}
+  .rd-stat{background:#f5f8fc; border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0}
+  .rd-stat span{display:block; font-size:11.5px; font-weight:700; color:var(--ink-3); line-height:1.4}
+  .rd-stat b{display:block; font-size:clamp(17px,3vw,21px); font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.25; margin-top:2px; word-break:keep-all}
+  .rd-stat small{display:block; font-size:11.5px; font-weight:600; color:var(--ink-3); line-height:1.4; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rd-summary{font-size:14px; font-weight:600; color:var(--ink-2); line-height:1.7; background:#f5f8fc; border-left:3px solid var(--blue); border-radius:10px; padding:10px 13px; margin:0 0 12px; word-break:keep-all}
+  .rd-summary b{font-weight:800; color:var(--ink)}
+  .rd-peer-list{display:flex; flex-direction:column; gap:6px}
+  .rd-peer-row{display:grid; grid-template-columns:26px minmax(78px,110px) minmax(0,1fr) 92px; gap:8px; align-items:center;
+    padding:8px 10px; border:1px solid var(--line-2); border-radius:11px; background:#fff; font-size:13px; min-width:0}
+  .rd-peer-row.top{background:#f0fdf9; border-color:#a7e5d8}
+  .rd-peer-row.bottom{background:#fef2f2; border-color:#fecaca}
+  .rd-peer-rank{font-weight:800; color:var(--ink-3); text-align:center; font-variant-numeric:tabular-nums}
+  .rd-peer-name{font-weight:800; color:var(--ink); font-size:13.5px; line-height:1.3; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .rd-peer-name small{display:block; font-size:10.5px; font-weight:600; color:var(--ink-3)}
+  .rd-peer-bar{position:relative; height:14px; background:#edf1f7; border-radius:7px; overflow:hidden; min-width:0}
+  .rd-peer-bar i{display:block; height:100%; border-radius:7px; background:linear-gradient(90deg,var(--navy-2),#4f7ac7)}
+  .rd-peer-row.top .rd-peer-bar i{background:linear-gradient(90deg,#0b6e7c,#2bb3a3)}
+  .rd-peer-row.bottom .rd-peer-bar i{background:linear-gradient(90deg,#b42318,#ef4444)}
+  .rd-peer-bar u{position:absolute; top:0; bottom:0; width:2px; background:#0f2246; opacity:.55}
+  .rd-peer-val{text-align:right; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.3}
+  .rd-peer-val small{display:block; font-size:11px; font-weight:700; color:var(--ink-3)}
+  .rd-trend-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:4px}
+  .rd-trend-col{background:#f8fafc; border:1px solid var(--line-2); border-radius:13px; padding:11px 12px; min-width:0}
+  .rd-trend-col.good{background:#f0fdf9; border-color:#a7e5d8}
+  .rd-trend-col.bad{background:#fef6f6; border-color:#fecaca}
+  .rd-trend-col h4{margin:0 0 7px; font-size:13px; font-weight:800; color:var(--ink-2); display:flex; justify-content:space-between; align-items:baseline; gap:6px; line-height:1.4}
+  .rd-trend-col h4 b{font-size:12px; color:var(--ink-3); font-weight:700}
+  .rd-trend-item{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; align-items:center; padding:6px 0; border-top:1px dashed rgba(148,163,184,.35)}
+  .rd-trend-item:first-of-type{border-top:0}
+  .rd-trend-name{font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .rd-trend-val{grid-column:1; font-size:11.5px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .rd-trend-item > b{grid-column:2; grid-row:1 / span 2; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; align-self:center}
+  .rd-trend-item > b.up{color:#0b6e7c}
+  .rd-trend-item > b.dn{color:#b42318}
+  /* ===== 2차: 업무 캘린더 ===== */
+  .rd-prog{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:14px; box-shadow:var(--shadow)}
+  .rd-prog-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13.5px; font-weight:800; color:var(--ink-2); margin-bottom:8px}
+  .rd-prog-head b{font-size:17px; color:var(--navy); font-variant-numeric:tabular-nums}
+  .rd-prog-track{height:12px; border-radius:6px; background:#e8eef7; overflow:hidden}
+  .rd-prog-track i{display:block; height:100%; background:linear-gradient(90deg,#0b6e7c,#2bb3a3); border-radius:6px; transition:width .25s ease}
+  .rd-check-head{margin:2px 2px 8px}
+  .rd-check-head h4{margin:0; font-size:15px; font-weight:800; color:var(--ink); line-height:1.45}
+  .rd-check-head h4 span{font-size:12px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:6px; padding:1px 7px; margin-left:4px; white-space:nowrap}
+  .rd-check-head p{margin:2px 0 0; font-size:12.5px; font-weight:600; color:var(--ink-3)}
+  .rd-chk-list{display:flex; flex-direction:column; gap:6px}
+  .rd-chk{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--line-2); border-radius:11px; background:#fff; cursor:pointer;
+    font-size:13.5px; font-weight:600; color:var(--ink-2); line-height:1.55; word-break:keep-all; -webkit-tap-highlight-color:transparent}
+  .rd-chk input{flex:0 0 auto; width:20px; height:20px; margin:1px 0 0; accent-color:#0f766e; cursor:pointer}
+  .rd-chk.done{background:#f0fdf9; border-color:#a7e5d8; color:var(--ink-3); text-decoration:line-through}
+  .rd-list-title{margin:4px 2px 8px; font-size:14px; font-weight:800; color:var(--ink); line-height:1.4}
+  .rd-list-title b{font-size:12px; color:var(--ink-3); font-weight:700; margin-left:4px}
+  .rd-sched-list{display:flex; flex-direction:column; gap:8px}
+  .rd-sched{display:grid; grid-template-columns:62px minmax(0,1fr); gap:10px; padding:12px 13px; border:1px solid var(--line-2); border-radius:13px; background:#fff; min-width:0}
+  .rd-sched.soon{border-color:#bfdbfe; background:#f8fbff; box-shadow:var(--shadow)}
+  .rd-sched.past{opacity:.68; background:#f8fafc}
+  .rd-sched-date{text-align:center; background:#eef4ff; border-radius:10px; padding:6px 4px; height:fit-content; align-self:start}
+  .rd-sched-date b{display:block; font-size:17px; font-weight:800; color:var(--navy); line-height:1.2; font-variant-numeric:tabular-nums}
+  .rd-sched-date span{display:block; font-size:11px; font-weight:700; color:var(--ink-3)}
+  .rd-sched-date em{display:inline-block; margin-top:4px; font-style:normal; font-size:11px; font-weight:800; color:#fff; background:var(--navy); border-radius:6px; padding:1px 6px; white-space:nowrap}
+  .rd-sched.soon .rd-sched-date em{background:#b45309}
+  .rd-sched.past .rd-sched-date em{background:#64748b}
+  .rd-sched-body{min-width:0}
+  .rd-sched-kind{display:inline-block; font-size:11px; font-weight:800; color:var(--teal); background:var(--teal-soft); border-radius:6px; padding:1px 7px; margin:0 5px 3px 0; line-height:1.5}
+  .rd-sched-kind.tent{color:#92400e; background:#fdf0d2}
+  .rd-sched-t{font-size:14px; font-weight:800; color:var(--ink); line-height:1.45; word-break:keep-all}
+  .rd-sched-d{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.6; margin:3px 0 0; word-break:keep-all}
+  .rd-sched-s{font-size:11.5px; font-weight:600; color:var(--ink-3); margin-top:4px; line-height:1.5; word-break:keep-all}
+  .rd-past-toggle{margin-top:10px; text-align:center}
+  /* ===== 2차: 실무 아카데미 ===== */
+  .rd-term-list{display:flex; flex-direction:column; gap:8px}
+  .rd-term{background:#fff; border:1px solid var(--line-2); border-radius:13px; padding:12px 14px; min-width:0}
+  .rd-term-h{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .rd-term-h b{font-size:15px; font-weight:800; color:var(--ink); line-height:1.4; word-break:keep-all}
+  .rd-term-h .ja{font-size:12px; font-weight:600; color:var(--ink-3)}
+  .rd-term-tag{font-size:11px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:6px; padding:1px 7px; line-height:1.5; white-space:nowrap}
+  .rd-term p{margin:5px 0 0; font-size:13px; font-weight:500; color:var(--ink-2); line-height:1.65; word-break:keep-all}
+  .rd-term .rd-basis-line{margin-top:6px; font-size:11.5px; padding:3px 8px}
+  .rd-case-sec{margin:10px 0 0}
+  .rd-case-sec h5{font-size:12.5px; font-weight:800; color:var(--ink-3); margin:0 0 4px; letter-spacing:.01em}
+  .rd-case-sec p, .rd-case-sec li{font-size:13.5px; line-height:1.7; color:var(--ink-2); font-weight:500; margin:0 0 4px; word-break:keep-all}
+  .rd-case-sec ol{margin:0; padding-left:19px}
+  .rd-quiz-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; font-size:13px; font-weight:800; color:var(--ink-2)}
+  .rd-quiz-top b{color:var(--navy); font-size:14.5px; font-variant-numeric:tabular-nums}
+  .rd-quiz-scen{font-size:13.5px; font-weight:600; color:var(--ink-2); background:#f5f8fc; border-left:3px solid var(--blue); border-radius:10px; padding:10px 13px; line-height:1.65; margin:0 0 12px; word-break:keep-all}
+  .rd-quiz-q{font-size:16px; font-weight:800; color:var(--ink); line-height:1.55; margin:0 0 12px; word-break:keep-all}
+  .rd-quiz-opts{display:flex; flex-direction:column; gap:8px}
+  .rd-quiz-opt{appearance:none; display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer; background:#fff; border:1.5px solid var(--line); border-radius:12px;
+    padding:12px 13px; font:inherit; font-size:14px; font-weight:700; color:var(--ink); line-height:1.5; word-break:keep-all; -webkit-tap-highlight-color:transparent}
+  .rd-quiz-opt:hover:not([disabled]){border-color:#9fb3cf; background:#f8fafc}
+  .rd-quiz-opt .k{flex:0 0 auto; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#eef2f8; color:var(--ink-2); font-size:12.5px; font-weight:800}
+  .rd-quiz-opt[disabled]{cursor:default}
+  .rd-quiz-opt.correct{border-color:#0b6e7c; background:#f0fdf9}
+  .rd-quiz-opt.correct .k{background:#0b6e7c; color:#fff}
+  .rd-quiz-opt.wrong{border-color:#dc2626; background:#fef2f2}
+  .rd-quiz-opt.wrong .k{background:#dc2626; color:#fff}
+  .rd-quiz-opt.muted{opacity:.55}
+  .rd-quiz-fb{margin-top:12px; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.7; font-weight:600; word-break:keep-all}
+  .rd-quiz-fb.ok{background:#f0fdf9; border:1px solid #a7e5d8; color:#0f5132}
+  .rd-quiz-fb.ng{background:#fef2f2; border:1px solid #fecaca; color:#7f1d1d}
+  .rd-quiz-fb b{font-weight:800}
+  .rd-quiz-fb .basis{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; color:var(--teal); background:#fff; border-radius:7px; padding:4px 9px; border:1px solid #cfe9e4}
+  .rd-quiz-fb .ans{display:block; margin-top:4px; font-weight:800}
+  .rd-quiz-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:12px}
+  .rd-btn{appearance:none; cursor:pointer; border:0; border-radius:12px; background:var(--navy); color:#fff; font:inherit; font-size:14px; font-weight:800; padding:11px 18px; line-height:1.3; box-shadow:0 3px 10px rgba(18,38,78,.22); -webkit-tap-highlight-color:transparent}
+  .rd-btn:hover{background:#17376e}
+  .rd-btn:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .rd-btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line); box-shadow:none}
+  .rd-quiz-result{text-align:center; padding:10px 4px 4px}
+  .rd-quiz-result .score{font-size:clamp(34px,7vw,46px); font-weight:800; color:var(--navy); letter-spacing:-.03em; line-height:1.2; font-variant-numeric:tabular-nums}
+  .rd-quiz-result .msg{font-size:14px; font-weight:600; color:var(--ink-2); line-height:1.7; margin:6px 0 12px; word-break:keep-all}
+  .rd-quiz-review{text-align:left; background:#f8fafc; border:1px solid var(--line-2); border-radius:12px; padding:11px 13px; margin:0 0 12px}
+  .rd-quiz-review h4{margin:0 0 6px; font-size:13px; font-weight:800; color:var(--ink-2)}
+  .rd-quiz-review li{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.6; margin-bottom:6px; word-break:keep-all}
+  .rd-quiz-review li b{color:var(--ink); font-weight:800}
   /* responsive */
   @media (max-width:900px){
     .rd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1045,7 +1468,7 @@
     .rd-lead{font-size:14px}
     .rd-zero{font-size:12.5px; padding:9px 11px}
     .rd-ver{font-size:11.5px}
-    .rd-head .rd-seg button{padding:11px 6px; font-size:14.5px}
+    .rd-head .rd-seg button{padding:10px 11px; font-size:13.5px}
     .rd-card{padding:17px 15px; border-radius:16px}
     .rd-h3{font-size:16.5px}
     .rd-sub{font-size:13px}
@@ -1082,6 +1505,18 @@
     .rd-basis-card{padding:14px 15px}
     .rd-search{height:48px; padding:0 10px}
     .rd-search input{font-size:16px}
+    .rd-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .rd-peer-row{grid-template-columns:22px minmax(66px,86px) minmax(0,1fr) 74px; gap:6px; padding:7px 7px; font-size:12px}
+    .rd-peer-name{font-size:12.5px}
+    .rd-peer-name small{display:none}
+    .rd-peer-val small{font-size:10.5px}
+    .rd-trend-grid{grid-template-columns:1fr}
+    .rd-sched{grid-template-columns:54px minmax(0,1fr); gap:8px; padding:10px 10px}
+    .rd-sched-date b{font-size:15px}
+    .rd-sched-t{font-size:13.5px}
+    .rd-quiz-q{font-size:15px}
+    .rd-quiz-opt{font-size:13.5px; padding:11px 11px}
+    .rd-term{padding:11px 12px}
   }
   @media (max-width:360px){
     .rd-kpi .v{font-size:22px}
@@ -1205,6 +1640,104 @@
       '</section>' +
       '</div>';
 
+    var peer =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.peerSubAria) + '">' +
+        '<button type="button" data-peer-view="rank">' + esc(t.peerViewRank) + '</button>' +
+        '<button type="button" data-peer-view="trend">' + esc(t.peerViewTrend) + '</button>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-peer-panel="rank">' +
+        '<section class="rd-card" aria-labelledby="rd-peer-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-peer-title">' + esc(t.peerTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.peerSub) + '</p></div></div>' +
+          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.peerMetricAria) + '" data-peer-metrics></div>' +
+          '<div data-peer-rank></div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-peer-panel="trend" hidden>' +
+        '<section class="rd-card" aria-labelledby="rd-peer-trend-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-peer-trend-title">' + esc(t.peerTrendTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.peerTrendSub) + '</p></div></div>' +
+          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.peerMetricAria) + '" data-trend-metrics></div>' +
+          '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.peerPeriodAria) + '">' +
+            '<button type="button" data-trend-period="qoq">' + esc(t.peerQoq) + '</button>' +
+            '<button type="button" data-trend-period="yoy">' + esc(t.peerYoy) + '</button>' +
+          '</div>' +
+          '<div data-peer-trend></div>' +
+        '</section>' +
+      '</div>';
+
+    var calendar =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.calSubAria) + '">' +
+        '<button type="button" data-cal-view="check">' + esc(t.calViewCheck) + '</button>' +
+        '<button type="button" data-cal-view="sched">' + esc(t.calViewSched) + '</button>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-cal-panel="check">' +
+        '<section class="rd-card" aria-labelledby="rd-check-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-check-title">' + esc(t.checkTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.checkSub) + '</p></div>' +
+          '<button type="button" class="rd-mini" data-check-reset>' + esc(t.checkReset) + '</button></div>' +
+          '<div data-check-body></div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-cal-panel="sched" hidden>' +
+        '<section class="rd-card" aria-labelledby="rd-sched-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-sched-title">' + esc(t.schedTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.schedSub) + '</p></div></div>' +
+          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.schedKindAria) + '" data-sched-kinds></div>' +
+          '<div data-sched-body></div>' +
+        '</section>' +
+      '</div>';
+
+    var academy =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.acadSubAria) + '">' +
+        '<button type="button" data-acad-view="terms">' + esc(t.acadViewTerms) + '</button>' +
+        '<button type="button" data-acad-view="cases">' + esc(t.acadViewCases) + '</button>' +
+        '<button type="button" data-acad-view="quiz">' + esc(t.acadViewQuiz) + '</button>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-acad-panel="terms">' +
+        '<section class="rd-card" aria-labelledby="rd-term-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-term-title">' + esc(t.termTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.termSub) + '</p></div></div>' +
+          '<div class="rd-search">' +
+            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+            '<input id="rd-term-search" type="search" placeholder="' + esc(t.termPh) + '" aria-label="' + esc(t.termAria) + '" value="' + esc(state.termQuery) + '" autocomplete="off" data-term-search>' +
+          '</div>' +
+          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.termCatsAria) + '" data-term-cats></div>' +
+          '<div class="rd-guide-meta"><span class="rd-count" data-term-count></span></div>' +
+          '<div class="rd-term-list" data-term-list></div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-acad-panel="cases" hidden>' +
+        '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.caseViewAria) + '">' +
+          '<button type="button" data-case-view="cases">' + esc(t.caseViewCases) + '</button>' +
+          '<button type="button" data-case-view="inspect">' + esc(t.caseViewInspect) + '</button>' +
+        '</div>' +
+        '<div class="rd-subpanel" data-case-panel="cases">' +
+          '<section class="rd-card" aria-labelledby="rd-case-title">' +
+            '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-case-title">' + esc(t.caseTitle) + '</h3>' +
+            '<p class="rd-sub">' + esc(t.caseSub) + '</p></div></div>' +
+            '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.caseCatAria) + '" data-case-cats></div>' +
+            '<div class="rd-guide-meta"><span class="rd-count" data-case-count></span></div>' +
+            '<div class="rd-acc-list" data-case-list></div>' +
+          '</section>' +
+        '</div>' +
+        '<div class="rd-subpanel" data-case-panel="inspect" hidden>' +
+          '<section class="rd-card" aria-labelledby="rd-inspect-title">' +
+            '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-inspect-title">' + esc(t.inspectTitle) + '</h3>' +
+            '<p class="rd-sub">' + esc(t.inspectSub) + '</p></div>' +
+            '<button type="button" class="rd-mini" data-inspect-reset>' + esc(t.inspectReset) + '</button></div>' +
+            '<div data-inspect-body></div>' +
+          '</section>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-acad-panel="quiz" hidden>' +
+        '<section class="rd-card" aria-labelledby="rd-quiz-title">' +
+          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-quiz-title">' + esc(t.quizTitle) + '</h3>' +
+          '<p class="rd-sub">' + esc(t.quizSub) + '</p></div></div>' +
+          '<div data-quiz-body></div>' +
+        '</section>' +
+      '</div>';
+
     return '<div class="rd">' +
       '<div class="rd-head">' +
         '<div class="rd-head-top"><h2 class="rd-title">' + esc(t.title) + ' <span class="rd-badge">' + esc(t.badge) + '</span></h2>' +
@@ -1214,10 +1747,16 @@
         '<div class="rd-seg" role="group" aria-label="' + esc(t.subAria) + '">' +
           '<button type="button" data-sub="calc">' + esc(t.subCalc) + '</button>' +
           '<button type="button" data-sub="guide">' + esc(t.subGuide) + '</button>' +
+          '<button type="button" data-sub="peer">' + esc(t.subPeer) + '</button>' +
+          '<button type="button" data-sub="calendar">' + esc(t.subCalendar) + '</button>' +
+          '<button type="button" data-sub="academy">' + esc(t.subAcademy) + '</button>' +
         '</div>' +
       '</div>' +
       '<div class="rd-panel" data-panel="calc">' + calc + '</div>' +
       '<div class="rd-panel" data-panel="guide" hidden>' + guide + '</div>' +
+      '<div class="rd-panel" data-panel="peer" hidden>' + peer + '</div>' +
+      '<div class="rd-panel" data-panel="calendar" hidden>' + calendar + '</div>' +
+      '<div class="rd-panel" data-panel="academy" hidden>' + academy + '</div>' +
     '</div>';
   }
 
@@ -1631,6 +2170,7 @@
     if (!state.guide || !Array.isArray(state.guide.cards)) return [];
     return state.guide.cards.filter(function (c) {
       if (state.guideCat !== 'all' && c.cat !== state.guideCat) return false;
+      if (!matchesStandard(c)) return false;
       return guideMatches(c, state.guideQuery);
     });
   }
@@ -1659,7 +2199,7 @@
     listHost.innerHTML = cards.map(function (c) {
       var open = !!state.guideOpen[c.id];
       var tag = guideTag(c);
-      return '<section class="rd-acc' + (open ? ' open' : '') + '" data-acc-id="' + esc(c.id) + '">' +
+      return '<section class="rd-acc' + (open ? ' open' : '') + '" data-standard="' + esc(standardOf(c)) + '" data-acc-id="' + esc(c.id) + '">' +
         '<button type="button" class="rd-acc-head" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rd-gb-' + esc(c.id) + '" data-guide-toggle="' + esc(c.id) + '">' +
           '<span class="rd-acc-main"><span class="rd-acc-t"><span>' + esc(guideTitle(c)) + '</span>' + (tag ? '<span class="rd-acc-tag">' + esc(tag) + '</span>' : '') + '</span>' +
           '<span class="rd-acc-sum">' + esc(guideSummary(c)) + '</span></span>' +
@@ -1697,6 +2237,644 @@
   }
 
   /* =========================================================
+     12-B. 2차: ③ 경쟁사 비교 · ④ 업무 캘린더 · ⑤ 실무 아카데미
+     ========================================================= */
+  var LS_CHECK = 'sb_risk_checklist_v1';
+  var LS_INSPECT = 'sb_risk_inspect_v1';
+  var LS_QUIZ = 'sb_risk_quiz_v1';
+
+  function lsGet(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function lsSet(key, val) {
+    try { window.localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function loadProgress() {
+    var c = lsGet(LS_CHECK, {});
+    state.checks = (c && typeof c === 'object' && !Array.isArray(c)) ? c : {};
+    var i = lsGet(LS_INSPECT, {});
+    state.inspectChecks = (i && typeof i === 'object' && !Array.isArray(i)) ? i : {};
+    var q = lsGet(LS_QUIZ, null);
+    if (q && typeof q === 'object') {
+      state.quiz.best = typeof q.best === 'number' ? q.best : null;
+      state.quiz.last = typeof q.last === 'number' ? q.last : null;
+      state.quiz.plays = typeof q.plays === 'number' ? q.plays : 0;
+    }
+  }
+  function initQuiz() {
+    state.quiz.idx = 0;
+    state.quiz.selected = null;
+    state.quiz.answers = [];
+    state.quiz.score = 0;
+    state.quiz.finished = false;
+  }
+
+  /* 기준 태그(fss | ifrs9 | common) 필터 훅 — 향후 K-IFRS 9호 기준 전환·비교 필터를 바로 얹을 수 있습니다. */
+  function standardOf(item) { return (item && item.standard) || 'common'; }
+  function matchesStandard(item) {
+    if (!state.standardFilter || state.standardFilter === 'all') return true;
+    return standardOf(item) === state.standardFilter;
+  }
+
+  /* ---------- ③ 경쟁사 비교 (Peer Monitor) ---------- */
+  function getBridge() {
+    var banks = window.SB_BANKS;
+    var ts = window.SB_TS;
+    if (!banks || !ts || !banks.length || !ts.banks || !ts.banks.length) return null;
+    return { banks: banks, ts: ts };
+  }
+  var PEER_METRICS = [
+    { id: 'delinq', labelKey: 'metricDelinq', unit: '%', dec: 2, higherBetter: false },
+    { id: 'npl', labelKey: 'metricNpl', unit: '%', dec: 2, higherBetter: false },
+    { id: 'bis', labelKey: 'metricBis', unit: '%', dec: 2, higherBetter: true },
+    { id: 'nplAmt', labelKey: 'metricNplAmt', unit: '억원', dec: 0, higherBetter: false },
+    { id: 'absorb', labelKey: 'metricAbsorb', unit: '배', dec: 2, higherBetter: true },
+    { id: 'liq', labelKey: 'metricLiq', unit: '%', dec: 2, higherBetter: true }
+  ];
+  function peerMetricDef(id) {
+    for (var i = 0; i < PEER_METRICS.length; i++) if (PEER_METRICS[i].id === id) return PEER_METRICS[i];
+    return PEER_METRICS[0];
+  }
+  function peerMetricLabel(m) { return T()[m.labelKey] || m.id; }
+  function seriesVal(bank, metricId, idx) {
+    var v = bank.v || {};
+    var loans = v.loans ? v.loans[idx] : null;
+    var npl = v.nplRate ? v.nplRate[idx] : null;
+    var eq = v.equity ? v.equity[idx] : null;
+    var val = null;
+    if (metricId === 'delinq') val = v.delinqRate ? v.delinqRate[idx] : null;
+    else if (metricId === 'npl') val = npl;
+    else if (metricId === 'bis') val = v.bis ? v.bis[idx] : null;
+    else if (metricId === 'liq') val = v.liquidityRatio ? v.liquidityRatio[idx] : null;
+    else if (metricId === 'nplAmt') val = (loans != null && npl != null) ? loans * npl / 100 : null;
+    else if (metricId === 'absorb') {
+      var amt = (loans != null && npl != null) ? loans * npl / 100 : null;
+      val = (eq != null && amt != null && amt > 0) ? eq / amt : null;
+    }
+    return (typeof val === 'number' && isFinite(val)) ? val : null;
+  }
+  function fmtMetric(m, v) {
+    if (v == null || !isFinite(v)) return '–';
+    if (m.id === 'nplAmt') return fmt(v, 0) + m.unit;
+    return fmt(v, m.dec) + m.unit;
+  }
+  function peerDiffStr(m, diff) {
+    if (m.unit === '%') return signDelta(diff);
+    var v = round(diff, m.dec);
+    if (v > 0) return '+' + fmt(v, m.dec) + m.unit;
+    if (v < 0) return '−' + fmt(Math.abs(v), m.dec) + m.unit;
+    return '0' + m.unit;
+  }
+  function shortNameOf(name, banks) {
+    for (var i = 0; i < banks.length; i++) if (banks[i].name === name) return banks[i].short || name;
+    return String(name || '').replace(/저축은행$/, '') || name;
+  }
+  function peerRows(metricId) {
+    var br = getBridge();
+    if (!br) return null;
+    var last = br.ts.periods.length - 1;
+    var byName = {};
+    br.ts.banks.forEach(function (b) { byName[b.name] = b; });
+    return br.banks.map(function (b) {
+      var sb = byName[b.name];
+      return { name: b.name, short: b.short || shortNameOf(b.name, br.banks), group: b.group || '', val: sb ? seriesVal(sb, metricId, last) : null };
+    }).filter(function (r) { return r.val != null; });
+  }
+  function renderPeerChips() {
+    if (!state.root) return;
+    var t = T();
+    function chips(hostSel, btnAttr, cur) {
+      var host = state.root.querySelector(hostSel);
+      if (!host) return;
+      host.innerHTML = PEER_METRICS.map(function (m) {
+        return '<button type="button" class="rd-chip" ' + btnAttr + '="' + m.id + '" aria-pressed="' + (cur === m.id ? 'true' : 'false') + '">' + esc(peerMetricLabel(m)) + '</button>';
+      }).join('');
+    }
+    chips('[data-peer-metrics]', 'data-peer-metric', state.peerMetric);
+    chips('[data-trend-metrics]', 'data-trend-metric', state.trendMetric);
+  }
+  function renderPeerRank() {
+    var host = state.root && state.root.querySelector('[data-peer-rank]');
+    if (!host) return;
+    var t = T();
+    if (!getBridge()) { host.innerHTML = '<p class="rd-empty">' + esc(t.peerNoData) + '</p>'; return; }
+    var m = peerMetricDef(state.peerMetric);
+    var rows = peerRows(m.id) || [];
+    if (!rows.length) { host.innerHTML = '<p class="rd-empty">' + esc(t.peerNoData) + '</p>'; return; }
+    var sorted = rows.slice().sort(function (a, b) { return m.higherBetter ? b.val - a.val : a.val - b.val; });
+    var vals = rows.map(function (r) { return r.val; }).sort(function (a, b) { return a - b; });
+    var sum = vals.reduce(function (s, x) { return s + x; }, 0);
+    var avg = sum / vals.length;
+    var mid = vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2;
+    var best = sorted[0];
+    var worst = sorted[sorted.length - 1];
+    var maxVal = vals[vals.length - 1];
+    if (!(maxVal > 0)) maxVal = 1;
+    var avgPos = Math.max(0, Math.min(99, avg / maxVal * 100));
+    var goodCount = rows.filter(function (r) { return m.higherBetter ? r.val >= avg : r.val <= avg; }).length;
+    var label = peerMetricLabel(m);
+    var summary = tp(t.peerSummary, {
+      m: label, avg: fmtMetric(m, avg), best: best.short, bv: fmtMetric(m, best.val),
+      worst: worst.short, wv: fmtMetric(m, worst.val), n: goodCount
+    });
+    var stats =
+      '<div class="rd-stat-strip">' +
+        '<div class="rd-stat"><span>' + esc(t.peerAvg) + '</span><b>' + esc(fmtMetric(m, avg)) + '</b><small>' + esc(m.higherBetter ? t.peerHigherBetter : t.peerLowerBetter) + '</small></div>' +
+        '<div class="rd-stat"><span>' + esc(t.peerMedian) + '</span><b>' + esc(fmtMetric(m, mid)) + '</b></div>' +
+        '<div class="rd-stat"><span>' + esc(t.peerBest) + '</span><b>' + esc(fmtMetric(m, best.val)) + '</b><small>' + esc(best.short) + '</small></div>' +
+        '<div class="rd-stat"><span>' + esc(t.peerWorst) + '</span><b>' + esc(fmtMetric(m, worst.val)) + '</b><small>' + esc(worst.short) + '</small></div>' +
+      '</div>';
+    var list = sorted.map(function (r, i) {
+      var w = Math.max(3, Math.round(r.val / maxVal * 1000) / 10);
+      var diff = r.val - avg;
+      var cls = i === 0 ? ' top' : (i === sorted.length - 1 ? ' bottom' : '');
+      return '<div class="rd-peer-row' + cls + '" role="listitem">' +
+        '<span class="rd-peer-rank">' + (i + 1) + '</span>' +
+        '<span class="rd-peer-name">' + esc(r.short) + '<small>' + esc(r.group) + '</small></span>' +
+        '<span class="rd-peer-bar"><i style="width:' + w.toFixed(1) + '%"></i><u style="left:' + avgPos.toFixed(1) + '%"></u></span>' +
+        '<span class="rd-peer-val">' + esc(fmtMetric(m, r.val)) + '<small>' + esc(t.peerVsAvg + ' ' + peerDiffStr(m, diff)) + '</small></span>' +
+      '</div>';
+    }).join('');
+    host.innerHTML = '<p class="rd-summary">' + esc(summary) + '</p>' + stats +
+      '<div class="rd-peer-list" role="list" aria-label="' + esc(t.peerViewRank) + '">' + list + '</div>' +
+      '<p class="rd-note">' + esc(t.peerNote) + '</p>';
+  }
+  function renderPeerTrend() {
+    var host = state.root && state.root.querySelector('[data-peer-trend]');
+    if (!host) return;
+    var t = T();
+    var br = getBridge();
+    if (!br) { host.innerHTML = '<p class="rd-empty">' + esc(t.peerNoData) + '</p>'; return; }
+    var m = peerMetricDef(state.trendMetric);
+    var labels = br.ts.labels || br.ts.periods;
+    var curIdx = br.ts.periods.length - 1;
+    var prevIdx = state.trendPeriod === 'yoy' ? curIdx - 4 : curIdx - 1;
+    if (prevIdx < 0) prevIdx = 0;
+    var eps = m.dec === 0 ? 0.5 : 0.005;
+    var rows = br.ts.banks.map(function (sb) {
+      var a = seriesVal(sb, m.id, prevIdx), b = seriesVal(sb, m.id, curIdx);
+      if (a == null || b == null) return null;
+      var d = b - a;
+      return { short: shortNameOf(sb.name, br.banks), a: a, b: b, d: d, flat: Math.abs(d) < eps, improved: m.higherBetter ? d > 0 : d < 0 };
+    }).filter(Boolean);
+    var improved = rows.filter(function (r) { return !r.flat && r.improved; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    var worsened = rows.filter(function (r) { return !r.flat && !r.improved; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); });
+    var flats = rows.filter(function (r) { return r.flat; }).length;
+    var label = peerMetricLabel(m);
+    var period = labels[prevIdx] + '→' + labels[curIdx];
+    var topI = improved[0], topW = worsened[0];
+    var summary = tp(t.peerTrendSummary, {
+      period: period, m: label, imp: improved.length, wor: worsened.length, flat: flats,
+      best: topI ? topI.short : '–', bd: topI ? peerDiffStr(m, topI.d) : '–',
+      worst: topW ? topW.short : '–', wd: topW ? peerDiffStr(m, topW.d) : '–'
+    });
+    function col(title, countTpl, cls, arr) {
+      var body = arr.length ? arr.map(function (r) {
+        return '<div class="rd-trend-item">' +
+          '<span class="rd-trend-name">' + esc(r.short) + '</span>' +
+          '<span class="rd-trend-val">' + esc(fmtMetric(m, r.a)) + ' → ' + esc(fmtMetric(m, r.b)) + '</span>' +
+          '<b class="' + (r.improved ? 'up' : 'dn') + '">' + esc(peerDiffStr(m, r.d)) + '</b>' +
+        '</div>';
+      }).join('') : '<p class="rd-note" style="margin:4px 0 0">' + esc(t.peerTrendNoChange) + '</p>';
+      return '<div class="rd-trend-col ' + cls + '">' +
+        '<h4><span>' + esc(title) + '</span><b>' + esc(tp(countTpl, { n: arr.length })) + '</b></h4>' + body + '</div>';
+    }
+    host.innerHTML =
+      '<p class="rd-summary">' + esc(summary) + '</p>' +
+      '<div class="rd-trend-grid">' +
+        col(t.peerImproved, t.peerImprovedCount, 'good', improved) +
+        col(t.peerWorsened, t.peerWorsenedCount, 'bad', worsened) +
+      '</div>' +
+      '<p class="rd-note">' + esc(t.peerTrendNote) + '</p>';
+  }
+  function applyPeerView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-peer-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.peerView === state.peerView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-peer-panel]').forEach(function (p) {
+      p.hidden = p.dataset.peerPanel !== state.peerView;
+    });
+    state.root.querySelectorAll('[data-trend-period]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.trendPeriod === state.trendPeriod ? 'true' : 'false');
+    });
+    renderPeerChips();
+    if (state.peerView === 'trend') renderPeerTrend(); else renderPeerRank();
+  }
+
+  /* ---------- 2차 콘텐츠 JSON (risk-phase2.json) 지연 로드 ---------- */
+  function loadPhase2() {
+    if (state.phase2) { renderCalendar(); renderAcademy(); return; }
+    if (state.phase2Loading) return;
+    state.phase2Loading = true;
+    state.phase2Error = false;
+    renderCalendar();
+    renderAcademy();
+    var done = function (data) {
+      state.phase2 = data;
+      state.phase2Loading = false;
+      state.phase2Error = false;
+      renderCalendar();
+      renderAcademy();
+    };
+    var fail = function () {
+      state.phase2Loading = false;
+      state.phase2Error = true;
+      renderCalendar();
+      renderAcademy();
+    };
+    try {
+      if (typeof window.fetch !== 'function') { fail(); return; }
+      window.fetch('/risk-phase2.json', { cache: 'no-cache' })
+        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+        .then(done).catch(fail);
+    } catch (e) { fail(); }
+  }
+  function calendarData() { return state.phase2 && state.phase2.calendar ? state.phase2.calendar : null; }
+  function academyData() { return state.phase2 && state.phase2.academy ? state.phase2.academy : null; }
+
+  /* ---------- ④ 업무 캘린더 — 체크리스트 ---------- */
+  function renderChecklist() {
+    var host = state.root && state.root.querySelector('[data-check-body]');
+    if (!host) return;
+    var t = T();
+    var cal = calendarData();
+    if (state.phase2Error) { host.innerHTML = '<p class="rd-empty"><b>' + esc(t.checkError) + '</b></p>'; return; }
+    if (!cal) { host.innerHTML = '<p class="rd-empty">' + esc(t.checkLoading) + '</p>'; return; }
+    var groups = cal.checklist || [];
+    var total = 0, done = 0;
+    groups.forEach(function (g) { (g.items || []).forEach(function (it) { total++; if (state.checks[it.id]) done++; }); });
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var active = groups.filter(function (g) { return g.id === state.checkGroup; })[0] || groups[0];
+    if (!active) { host.innerHTML = '<p class="rd-empty">' + esc(t.checkLoading) + '</p>'; return; }
+    var gDone = 0;
+    (active.items || []).forEach(function (it) { if (state.checks[it.id]) gDone++; });
+    var chips = '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.checkGroupAria) + '">' + groups.map(function (g) {
+      var gd = 0;
+      (g.items || []).forEach(function (it) { if (state.checks[it.id]) gd++; });
+      var title = state.lang === 'ja' && g.title_ja ? g.title_ja : g.title;
+      return '<button type="button" class="rd-chip" data-check-group="' + esc(g.id) + '" aria-pressed="' + (g.id === active.id ? 'true' : 'false') + '">' + esc(title) + ' ' + gd + '/' + (g.items || []).length + '</button>';
+    }).join('') + '</div>';
+    var items = (active.items || []).map(function (it) {
+      var checked = !!state.checks[it.id];
+      return '<label class="rd-chk' + (checked ? ' done' : '') + '"><input type="checkbox" data-check-id="' + esc(it.id) + '"' + (checked ? ' checked' : '') + '><span>' + esc(it.text) + '</span></label>';
+    }).join('');
+    host.innerHTML =
+      '<div class="rd-prog"><div class="rd-prog-head"><span>' + esc(t.checkOverall) + '</span><b>' + esc(tp(t.checkDone, { d: done, t: total })) + '</b></div>' +
+      '<div class="rd-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>' +
+      chips +
+      '<div class="rd-check-head"><h4>' + esc(state.lang === 'ja' && active.title_ja ? active.title_ja : active.title) +
+        ' <span>' + esc(tp(t.checkGroupDone, { d: gDone, t: (active.items || []).length })) + '</span></h4>' +
+        '<p>' + esc(state.lang === 'ja' && active.freq_ja ? active.freq_ja : (active.freq || '')) + '</p></div>' +
+      '<div class="rd-chk-list">' + items + '</div>' +
+      (state.lang === 'ja' ? '<p class="rd-note">' + esc(t.checkJaNote) + '</p>' : '');
+  }
+
+  /* ---------- ④ 업무 캘린더 — 주요 금융·공시 일정 ---------- */
+  function dayNumber(str) {
+    var p = String(str || '').split('-');
+    if (p.length < 3) return NaN;
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getTime();
+  }
+  function todayStart() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+  }
+  function ddayOf(dateStr) {
+    return Math.round((dayNumber(dateStr) - todayStart()) / 86400000);
+  }
+  function ddayLabel(d, t) {
+    if (d === 0) return t.schedToday;
+    if (d > 0) return tp(t.schedDday, { n: d });
+    return tp(t.schedDplus, { n: -d });
+  }
+  function renderSchedKinds(cal) {
+    var host = state.root && state.root.querySelector('[data-sched-kinds]');
+    if (!host) return;
+    var kinds = cal.scheduleKinds || [{ id: 'all', ko: '전체', ja: '全体' }];
+    host.innerHTML = kinds.map(function (k) {
+      return '<button type="button" class="rd-chip" data-sched-kind="' + esc(k.id) + '" aria-pressed="' + (state.schedKind === k.id ? 'true' : 'false') + '">' + esc(state.lang === 'ja' ? k.ja : k.ko) + '</button>';
+    }).join('');
+  }
+  function renderSchedule() {
+    var host = state.root && state.root.querySelector('[data-sched-body]');
+    if (!host) return;
+    var t = T();
+    var cal = calendarData();
+    if (state.phase2Error) { host.innerHTML = '<p class="rd-empty"><b>' + esc(t.checkError) + '</b></p>'; return; }
+    if (!cal) { host.innerHTML = '<p class="rd-empty">' + esc(t.checkLoading) + '</p>'; return; }
+    renderSchedKinds(cal);
+    var kinds = cal.scheduleKinds || [];
+    var kindName = {};
+    kinds.forEach(function (k) { kindName[k.id] = state.lang === 'ja' ? k.ja : k.ko; });
+    var items = (cal.schedule || []).filter(function (it) { return state.schedKind === 'all' || it.kind === state.schedKind; });
+    items.sort(function (a, b) { return dayNumber(a.date) - dayNumber(b.date); });
+    var upcoming = items.filter(function (it) { return ddayOf(it.date) >= 0; });
+    var past = items.filter(function (it) { return ddayOf(it.date) < 0; }).reverse();
+    function card(it, isPast) {
+      var d = ddayOf(it.date);
+      var p = String(it.date).split('-');
+      var soon = !isPast && d <= 30;
+      var title = state.lang === 'ja' && it.title_ja ? it.title_ja : it.title;
+      var desc = it.desc || '';
+      return '<article class="rd-sched' + (soon ? ' soon' : '') + (isPast ? ' past' : '') + '">' +
+        '<div class="rd-sched-date"><b>' + esc(p[1] + '.' + p[2]) + '</b><span>' + esc(p[0]) + '</span><em>' + esc(ddayLabel(d, t)) + '</em></div>' +
+        '<div class="rd-sched-body"><div><span class="rd-sched-kind">' + esc(kindName[it.kind] || it.kind || '') + '</span>' +
+          (it.tentative ? '<span class="rd-sched-kind tent">' + esc(t.schedTentative) + '</span>' : '') + '</div>' +
+          '<div class="rd-sched-t">' + esc(title) + '</div>' +
+          (desc ? '<p class="rd-sched-d">' + esc(desc) + '</p>' : '') +
+          (it.source ? '<div class="rd-sched-s">' + esc(t.schedSource + ' · ' + it.source) + '</div>' : '') +
+        '</div></article>';
+    }
+    var html = '';
+    if (!items.length) {
+      html = '<p class="rd-empty">' + esc(t.schedEmpty) + '</p>';
+    } else {
+      if (upcoming.length) {
+        html += '<h4 class="rd-list-title">' + esc(t.schedUpcoming) + '<b>' + upcoming.length + '</b></h4>' +
+          '<div class="rd-sched-list">' + upcoming.map(function (it) { return card(it, false); }).join('') + '</div>';
+      } else {
+        html += '<p class="rd-empty">' + esc(t.schedEmpty) + '</p>';
+      }
+      if (past.length) {
+        html += '<div class="rd-past-toggle"><button type="button" class="rd-mini" data-sched-past="' + (state.showPast ? '0' : '1') + '">' +
+          esc(state.showPast ? t.schedPastHide : tp(t.schedPastShow, { n: past.length })) + '</button></div>';
+        if (state.showPast) html += '<div class="rd-sched-list" style="margin-top:10px">' + past.map(function (it) { return card(it, true); }).join('') + '</div>';
+      }
+      if (state.lang === 'ja') html += '<p class="rd-note">' + esc(t.acadJaNote) + '</p>';
+      html += '<p class="rd-note">' + esc(t.schedNote) + '</p>';
+    }
+    host.innerHTML = html;
+  }
+  function renderCalendar() {
+    if (!state.root) return;
+    renderChecklist();
+    renderSchedule();
+  }
+  function applyCalView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-cal-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.calView === state.calView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-cal-panel]').forEach(function (p) {
+      p.hidden = p.dataset.calPanel !== state.calView;
+    });
+    renderCalendar();
+  }
+
+  /* ---------- ⑤ 실무 아카데미 — 용어 사전 ---------- */
+  function termMatches(item, q) {
+    if (!q) return true;
+    var hay = [item.term, item.term_ja || '', item.def || '', item.basis || ''].join(' ').toLowerCase();
+    return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (tok) { return hay.indexOf(tok) >= 0; });
+  }
+  function renderTerms() {
+    var listHost = state.root && state.root.querySelector('[data-term-list]');
+    var countHost = state.root && state.root.querySelector('[data-term-count]');
+    var catsHost = state.root && state.root.querySelector('[data-term-cats]');
+    if (!listHost) return;
+    var t = T();
+    var acad = academyData();
+    if (state.phase2Error) { listHost.innerHTML = '<p class="rd-empty"><b>' + esc(t.acadError) + '</b></p>'; if (countHost) countHost.textContent = ''; if (catsHost) catsHost.innerHTML = ''; return; }
+    if (!acad) { listHost.innerHTML = '<p class="rd-empty">' + esc(t.acadLoading) + '</p>'; if (countHost) countHost.textContent = ''; if (catsHost) catsHost.innerHTML = ''; return; }
+    var cats = acad.termCats || [{ id: 'all', ko: '전체', ja: '全体' }];
+    var catName = {};
+    cats.forEach(function (c) { catName[c.id] = state.lang === 'ja' ? c.ja : c.ko; });
+    if (catsHost) {
+      catsHost.innerHTML = cats.map(function (c) {
+        return '<button type="button" class="rd-chip" data-term-cat="' + esc(c.id) + '" aria-pressed="' + (state.termCat === c.id ? 'true' : 'false') + '">' + esc(catName[c.id]) + '</button>';
+      }).join('');
+    }
+    var list = (acad.terms || []).filter(function (it) {
+      if (state.termCat !== 'all' && it.cat !== state.termCat) return false;
+      if (!matchesStandard(it)) return false;
+      return termMatches(it, state.termQuery);
+    });
+    if (countHost) countHost.textContent = tp(t.termCount, { n: list.length }) + (state.lang === 'ja' ? ' · ' + t.acadJaNote : '');
+    if (!list.length) {
+      listHost.innerHTML = '<div class="rd-guide-empty"><b>' + esc(t.termEmptyTitle) + '</b>' + esc(t.termEmpty) + '</div>';
+      return;
+    }
+    listHost.innerHTML = list.map(function (it) {
+      return '<div class="rd-term" data-standard="' + esc(standardOf(it)) + '">' +
+        '<div class="rd-term-h"><b>' + esc(it.term) + '</b>' + (it.term_ja ? '<span class="ja">' + esc(it.term_ja) + '</span>' : '') +
+        '<span class="rd-term-tag">' + esc(catName[it.cat] || it.cat || '') + '</span></div>' +
+        '<p>' + esc(it.def || '') + '</p>' +
+        (it.basis ? '<div class="rd-basis-line">' + esc(t.termBasis + ' · ' + it.basis) + '</div>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- ⑤ 실무 아카데미 — 실무 사례 ---------- */
+  function renderCases() {
+    var listHost = state.root && state.root.querySelector('[data-case-list]');
+    var countHost = state.root && state.root.querySelector('[data-case-count]');
+    var catsHost = state.root && state.root.querySelector('[data-case-cats]');
+    if (!listHost) return;
+    var t = T();
+    var acad = academyData();
+    if (state.phase2Error) { listHost.innerHTML = '<p class="rd-empty"><b>' + esc(t.acadError) + '</b></p>'; if (countHost) countHost.textContent = ''; if (catsHost) catsHost.innerHTML = ''; return; }
+    if (!acad) { listHost.innerHTML = '<p class="rd-empty">' + esc(t.acadLoading) + '</p>'; if (countHost) countHost.textContent = ''; if (catsHost) catsHost.innerHTML = ''; return; }
+    var cats = acad.caseCats || [{ id: 'all', ko: '전체', ja: '全体' }];
+    var catName = {};
+    cats.forEach(function (c) { catName[c.id] = state.lang === 'ja' ? c.ja : c.ko; });
+    if (catsHost) {
+      catsHost.innerHTML = cats.map(function (c) {
+        return '<button type="button" class="rd-chip" data-case-cat="' + esc(c.id) + '" aria-pressed="' + (state.caseCat === c.id ? 'true' : 'false') + '">' + esc(catName[c.id]) + '</button>';
+      }).join('');
+    }
+    var list = (acad.cases || []).filter(function (it) {
+      if (state.caseCat !== 'all' && it.cat !== state.caseCat) return false;
+      return matchesStandard(it);
+    });
+    if (countHost) countHost.textContent = tp(t.caseCount, { n: list.length }) + (state.lang === 'ja' ? ' · ' + t.acadJaNote : '');
+    if (!list.length) {
+      listHost.innerHTML = '<div class="rd-guide-empty"><b>' + esc(t.termEmptyTitle) + '</b>' + esc(t.termEmpty) + '</div>';
+      return;
+    }
+    listHost.innerHTML = list.map(function (it) {
+      var open = !!state.caseOpen[it.id];
+      var judg = (it.judgment || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      return '<section class="rd-acc' + (open ? ' open' : '') + '" data-standard="' + esc(standardOf(it)) + '">' +
+        '<button type="button" class="rd-acc-head" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rd-case-b-' + esc(it.id) + '" data-case-toggle="' + esc(it.id) + '">' +
+          '<span class="rd-acc-main"><span class="rd-acc-t"><span>' + esc(it.title) + '</span>' + (it.tag ? '<span class="rd-acc-tag">' + esc(it.tag) + '</span>' : '') + '</span>' +
+          '<span class="rd-acc-sum">' + esc(it.summary || '') + '</span></span>' +
+          '<span class="rd-acc-chev" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="rd-acc-body" id="rd-case-b-' + esc(it.id) + '">' +
+          (it.situation ? '<div class="rd-case-sec"><h5>' + esc(t.caseSituation) + '</h5><p>' + esc(it.situation) + '</p></div>' : '') +
+          (judg ? '<div class="rd-case-sec"><h5>' + esc(t.caseJudgment) + '</h5><ol>' + judg + '</ol></div>' : '') +
+          (it.basis ? '<div class="rd-case-sec"><h5>' + esc(t.caseBasis) + '</h5><div class="rd-basis-line">' + esc(it.basis) + '</div></div>' : '') +
+        '</div>' +
+      '</section>';
+    }).join('');
+  }
+
+  /* ---------- ⑤ 실무 아카데미 — 검사·감사 대응 체크리스트 ---------- */
+  function renderInspect() {
+    var host = state.root && state.root.querySelector('[data-inspect-body]');
+    if (!host) return;
+    var t = T();
+    var acad = academyData();
+    if (state.phase2Error) { host.innerHTML = '<p class="rd-empty"><b>' + esc(t.acadError) + '</b></p>'; return; }
+    if (!acad) { host.innerHTML = '<p class="rd-empty">' + esc(t.acadLoading) + '</p>'; return; }
+    var groups = acad.inspect || [];
+    var total = 0, done = 0;
+    groups.forEach(function (g) { (g.items || []).forEach(function (it) { total++; if (state.inspectChecks[it.id]) done++; }); });
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var html = '<div class="rd-prog"><div class="rd-prog-head"><span>' + esc(t.checkOverall) + '</span><b>' + esc(tp(t.inspectDone, { d: done, t: total })) + '</b></div>' +
+      '<div class="rd-prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>';
+    html += '<div class="rd-acc-list">' + groups.map(function (g) {
+      var open = state.inspectOpen[g.id] !== undefined ? !!state.inspectOpen[g.id] : (g.id === 'prep');
+      var gd = 0;
+      (g.items || []).forEach(function (it) { if (state.inspectChecks[it.id]) gd++; });
+      var title = state.lang === 'ja' && g.title_ja ? g.title_ja : g.title;
+      var items = (g.items || []).map(function (it) {
+        var checked = !!state.inspectChecks[it.id];
+        return '<label class="rd-chk' + (checked ? ' done' : '') + '"><input type="checkbox" data-inspect-id="' + esc(it.id) + '"' + (checked ? ' checked' : '') + '><span>' + esc(it.text) + '</span></label>';
+      }).join('');
+      return '<section class="rd-acc' + (open ? ' open' : '') + '">' +
+        '<button type="button" class="rd-acc-head" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rd-insp-b-' + esc(g.id) + '" data-inspect-toggle="' + esc(g.id) + '">' +
+          '<span class="rd-acc-main"><span class="rd-acc-t"><span>' + esc(title) + '</span></span>' +
+          '<span class="rd-acc-sum">' + esc(tp(t.inspectDone, { d: gd, t: (g.items || []).length })) + '</span></span>' +
+          '<span class="rd-acc-chev" aria-hidden="true"></span>' +
+        '</button>' +
+        '<div class="rd-acc-body" id="rd-insp-b-' + esc(g.id) + '"><div class="rd-chk-list">' + items + '</div></div>' +
+      '</section>';
+    }).join('') + '</div>';
+    if (state.lang === 'ja') html += '<p class="rd-note">' + esc(t.acadJaNote) + '</p>';
+    host.innerHTML = html;
+  }
+
+  /* ---------- ⑤ 실무 아카데미 — 판단 퀴즈 ---------- */
+  function quizQuestions() {
+    var acad = academyData();
+    if (!acad) return [];
+    return (acad.quiz || []).filter(matchesStandard);
+  }
+  function renderQuiz() {
+    var host = state.root && state.root.querySelector('[data-quiz-body]');
+    if (!host) return;
+    var t = T();
+    if (state.phase2Error) { host.innerHTML = '<p class="rd-empty"><b>' + esc(t.acadError) + '</b></p>'; return; }
+    if (!academyData()) { host.innerHTML = '<p class="rd-empty">' + esc(t.acadLoading) + '</p>'; return; }
+    var qs = quizQuestions();
+    if (!qs.length) { host.innerHTML = '<div class="rd-guide-empty"><b>' + esc(t.termEmptyTitle) + '</b>' + esc(t.termEmpty) + '</div>'; return; }
+    var qz = state.quiz;
+    if (qz.idx >= qs.length) qz.idx = 0;
+    if (qz.finished) {
+      var pct = Math.round(qz.score / qs.length * 100);
+      var msg = pct >= 90 ? t.quizResultMsg1 : (pct >= 70 ? t.quizResultMsg2 : t.quizResultMsg3);
+      var wrong = [];
+      qs.forEach(function (q, i) { if (qz.answers[i] !== q.answer) wrong.push({ q: q, i: i, picked: qz.answers[i] }); });
+      var review = wrong.length
+        ? '<div class="rd-quiz-review"><h4>' + esc(t.quizReview) + '</h4><ol>' + wrong.map(function (w) {
+            return '<li><b>Q' + (w.i + 1) + '. ' + esc(w.q.question) + '</b><br>' + esc(t.quizAnswer + ': ' + String.fromCharCode(65 + w.q.answer) + '. ' + w.q.options[w.q.answer]) + '<br>' + esc(w.q.explanation) + '</li>';
+          }).join('') + '</ol></div>'
+        : '<p class="rd-note"><b>' + esc(t.quizWrongListNone) + '</b></p>';
+      host.innerHTML =
+        '<div class="rd-quiz-result"><div class="rd-quiz-top" style="justify-content:center"><b>' + esc(t.quizResultTitle) + '</b></div>' +
+        '<div class="score">' + esc(tp(t.quizResultScore, { s: qz.score, n: qs.length })) + '</div>' +
+        '<p class="msg">' + esc(msg) + '</p>' +
+        '<p class="rd-note" style="margin:0 0 10px">' +
+          (qz.best != null ? esc(tp(t.quizBest, { s: qz.best, n: qs.length })) + ' · ' : '') +
+          esc(tp(t.quizPlays, { n: qz.plays || 0 })) + '</p>' +
+        review +
+        '<div class="rd-quiz-actions" style="justify-content:center"><button type="button" class="rd-btn" data-quiz-retry>' + esc(t.quizRetry) + '</button></div>' +
+        '<p class="rd-note">' + esc(t.quizStored) + '</p></div>';
+      return;
+    }
+    var q = qs[qz.idx];
+    var answered = qz.selected !== null;
+    var pctDone = Math.round((qz.idx) / qs.length * 100);
+    var opts = q.options.map(function (op, i) {
+      var cls = '';
+      if (answered) {
+        if (i === q.answer) cls = ' correct';
+        else if (i === qz.selected) cls = ' wrong';
+        else cls = ' muted';
+      }
+      return '<button type="button" class="rd-quiz-opt' + cls + '" data-quiz-opt="' + i + '"' + (answered ? ' disabled' : '') + '>' +
+        '<span class="k">' + String.fromCharCode(65 + i) + '</span><span>' + esc(op) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (answered) {
+      var ok = qz.selected === q.answer;
+      fb = '<div class="rd-quiz-fb ' + (ok ? 'ok' : 'ng') + '" role="status"><b>' + esc(ok ? t.quizCorrect : t.quizWrong) + '</b>' +
+        (ok ? '' : '<span class="ans">' + esc(t.quizAnswer + ': ' + String.fromCharCode(65 + q.answer) + '. ' + q.options[q.answer]) + '</span>') +
+        '<div style="margin-top:4px">' + esc(t.quizExplanation) + ': ' + esc(q.explanation) + '</div>' +
+        '<span class="basis">' + esc(t.termBasis + ' · ' + (q.basis || '')) + '</span></div>';
+    }
+    var isLast = qz.idx === qs.length - 1;
+    host.innerHTML =
+      '<div class="rd-quiz-top"><span>' + esc(tp(t.quizProgress, { i: qz.idx + 1, n: qs.length })) + '</span>' +
+        '<span><b>' + esc(tp(t.quizScore, { s: qz.score })) + '</b>' +
+        (qz.best != null ? ' · ' + esc(tp(t.quizBest, { s: qz.best, n: qs.length })) : '') + '</span></div>' +
+      '<div class="rd-prog-track" style="margin-bottom:12px"><i style="width:' + pctDone + '%"></i></div>' +
+      '<div class="rd-quiz-scen">' + esc(q.scenario || '') + '</div>' +
+      '<div class="rd-quiz-q">' + esc(q.question || '') + '</div>' +
+      '<div class="rd-quiz-opts">' + opts + '</div>' + fb +
+      (answered ? '<div class="rd-quiz-actions"><button type="button" class="rd-btn" data-quiz-next>' + esc(isLast ? t.quizSeeResult : t.quizNext) + '</button></div>' : '') +
+      (state.lang === 'ja' ? '<p class="rd-note">' + esc(t.acadJaNote) + '</p>' : '');
+  }
+  function answerQuiz(opt) {
+    var qs = quizQuestions();
+    var qz = state.quiz;
+    if (!qs.length || qz.finished || qz.selected !== null) return;
+    var q = qs[qz.idx];
+    qz.selected = opt;
+    qz.answers[qz.idx] = opt;
+    if (opt === q.answer) qz.score++;
+    renderQuiz();
+  }
+  function nextQuiz() {
+    var qs = quizQuestions();
+    var qz = state.quiz;
+    if (qz.selected === null) return;
+    if (qz.idx < qs.length - 1) {
+      qz.idx++;
+      qz.selected = null;
+    } else {
+      qz.finished = true;
+      qz.plays = (qz.plays || 0) + 1;
+      qz.last = qz.score;
+      if (qz.best == null || qz.score > qz.best) qz.best = qz.score;
+      lsSet(LS_QUIZ, { best: qz.best, last: qz.last, plays: qz.plays });
+    }
+    renderQuiz();
+  }
+  function renderAcademy() {
+    if (!state.root) return;
+    renderTerms();
+    renderCases();
+    renderInspect();
+    renderQuiz();
+  }
+  function applyCaseView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-case-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.caseView === state.caseView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-case-panel]').forEach(function (p) {
+      p.hidden = p.dataset.casePanel !== state.caseView;
+    });
+  }
+  function applyAcadView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-acad-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.acadView === state.acadView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-acad-panel]').forEach(function (p) {
+      p.hidden = p.dataset.acadPanel !== state.acadView;
+    });
+    applyCaseView();
+    renderAcademy();
+  }
+
+  /* =========================================================
      13. 서브 화면 전환·프리셋
      ========================================================= */
   function applySub() {
@@ -1709,6 +2887,10 @@
     });
     applyCalcView();
     applyGuideView();
+    applyPeerView();
+    applyCalView();
+    applyAcadView();
+    if ((state.sub === 'calendar' || state.sub === 'academy') && !state.phase2 && !state.phase2Loading) loadPhase2();
   }
 
   /* ① 실무 계산기 내부: 1. 등급별 잔액 · KPI / 2. 시나리오 · 역산 */
@@ -1773,7 +2955,21 @@
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!b || !state.root.contains(b)) return;
 
-    if (b.dataset.sub) { state.sub = b.dataset.sub; applySub(); return; }
+    if (b.dataset.sub) {
+      state.sub = b.dataset.sub;
+      applySub();
+      // 상단 가로 스크롤 필만 부드럽게 가운데로 맞춥니다(.rd-head 의 overflow:hidden 은 건드리지 않음)
+      try {
+        var seg = b.parentElement;
+        if (seg && seg.scrollWidth > seg.clientWidth + 4) {
+          var br = b.getBoundingClientRect(), sr = seg.getBoundingClientRect();
+          var target = seg.scrollLeft + (br.left - sr.left) - (seg.clientWidth - br.width) / 2;
+          if (typeof seg.scrollTo === 'function') seg.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+          else seg.scrollLeft = Math.max(0, target);
+        }
+      } catch (e) {}
+      return;
+    }
     if (b.dataset.calcView) { state.calcView = b.dataset.calcView; applyCalcView(); return; }
     if (b.dataset.guideView) { state.guideView = b.dataset.guideView; applyGuideView(); return; }
     if (b.dataset.preset) { applyPreset(b.dataset.preset); return; }
@@ -1812,6 +3008,42 @@
       filteredGuideCards().forEach(function (c) { state.guideOpen[c.id] = open; });
       renderGuideList(); return;
     }
+    /* ③ 경쟁사 비교 */
+    if (b.dataset.peerView !== undefined) { state.peerView = b.dataset.peerView; applyPeerView(); return; }
+    if (b.dataset.peerMetric !== undefined) { state.peerMetric = b.dataset.peerMetric; renderPeerChips(); renderPeerRank(); return; }
+    if (b.dataset.trendMetric !== undefined) { state.trendMetric = b.dataset.trendMetric; renderPeerChips(); renderPeerTrend(); return; }
+    if (b.dataset.trendPeriod !== undefined) {
+      state.trendPeriod = b.dataset.trendPeriod;
+      state.root.querySelectorAll('[data-trend-period]').forEach(function (x) {
+        x.setAttribute('aria-pressed', x.dataset.trendPeriod === state.trendPeriod ? 'true' : 'false');
+      });
+      renderPeerTrend(); return;
+    }
+    /* ④ 업무 캘린더 */
+    if (b.dataset.calView !== undefined) { state.calView = b.dataset.calView; applyCalView(); return; }
+    if (b.dataset.checkGroup !== undefined) { state.checkGroup = b.dataset.checkGroup; renderChecklist(); return; }
+    if (b.dataset.checkReset !== undefined) { state.checks = {}; lsSet(LS_CHECK, {}); renderChecklist(); return; }
+    if (b.dataset.schedKind !== undefined) { state.schedKind = b.dataset.schedKind; renderSchedule(); return; }
+    if (b.dataset.schedPast !== undefined) { state.showPast = b.dataset.schedPast === '1'; renderSchedule(); return; }
+    /* ⑤ 실무 아카데미 */
+    if (b.dataset.acadView !== undefined) { state.acadView = b.dataset.acadView; applyAcadView(); return; }
+    if (b.dataset.caseView !== undefined) { state.caseView = b.dataset.caseView; applyCaseView(); return; }
+    if (b.dataset.termCat !== undefined) { state.termCat = b.dataset.termCat; renderTerms(); return; }
+    if (b.dataset.caseCat !== undefined) { state.caseCat = b.dataset.caseCat; renderCases(); return; }
+    if (b.dataset.caseToggle !== undefined) {
+      var caseId = b.dataset.caseToggle;
+      state.caseOpen[caseId] = !state.caseOpen[caseId];
+      renderCases(); return;
+    }
+    if (b.dataset.inspectToggle !== undefined) {
+      var inspId = b.dataset.inspectToggle;
+      state.inspectOpen[inspId] = !(state.inspectOpen[inspId] !== undefined ? !!state.inspectOpen[inspId] : (inspId === 'prep'));
+      renderInspect(); return;
+    }
+    if (b.dataset.inspectReset !== undefined) { state.inspectChecks = {}; lsSet(LS_INSPECT, {}); renderInspect(); return; }
+    if (b.dataset.quizOpt !== undefined) { answerQuiz(Number(b.dataset.quizOpt)); return; }
+    if (b.dataset.quizNext !== undefined) { nextQuiz(); return; }
+    if (b.dataset.quizRetry !== undefined) { initQuiz(); renderQuiz(); return; }
   }
 
   function onRootInput(e) {
@@ -1829,6 +3061,23 @@
     } else if (t.id === 'rd-guide-search') {
       state.guideQuery = t.value;
       renderGuideList();
+    } else if (t.dataset.termSearch !== undefined) {
+      state.termQuery = t.value;
+      renderTerms();
+    }
+  }
+
+  function onRootChange(e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t.dataset.checkId) {
+      if (t.checked) state.checks[t.dataset.checkId] = true; else delete state.checks[t.dataset.checkId];
+      lsSet(LS_CHECK, state.checks);
+      renderChecklist();
+    } else if (t.dataset.inspectId) {
+      if (t.checked) state.inspectChecks[t.dataset.inspectId] = true; else delete state.inspectChecks[t.dataset.inspectId];
+      lsSet(LS_INSPECT, state.inspectChecks);
+      renderInspect();
     }
   }
 
@@ -1867,11 +3116,13 @@
     if (state.mounted && state.root === root) return;
     state.root = root;
     state.lang = isJa() ? 'ja' : 'ko';
+    loadProgress();
     injectCSS();
     root.innerHTML = buildSkeleton();
     if (!root.dataset.rdBound) {
       root.addEventListener('click', onRootClick);
       root.addEventListener('input', onRootInput);
+      root.addEventListener('change', onRootChange);
       root.dataset.rdBound = '1';
     }
     state.mounted = true;
@@ -1893,6 +3144,10 @@
   window.RiskDesk = {
     mount: mount,
     activate: activate,
-    getState: function () { return state; }
+    getState: function () { return state; },
+    /* 체계(Regime) 플러그인 확장 포인트 — 향후 K-IFRS 제1109호 계산기 등록용 */
+    registerRegime: registerRegime,
+    regimes: function () { return Object.keys(CALC_REGIMES); },
+    getRegime: function () { return currentRegime(); }
   };
 })();

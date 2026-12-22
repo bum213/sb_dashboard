@@ -4676,6 +4676,42 @@ const TS = {
   }
 };
 /* ===== timeseries:data:end ===== */
+/* ===== risk:data-bridge:begin ===== */
+/* 건전성 2차(경쟁사 비교)용 읽기 전용 브리지 — 탭을 열 때 지연 로드되는 risk-desk.js 가 참조합니다.
+   전체 공시 데이터를 복제하지 않고 지표 계산에 필요한 최소 필드만 동결해 노출합니다. */
+(function () {
+  try {
+    function freezeBank(b) {
+      return Object.freeze({
+        name: b.name, short: b.short, group: b.group, family: b.family,
+        assets: b.assets, loans: b.loans, deposits: b.deposits, ytd: b.ytd,
+        bis: b.bis, delinq: b.delinq, npl: b.npl, liq: b.liq
+      });
+    }
+    function freezeSeries(b) {
+      var v = b.v || {};
+      return Object.freeze({
+        name: b.name,
+        v: Object.freeze({
+          loans: Object.freeze((v.loans || []).slice()),
+          equity: Object.freeze((v.equity || []).slice()),
+          bis: Object.freeze((v.bis || []).slice()),
+          delinqRate: Object.freeze((v.delinqRate || []).slice()),
+          nplRate: Object.freeze((v.nplRate || []).slice()),
+          liquidityRatio: Object.freeze((v.liquidityRatio || []).slice())
+        })
+      });
+    }
+    window.SB_BANKS = Object.freeze(BANKS.map(freezeBank));
+    window.SB_TS = Object.freeze({
+      periods: Object.freeze(TS.periods.slice()),
+      labels: Object.freeze(TS.labels.slice()),
+      banks: Object.freeze(TS.banks.map(freezeSeries))
+    });
+    window.SB_RISK_BRIDGE_READY = true;
+  } catch (e) { /* 브리지 실패 시 risk-desk.js 가 안내 문구를 표시합니다. */ }
+})();
+/* ===== risk:data-bridge:end ===== */
 /* =========================================================
    표시용 요약 (원문 데이터는 위 DATA 블록 그대로 유지)
    ========================================================= */

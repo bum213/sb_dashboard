@@ -30,8 +30,11 @@
  * v14: 건전성 탭 가독성 개선 — 실무 계산기 내부를 1. 등급별 잔액·KPI / 2. 시나리오·역산, 규정·판단 가이드 내부를
  *      A. 선택형 판단 내비게이터 / B. 감독규정·가이드 검색 서브 세그먼트로 분리해 하나씩만 표시합니다.
  *      2번 화면 상단에 현재 기준 한 줄 요약 배지(총여신·NPL·최저충당금)를 추가했습니다.
+ * v15: 건전성 탭 2차 — ③ 경쟁사 비교(Peer Monitor) · ④ 업무 캘린더(Risk Calendar) · ⑤ 실무 아카데미(Risk Academy) 추가.
+ *      상단 세그먼트를 1줄 가로 스크롤 필로 정리하고, 캘린더·아카데미 콘텐츠는 risk-phase2.json 으로 분리해
+ *      해당 탭을 열 때만 불러옵니다(아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 캐시).
  */
-const VERSION = 'v14';
+const VERSION = 'v15';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -126,7 +129,7 @@ self.addEventListener('fetch', (event) => {
 
   // 건전성(Risk Desk) 지연 로드 파일 — 캐시 즉시 응답 + 백그라운드 갱신(Stale-While-Revalidate)
   // · 탭을 열기 전에는 요청 자체가 없고, 한 번 연 뒤에는 캐시로 빠르게 뜨면서 최신 파일로 갱신됩니다.
-  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json') {
+  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

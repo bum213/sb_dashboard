@@ -1,4 +1,4 @@
-/* 저축은행 업권현황 — Service Worker
+/* 모두의 저축은행 — Service Worker
  * 홈 화면 설치(PWA) 지원 + 평일 17시 자동 갱신 후에도 최신 HTML이 바로 보이도록
  * 화면(HTML) 요청은 Network-First, 아이콘·매니페스트는 Stale-While-Revalidate.
  * v2: 웹 푸시 알림 수신(push) · 알림 클릭 시 해당 화면 열기(notificationclick)
@@ -73,8 +73,10 @@
  * v28: 기준금리 추이 모달 인터랙티브 개선 — 기간 프리셋(6개월·1년·2년·3년·5년 전체, 기본 2년), 차트 좌우 드래그 패닝,
  *      두 손가락 핀치·마우스 휠 줌(최소 3개월~최대 5년), 차트 아래 미니 타임라인 스크러버(구간 창 이동·양끝 핸들 조절),
  *      보고 있는 구간에 맞춘 X축 눈금(월/분기/연도)·Y축 범위·구간 최저·최고·시작/끝 라벨 실시간 재계산, JA 번역 추가. 이전 캐시 화면을 정리합니다.
+ * v29: 서비스 이름을 '모두의 저축은행'으로 변경 — 타이틀·앱 이름·매니페스트·히어로 제목·설치/알림 안내·관리자 페이지·기본 푸시 제목.
+ *      히어로 맨 위 왼쪽에 HOME 버튼 추가 — 어느 탭에서든(스크롤 중에도) 요약(overview) 탭 맨 위로 이동합니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v28';
+const VERSION = 'v29';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -427,7 +429,7 @@ function isClientBeingViewed(client) {
 
 self.addEventListener('push', (event) => {
   const data = readPushPayload(event);
-  const title = (data.title && String(data.title)) || '저축은행 업권현황';
+  const title = (data.title && String(data.title)) || '모두의 저축은행';
   const notificationId = readNotificationId(data);
   // 알림마다 고유 tag — 같은 tag 로 덮어쓰지 않고 안드로이드/One UI 에서 여러 알림이 쌓여
   // OS 숫자 배지가 1, 2, 3… 으로 올라갑니다(명시적 tag 가 있으면 그대로 사용).

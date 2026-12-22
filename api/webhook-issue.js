@@ -17,7 +17,7 @@
  *     "body_ja": "일본어 상세(선택, 1000자)", "src_ja": "일본어 출처(선택, 120자)",
  *     "points_ja": ["日本語ポイント", …] (선택, 각 200자·최대 5개),
  *     "sendPush": true | false (기본 true — false 면 배너만 등록),
- *     "pushTitle": "푸시 제목(기본 '🚨 업권현황 이슈 알림')",
+ *     "pushTitle": "푸시 제목(기본 '🚨 모두의 저축은행 이슈 알림')",
  *     "pushBody": "푸시 본문(기본 title)",
  *     "dryRun": true | false (기본 false — true 면 Redis 저장·실제 발송 없이 검증 응답만)
  *   }
@@ -45,7 +45,7 @@ const MAX_BANNERS = 10;
 const MAX_TITLE = 120;
 const SITE_URL = 'https://sbdashboard-black.vercel.app';
 const ISSUE_URL = '/?tab=issues';
-const DEFAULT_PUSH_TITLE = '🚨 업권현황 이슈 알림';
+const DEFAULT_PUSH_TITLE = '🚨 모두의 저축은행 이슈 알림';
 
 function tokenFrom(req) {
   const auth = req.headers.authorization || '';

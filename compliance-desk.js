@@ -1,4 +1,4 @@
-/* 저축은행 업권현황 — 준법감시 (Compliance Intelligence) 1단계 MVP
+/* 모두의 저축은행 — 준법감시 (Compliance Intelligence) 1단계 MVP
  * -----------------------------------------------------------------------------
  * · index.html 의 준법감시(compliance) 탭에 들어올 때만 지연 로딩됩니다.
  * · 데이터: /compliance-data.json (국가법령정보센터 공개 조문 + 금융감독원 검사제재현황 공개안)

@@ -120,15 +120,15 @@
   startAuto(0);
 })();
 </script>
-<title>저축은행 현황 대시보드 | 2026년 3분기</title>
+<title>모두의 저축은행 | 2026년 3분기</title>
 
 <!-- ===== 홈 화면 앱(PWA) ===== -->
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="application-name" content="업권현황">
+<meta name="application-name" content="모두의 저축은행">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="업권현황">
+<meta name="apple-mobile-web-app-title" content="모두의 저축은행">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
@@ -1460,6 +1460,31 @@
     "Malgun Gothic", "Segoe UI", Roboto, sans-serif}
   /* ===== i18n:end ===== */
 
+  /* ===== HOME 버튼 · 히어로 최상단 바 (2026-12-22) ===== */
+  /* 히어로 맨 위 한 줄: 왼쪽 HOME 버튼, 오른쪽 알림·언어 선택 / 아래 줄: 제목·부제 */
+  .hero-in{display:grid; grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"home . actions" "txt txt txt"; align-items:center; column-gap:14px; row-gap:8px}
+  .hero-txt{grid-area:txt; min-width:0}
+  .hero-actions{grid-area:actions; justify-self:end; align-self:center; margin-top:0}
+  .hero-actions .lang-switch{align-self:center; margin-top:0; margin-bottom:0}
+  .home-btn{grid-area:home; justify-self:start; align-self:center; display:inline-flex; align-items:center; gap:5px;
+    appearance:none; cursor:pointer; white-space:nowrap; border:1px solid var(--line); background:#fff; color:var(--navy);
+    border-radius:999px; padding:5px 12px; font-size:13px; font-weight:800; line-height:1.25; letter-spacing:.02em;
+    transition:background .18s, color .18s, border-color .18s, box-shadow .18s}
+  .home-btn:hover{border-color:var(--navy-2); box-shadow:0 1px 3px rgba(15,23,42,.12)}
+  .home-btn:active{background:#eef2f8}
+  .home-btn .hm-ico{font-size:13.5px; line-height:1}
+  .home-btn .hm-txt{white-space:nowrap}
+  .hero h1{cursor:pointer}
+  @media (max-width:640px){
+    .hero-in{column-gap:8px; row-gap:6px}
+    .hero-actions{align-self:center; justify-self:end; margin:0}
+    .home-btn{padding:5px 10px; font-size:12.5px}
+  }
+  @media (max-width:380px){
+    .home-btn{padding:4px 8px; font-size:12px; gap:4px}
+  }
+
   /* ===== 세부 탭 아코디언 (요약 제외) ===== */
   .acc-tools{display:flex; justify-content:flex-end; align-items:center; gap:6px; margin:0 0 10px}
   .acc-toggle{appearance:none; cursor:pointer; font-size:12.5px; font-weight:800; color:var(--ink-3);
@@ -1544,8 +1569,11 @@
 
 <header class="hero">
   <div class="wrap hero-in">
+    <button type="button" class="home-btn" id="home-btn" aria-label="홈으로 — 요약 탭 맨 위로" title="홈으로 — 요약 탭 맨 위로">
+      <span class="hm-ico" aria-hidden="true">🏠</span><span class="hm-txt">HOME</span>
+    </button>
     <div class="hero-txt">
-      <h1>저축은행 주요 재무 현황 &amp; 이슈</h1>
+      <h1 title="홈으로 — 요약 탭 맨 위로">모두의 저축은행</h1>
       <p class="hero-meta">2026.09.30 공시 · 14개사 · 금리·시장 2026.12.22</p>
     </div>
     <div class="hero-actions">
@@ -3503,6 +3531,8 @@ var SB_JA_DICT = {
 "명 중": "名中",
 "모두 접기": "すべて閉じる",
 "모두 펼치기": "すべて展開",
+"모두의 저축은행": "みんなの貯蓄銀行",
+"모두의 저축은행 | 2026년 3분기": "みんなの貯蓄銀行 | 2026年第3四半期",
 "모든 값은 2026-12-17 07:56 KST에 조회한 공개 자료의 종가·발표치입니다. 장중 값이 아니며, 이후 시장 상황에 따라 달라집니다.": "すべての値は2026-12-17 07:56 KSTに照会した公開資料の終値・発表値です。取引時間中の値ではなく、その後の市場状況によって変わります。",
 "모든 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치입니다. 장중 값이 아니며, 이후 시장 상황에 따라 달라집니다.": "すべての値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値です。取引時間中の値ではなく、その後の市場状況によって変わります。",
 "모아": "モア",
@@ -3807,6 +3837,7 @@ var SB_JA_DICT = {
 "알림을 켰습니다. 긴급 이슈나 새 소식이 올라오면 알려 드립니다.": "通知をオンにしました。緊急イシューや新着情報をお知らせします。",
 "애큐온": "アキュオン",
 "애큐온저축은행": "アキュオン貯蓄銀行",
+"앱 설치를 시작했어요. 홈 화면의 모두의 저축은행 앱을 열어 알림을 켜 주세요.": "アプリのインストールを開始しました。ホーム画面の「みんなの貯蓄銀行」アプリを開いて通知をオンにしてください。",
 "앱 설치를 시작했어요. 홈 화면의 업권현황 앱을 열어 알림을 켜 주세요.": "アプリのインストールを開始しました。ホーム画面の「業界現況」アプリを開いて通知をオンにしてください。",
 "약칭(금소법·저축은행법·신정법)과 조문번호(제19조)를 함께 인식합니다. 검색어를 입력하고 Enter를 누르면 ② 법령 통합 검색으로 이동합니다.": "略称（金消法・貯蓄銀行法・信情法）と条文番号（第19条）を併せて認識します。検索語を入力してEnterを押すと②法令統合検索に移動します。",
 "약칭·동의어 사전과 조문번호를 함께 인식하는 규칙 기반 가중치 검색입니다. 3법(상호저축은행법·금소법·신용정보법)과 하위법령 229개 조문에서 찾습니다.": "略称・同義語辞典と条文番号を併せて認識するルールベースの加重検索です。3法（相互貯蓄銀行法・金消法・信用情報法）と下位法令229条文から探します。",
@@ -4502,8 +4533,10 @@ var SB_JA_DICT = {
 "형태별 예수금 비중": "形態別の預貯金比率",
 "형태별 예수금: 요구불": "形態別預貯金：要求払",
 "형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중": "形態別（要求払・据置式・積立式）· 預金者別（個人・法人）の比率",
+"홈 화면에 추가되었습니다. 모두의 저축은행 앱에서 알림을 켜 주세요.": "ホーム画面に追加されました。「みんなの貯蓄銀行」アプリで通知をオンにしてください。",
 "홈 화면에 추가되었습니다. 업권현황 앱에서 알림을 켜 주세요.": "ホーム画面に追加されました。「業界現況」アプリで通知をオンにしてください。",
 "홈 화면에 추가하면 앱처럼 열리고,": "ホーム画面に追加するとアプリのように開き、",
+"홈으로 — 요약 탭 맨 위로": "ホームへ — 概要タブの先頭へ",
 "화면 전환": "画面の切り替え",
 "확정 아님": "確定ではない",
 "회계·결산": "会計・決算",
@@ -7961,6 +7994,14 @@ function switchTab(view, scroll, opts){
   syncTabUrl(view, sub);
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
+/* 맨 위 왼쪽 HOME 버튼(그리고 히어로 제목) — 어느 탭·스크롤 위치에서도 요약(overview) 탭 맨 위로 */
+function goHome(){
+  switchTab('overview', true);
+}
+const homeBtnEl = document.getElementById('home-btn');
+if (homeBtnEl) homeBtnEl.addEventListener('click', goHome);
+const heroTitleEl = document.querySelector('.hero h1');
+if (heroTitleEl) heroTitleEl.addEventListener('click', goHome);
 document.querySelectorAll('[data-subtab]').forEach(btn => btn.addEventListener('click', () => {
   const sec = btn.closest('section.view');
   if (!sec) return;
@@ -9259,7 +9300,7 @@ setInterval(() => {
   });
   window.addEventListener('appinstalled', function () {
     deferredPrompt = null;
-    if (typeof sbToast === 'function') sbToast('홈 화면에 추가되었습니다. 업권현황 앱에서 알림을 켜 주세요.', 5200);
+    if (typeof sbToast === 'function') sbToast('홈 화면에 추가되었습니다. 모두의 저축은행 앱에서 알림을 켜 주세요.', 5200);
     applyLayout();
   });
 
@@ -9268,7 +9309,7 @@ setInterval(() => {
     var p = deferredPrompt;
     deferredPrompt = null;
     installBtn.hidden = true;
-    var startedMsg = '앱 설치를 시작했어요. 홈 화면의 업권현황 앱을 열어 알림을 켜 주세요.';
+    var startedMsg = '앱 설치를 시작했어요. 홈 화면의 모두의 저축은행 앱을 열어 알림을 켜 주세요.';
     try {
       var result = p.prompt();
       var choice = (p && p.userChoice) || (result && result.userChoice);

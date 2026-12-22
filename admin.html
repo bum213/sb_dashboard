@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#12264e">
-<title>업권현황 관리자 · 알림·배너</title>
+<title>모두의 저축은행 관리자 · 알림·배너</title>
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -224,7 +224,7 @@
     <div class="brand">
       <span class="brand-ico" aria-hidden="true">🏦</span>
       <div>
-        <strong>업권현황 관리자</strong>
+        <strong>모두의 저축은행 관리자</strong>
         <small>즉시 알림 · 배너 · 클릭 현황</small>
       </div>
     </div>
@@ -275,7 +275,7 @@
     </div>
     <label class="field">
       <span>제목</span>
-      <input id="notify-title" type="text" value="업권현황 알림" maxlength="120" placeholder="업권현황 알림">
+      <input id="notify-title" type="text" value="모두의 저축은행 알림" maxlength="120" placeholder="모두의 저축은행 알림">
     </label>
     <label class="field">
       <span>본문</span>
@@ -912,7 +912,7 @@
       $('notify-body').focus();
       return;
     }
-    var title = $('notify-title').value.trim() || '업권현황 알림';
+    var title = $('notify-title').value.trim() || '모두의 저축은행 알림';
     var url = $('notify-url').value === '/?tab=issues' ? '/?tab=issues' : '/';
     var dry = $('notify-dry').checked;
     var target = selectedTarget();
@@ -1046,7 +1046,7 @@
   async function onBoth() {
     if (busy.both) return;
     if (!requireSecret(true)) return;
-    var pushTitle = $('notify-title').value.trim() || '업권현황 알림';
+    var pushTitle = $('notify-title').value.trim() || '모두의 저축은행 알림';
     var pushBody = $('notify-body').value.trim();
     var bannerTitle = $('banner-title').value.trim() || pushBody || pushTitle;
     if (!pushBody) pushBody = bannerTitle;

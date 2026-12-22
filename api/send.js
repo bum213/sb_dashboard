@@ -72,7 +72,7 @@ module.exports = async (req, res) => {
   if (!hasRedis()) return send(res, 503, { ok: false, error: 'redis_not_configured' });
 
   const payloadIn = body(req);
-  const title = String(payloadIn.title || '저축은행 업권현황').slice(0, 120);
+  const title = String(payloadIn.title || '모두의 저축은행').slice(0, 120);
   const message = String(payloadIn.body || '').slice(0, 400);
   const tag = String(payloadIn.tag || 'sb-update').slice(0, 64);
   const urgency = payloadIn.urgency === 'low' ? 'low' : payloadIn.urgency === 'normal' ? 'normal' : 'high';

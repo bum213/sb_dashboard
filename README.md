@@ -1,4 +1,4 @@
-# 저축은행 현황 대시보드
+# 모두의 저축은행
 
 국내 저축은행 14개사의 2026년 3분기 공시 기준 주요 경영지표(총자산·순이익·BIS비율·연체율 등), 최근 이슈, 관련 규제를 한 페이지로 정리한 대시보드입니다.
 
@@ -121,7 +121,7 @@ Redis 키(모두 90일 TTL): `sb:visits:<YYYY-MM-DD>` · `sb:visits:<YYYY-MM-DD>
 관리자 전용 빠른 발송·배너 관리 페이지는 `admin.html`이며 `https://sbdashboard-black.vercel.app/admin.html`(cleanUrls 로 `/admin` 리다이렉트)에서 엽니다. `noindex, nofollow` 메타와 `X-Robots-Tag` 헤더가 붙고, 서비스워커(`sw.js`)는 `/admin`·`/api/*` 요청을 가로채거나 캐시하지 않습니다.
 
 - **비밀번호**: 페이지 코드에는 비밀값을 두지 않습니다. 화면에서 입력한 `PUSH_ADMIN_SECRET` 을 요청 헤더 `Authorization: Bearer …` 에만 실어 보내며, 원할 때만 ‘이 브라우저에 기억하기’로 `localStorage` 키 `sb_admin_secret` 에 저장합니다.
-- **즉시 알림**: 제목(기본 `업권현황 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. **발송 대상**에서 `전체 구독자` / `기존 5인 그룹` 을 골라 보내고(실제 인원 표시), ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다. 발송 기록에는 `전체` / `그룹` 뱃지가 붙습니다.
+- **즉시 알림**: 제목(기본 `모두의 저축은행 알림`)·본문을 `POST /api/send`(`urgency: "high"`)로 보냅니다. **발송 대상**에서 `전체 구독자` / `기존 5인 그룹` 을 골라 보내고(실제 인원 표시), ‘테스트 발송’을 체크하면 `dryRun: true` 로 기록만 남깁니다. 발송 기록에는 `전체` / `그룹` 뱃지가 붙습니다.
 - **구독자·그룹 관리**: `GET /api/subscribers` 로 구독자별 기기 요약·푸시 서비스·구독 시각·그룹 상태를 보고 `[그룹 지정]` / `[그룹 해제]`(`PATCH /api/subscribers`)로 `core` 그룹을 관리합니다.
 - **즉시 배너**: 배너 문구를 `POST /api/banner` 로 등록하면 재배포 없이 1~2초 내 대시보드 배너와 이슈 탭 카드가 갱신됩니다. ‘배너 내리기’는 `DELETE /api/banner`(전체), 개별 ‘내리기’는 `DELETE /api/banner?id=…` 입니다. ‘알림 + 배너 함께 보내기’는 배너 등록 후 알림을 발송합니다.
 - **현황**: `GET /api/push-status`(구독자 수), `GET /api/push-stats`(최근 발송별 `sent`·`clicks`·`uniqueClicks`), `DELETE /api/push-stats?id=…`(기록 삭제), `GET /api/visit?days=7`(오늘·최근 7일 일별 유니크 방문자 · PWA 앱/웹 링크 구분 · 총 열람).
@@ -168,7 +168,7 @@ curl -X POST https://sbdashboard-black.vercel.app/api/webhook-issue \
 | `date` | | 표시 날짜, 생략 시 오늘(KST) `YYYY.MM.DD` |
 | `src` / `link` / `points` | | 출처명 / 원문 링크(`http://`·`https://`만 허용, `javascript:` 등 제거) / 핵심 포인트 문자열 배열(최대 5개) |
 | `sendPush` | | 기본 `true`. `false` 면 배너만 등록하고 푸시는 보내지 않음 |
-| `pushTitle` / `pushBody` | | 푸시 제목(기본 `🚨 업권현황 이슈 알림`) / 본문(기본 `title`) |
+| `pushTitle` / `pushBody` | | 푸시 제목(기본 `🚨 모두의 저축은행 이슈 알림`) / 본문(기본 `title`) |
 | `dryRun` | | `true` 면 Redis 배너 저장·실제 푸시 발송 없이 검증 응답만 반환 |
 
 - 동작: Redis `sb:banner:active` 에 새 배너를 **맨 앞**에 추가(최대 10건 유지, 같은 `title`+`date` 는 중복으로 쌓지 않고 맨 앞으로 갱신) → `sendPush !== false` 이면 전체 구독자에게 `urgency: 'high'`, `url: '/?tab=issues'` 로 즉시 발송하고 발송 기록(클릭 집계용 `notificationId`)을 남김(만료 404/410 구독은 정리).

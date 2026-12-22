@@ -45,8 +45,11 @@
  *      출처·안내는 하단 푸터 '출처 및 유의사항' 모달로 이동, 건전성 탭은 5개 실무 도구로 슬림화
  *      (리스크 레이더의 일반 거시 지표 카드는 시장현황 탭과 중복되어 제외). 구 ?tab=timeseries·loans·regs·sources
  *      주소를 새 탭·서브·출처 모달로 연결합니다. 이전 캐시 화면을 정리합니다.
+ * v19: 건전성 탭 IFRS Risk Desk(K-IFRS 제1109호·제1107호) — 히어로의 기준 체계 전환에서
+ *      `📘 K-IFRS 9호·7호`를 선택할 때만 risk-ifrs.js·risk-ifrs.json 을 지연 로딩합니다.
+ *      두 파일은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시하고, 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v18';
+const VERSION = 'v19';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -141,7 +144,7 @@ self.addEventListener('fetch', (event) => {
 
   // 건전성(Risk Desk) 지연 로드 파일 — 캐시 즉시 응답 + 백그라운드 갱신(Stale-While-Revalidate)
   // · 탭을 열기 전에는 요청 자체가 없고, 한 번 연 뒤에는 캐시로 빠르게 뜨면서 최신 파일로 갱신됩니다.
-  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json' || url.pathname === '/risk-radar.json') {
+  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json' || url.pathname === '/risk-radar.json' || url.pathname === '/risk-ifrs.js' || url.pathname === '/risk-ifrs.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

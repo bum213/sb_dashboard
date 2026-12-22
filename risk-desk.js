@@ -72,6 +72,7 @@
     root: null,
     lang: 'ko',
     regime: 'fss',
+    mode: 'fss',   /* 상단 기준 체계 전환: 'fss' | 'ifrs9' (IFRS는 지연 로딩) */
     sub: 'radar',
     /* 3차 리스크 레이더 */
     radarView: 'brief',
@@ -133,6 +134,15 @@
       lead: '자산건전성 5단계 분류와 대손충당금 적립률을 직접 계산하고, 연체·회생·부동산 PF 상황별 판정 기준을 빠르게 확인하세요.',
       zeroB: 'Zero-Data',
       zeroT: '모든 계산과 시뮬레이션은 이 기기(브라우저) 안에서만 처리됩니다. 입력한 수치는 서버로 전송하거나 저장하지 않습니다.',
+      regimeAria: '기준 체계 선택',
+      regimeFss: '🏛️ 감독규정 (FSS)',
+      regimeIfrs: '📘 K-IFRS 9호·7호',
+      ifrsVer: 'K-IFRS 제1109호 · 제1107호',
+      ifrsLead: 'Stage 분류·SICR 판단부터 12개월/전체기간 ECL, 충당금 변동 브리지, 개별평가 DCF, 미래전망정보(FLI), 경영진 추가조정(Overlay), 결산·감사 체크리스트, 공시 비교까지 — IFRS 9·7호 실무 도구를 한 화면에서 다룹니다.',
+      ifrsZeroT: '모든 계산은 기기 안에서만 처리합니다. 파일 업로드·고객정보·실제 여신/내부 모형 파라미터 수집은 하지 않으며, 공개정보와 가상 데이터만 활용합니다. 실제 회계처리는 확정되지 않았고 기관 내부 정책에 따른 판단이 필요합니다.',
+      ifrsLoading: 'K-IFRS 9호·7호 모듈을 불러오는 중…',
+      ifrsLoadError: 'K-IFRS 9호·7호 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.',
+      ifrsRetry: '다시 불러오기',
       subAria: '건전성 화면 전환',
       subRadar: '① 리스크 레이더',
       subCalc: '② 실무 계산기',
@@ -431,6 +441,15 @@
       lead: '資産健全性5段階分類と貸倒引当金積立率を計算し、延滞・再生・不動産PFの状況別判断基準をすぐに確認できます。',
       zeroB: 'Zero-Data',
       zeroT: 'すべての計算とシミュレーションはこの端末（ブラウザ）内でのみ処理されます。入力した数値はサーバーへ送信・保存しません。',
+      regimeAria: '基準体系の選択',
+      regimeFss: '🏛️ 監督規程 (FSS)',
+      regimeIfrs: '📘 K-IFRS 第9号・第7号',
+      ifrsVer: 'K-IFRS 第1109号・第1107号',
+      ifrsLead: 'Stage分類・SICR判断から12か月／全期間ECL、引当金変動ブリッジ、個別評価DCF、将来予測情報(FLI)、経営陣による追加調整(Overlay)、決算・監査チェックリスト、開示比較まで — IFRS 第9号・第7号の実務ツールを一画面で扱います。',
+      ifrsZeroT: 'すべての計算は端末内でのみ処理されます。ファイルアップロード・顧客情報・実際の与信／内部モデルパラメータの収集は行わず、公開情報と仮想データのみを使用します。実際の会計処理は確定しておらず、機関内部の政策に基づく判断が必要です。',
+      ifrsLoading: 'K-IFRS 第9号・第7号モジュールを読み込み中…',
+      ifrsLoadError: 'K-IFRS 第9号・第7号モジュールを読み込めませんでした。しばらくしてから再度お試しください。',
+      ifrsRetry: '再読み込み',
       subAria: '健全性画面の切り替え',
       subRadar: '① リスクレーダー',
       subCalc: '② 実務計算機',
@@ -1212,6 +1231,13 @@
   .rd-zero{display:flex; gap:8px; align-items:flex-start; margin:14px 0 0; padding:10px 13px; border-radius:12px;
     background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); font-size:13px; line-height:1.55; color:#dbe6f7; font-weight:600; word-break:keep-all}
   .rd-zero b{color:#fff; font-weight:800; white-space:nowrap}
+  /* 기준 체계 전환 필 (🏛️ 감독규정 (FSS) / 📘 K-IFRS 9호·7호) */
+  .rd-regime{display:inline-flex; gap:4px; margin-top:14px; padding:4px; border-radius:999px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28); max-width:100%; position:relative; z-index:2}
+  .rd-regime button{appearance:none; border:0; background:transparent; color:#e2eaf8; font-size:13.5px; font-weight:800; padding:8px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; line-height:1.3; transition:background .18s, color .18s, box-shadow .18s; -webkit-tap-highlight-color:transparent}
+  .rd-regime button:hover{background:rgba(255,255,255,.16); color:#fff}
+  .rd-regime button[aria-pressed="true"]{background:#fff; color:var(--navy); box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .rd-regime button:focus-visible{outline:3px solid #bfdbfe; outline-offset:2px}
+  .rd-ifrs-nav[hidden], .rd-fss-nav[hidden]{display:none !important}
   .rd-seg{display:flex; gap:4px; background:#edf1f7; border-radius:14px; padding:5px; max-width:100%}
   .rd-head .rd-seg{background:rgba(255,255,255,.12); margin-top:16px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch;
     scrollbar-width:none; touch-action:pan-x pan-y; scroll-snap-type:x proximity}
@@ -1878,7 +1904,12 @@
         '<div class="rd-head-top"><h2 class="rd-title">' + esc(t.title) + ' <span class="rd-badge">' + esc(t.badge) + '</span></h2>' +
         '<span class="rd-ver">' + esc(t.ver) + '</span></div>' +
         '<p class="rd-lead">' + esc(t.lead) + '</p>' +
-        '<div class="rd-zero" role="note">🔒 <span><b>' + esc(t.zeroB) + '</b> — ' + esc(t.zeroT) + '</span></div>' +
+        '<div class="rd-zero" role="note">🔒 <span><b>' + esc(t.zeroB) + '</b> — <span data-zero-t>' + esc(t.zeroT) + '</span></span></div>' +
+        '<div class="rd-regime" role="group" aria-label="' + esc(t.regimeAria) + '">' +
+          '<button type="button" data-regime="fss" aria-pressed="true">' + esc(t.regimeFss) + '</button>' +
+          '<button type="button" data-regime="ifrs9" aria-pressed="false">' + esc(t.regimeIfrs) + '</button>' +
+        '</div>' +
+        '<div class="rd-fss-nav" data-fss-nav>' +
         '<div class="rd-topnav">' +
           '<button type="button" class="rd-arrow rd-arrow-prev" data-sub-nav="prev" aria-label="' + esc(t.segPrevAria) + '" disabled>‹</button>' +
           '<div class="rd-topseg">' +
@@ -1899,7 +1930,10 @@
           '<button type="button" data-sub-dot="calendar" aria-label="' + esc(t.subCalendar) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="academy" aria-label="' + esc(t.subAcademy) + '" aria-pressed="false"><i></i></button>' +
         '</div>' +
+        '</div>' +
+        '<div class="rd-ifrs-nav" id="rd-ifrs-nav" hidden></div>' +
       '</div>' +
+      '<div class="rd-ifrs-host" id="rd-ifrs-host" hidden></div>' +
       '<div class="rd-panel" data-panel="radar">' + radar + '</div>' +
       '<div class="rd-panel" data-panel="calc">' + calc + '</div>' +
       '<div class="rd-panel" data-panel="guide" hidden>' + guide + '</div>' +
@@ -3211,14 +3245,27 @@
   /* =========================================================
      13. 서브 화면 전환·프리셋
      ========================================================= */
-  /* 상단 5세그먼트 내비: 화살표·페이드·도트 상태 */
+  /* 상단 세그먼트 내비: 화살표·페이드·도트 상태 (감독규정 5개 / IFRS 7개 중 보이는 내비 하나) */
+  function activeTopNav() {
+    if (!state.root) return null;
+    var navs = state.root.querySelectorAll('.rd-topnav');
+    for (var i = 0; i < navs.length; i++) {
+      var n = navs[i];
+      if (n.hidden) continue;
+      var p = n.parentElement;
+      if (p && p.closest && p.closest('[hidden]')) continue;
+      return n;
+    }
+    return null;
+  }
   function topSegEl() {
-    return state.root ? state.root.querySelector('.rd-topnav .rd-seg') : null;
+    var nav = activeTopNav();
+    return nav ? nav.querySelector('.rd-seg') : null;
   }
   function centerSubButton(val, smooth) {
     var seg = topSegEl();
     if (!seg) return;
-    var btn = seg.querySelector('[data-sub="' + val + '"]');
+    var btn = seg.querySelector('[data-sub="' + val + '"], [data-ifrs-sub="' + val + '"]');
     if (!btn || seg.scrollWidth <= seg.clientWidth + 2) return;
     try {
       var br = btn.getBoundingClientRect(), sr = seg.getBoundingClientRect();
@@ -3232,7 +3279,7 @@
   var topNavRaf = 0;
   function updateTopNav() {
     if (!state.root) return;
-    var nav = state.root.querySelector('.rd-topnav');
+    var nav = activeTopNav();
     if (!nav) return;
     var seg = nav.querySelector('.rd-seg');
     var prev = nav.querySelector('[data-sub-nav="prev"]');
@@ -3269,7 +3316,7 @@
   var topNavRO = null;
   function bindTopNav() {
     if (!state.root) return;
-    var nav = state.root.querySelector('.rd-topnav');
+    var nav = activeTopNav();
     if (!nav) return;
     var seg = nav.querySelector('.rd-seg');
     if (seg && !seg.dataset.rdScrollBound) {
@@ -3297,7 +3344,7 @@
       b.setAttribute('aria-pressed', b.dataset.subDot === state.sub ? 'true' : 'false');
     });
     state.root.querySelectorAll('[data-panel]').forEach(function (p) {
-      p.hidden = p.dataset.panel !== state.sub;
+      p.hidden = state.mode === 'ifrs9' || p.dataset.panel !== state.sub;
     });
     applyRadarView();
     applyCalcView();
@@ -3371,6 +3418,17 @@
   function onRootClick(e) {
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!b || !state.root.contains(b)) return;
+
+    if (b.dataset.regime) {
+      setRegime(b.dataset.regime === 'ifrs9' ? 'ifrs9' : 'fss');
+      return;
+    }
+    if (b.dataset.ifrsRetry !== undefined) {
+      ifrsFail = false; ifrsPromise = null;
+      state.root.querySelector('#rd-ifrs-host').innerHTML = '';
+      mountIfrs();
+      return;
+    }
 
     if (b.dataset.subNav) {
       // 상단 5세그먼트 내비 좌우 화살표: 한 칸(약 160px)씩 부드럽게 스크롤
@@ -3517,7 +3575,7 @@
     // 스켈레톤이 다시 그려졌으므로 입력값·칩 상태를 다시 맞춥니다.
     syncBaseInputs();
     syncBaseControls();
-    applySub();
+    applyRegime();
     renderSim();
     renderGuide();
     void active;
@@ -3560,7 +3618,7 @@
     state.mounted = true;
     syncBaseInputs();
     syncBaseControls();
-    applySub();
+    applyRegime();
     renderSim();
     renderGuide();
     loadGuide();
@@ -3571,16 +3629,114 @@
     var r = document.getElementById('risk-root');
     if (!state.mounted) mount(r);
     else if (state.root && !state.root.firstChild) mount(state.root);
+    else if (state.mode === 'ifrs9' && window.RiskIFRS) { try { window.RiskIFRS.activate(); } catch (e) {} }
     else scheduleTopNav();
+  }
+
+  /* =========================================================
+     16. 기준 체계 전환 (🏛️ 감독규정 FSS ↔ 📘 K-IFRS 9호·7호)
+     ---------------------------------------------------------
+     · 감독규정 체계(fss)가 기본값 — 기존 5개 도구는 그대로 유지
+     · K-IFRS 9호·7호를 선택할 때만 /risk-ifrs.js 와 /risk-ifrs.json 을
+       지연 로딩(lazy-load)하고 메모리 캐시(ifrsPromise · window.RiskIFRS · state.data)합니다.
+     · IFRS 진입점인 CALC_REGIMES 'ifrs9' 체계도 이때 등록됩니다.
+     ========================================================= */
+  var ifrsPromise = null;
+  var ifrsFail = false;
+
+  function loadIfrs() {
+    if (window.RiskIFRS) return Promise.resolve(window.RiskIFRS);
+    if (ifrsPromise) return ifrsPromise;
+    ifrsPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = '/risk-ifrs.js';
+      s.async = true;
+      s.onload = function () {
+        if (window.RiskIFRS) {
+          try { registerRegime('ifrs9', window.RiskIFRS.regime); } catch (e) {}
+          resolve(window.RiskIFRS);
+        } else { ifrsPromise = null; reject(new Error('risk-ifrs-no-api')); }
+      };
+      s.onerror = function () { ifrsPromise = null; reject(new Error('risk-ifrs-load-failed')); };
+      document.head.appendChild(s);
+    });
+    return ifrsPromise;
+  }
+
+  function mountIfrs() {
+    if (!state.root) return;
+    var host = state.root.querySelector('#rd-ifrs-host');
+    var navHost = state.root.querySelector('#rd-ifrs-nav');
+    if (!host) return;
+    var t = T();
+    if (ifrsFail) {
+      host.innerHTML = '<section class="rd-card"><p class="rd-empty">' + esc(t.ifrsLoadError) + '</p>' +
+        '<div class="rd-quiz-actions" style="justify-content:center"><button type="button" class="rd-btn ghost" data-ifrs-retry>' + esc(t.ifrsRetry) + '</button></div></section>';
+      return;
+    }
+    if (window.RiskIFRS) {
+      try { window.RiskIFRS.mount(host, navHost); } catch (e) { console.warn('risk ifrs:', e); }
+      bindTopNav();
+      scheduleTopNav();
+      return;
+    }
+    host.innerHTML = '<section class="rd-card"><p class="rd-empty">' + esc(t.ifrsLoading) + '</p></section>';
+    loadIfrs().then(function () {
+      if (state.mode !== 'ifrs9') return;
+      mountIfrs();
+    }).catch(function () {
+      ifrsFail = true;
+      if (state.mode === 'ifrs9') mountIfrs();
+    });
+  }
+
+  function applyRegime() {
+    if (!state.root) return;
+    var t = T();
+    var isIfrs = state.mode === 'ifrs9';
+    state.root.querySelectorAll('[data-regime]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.regime === state.mode ? 'true' : 'false');
+    });
+    var fssNav = state.root.querySelector('[data-fss-nav]');
+    if (fssNav) fssNav.hidden = isIfrs;
+    var ifrsNav = state.root.querySelector('#rd-ifrs-nav');
+    if (ifrsNav) ifrsNav.hidden = !isIfrs;
+    var host = state.root.querySelector('#rd-ifrs-host');
+    if (host) host.hidden = !isIfrs;
+    var lead = state.root.querySelector('.rd-lead');
+    if (lead) lead.textContent = isIfrs ? t.ifrsLead : t.lead;
+    var ver = state.root.querySelector('.rd-ver');
+    if (ver) ver.textContent = isIfrs ? t.ifrsVer : t.ver;
+    var zt = state.root.querySelector('[data-zero-t]');
+    if (zt) zt.textContent = isIfrs ? t.ifrsZeroT : t.zeroT;
+    state.root.querySelectorAll('.rd-panel[data-panel]').forEach(function (p) {
+      p.hidden = isIfrs || p.dataset.panel !== state.sub;
+    });
+    if (isIfrs) {
+      mountIfrs();
+    } else {
+      applySub();
+      bindTopNav();
+      scheduleTopNav();
+    }
+  }
+
+  function setRegime(r) {
+    var next = r === 'ifrs9' ? 'ifrs9' : 'fss';
+    if (next === state.mode) return;
+    state.mode = next;
+    applyRegime();
   }
 
   window.RiskDesk = {
     mount: mount,
     activate: activate,
     getState: function () { return state; },
-    /* 체계(Regime) 플러그인 확장 포인트 — 향후 K-IFRS 제1109호 계산기 등록용 */
+    /* 체계(Regime) 플러그인 확장 포인트 — K-IFRS 제1109호 계산기 등록용(ifrs9) */
     registerRegime: registerRegime,
     regimes: function () { return Object.keys(CALC_REGIMES); },
-    getRegime: function () { return currentRegime(); }
+    getRegime: function () { return currentRegime(); },
+    setRegime: setRegime,
+    getMode: function () { return state.mode; }
   };
 })();

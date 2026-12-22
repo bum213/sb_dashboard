@@ -27,8 +27,11 @@
  * v13: 건전성(Risk Desk) 탭 1차 추가 — 실무 계산기·규정 가이드를 별도 파일(risk-desk.js, risk-guide.json)로
  *      분리해 탭 진입 시에만 지연 로드합니다. 이 두 파일은 아이콘과 같은 Stale-While-Revalidate 로 캐시하고,
  *      버전이 올라가면 이전 캐시를 정리합니다.
+ * v14: 건전성 탭 가독성 개선 — 실무 계산기 내부를 1. 등급별 잔액·KPI / 2. 시나리오·역산, 규정·판단 가이드 내부를
+ *      A. 선택형 판단 내비게이터 / B. 감독규정·가이드 검색 서브 세그먼트로 분리해 하나씩만 표시합니다.
+ *      2번 화면 상단에 현재 기준 한 줄 요약 배지(총여신·NPL·최저충당금)를 추가했습니다.
  */
-const VERSION = 'v13';
+const VERSION = 'v14';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

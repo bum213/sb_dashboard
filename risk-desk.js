@@ -63,6 +63,8 @@
     root: null,
     lang: 'ko',
     sub: 'calc',
+    calcView: 'balance',
+    guideView: 'nav',
     bal: { normal: 5000, watch: 600, fixed: 300, doubtful: 150, loss: 50 },
     overdue: 250,
     provision: 380,
@@ -96,6 +98,15 @@
       subAria: '건전성 화면 전환',
       subCalc: '① 실무 계산기',
       subGuide: '② 규정·판단 가이드',
+      calcSubAria: '실무 계산기 화면 전환',
+      calcSub1: '1. 등급별 잔액 · KPI',
+      calcSub2: '2. 시나리오 · 역산',
+      sumPrefix: '현재 기준',
+      sumMin: '최저충당금',
+      sumUnit: '억',
+      guideSubAria: '규정·판단 가이드 화면 전환',
+      guideSubA: 'A. 선택형 판단 내비게이터',
+      guideSubB: 'B. 감독규정 · 가이드 검색',
       inTitle: '등급별 잔액 및 조건',
       inSub: '억원 단위로 입력하세요. 숫자를 바꾸면 아래 결과와 시뮬레이터가 바로 다시 계산됩니다.',
       presets: '프리셋',
@@ -236,6 +247,15 @@
       subAria: '健全性画面の切り替え',
       subCalc: '① 実務計算機',
       subGuide: '② 規程・判断ガイド',
+      calcSubAria: '実務計算機の画面切り替え',
+      calcSub1: '1. 段階別残高・KPI',
+      calcSub2: '2. シナリオ・逆算',
+      sumPrefix: '現在基準',
+      sumMin: '最低引当金',
+      sumUnit: '億',
+      guideSubAria: '規程・判断ガイドの画面切り替え',
+      guideSubA: 'A. 選択式 判断ナビゲーター',
+      guideSubB: 'B. 監督規程・ガイド検索',
       inTitle: '段階別残高と条件',
       inSub: '億ウォン単位で入力してください。数字を変えると、下の結果とシミュレーターがすぐ再計算されます。',
       presets: 'プリセット',
@@ -834,7 +854,14 @@
   .rd-seg.rd-seg-sm button{padding:8px 12px; font-size:13.5px; border-radius:9px; font-weight:700}
   .rd-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   .rd-head .rd-seg button:focus-visible{outline-color:#bfdbfe}
-  .rd-panel[hidden]{display:none !important}
+  .rd-panel[hidden], .rd-subpanel[hidden]{display:none !important}
+  .rd-subseg{display:flex; width:100%; margin:0 0 14px}
+  .rd-subseg button{flex:1 1 0; padding:10px 10px; font-size:14px; min-width:0}
+  .rd-subseg button:hover{background:#dde5f0}
+  .rd-subseg button[aria-pressed="true"]:hover{background:var(--navy)}
+  .rd-base-badge{display:block; margin:0 0 12px; padding:9px 12px; border-radius:12px; background:#eef4ff; border:1px solid #d5e2ff;
+    color:var(--navy); font-size:12.5px; font-weight:700; line-height:1.55; font-variant-numeric:tabular-nums; word-break:keep-all}
+  .rd-base-badge b{font-weight:800; margin-right:4px}
   .rd-card{background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:22px 24px; margin-bottom:16px}
   .rd-card-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:14px}
   .rd-h3{font-size:18px; font-weight:800; letter-spacing:-.015em; margin:0; color:var(--ink); line-height:1.35; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
@@ -1028,6 +1055,8 @@
     .rd-flabel{font-size:12.5px}
     .rd-inwrap input{height:46px; font-size:16px; padding-left:9px; padding-right:35px}
     .rd-seg.rd-seg-sm button{padding:8px 10px; font-size:13px}
+    .rd-subseg button{padding:9px 5px; font-size:12.5px; letter-spacing:-.02em; white-space:nowrap}
+    .rd-base-badge{font-size:12px; padding:8px 10px; margin-bottom:10px}
     .rd-kpi{padding:15px 13px 13px; border-radius:15px}
     .rd-kpi .l{font-size:12.5px}
     .rd-kpi .v{font-size:clamp(23px,6.6vw,30px)}
@@ -1059,6 +1088,7 @@
     .rd-kpi .l{font-size:12px}
     .rd-grow{grid-template-columns:68px minmax(0,1.1fr) 46px minmax(0,1.1fr); gap:5px}
     .rd-gname{font-size:12.5px}
+    .rd-subseg button{font-size:11.5px; padding:8px 3px; letter-spacing:-.03em}
     .rd-pf-aged .rd-seg button{font-size:12px; padding:7px 7px}
   }
   `;
@@ -1085,6 +1115,11 @@
   function buildSkeleton() {
     var t = T();
     var calc =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.calcSubAria) + '">' +
+        '<button type="button" data-calc-view="balance">' + esc(t.calcSub1) + '</button>' +
+        '<button type="button" data-calc-view="sim">' + esc(t.calcSub2) + '</button>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-calc-panel="balance">' +
       '<section class="rd-card" aria-labelledby="rd-in-title">' +
         '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-in-title"><span class="rd-num">1</span>' + esc(t.inTitle) + '</h3>' +
         '<p class="rd-sub">' + esc(t.inSub) + '</p></div>' +
@@ -1131,6 +1166,9 @@
         '<p class="rd-sub">' + esc(t.chartSub) + '</p></div></div>' +
         '<div data-chart></div>' +
       '</section>' +
+      '</div>' +
+      '<div class="rd-subpanel" data-calc-panel="sim" hidden>' +
+      '<div class="rd-base-badge" data-base-summary role="note"></div>' +
       '<section class="rd-card" aria-labelledby="rd-sim-title">' +
         '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-sim-title"><span class="rd-num">2</span>' + esc(t.simTitle) + '</h3>' +
         '<p class="rd-sub">' + esc(t.simSub) + '</p></div></div>' +
@@ -1141,11 +1179,17 @@
         '</div>' +
         '<div data-sim-body></div>' +
       '</section>' +
+      '</div>' +
       '<p class="rd-foot">' + esc(t.foot) + '</p>';
 
     var guide =
+      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.guideSubAria) + '">' +
+        '<button type="button" data-guide-view="nav">' + esc(t.guideSubA) + '</button>' +
+        '<button type="button" data-guide-view="search">' + esc(t.guideSubB) + '</button>' +
+      '</div>' +
       '<section class="rd-basis-card" data-guide-basis></section>' +
-      '<div data-nav></div>' +
+      '<div class="rd-subpanel" data-guide-panel="nav"><div data-nav></div></div>' +
+      '<div class="rd-subpanel" data-guide-panel="search" hidden>' +
       '<section class="rd-card" aria-labelledby="rd-guide-title">' +
         '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-guide-title"><span class="rd-num">B</span>' + esc(t.guideSearchTitle) + '</h3>' +
         '<p class="rd-sub">' + esc(t.guideSearchSub) + '</p></div></div>' +
@@ -1158,7 +1202,8 @@
           '<div class="rd-mini-tools"><button type="button" class="rd-mini" data-guide-all="open">' + esc(t.guideOpenAll) + '</button>' +
           '<button type="button" class="rd-mini" data-guide-all="close">' + esc(t.guideCloseAll) + '</button></div></div>' +
         '<div class="rd-acc-list" data-guide-list></div>' +
-      '</section>';
+      '</section>' +
+      '</div>';
 
     return '<div class="rd">' +
       '<div class="rd-head">' +
@@ -1297,7 +1342,20 @@
     syncBaseControls();
     renderKpis(base);
     renderChart(base);
+    renderBaseSummary(base);
     updateSimOut();
+  }
+
+  /* 시나리오·역산 화면 상단의 한 줄 기준 요약 배지 */
+  function renderBaseSummary(base) {
+    var host = state.root && state.root.querySelector('[data-base-summary]');
+    if (!host) return;
+    var t = T();
+    var npl = base.total > 0 ? fmt(base.npl * 100, 1) + '%' : '–';
+    host.innerHTML = '<b>' + esc(t.sumPrefix) + '</b> ' +
+      esc(t.kpiTotal + ' ' + fmtAmt(base.total) + t.sumUnit) + ' · ' +
+      esc('NPL ' + npl) + ' · ' +
+      esc(t.sumMin + ' ' + fmtAmt(base.minProv) + t.sumUnit);
   }
 
   /* =========================================================
@@ -1649,8 +1707,34 @@
     state.root.querySelectorAll('[data-panel]').forEach(function (p) {
       p.hidden = p.dataset.panel !== state.sub;
     });
-    if (state.sub === 'guide') { renderNav(); renderGuide(); }
-    else { updateCalc(); }
+    applyCalcView();
+    applyGuideView();
+  }
+
+  /* ① 실무 계산기 내부: 1. 등급별 잔액 · KPI / 2. 시나리오 · 역산 */
+  function applyCalcView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-calc-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.calcView === state.calcView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-calc-panel]').forEach(function (p) {
+      p.hidden = p.dataset.calcPanel !== state.calcView;
+    });
+    renderBaseSummary(computeBase());
+    if (state.calcView === 'sim') updateSimOut();
+    else updateCalc();
+  }
+
+  /* ② 규정·판단 가이드 내부: A. 선택형 판단 내비게이터 / B. 감독규정 · 가이드 검색 */
+  function applyGuideView() {
+    if (!state.root) return;
+    state.root.querySelectorAll('[data-guide-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.guideView === state.guideView ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-guide-panel]').forEach(function (p) {
+      p.hidden = p.dataset.guidePanel !== state.guideView;
+    });
+    if (state.guideView === 'nav') renderNav(); else renderGuide();
   }
 
   function applyPreset(name) {
@@ -1690,6 +1774,8 @@
     if (!b || !state.root.contains(b)) return;
 
     if (b.dataset.sub) { state.sub = b.dataset.sub; applySub(); return; }
+    if (b.dataset.calcView) { state.calcView = b.dataset.calcView; applyCalcView(); return; }
+    if (b.dataset.guideView) { state.guideView = b.dataset.guideView; applyGuideView(); return; }
     if (b.dataset.preset) { applyPreset(b.dataset.preset); return; }
     if (b.dataset.asset) { state.assetType = b.dataset.asset; updateCalc(); renderSim(); return; }
     if (b.dataset.pfaged !== undefined) { state.pfAged = b.dataset.pfaged === '1'; updateCalc(); renderSim(); return; }
@@ -1758,7 +1844,6 @@
     syncBaseControls();
     applySub();
     renderSim();
-    renderNav();
     renderGuide();
     void active;
   }
@@ -1794,7 +1879,6 @@
     syncBaseControls();
     applySub();
     renderSim();
-    renderNav();
     renderGuide();
     loadGuide();
     observeLang();

@@ -453,6 +453,10 @@
   .if-kv span{display:block; font-size:11.5px; font-weight:700; color:var(--ink-3)}
   .if-kv b{display:block; font-size:16px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .if-peer-name small{display:block}
+  .rd-ifrs-host .rd-subseg button{white-space:normal; line-height:1.3; word-break:keep-all; text-align:center}
+  @media (max-width:640px){
+    .rd-ifrs-host .rd-subseg button{font-size:12.5px; padding:9px 6px}
+  }
   @media (max-width:760px){
     .if-in-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .if-in-grid3{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -1596,6 +1596,83 @@
     #view-deposits #fd-pick-banks .chip{padding:7px 11px; font-size:13px}
   }
 
+  /* ===== 재무·여신 탭 3단계 (fin-rates) — 금리·경영지표 상관관계 / 시뮬레이터 금리 시나리오 ===== */
+  .fr-mb{margin-bottom:20px}
+  .fr-insight-host{margin:0 0 18px}
+  .fr-insight .mr-brief-list{min-width:0}
+  .fr-insight .mr-brief-item{min-width:0}
+  .fr-insight .mr-brief-item p{word-break:keep-all; overflow-wrap:anywhere}
+  html[lang="ja"] .fr-insight .mr-brief-item p{word-break:normal}
+  html[lang="ja"] .fr-ctl-hint, html[lang="ja"] .fr-ctl-note{word-break:normal}
+  .fr-insight .mr-brief-item p b{font-weight:800}
+  .fr-ctl-card{padding:16px 18px}
+  .fr-controls{gap:9px; margin:0}
+  .fr-ctl-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-width:0}
+  .fr-ctl-row .fd-sel{max-width:100%; min-width:0}
+  .fr-ctl-hint{font-size:11.5px; color:var(--ink-3); font-weight:600; line-height:1.4; word-break:keep-all}
+  .fr-seg{max-width:100%}
+  .fr-chart-grid{grid-template-columns:1fr 1fr; gap:16px; margin:0 0 16px}
+  @media (max-width:900px){ .fr-chart-grid{grid-template-columns:1fr} }
+  .fr-chart-card{min-width:0; padding:18px 18px 14px}
+  .fr-chart-card .mr-svg{min-height:220px}
+  .fr-heat-card, .fr-rank-card{padding:18px 18px 14px}
+  .fr-heat-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line-2); border-radius:12px; background:#fff; margin-top:6px}
+  .fr-heat{border-collapse:separate; border-spacing:0; width:100%; min-width:600px; font-size:12.5px}
+  .fr-heat th, .fr-heat td{border-bottom:1px solid var(--line-2); padding:0}
+  .fr-heat thead th{background:#f8fafc; color:var(--ink-3); font-weight:800; font-size:11.5px; text-align:center; padding:8px 6px; white-space:nowrap}
+  .fr-heat thead th small{display:block; font-size:10.5px; font-weight:700; color:var(--ink-3)}
+  .fr-heat thead th.sel{background:var(--navy); color:#fff}
+  .fr-heat thead th.sel small{color:#dbeafe}
+  .fr-heat thead th.l, .fr-heat tbody th.l{text-align:left; padding:8px 10px; white-space:nowrap; position:sticky; left:0; z-index:1; background:#fff; box-shadow:1px 0 0 var(--line-2)}
+  .fr-heat thead th.l{background:#f8fafc; z-index:2}
+  .fr-heat tbody th.l{font-size:12.5px; font-weight:800; color:var(--ink)}
+  .fr-heat tbody th.l small{display:block; font-size:10.5px; font-weight:700; color:var(--ink-3)}
+  .fr-heat tbody tr.selrow th.l{background:#eef2f8; color:var(--navy)}
+  .fr-heat td.cell{min-width:74px}
+  .fr-heat td.cell button{display:block; width:100%; min-width:70px; padding:9px 4px; border:0; background:transparent; color:inherit; font:inherit; font-weight:800; cursor:pointer; font-variant-numeric:tabular-nums; border-radius:8px; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+  .fr-heat td.cell button:focus-visible{outline:3px solid #93c5fd; outline-offset:-3px}
+  .fr-heat td.cell.sel{outline:2.5px solid var(--navy); outline-offset:-2.5px; border-radius:8px}
+  .fr-heat tbody tr:last-child th, .fr-heat tbody tr:last-child td{border-bottom:0}
+  #fr-rank{min-width:760px}
+  #fr-rank th:nth-child(2), #fr-rank td:nth-child(2), #fr-rank th:nth-child(3), #fr-rank td:nth-child(3){text-align:left; white-space:normal; word-break:keep-all}
+  #fr-rank tbody tr{cursor:pointer}
+  #fr-rank tbody tr:hover{background:#f8fafc}
+  #fr-rank tbody tr.selrow{background:#eef2f8}
+  #fr-rank tbody tr:focus-visible{outline:3px solid #93c5fd; outline-offset:-2px}
+  .fr-sim-rate{margin:10px 0 4px; padding:12px 12px 4px; border:1.5px dashed #c9d9f2; border-radius:14px; background:#fbfdff}
+  .fr-sim-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px}
+  .fr-sim-toggle{appearance:none; cursor:pointer; font:inherit; font-size:13.5px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid #9fb3cf; border-radius:999px; padding:6px 13px; line-height:1.3; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+  .fr-sim-toggle[aria-pressed="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .fr-sim-toggle:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .fr-sim-state{font-size:12px; font-weight:700; color:var(--ink-3); line-height:1.4; word-break:keep-all}
+  .fr-sim-body{margin-top:8px}
+  .fr-sim-body[hidden]{display:none !important}
+  .fr-sim-presets{margin-top:4px}
+  .fr-sim-presets button{touch-action:manipulation}
+  .fr-rate-out{margin:10px 0 0; padding:10px 12px; border:1px solid #c9d9f2; background:#f5f9ff; border-radius:12px}
+  .fr-rate-out[hidden]{display:none !important}
+  .fr-rate-out .cap{font-size:12px; font-weight:800; color:var(--ink-3); margin-bottom:6px}
+  .fr-rate-cells{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+  .fr-rate-cell{border:1px solid var(--line-2); background:#fff; border-radius:10px; padding:8px 10px; min-width:0}
+  .fr-rate-cell .k{font-size:11.5px; font-weight:800; color:var(--ink-3); line-height:1.3; word-break:keep-all}
+  .fr-rate-cell .v{font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.3; margin-top:1px; color:var(--ink); word-break:keep-all}
+  .fr-rate-cell .v.good{color:#0b6e7c}
+  .fr-rate-cell .v.bad{color:var(--red)}
+  .fr-scen{width:100%; border-collapse:collapse; font-size:12px; margin-top:2px}
+  .fr-scen th, .fr-scen td{padding:5px 6px; border-bottom:1px solid var(--line-2); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; font-weight:700; color:var(--ink-2)}
+  .fr-scen th{font-size:11px; color:var(--ink-3); font-weight:800}
+  .fr-scen th:first-child, .fr-scen td:first-child{text-align:left}
+  .fr-scen tr:last-child td{border-bottom:0}
+  .fr-scen tr.cur td{background:#e8effa; color:var(--navy); font-weight:800}
+  #view-banks-corr button, #view-banks-corr select, #fr-sim-rate button{touch-action:manipulation}
+  @media (max-width:640px){
+    .fr-ctl-card{padding:13px 12px}
+    .fr-chart-card, .fr-heat-card, .fr-rank-card{padding:16px 12px 12px}
+    .fr-heat td.cell{min-width:62px}
+    .fr-heat td.cell button{min-width:58px; font-size:12px; padding:8px 2px}
+    .fr-rate-cells{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+
   /* ===== i18n:begin ===== */
   .hero-in{display:flex; align-items:flex-start; justify-content:space-between; gap:14px}
   .hero-txt{min-width:0}
@@ -2220,6 +2297,7 @@
     <div class="view-seg" role="group" aria-label="재무·여신 화면 전환">
       <button type="button" data-subtab="main" aria-pressed="true">재무현황·결산 시뮬레이터</button>
       <button type="button" data-subtab="loans" aria-pressed="false">여신 구조·건전성 지표</button>
+      <button type="button" data-subtab="corr" aria-pressed="false">금리·경영지표 상관</button>
     </div>
   </div>
   <div class="subpanel" id="view-banks-main" data-subpanel="main" role="tabpanel" aria-label="재무현황·결산 시뮬레이터">
@@ -2284,6 +2362,7 @@
     <b>하나저축은행</b>은 통일경영공시 누적 손익(−8.2억원)과 금융지주 발표(누적 60억원 흑자)가 회계기준·집계범위 차이로 다르게 나옵니다(상세 창 참고).
   <h2 class="sec" style="margin-top:42px">다음 결산 당기순이익 시뮬레이터 <span class="tag">3Q 연환산 · 단순 민감도 모형</span></h2>
   <p class="sec-desc">은행을 고르면 2026년 3분기 공시값이 기준으로 들어갑니다. 슬라이더를 움직이면 다음 결산(연간) 당기순이익이 얼마나 달라지는지, 어떤 요인이 얼마씩 움직였는지 바로 계산합니다.</p>
+  <div id="fr-sim-insight" class="fr-insight-host"></div>
   <div class="card mb34" id="sim">
     <div class="sim-top">
       <label for="sim-bank">기준 은행</label>
@@ -2315,6 +2394,7 @@
           <p class="hint">추정 판관비 기준 (기본 0.0% · −15.0 ~ +15.0%)</p>
           <input type="range" class="sim-range" id="sim-opex" min="-15" max="15" step="1" value="0" aria-label="판관비 변화율(%)">
         </div>
+        <div id="fr-sim-rate"></div>
         <div class="sim-presets" id="sim-presets" role="group" aria-label="시나리오 프리셋">
           <button type="button" data-preset="base" aria-pressed="true">기본(현재 추세)</button>
           <button type="button" data-preset="cut" aria-pressed="false">금리인하 수혜</button>
@@ -2335,10 +2415,12 @@
           <svg id="sim-wf" role="img" aria-label="요인별 당기순이익 영향 워터폴 차트"></svg>
         </div>
         <div class="sim-facts" id="sim-facts"></div>
+        <div class="fr-rate-out" id="sim-rate-out" hidden></div>
       </div>
     </div>
 
     <p class="sim-foot" id="sim-foot"></p>
+    <p class="sim-foot" id="sim-rate-foot" hidden></p>
   </div>
   </div>
   <!-- ============ 여신 (재무·여신 탭 서브) ============ -->
@@ -2432,6 +2514,10 @@
     <b>웰컴저축은행</b>(대출금 운용 합계 41,687억원, 분기공시 총여신 44,038억원), <b>상상인저축은행</b>(14,359억원, 총여신 13,799억원), <b>JT저축은행</b>(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라 비중은 대출금 운용표 합계 기준으로 계산했습니다.
     중소기업대출 비율은 개인사업자를 제외한 공시값입니다.
   </p>
+  </div>
+  <!-- ============ 재무·여신 탭 3단계: 금리·경영지표 상관관계 (fin-rates.js 지연 로딩) ============ -->
+  <div class="subpanel" id="view-banks-corr" data-subpanel="corr" role="tabpanel" aria-label="금리·경영지표 상관관계 분석" hidden>
+    <div id="fr-root"><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">금리·경영지표 상관관계를 불러오는 중…</p></div>
   </div>
 </section>
 
@@ -4105,12 +4191,18 @@ var SB_JA_DICT = {
 "금리 통합 추이": "金利統合推移",
 "금리 통합 추이 · 국고채 수익률 곡선 · 금리 스프레드": "金利統合推移 · 国債利回り曲線 · 金利スプレッド",
 "금리 통합 추이를 불러오는 중…": "金利統合推移を読み込み中…",
+"금리·경영지표 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "金利・経営指標モジュールを読み込めませんでした。少し後でもう一度お試しください。",
+"금리·경영지표 상관": "金利・経営指標の相関",
+"금리·경영지표 상관관계 분석": "金利・経営指標の相関関係分析",
+"금리·경영지표 상관관계를 불러오는 중…": "金利・経営指標の相関関係を読み込み中…",
 "금리·약관": "金利・約款",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. 🔄": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。🔄",
 "금리·점도표·국채 값은 2026-12-18 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-18 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-21 17:10 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-21 17:10 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-22 17:08 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-22 17:08 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
+"금리수신": "金利・預金",
+"금리여신": "金利・貸出",
 "금리인하 수혜": "利下げの恩恵",
 "금리차(%p)": "金利差（％p）",
 "금소법": "金消法",
@@ -4763,9 +4855,11 @@ var SB_JA_DICT = {
 "여신 증가에 따른 모수효과": "与信増加による母数効果",
 "여신 지표 은행명 검색": "与信指標の銀行名検索",
 "여신 탭에서 보기": "与信タブで見る",
-"여신·마진·대손·판관비 4개 슬라이더로 연간 순익 추정": "与信・マージン・貸倒・販管費の4スライダーで年間純利益を推計",
+"여신·마진·대손·판관비 4개 슬라이더로 연간 순익 추정": "与信・マージン・貸倒・販管費の4スライダーで年間純益を推定",
+"여신·마진·대손·판관비 · 금리 시나리오 연동(선택)으로 연간 순익 추정": "与信・マージン・貸倒・販管費・金利シナリオ連動（選択）で年間純益を推定",
 "여신·신용공여": "与信・信用供与",
 "여신·한도": "与信・限度",
+"여신금리": "貸出金利",
 "여신금리 − 수신금리 스프레드 변화 (기본 0.00%p · −1.00 ~ +1.00%p)": "与信金利 − 受信金利のスプレッド変化（基本 0.00％p · −1.00〜+1.00％p）",
 "여신성장": "与信の成長",
 "여신심사·사후관리": "与信審査・事後管理",
@@ -8330,11 +8424,18 @@ let simBankName = '교보SBI저축은행';
 const simSigned = v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)).toLocaleString('ko-KR');
 
 function simInputs(){
+  const numOr = (id, d) => { const el = document.getElementById(id); const v = el ? parseFloat(el.value) : NaN; return isNaN(v) ? d : v; };
+  const onEl = document.getElementById('sim-rate-on');
   return {
     loan: parseFloat(document.getElementById('sim-loan').value) || 0,
     nim: parseFloat(document.getElementById('sim-nim').value) || 0,
     credit: parseFloat(document.getElementById('sim-credit').value) || 0,
-    opex: parseFloat(document.getElementById('sim-opex').value) || 0
+    opex: parseFloat(document.getElementById('sim-opex').value) || 0,
+    rateOn: !!(onEl && onEl.getAttribute('aria-pressed') === 'true'),
+    rateBp: numOr('sim-rate-bp', 0),
+    ptDep: numOr('sim-pt-dep', 0),
+    ptLoan: numOr('sim-pt-loan', 0),
+    resetPct: numOr('sim-reset', 100)
   };
 }
 function simCalc(b, s){
@@ -8345,11 +8446,26 @@ function simCalc(b, s){
   const creditEff = -L1 * (s.credit / 100);
   const baseOpex = L0 * (SIM_ASSUME.opexRatio / 100);
   const opexEff = -baseOpex * (s.opex / 100);
-  const pretax = growthEff + nimEff + creditEff + opexEff;
+  /* 금리 시나리오(선택): 기준금리 변동 가정 × 전가율 × 재설정 비중.
+     수신금리 변동 → 이자비용 변화(이익에는 −), 여신금리 변동 → 이자수익 변화(이익에는 +). */
+  const rateOn = !!s.rateOn;
+  let depRate = 0, loanRate = 0, interestExpense = 0, interestIncome = 0, rateDepEff = 0, rateLoanEff = 0, rateNet = 0;
+  if (rateOn) {
+    const dMarket = (s.rateBp || 0) / 100;                       /* %p */
+    const reset = (isNaN(s.resetPct) ? 100 : s.resetPct) / 100;
+    depRate = dMarket * (s.ptDep || 0) / 100;
+    loanRate = dMarket * (s.ptLoan || 0) / 100;
+    interestExpense = b.fund.dep.tot * (depRate / 100) * reset; /* + 이면 이자비용 증가 */
+    interestIncome = L1 * (loanRate / 100) * reset;            /* + 이면 이자수익 증가 */
+    rateDepEff = -interestExpense;
+    rateLoanEff = interestIncome;
+    rateNet = rateDepEff + rateLoanEff;
+  }
+  const pretax = growthEff + nimEff + creditEff + opexEff + rateDepEff + rateLoanEff;
   const taxEff = -pretax * (SIM_ASSUME.tax / 100);
   const net = pretax + taxEff;
   const base = b.ytd * 4 / 3;
-  return { L0, L1, growthEff, nimEff, creditEff, opexEff, taxEff, pretax, net, base, baseOpex };
+  return { L0, L1, growthEff, nimEff, creditEff, opexEff, rateOn, depRate, loanRate, interestExpense, interestIncome, rateDepEff, rateLoanEff, rateNet, taxEff, pretax, net, base, baseOpex };
 }
 function renderSimBankList(){
   const sel = document.getElementById('sim-bank');
@@ -8410,8 +8526,11 @@ function renderSim(){
   const facts = $('sim-facts');
   if (facts) {
     const one = (lb, v) => `<span class="${v > 0 ? 'plus' : v < 0 ? 'minus' : ''}">${lb} <b>${simSigned(v)}</b></span>`;
-    facts.innerHTML = one('여신성장', c.growthEff) + one('예대마진', c.nimEff) + one('대손비용', c.creditEff) +
-      one('판관비', c.opexEff) + one('법인세', c.taxEff) + `<span>합계 <b>${simSigned(c.net)}</b>억원</span>`;
+    let factHtml = one('여신성장', c.growthEff) + one('예대마진', c.nimEff) + one('대손비용', c.creditEff) +
+      one('판관비', c.opexEff);
+    if (c.rateOn) factHtml += one('금리수신', c.rateDepEff) + one('금리여신', c.rateLoanEff);
+    factHtml += one('법인세', c.taxEff) + `<span>합계 <b>${simSigned(c.net)}</b>억원</span>`;
+    facts.innerHTML = factHtml;
   }
   const foot = $('sim-foot');
   if (foot) foot.innerHTML =
@@ -8421,6 +8540,9 @@ function renderSim(){
     `④ 판관비는 공시에 없어 <b>대출금의 ${SIM_ASSUME.opexRatio.toFixed(1)}%</b>(연간)를 추정 기준으로 삼았습니다(${fEok(c.baseOpex)}억원). ` +
     `⑤ 법인세는 과세표준 200억원 초과 기준 법인세율 22%에 지방소득세 2.2%를 더한 <b>실효세율 ${SIM_ASSUME.tax.toFixed(1)}%</b>를 손익 변동분에 적용했습니다(세액공제·이월결손금 미반영). ` +
     `<br><b>한계</b> — 이 패널은 공시 수치에 가정을 적용한 단순 민감도 모형입니다. 실제 결산의 이자수익·비이자손익(유가증권·수수료)·일회성 요인, 자산·부채 재평가, 세무조정은 반영하지 않았으므로 실제 당기순이익과 다를 수 있습니다. 은행별 실제 실적·건전성은 위 표와 상세 창의 공시값을 기준으로 보세요.`;
+  if (window.FinRates && typeof window.FinRates.updateSimOutput === 'function') {
+    try { window.FinRates.updateSimOutput(s, c, b); } catch (e) {}
+  }
   renderSimWf(c);
 }
 
@@ -8435,10 +8557,14 @@ function renderSimWf(c){
     { lb:'여신성장', s:'여신', v:c.growthEff },
     { lb:'예대마진', s:'마진', v:c.nimEff },
     { lb:'대손비용', s:'대손', v:c.creditEff },
-    { lb:'판관비', s:'판관비', v:c.opexEff },
-    { lb:'법인세', s:'법인세', v:c.taxEff },
-    { lb:'예상', s:'예상', abs:true, v:c.base + c.net }
+    { lb:'판관비', s:'판관비', v:c.opexEff }
   ];
+  if (c.rateOn) {
+    items.push({ lb:'수신금리', s:'수신', v:c.rateDepEff });
+    items.push({ lb:'여신금리', s:'여신', v:c.rateLoanEff });
+  }
+  items.push({ lb:'법인세', s:'법인세', v:c.taxEff });
+  items.push({ lb:'예상', s:'예상', abs:true, v:c.base + c.net });
   let run = 0;
   const bars = items.map(it => {
     if (it.abs) { run = it.v; return { ...it, from: 0, to: it.v }; }
@@ -8453,9 +8579,9 @@ function renderSimWf(c){
   const padL = narrow ? 34 : 42, padR = 8, padT = 22;
   const pw = W - padL - padR;
   const cw = pw / bars.length;
-  const rotLb = cw < 30;
-  const padB = rotLb ? 50 : (narrow ? 36 : 38);
-  const H = rotLb ? 226 : (narrow ? 212 : 230);
+  const rotLb = cw < 34 || bars.length > 7;
+  const padB = rotLb ? 52 : (narrow ? 36 : 38);
+  const H = rotLb ? 232 : (narrow ? 212 : 230);
   const ph = H - padT - padB;
   const Y = v => padT + (maxV - v) / (maxV - minV) * ph;
   const bw = Math.min(narrow ? 24 : 40, cw * 0.56);
@@ -8491,7 +8617,7 @@ function renderSimWf(c){
   svg.setAttribute('width', W);
   svg.setAttribute('height', H);
   svg.innerHTML = s;
-  svg.setAttribute('aria-label', `기준 순이익 ${Math.round(c.base)}억원에서 예상 ${Math.round(c.base + c.net)}억원. 여신성장 ${Math.round(c.growthEff)}, 예대마진 ${Math.round(c.nimEff)}, 대손비용 ${Math.round(c.creditEff)}, 판관비 ${Math.round(c.opexEff)}, 법인세 ${Math.round(c.taxEff)}억원.`);
+  svg.setAttribute('aria-label', `기준 순이익 ${Math.round(c.base)}억원에서 예상 ${Math.round(c.base + c.net)}억원. 여신성장 ${Math.round(c.growthEff)}, 예대마진 ${Math.round(c.nimEff)}, 대손비용 ${Math.round(c.creditEff)}, 판관비 ${Math.round(c.opexEff)}${c.rateOn ? `, 수신금리 ${Math.round(c.rateDepEff)}, 여신금리 ${Math.round(c.rateLoanEff)}` : ''}, 법인세 ${Math.round(c.taxEff)}억원.`);
 }
 
 function bindSimulator(){
@@ -8537,7 +8663,7 @@ const ACC_CFG = {
     marks: 'h2.sec',
     items: [
       { key:'banks-table', sum:'14개사 총자산·순익·BIS·연체율·NPL 표 · 은행을 누르면 상세' },
-      { key:'banks-sim',   sum:'여신·마진·대손·판관비 4개 슬라이더로 연간 순익 추정' }
+      { key:'banks-sim',   sum:'여신·마진·대손·판관비 · 금리 시나리오 연동(선택)으로 연간 순익 추정' }
     ]
   },
   deposits: {
@@ -8870,13 +8996,47 @@ function ensureFundingDesk(){
   });
   return fundingDeskPromise;
 }
+/* 재무·여신 탭 3단계(금리·경영지표 상관관계·시뮬레이터 금리 시나리오) —
+   재무·여신 탭에 처음 들어올 때만 fin-rates.js 와 fin-rates.json 을 내려받습니다. */
+let finRatesPromise = null;
+function ensureFinRates(){
+  if (window.FinRates && window.FinRates.mounted) return Promise.resolve(window.FinRates);
+  if (finRatesPromise) return finRatesPromise;
+  finRatesPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/fin-rates.js';
+    s.async = true;
+    s.onload = () => {
+      if (window.FinRates && window.FinRates.mount) {
+        Promise.resolve(window.FinRates.mount()).then(() => resolve(window.FinRates)).catch((e) => {
+          finRatesPromise = null;
+          reject(e);
+        });
+      } else {
+        finRatesPromise = null;
+        if (window.console) console.warn('fin rates: api missing');
+        reject(new Error('fin-rates-no-api'));
+      }
+    };
+    s.onerror = () => {
+      finRatesPromise = null;
+      ['fr-root', 'fr-sim-insight'].forEach((id) => {
+        const r = document.getElementById(id);
+        if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">금리·경영지표 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      });
+      reject(new Error('fin-rates-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return finRatesPromise;
+}
 /* =========================================================
    통합 탭 서브 세그먼트 (분석·시계열 / 재무·여신)
    ========================================================= */
 const SUB_VIEWS = {
   analysis: ['main', 'ts'],
   deposits: ['rank', 'compare', 'lag', 'pos'],
-  banks: ['main', 'loans'],
+  banks: ['main', 'loans', 'corr'],
   market: ['summary', 'rates', 'curve', 'spread']
 };
 const activeSub = { analysis: 'main', deposits: 'rank', banks: 'main', market: 'summary' };
@@ -8938,8 +9098,10 @@ function applySubTab(view, sub, opts){
     if (sub === 'rank') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
     ensureFundingDesk().then(() => { try { window.FundingDesk.show(sub); } catch (e) {} }).catch(() => {});
   } else if (view === 'banks') {
+    /* 재무·여신 탭: 시뮬레이터 금리 시나리오·상관관계 서브는 fin-rates.js 를 탭 진입 시 1회 지연 로딩 */
     if (sub === 'loans') requestAnimationFrame(() => renderLoans());
-    else requestAnimationFrame(() => renderSim());
+    else if (sub === 'main') requestAnimationFrame(() => renderSim());
+    ensureFinRates().then(() => { try { window.FinRates.show(sub); } catch (e) {} }).catch(() => {});
   } else if (view === 'market') {
     requestAnimationFrame(() => { try { renderDotplot(); } catch (e) {} });
     ensureMarketRates().then(() => { try { window.MarketRates.show(sub); } catch (e) {} }).catch(() => {});
@@ -12276,9 +12438,9 @@ var YIELD_SER = {
   if (copyBtn) copyBtn.addEventListener('click', copyDashboardLink);
 
   /* ---------- 2. 오프라인 자기완결 HTML ---------- */
-  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js', 'funding-desk.js'];
+  var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js', 'funding-desk.js', 'fin-rates.js'];
   var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
-    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json', 'funding-data.json'];
+    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json', 'funding-data.json', 'fin-rates.json'];
   /* 오프라인 저장본이 인터넷 없이도 같은 글꼴(Paperlogy)로 보이도록 웹폰트 5종을 data: URL 로 심습니다. */
   var ASSET_FONT_WEIGHTS = ['4Regular', '5Medium', '6SemiBold', '7Bold', '8ExtraBold'];
   var FONT_BASE_URL = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-';

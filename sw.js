@@ -113,8 +113,13 @@
  * v40: 수신 탭 2단계 금리비교·선행후행·포지셔닝 — 수신 탭 상단 하위 메뉴(정기예금 순위 · 은행·저축은행 비교 · 선행·후행 분석 ·
  *      수신 경쟁 포지셔닝). funding-desk.js·funding-data.json 을 수신 탭 진입 시 1회 지연 로딩(SW는 Stale-While-Revalidate 캐시).
  *      오프라인 저장본에 두 파일 내장. 이전 캐시 화면을 정리합니다.
+ * v41: 재무·여신 탭 3단계 금리·경영지표 상관관계 / 시뮬레이터 금리 시나리오 연동 — 재무·여신 탭 상단 하위 메뉴에
+ *      '금리·경영지표 상관' 추가(금리 8종 × 14개사 12개 경영지표·시차 0~4분기 피어슨/스피어만·산점도·오버레이·히트맵·순위표),
+ *      기존 당기순이익 시뮬레이터에 금리 시나리오 연동 토글·전가율(DL K=6 실측 63.1%)·재설정 비중·규칙 기반 요약 카드.
+ *      fin-rates.js·fin-rates.json 을 재무·여신 탭 진입 시 1회 지연 로딩(SW는 Stale-While-Revalidate 캐시).
+ *      오프라인 저장본에 두 파일 내장. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v40';
+const VERSION = 'v41';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -228,6 +233,12 @@ self.addEventListener('fetch', (event) => {
 
   // 수신 탭 2단계(은행·저축은행 비교·선행후행·포지셔닝) 지연 로드 파일 — 수신 탭 진입 전에는 요청 자체가 없습니다.
   if (url.pathname === '/funding-desk.js' || url.pathname === '/funding-data.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 재무·여신 탭 3단계(금리·경영지표 상관관계·시뮬레이터 금리 시나리오) 지연 로드 파일 — 재무·여신 탭 진입 전에는 요청 자체가 없습니다.
+  if (url.pathname === '/fin-rates.js' || url.pathname === '/fin-rates.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

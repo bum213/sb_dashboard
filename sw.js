@@ -51,8 +51,12 @@
  * v20: 일별 중복 제거 방문자 카운터 — index.html 이 하루 한 번 POST /api/visit(익명 visitorId·mode)을
  *      보내고 /admin 에 오늘·최근 7일 방문자 카드를 표시합니다. /api/* 는 기존대로 서비스워커가
  *      가로채거나 캐시하지 않고 네트워크로만 나갑니다. 이전 캐시 화면을 정리합니다.
+ * v21: 준법감시(Compliance Intelligence) 1단계 MVP — 이슈·규제 탭을 이슈(이슈+배너)와 준법감시 탭으로 분리해
+ *      총 8개 탭으로 재편했습니다. 준법감시 탭의 compliance-desk.js·compliance-data.json 은 탭 진입 시에만
+ *      지연 로딩하며, 두 파일은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시합니다.
+ *      구 ?tab=regs / #regs / ?tab=issues&sub=regs 주소는 준법감시 탭으로 연결됩니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v20';
+const VERSION = 'v21';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -148,6 +152,12 @@ self.addEventListener('fetch', (event) => {
   // 건전성(Risk Desk) 지연 로드 파일 — 캐시 즉시 응답 + 백그라운드 갱신(Stale-While-Revalidate)
   // · 탭을 열기 전에는 요청 자체가 없고, 한 번 연 뒤에는 캐시로 빠르게 뜨면서 최신 파일로 갱신됩니다.
   if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json' || url.pathname === '/risk-phase2.json' || url.pathname === '/risk-radar.json' || url.pathname === '/risk-ifrs.js' || url.pathname === '/risk-ifrs.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 준법감시(Compliance Intelligence) 지연 로드 파일 — 탭 진입 전에는 요청 자체가 없습니다.
+  if (url.pathname === '/compliance-desk.js' || url.pathname === '/compliance-data.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

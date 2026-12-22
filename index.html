@@ -1161,6 +1161,42 @@
   .urgent-flash{animation:urgentFlash 1.1s ease 2}
   @keyframes urgentFlash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 4px rgba(180,35,24,.22), var(--shadow)}}
   .urgent-empty{display:none}
+
+  /* 📲 홈 화면 설치·알림 유도 카드 (요약 탭 상단, 알림 미구독자에게만 노출) */
+  .install-nudge{display:flex; align-items:flex-start; gap:11px; position:relative;
+    background:linear-gradient(135deg,#f2f7ff 0%,#eefaf9 100%); border:1px solid #c7d9ee; border-left:5px solid var(--navy-2);
+    border-radius:16px; padding:13px 14px 13px 15px; margin:0 0 16px; box-shadow:var(--shadow)}
+  .install-nudge[hidden]{display:none}
+  .install-nudge .in-ico{flex:0 0 auto; width:36px; height:36px; border-radius:11px; background:#fff;
+    border:1px solid #d7e3f3; display:inline-flex; align-items:center; justify-content:center; font-size:19px; line-height:1}
+  .install-nudge .in-body{flex:1 1 auto; min-width:0; padding-right:18px}
+  .install-nudge .in-title{margin:1px 0 3px; font-size:14px; font-weight:800; letter-spacing:-.01em; line-height:1.45; color:var(--navy)}
+  .install-nudge .in-desc{margin:0; font-size:13px; font-weight:600; line-height:1.6; color:var(--ink-2)}
+  .install-nudge .in-desc span[hidden]{display:none}
+  .install-nudge .in-ios{display:inline-flex; align-items:center; gap:4px; margin:7px 0 0; padding:5px 9px;
+    background:#fff; border:1px dashed #9fb8d6; border-radius:9px; font-size:12.5px; font-weight:800; line-height:1.5; color:var(--navy)}
+  .install-nudge .in-ios[hidden]{display:none}
+  .install-nudge .in-actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:9px}
+  .install-nudge .in-btn{display:inline-flex; align-items:center; gap:4px; appearance:none; cursor:pointer;
+    border:1.5px solid #c3d2e6; background:#fff; color:var(--navy); border-radius:999px;
+    padding:6px 12px; font-size:12.5px; font-weight:800; line-height:1.3; white-space:nowrap;
+    -webkit-tap-highlight-color:transparent; transition:background .15s, border-color .15s, box-shadow .15s, color .15s}
+  .install-nudge .in-btn:hover{border-color:var(--navy-2); box-shadow:0 2px 8px rgba(18,38,78,.1)}
+  .install-nudge .in-btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+  .install-nudge .in-btn.primary:hover{background:var(--navy-2); border-color:var(--navy-2)}
+  .install-nudge .in-btn[hidden]{display:none}
+  .install-nudge .in-btn[disabled]{opacity:.65; cursor:progress}
+  .install-nudge .in-close{position:absolute; top:8px; right:8px; width:26px; height:26px; padding:0;
+    display:inline-flex; align-items:center; justify-content:center; appearance:none; cursor:pointer;
+    border:0; border-radius:50%; background:transparent; color:var(--ink-3); font-size:13px; line-height:1;
+    -webkit-tap-highlight-color:transparent}
+  .install-nudge .in-close:hover{background:#fff; color:var(--navy); box-shadow:0 1px 4px rgba(15,23,42,.14)}
+  @media (max-width:640px){
+    .install-nudge{gap:9px; padding:12px 11px 12px 12px; margin-bottom:14px}
+    .install-nudge .in-ico{width:32px; height:32px; font-size:17px; border-radius:10px}
+    .install-nudge .in-title{font-size:13.5px}
+    .install-nudge .in-desc{font-size:12.5px}
+  }
   /* ===== push & urgent:end ===== */
 
   /* ===== timeseries:begin ===== */
@@ -1411,6 +1447,20 @@
 <!-- ============ 요약 ============ -->
 <section class="view active" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
   <div class="urgent-host" id="urgent-banner" aria-live="polite"></div>
+  <!-- 📲 홈 화면 설치·알림 유도 카드 — 알림 미구독자에게만 노출 (스크립트가 hidden 을 해제) -->
+  <div class="install-nudge" id="install-nudge" role="note" hidden>
+    <span class="in-ico" aria-hidden="true">📲</span>
+    <div class="in-body">
+      <p class="in-title">알림 받기를 켜면 업권 중요 내용·뉴스를 놓치지 않고 받아볼 수 있어요</p>
+      <p class="in-desc"><span id="install-nudge-add">홈 화면에 추가하면 앱처럼 열리고, </span>알림을 켜면 긴급 이슈와 새 소식을 바로 받아볼 수 있어요.</p>
+      <p class="in-ios" id="install-nudge-ios" hidden>하단 공유(□↑) → '홈 화면에 추가' 후 알림을 켜 주세요.</p>
+      <div class="in-actions">
+        <button type="button" class="in-btn primary" id="install-nudge-install" hidden>📲 앱으로 설치</button>
+        <button type="button" class="in-btn" id="install-nudge-push">🔔 알림 받기</button>
+      </div>
+    </div>
+    <button type="button" class="in-close" id="install-nudge-close" aria-label="안내 닫기" title="안내 닫기">✕</button>
+  </div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
@@ -3308,15 +3358,18 @@ var SB_JA_DICT = {
 "알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.": "通知がブロックされています。ブラウザの設定でこのサイトの通知を許可してください。",
 "알림 끄기": "通知をオフ",
 "알림 받기": "通知を受け取る",
+"알림 받기를 켜면 업권 중요 내용·뉴스를 놓치지 않고 받아볼 수 있어요": "通知をオンにすると業界の重要内容・ニュースを見逃さず受け取れます",
 "알림 서버 설정이 아직 끝나지 않았습니다. 관리자가 VAPID 키를 등록하면 켤 수 있습니다.": "通知サーバーの設定がまだ完了していません。管理者がVAPIDキーを登録するとオンにできます。",
 "알림 설정 중": "通知を設定中",
 "알림 설정에 실패했습니다. 잠시 후 다시 시도해 주세요.": "通知の設定に失敗しました。しばらくしてから再度お試しください。",
 "알림 저장소(Redis)가 아직 연결되지 않았습니다. 관리자 설정이 끝난 뒤 다시 시도해 주세요.": "通知の保存先（Redis）がまだ接続されていません。管理者の設定後に再度お試しください。",
 "알림을 껐습니다.": "通知をオフにしました。",
 "알림을 끄지 못했습니다. 잠시 후 다시 시도해 주세요.": "通知をオフにできませんでした。しばらくしてから再度お試しください。",
+"알림을 켜면 긴급 이슈와 새 소식을 바로 받아볼 수 있어요.": "通知をオンにすると緊急イシューや新着情報をすぐ受け取れます。",
 "알림을 켰습니다. 긴급 이슈나 새 소식이 올라오면 알려 드립니다.": "通知をオンにしました。緊急イシューや新着情報をお知らせします。",
 "애큐온": "アキュオン",
 "애큐온저축은행": "アキュオン貯蓄銀行",
+"앱 설치를 시작했어요. 홈 화면의 업권현황 앱을 열어 알림을 켜 주세요.": "アプリのインストールを開始しました。ホーム画面の「業界現況」アプリを開いて通知をオンにしてください。",
 "양사 합병이 거론되는 가운데 JT저축은행은 2026년 6월 말 BIS비율 11.28%로 자산 1조원 이상사 권고수준(11%)을 0.28%p 웃도는 수준. 3분기 말에는 11.65%로 개선됐으나 자본확충 부담은 남아 있음.": "両社の合併が取り沙汰される中、JT貯蓄銀行は2026年6月末のBIS比率11.28％で、資産1兆ウォン以上の先に適用される勧告水準（11％）を0.28％p上回る水準。第3四半期末には11.65％へ改善したが、資本拡充の負担は残っている。",
 "양사 합병이 거론되는 가운데 JT저축은행의 BIS비율은 3분기 말 11.65%로 개선됐으나 자본확충 부담은 남아 있다.": "両社の合併が取り沙汰される中、JT貯蓄銀行のBIS比率は第3四半期末11.65％へ改善したが、資本拡充の負担は残っている。",
 "양호": "良好",
@@ -3789,6 +3842,7 @@ var SB_JA_DICT = {
 "피디언뉴스 2026-08-31 · 한국은행 금융안정 상황(연합뉴스 2025-09-25)": "PDニュース 2026-08-31 · 韓国銀行 金融安定状況（聯合ニュース 2025-09-25）",
 "하나": "ハナ",
 "하나저축은행": "ハナ貯蓄銀行",
+"하단 공유(□↑) → '홈 화면에 추가' 후 알림을 켜 주세요.": "下の共有(□↑) →「ホーム画面に追加」のあと通知をオンにしてください。",
 "하단 기준": "下限ベース",
 "한 번 더 누르면 상세 보기": "もう一度押すと詳細を表示",
 "한 번에 최대 5개사까지 비교할 수 있습니다. 하나를 해제한 뒤 다시 눌러 주세요.": "一度に最大5社まで比較できます。1社を解除してからもう一度押してください。",
@@ -3842,11 +3896,15 @@ var SB_JA_DICT = {
 "형태별 예수금 비중": "形態別の預貯金比率",
 "형태별 예수금: 요구불": "形態別預貯金：要求払",
 "형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중": "形態別（要求払・据置式・積立式）· 預金者別（個人・法人）の比率",
+"홈 화면에 추가되었습니다. 업권현황 앱에서 알림을 켜 주세요.": "ホーム画面に追加されました。「業界現況」アプリで通知をオンにしてください。",
+"홈 화면에 추가하면 앱처럼 열리고,": "ホーム画面に追加するとアプリのように開き、",
 "화면 전환": "画面の切り替え",
 "확정 아님": "確定ではない",
 "회전정기예금": "回転定期預金",
 "흥국": "興国",
-"흥국저축은행": "興国貯蓄銀行"
+"흥국저축은행": "興国貯蓄銀行",
+"📲 앱으로 설치": "📲 アプリとしてインストール",
+"🔔 알림 받기": "🔔 通知を受け取る"
 };
 </script>
 <script id="i18n-engine">
@@ -8515,6 +8573,128 @@ setInterval(() => {
       syncGroupWithServer(sub);
     }
   })();
+})();
+</script>
+<script>
+/* =========================================================
+   📲 홈 화면 설치·알림 유도 카드
+   · 이미 알림을 켠 사용자(권한 허용 + 구독 활성)에게는 뜨지 않습니다.
+   · ×로 닫으면 localStorage(sb_install_nudge_dismissed)에 저장해 다시 뜨지 않습니다.
+   · 안드로이드(크롬·삼성인터넷): beforeinstallprompt 를 잡아 📲 앱으로 설치 버튼을 띄웁니다.
+   · 아이폰 일반 사파리: 공유(□↑) → '홈 화면에 추가' 안내를 띄웁니다.
+   · 아이폰 홈 화면 앱(standalone): 알림 받기 버튼만 보여 줍니다.
+   ========================================================= */
+(function () {
+  var card = document.getElementById('install-nudge');
+  if (!card) return;
+  var addPrefix = document.getElementById('install-nudge-add');
+  var iosGuide = document.getElementById('install-nudge-ios');
+  var installBtn = document.getElementById('install-nudge-install');
+  var pushNudgeBtn = document.getElementById('install-nudge-push');
+  var closeBtn = document.getElementById('install-nudge-close');
+  var pushBtn = document.getElementById('push-btn');
+  var LS_DISMISS = 'sb_install_nudge_dismissed';
+
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = window.navigator.standalone === true ||
+    !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+  var deferredPrompt = null;
+  var subscribed = false;
+
+  function readDismissed() {
+    try { return localStorage.getItem(LS_DISMISS) === '1'; } catch (e) { return false; }
+  }
+  function writeDismissed() {
+    try { localStorage.setItem(LS_DISMISS, '1'); } catch (e) {}
+  }
+
+  function applyLayout() {
+    if (readDismissed() || subscribed) { card.hidden = true; return; }
+    var iosSafari = isIOS && !standalone;
+    if (addPrefix) addPrefix.hidden = standalone;
+    if (iosGuide) iosGuide.hidden = !iosSafari;
+    if (installBtn) installBtn.hidden = !(!isIOS && !standalone && !!deferredPrompt);
+    card.hidden = false;
+  }
+
+  /* Notification.permission === 'granted' 이면서 기존 구독이 활성일 때만 '이미 구독'으로 봅니다. */
+  function checkSubscribed() {
+    return new Promise(function (resolve) {
+      try {
+        if (!('Notification' in window) || Notification.permission !== 'granted') { resolve(false); return; }
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker) { resolve(false); return; }
+        navigator.serviceWorker.getRegistration().then(function (reg) {
+          if (reg) return reg;
+          return Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise(function (r) { setTimeout(function () { r(null); }, 2500); })
+          ]);
+        }).then(function (reg) {
+          if (!reg || !reg.pushManager) { resolve(false); return; }
+          return reg.pushManager.getSubscription().then(function (sub) { resolve(!!sub); });
+        }).catch(function () { resolve(false); });
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function watchPushButton() {
+    if (!pushBtn) return;
+    var sync = function () {
+      if (pushBtn.dataset && pushBtn.dataset.state === 'on') { subscribed = true; applyLayout(); }
+    };
+    sync();
+    if (window.MutationObserver) {
+      try { new MutationObserver(sync).observe(pushBtn, { attributes: true, attributeFilter: ['data-state'] }); } catch (e) {}
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    applyLayout();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    if (typeof sbToast === 'function') sbToast('홈 화면에 추가되었습니다. 업권현황 앱에서 알림을 켜 주세요.', 5200);
+    applyLayout();
+  });
+
+  if (installBtn) installBtn.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    var p = deferredPrompt;
+    deferredPrompt = null;
+    installBtn.hidden = true;
+    var startedMsg = '앱 설치를 시작했어요. 홈 화면의 업권현황 앱을 열어 알림을 켜 주세요.';
+    try {
+      var result = p.prompt();
+      var choice = (p && p.userChoice) || (result && result.userChoice);
+      if (choice && typeof choice.then === 'function') {
+        choice.then(function (c) {
+          if (c && c.outcome === 'accepted' && typeof sbToast === 'function') sbToast(startedMsg, 5200);
+        }).catch(function () {});
+      } else if (typeof sbToast === 'function') {
+        sbToast(startedMsg, 5200);
+      }
+    } catch (e) { /* prompt 실패 시 무시 */ }
+  });
+
+  if (pushNudgeBtn) pushNudgeBtn.addEventListener('click', function () {
+    if (pushBtn) pushBtn.click();
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', function () {
+    writeDismissed();
+    card.hidden = true;
+  });
+
+  window.SB_NUDGE = { refresh: applyLayout };
+  watchPushButton();
+  checkSubscribed().then(function (v) {
+    if (v) subscribed = true;
+    applyLayout();
+  });
 })();
 </script>
 <script>

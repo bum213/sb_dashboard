@@ -33,8 +33,12 @@
  * v15: 건전성 탭 2차 — ③ 경쟁사 비교(Peer Monitor) · ④ 업무 캘린더(Risk Calendar) · ⑤ 실무 아카데미(Risk Academy) 추가.
  *      상단 세그먼트를 1줄 가로 스크롤 필로 정리하고, 캘린더·아카데미 콘텐츠는 risk-phase2.json 으로 분리해
  *      해당 탭을 열 때만 불러옵니다(아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 캐시).
+ * v16: 홈 화면 설치·알림 유도 카드 — 요약 탭 상단에 알림 미구독자에게만 보이고, 안드로이드는
+ *      beforeinstallprompt로 📲 앱으로 설치 버튼을, 아이폰 사파리는 공유(□↑)→홈 화면에 추가 안내를
+ *      띄웁니다. 이미 알림을 켴 사용자·×로 닫은 사용자(localStorage)에게는 뜨지 않습니다.
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v15';
+const VERSION = 'v16';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

@@ -378,7 +378,7 @@
       schedPastHide: '지난 일정 숨기기',
       schedEmpty: '이 구분의 일정이 없습니다.',
       schedSource: '출처',
-      schedNote: '기준일 2026-12-22. ‘예정’ 표시는 통상 일정·발표 계획으로 확정된 날짜가 아닙니다. 공시 일정은 저축은행중앙회 공지, 금통위·FOMC 일정은 한국은행·연준 공표를 확인하세요.',
+      schedNote: '기준일 2026-12-23. ‘예정’ 표시는 통상 일정·발표 계획으로 확정된 날짜가 아닙니다. 공시 일정은 저축은행중앙회 공지, 금통위·FOMC 일정은 한국은행·연준 공표를 확인하세요.',
       /* ⑤ 실무 아카데미 */
       acadSubAria: '실무 아카데미 화면 전환',
       acadViewTerms: '용어 사전',
@@ -681,7 +681,7 @@
       schedPastHide: '過去の日程を隠す',
       schedEmpty: 'この区分の日程はありません。',
       schedSource: '出典',
-      schedNote: '基準日 2026-12-22。「予定」表示は通常の日程・発表計画で確定日ではありません。開示日程は貯蓄銀行中央会のお知らせ、金融通貨委・FOMC日程は韓国銀行・連邦準備制度の公表を確認してください。',
+      schedNote: '基準日 2026-12-23。「予定」表示は通常の日程・発表計画で確定日ではありません。開示日程は貯蓄銀行中央会のお知らせ、金融通貨委・FOMC日程は韓国銀行・連邦準備制度の公表を確認してください。',
       acadSubAria: '実務アカデミー画面の切り替え',
       acadViewTerms: '用語辞典',
       acadViewCases: '実務事例・検査対策',
@@ -1705,6 +1705,8 @@
     .rd-subseg button{font-size:11.5px; padding:8px 3px; letter-spacing:-.03em}
     .rd-pf-aged .rd-seg button{font-size:12px; padding:7px 7px}
   }
+  /* 日本語: keep-all 規則で長い日本語文が改行されずはみ出すのを防ぐ */
+  html[lang="ja"] .rd, html[lang="ja"] .rd *{word-break:normal; overflow-wrap:anywhere}
   `;
 
   function injectCSS() {

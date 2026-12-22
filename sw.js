@@ -41,8 +41,12 @@
  *      PF/경공매/취약업종 동향 데이터를 risk-radar.json 으로 분리해 리스크 레이더 탭을 열 때만 지연 로드합니다.
  *      risk-radar.json 은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시하고,
  *      평일 17:00 자동 업데이트가 이 파일을 갱신합니다.
+ * v18: 7탭 통합·다이어트 — 분석·시계열 / 재무·여신 / 이슈·규제를 서브 세그먼트 탭으로 합치고,
+ *      출처·안내는 하단 푸터 '출처 및 유의사항' 모달로 이동, 건전성 탭은 5개 실무 도구로 슬림화
+ *      (리스크 레이더의 일반 거시 지표 카드는 시장현황 탭과 중복되어 제외). 구 ?tab=timeseries·loans·regs·sources
+ *      주소를 새 탭·서브·출처 모달로 연결합니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v17';
+const VERSION = 'v18';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

@@ -1,7 +1,7 @@
 /* 저축은행 업권현황 — 건전성 탭 (Risk Desk)
  * -----------------------------------------------------------------------------
  * 1차: 실무 계산기 + 규정·판단 가이드
- * 2차: 경쟁사 비교(Peer Monitor) · 업무 캘린더(Risk Calendar) · 실무 아카데미(Risk Academy)
+ * 2차: 업무 캘린더(Risk Calendar) · 실무 아카데미(Risk Academy) — 경쟁사 비교(Peer Monitor)는 2026-12-22 7탭 통합 때 상단 세그먼트에서 제거
  * 3차: ① 리스크 레이더(Risk Radar) — 일간 건전성 브리핑·시장 지표·금융위/금감원 보도자료·PF/경공매/취약업종 동향
  *      (공개 자료를 정리한 risk-radar.json 을 리스크 레이더를 열 때만 지연 로드, 평일 17:00 자동 업데이트가 갱신)
  *
@@ -276,8 +276,8 @@
       guideBodyNote: '※ 상세 본문은 한국어 원문 표기입니다.',
       basisLabel: '근거',
       subPeer: '④ 경쟁사 비교',
-      subCalendar: '⑤ 업무 캘린더',
-      subAcademy: '⑥ 실무 아카데미',
+      subCalendar: '④ 업무 캘린더',
+      subAcademy: '⑤ 실무 아카데미',
       /* ① 리스크 레이더 (Risk Radar) */
       radarSubAria: '리스크 레이더 화면 전환',
       radarViewBrief: '일간 브리핑·지표',
@@ -286,7 +286,7 @@
       radarBriefSub: '자산건전성 담당자 관점에서 오늘의 감독·시장 동향을 요약했습니다.',
       radarUpdated: '업데이트',
       radarPointsTitle: '핵심 판단 포인트',
-      radarIndTitle: '시장·리스크 지표',
+      radarIndTitle: '건전성·리스크 지표',
       radarIndSub: '각 지표의 기준일·출처와 전기 대비 방향을 함께 표시합니다.',
       radarRegTitle: '금융위·금감원 최신 보도자료·감독 동향',
       radarRegSub: 'PF·가계부채·연체율·보안/검사 등 건전성과 관련된 최근 발표를 모았습니다.',
@@ -572,8 +572,8 @@
       guideBodyNote: '※ 詳細本文は韓国語原文表記です。',
       basisLabel: '根拠',
       subPeer: '④ 競合比較',
-      subCalendar: '⑤ 業務カレンダー',
-      subAcademy: '⑥ 実務アカデミー',
+      subCalendar: '④ 業務カレンダー',
+      subAcademy: '⑤ 実務アカデミー',
       /* ① リスクレーダー (Risk Radar) */
       radarSubAria: 'リスクレーダー画面の切り替え',
       radarViewBrief: '日次ブリーフィング・指標',
@@ -582,7 +582,7 @@
       radarBriefSub: '資産健全性担当者の視点から、本日の監督・市場動向を要約しました。',
       radarUpdated: '更新',
       radarPointsTitle: '重要な判断ポイント',
-      radarIndTitle: '市場・リスク指標',
+      radarIndTitle: '健全性・リスク指標',
       radarIndSub: '各指標の基準日・出所と前期比の方向を併記しています。',
       radarRegTitle: '金融委・金監院の最新報道資料・監督動向',
       radarRegSub: 'PF・家計債務・延滞率・セキュリティ/検査など健全性に関連する最近の発表を集めました。',
@@ -1801,32 +1801,6 @@
       '</section>' +
       '</div>';
 
-    var peer =
-      '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.peerSubAria) + '">' +
-        '<button type="button" data-peer-view="rank">' + esc(t.peerViewRank) + '</button>' +
-        '<button type="button" data-peer-view="trend">' + esc(t.peerViewTrend) + '</button>' +
-      '</div>' +
-      '<div class="rd-subpanel" data-peer-panel="rank">' +
-        '<section class="rd-card" aria-labelledby="rd-peer-title">' +
-          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-peer-title">' + esc(t.peerTitle) + '</h3>' +
-          '<p class="rd-sub">' + esc(t.peerSub) + '</p></div></div>' +
-          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.peerMetricAria) + '" data-peer-metrics></div>' +
-          '<div data-peer-rank></div>' +
-        '</section>' +
-      '</div>' +
-      '<div class="rd-subpanel" data-peer-panel="trend" hidden>' +
-        '<section class="rd-card" aria-labelledby="rd-peer-trend-title">' +
-          '<div class="rd-card-head"><div><h3 class="rd-h3" id="rd-peer-trend-title">' + esc(t.peerTrendTitle) + '</h3>' +
-          '<p class="rd-sub">' + esc(t.peerTrendSub) + '</p></div></div>' +
-          '<div class="rd-cat-chips" role="group" aria-label="' + esc(t.peerMetricAria) + '" data-trend-metrics></div>' +
-          '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.peerPeriodAria) + '">' +
-            '<button type="button" data-trend-period="qoq">' + esc(t.peerQoq) + '</button>' +
-            '<button type="button" data-trend-period="yoy">' + esc(t.peerYoy) + '</button>' +
-          '</div>' +
-          '<div data-peer-trend></div>' +
-        '</section>' +
-      '</div>';
-
     var calendar =
       '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.calSubAria) + '">' +
         '<button type="button" data-cal-view="check">' + esc(t.calViewCheck) + '</button>' +
@@ -1912,7 +1886,6 @@
               '<button type="button" data-sub="radar">' + esc(t.subRadar) + '</button>' +
               '<button type="button" data-sub="calc">' + esc(t.subCalc) + '</button>' +
               '<button type="button" data-sub="guide">' + esc(t.subGuide) + '</button>' +
-              '<button type="button" data-sub="peer">' + esc(t.subPeer) + '</button>' +
               '<button type="button" data-sub="calendar">' + esc(t.subCalendar) + '</button>' +
               '<button type="button" data-sub="academy">' + esc(t.subAcademy) + '</button>' +
             '</div>' +
@@ -1923,7 +1896,6 @@
           '<button type="button" data-sub-dot="radar" aria-label="' + esc(t.subRadar) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="calc" aria-label="' + esc(t.subCalc) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="guide" aria-label="' + esc(t.subGuide) + '" aria-pressed="false"><i></i></button>' +
-          '<button type="button" data-sub-dot="peer" aria-label="' + esc(t.subPeer) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="calendar" aria-label="' + esc(t.subCalendar) + '" aria-pressed="false"><i></i></button>' +
           '<button type="button" data-sub-dot="academy" aria-label="' + esc(t.subAcademy) + '" aria-pressed="false"><i></i></button>' +
         '</div>' +
@@ -1931,7 +1903,6 @@
       '<div class="rd-panel" data-panel="radar">' + radar + '</div>' +
       '<div class="rd-panel" data-panel="calc">' + calc + '</div>' +
       '<div class="rd-panel" data-panel="guide" hidden>' + guide + '</div>' +
-      '<div class="rd-panel" data-panel="peer" hidden>' + peer + '</div>' +
       '<div class="rd-panel" data-panel="calendar" hidden>' + calendar + '</div>' +
       '<div class="rd-panel" data-panel="academy" hidden>' + academy + '</div>' +
     '</div>';
@@ -2416,7 +2387,7 @@
   /* =========================================================
      12-A2. 3차: ① 리스크 레이더 (Risk Radar)
      · risk-radar.json 은 리스크 레이더 세그먼트를 열 때만 fetch 해 메모리에 캐시합니다.
-     · 데이터 구조: updatedAt · dailyBriefing · regulators · marketIndicators · sectorWatch
+     · 데이터 구조: updatedAt · dailyBriefing · regulators · marketIndicators(건전성 특화 5개) · sectorWatch
      · 평일 17:00 자동 업데이트가 같은 파일을 최신 기준일로 갱신합니다.
      ========================================================= */
   function rfield(o, key) {

@@ -1404,6 +1404,39 @@
     .acc-toggle{font-size:12px; padding:5px 10px}
   }
 
+
+  /* ===== 통합 탭 서브 세그먼트 · 서브패널 (7탭 구조) ===== */
+  .subpanel[hidden]{display:none !important}
+  .view-subnav{display:flex; justify-content:center; margin:0 0 18px}
+  .view-seg{display:inline-flex; gap:4px; background:#edf1f7; border:1px solid var(--line); border-radius:14px; padding:4px; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .view-seg::-webkit-scrollbar{display:none}
+  .view-seg button{appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-size:14px; font-weight:800; color:var(--ink-2); padding:9px 14px; border-radius:10px; white-space:nowrap; flex:0 0 auto; letter-spacing:-.02em; line-height:1.25}
+  .view-seg button:hover{color:var(--navy); background:#e2e8f0}
+  .view-seg button[aria-pressed="true"]{background:var(--navy); color:#fff; box-shadow:0 3px 10px rgba(18,38,78,.22)}
+  .view-seg button[aria-pressed="true"]:hover{background:var(--navy)}
+  .view-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  /* 하단 푸터 출처 버튼 · 출처 모달 */
+  footer .foot-links{margin-top:10px}
+  .foot-btn{appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:7px 14px; transition:border-color .15s, background .15s}
+  .foot-btn:hover{border-color:#9fb3cf; background:#f8fafc}
+  .foot-btn:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .modal.sources-modal{max-width:780px}
+  .sources-modal .modal-body > .sec-desc:first-child{margin-top:2px}
+  .sources-modal .src-list{grid-template-columns:minmax(0,1fr)}
+  .sources-modal .src-list li{min-width:0; overflow-wrap:anywhere}
+  .sources-modal .warnbox, .sources-modal .warnbox li{overflow-wrap:anywhere}
+  @media (min-width:641px){
+    .modal.sources-modal{display:flex; flex-direction:column; max-height:calc(100vh - 48px)}
+    .modal.sources-modal .modal-head{flex:0 0 auto}
+    .sources-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch}
+    .sources-modal .modal-body .tbl-note{margin-bottom:0}
+  }
+  @media (max-width:640px){
+    .view-subnav{margin:0 0 14px}
+    .view-seg{width:100%; display:flex}
+    .view-seg button{flex:0 0 auto; padding:8px 10px; font-size:12.5px; letter-spacing:-.03em}
+    html[lang="ja"] .view-seg button{font-size:11.5px; padding:8px 7px; letter-spacing:-.045em}
+  }
 </style>
 </head>
 <body>
@@ -1429,16 +1462,12 @@
 <nav class="tabbar" aria-label="화면 전환">
   <div class="wrap tabbar-in" role="tablist">
     <button id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview" data-view="overview">요약</button>
-    <button id="tab-analysis" role="tab" aria-selected="false" aria-controls="view-analysis" data-view="analysis">분석</button>
-    <button id="tab-timeseries" role="tab" aria-selected="false" aria-controls="view-timeseries" data-view="timeseries">시계열</button>
-    <button id="tab-banks" role="tab" aria-selected="false" aria-controls="view-banks" data-view="banks">재무현황</button>
+    <button id="tab-analysis" role="tab" aria-selected="false" aria-controls="view-analysis" data-view="analysis">분석·시계열</button>
     <button id="tab-deposits" role="tab" aria-selected="false" aria-controls="view-deposits" data-view="deposits">수신</button>
-    <button id="tab-loans" role="tab" aria-selected="false" aria-controls="view-loans" data-view="loans">여신</button>
+    <button id="tab-banks" role="tab" aria-selected="false" aria-controls="view-banks" data-view="banks">재무·여신</button>
     <button id="tab-risk" role="tab" aria-selected="false" aria-controls="view-risk" data-view="risk">건전성</button>
     <button id="tab-market" role="tab" aria-selected="false" aria-controls="view-market" data-view="market">시장현황</button>
-    <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈</button>
-    <button id="tab-regs" role="tab" aria-selected="false" aria-controls="view-regs" data-view="regs">규제</button>
-    <button id="tab-sources" role="tab" aria-selected="false" aria-controls="view-sources" data-view="sources">출처</button>
+    <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈·규제</button>
   </div>
 </nav>
 
@@ -1504,8 +1533,15 @@
   <p class="kpi-cap">지표 카드나 칩을 누르면 14개사 순위가 열립니다. 위 숫자는 업권(79개사) 기준, 순위는 3분기 공시를 확인한 14개사 기준입니다.</p>
 </section>
 
-<!-- ============ 분석 ============ -->
+<!-- ============ 분석·시계열 (분석 + 시계열 통합) ============ -->
 <section class="view" id="view-analysis" role="tabpanel" aria-labelledby="tab-analysis">
+  <div class="view-subnav">
+    <div class="view-seg" role="group" aria-label="분석·시계열 화면 전환">
+      <button type="button" data-subtab="main" aria-pressed="true">순위·포지셔닝·3사 비교</button>
+      <button type="button" data-subtab="ts" aria-pressed="false">2년 분기 추이(시계열)</button>
+    </div>
+  </div>
+  <div class="subpanel" id="view-analysis-main" data-subpanel="main" role="tabpanel" aria-label="순위·포지셔닝·3사 비교">
   <h2 class="sec">업권 실적·건전성 추이 <span class="tag">2026년 1~3분기</span></h2>
   <p class="sec-desc">분기별 당기순이익과 업권 주요 건전성 지표의 변화입니다.</p>
   <div class="chart-grid mb34">
@@ -1593,11 +1629,10 @@
     <b>읽는 법</b> — BIS비율은 높을수록, 연체율·고정이하여신비율은 낮을수록 안전합니다. 3분기 말 업권 평균은 BIS 15.5%, 연체율 6.2%, 고정이하여신비율 8.0%입니다.
     자산 규모가 큰 은행이 반드시 건전성이 좋은 것은 아니며(예: 웰컴·한국투자 NPL 두 자릿수), 반대로 DB저축은행처럼 연체율 2%대를 유지하는 곳도 있습니다.
   </div>
-</section>
-
-<!-- ===== timeseries:section:begin ===== -->
-<!-- ============ 시계열 ============ -->
-<section class="view" id="view-timeseries" role="tabpanel" aria-labelledby="tab-timeseries">
+  </div>
+  <!-- ===== timeseries:section:begin ===== -->
+  <!-- ============ 시계열 (분석·시계열 탭 서브) ============ -->
+  <div class="subpanel" id="view-timeseries" data-subpanel="ts" role="tabpanel" aria-label="2년 분기 추이(시계열)" hidden>
   <h2 class="sec">저축은행별 2년 분기 추이</h2>
   <p class="sec-desc">지표와 은행을 골라 추이를 비교하세요</p>
 
@@ -1650,11 +1685,132 @@
     </table>
   </div>
   <p class="tbl-note">– 는 미집계입니다(추정·보간 없음). 금액은 억원, 비율은 % 단위이고, 전분기·2년 변화는 같은 은행의 직전 분기·2024.09 대비입니다.</p>
+  </div>
+  <!-- ===== timeseries:section:end ===== -->
 </section>
-<!-- ===== timeseries:section:end ===== -->
 
-<!-- ============ 은행별 ============ -->
+<!-- ============ 수신 ============ -->
+<section class="view" id="view-deposits" role="tabpanel" aria-labelledby="tab-deposits">
+  <h2 class="sec">수신 구조와 정기예금 금리 <span class="tag">2026.09.30 통일경영공시 · 금리 2026-12-22</span></h2>
+
+  <div class="card mb34">
+    <div class="chart-head">
+      <div>
+        <h3>12개월 정기예금 금리 순위 <span class="tag" style="font-size:12.5px">기준일 2026-12-22</span></h3>
+        <p class="chart-sub">저축은행 79개사 12개월 만기 정기예금의 최고 우대금리 높은 순입니다. 단리·복리 중 높은 최고 우대금리를 썼고, 기본금리와 상품명을 함께 적었습니다. 막대의 주황 세로선이 기본금리 위치입니다. 행을 누르면 1년 금리 추이 차트가 열립니다.</p>
+      </div>
+      <span class="unit">단위: 연 %</span>
+    </div>
+    <div class="pick-label">
+      <span>은행 선택</span>
+      <span class="pick-hint" id="dep-rank-hint">79개사 전체</span>
+      <span class="pick-actions">
+        <button type="button" id="dr-all" aria-pressed="true">전체</button>
+        <button type="button" id="dr-top10" aria-pressed="false">상위 10개사</button>
+        <button type="button" id="dr-reset">초기화</button>
+      </span>
+    </div>
+    <div class="bank-picker" id="dep-rank-banks" role="group" aria-label="금리 순위를 볼 은행 선택"></div>
+    <div class="legend" id="dep-rank-legend"></div>
+    <div class="dep-rank-list" id="dep-rank"></div>
+    <div class="dep-rank-empty" id="dep-rank-empty" hidden><b>은행을 선택하면 금리 순위가 나와요</b><span>위의 ‘전체’ 또는 ‘상위 10개사’를 누르거나, 은행 칩을 눌러 고르세요.</span></div>
+    <p class="rank-note" id="dep-rank-note"></p>
+  </div>
+
+  <h2 class="sec">수신 구조 <span class="tag">형태별 · 예금자별</span></h2>
+  <p class="sec-desc">왼쪽은 예수금을 형태(요구불·거치식·적립식)로, 오른쪽은 예금자(개인·법인·기타)로 나눈 비중입니다. 막대에 마우스를 올리거나 누르면 금액과 비중이 나오고, 한 번 더 누르면 은행 상세가 열립니다.</p>
+  <div class="chart-grid mb24">
+    <div class="card">
+      <div class="chart-head">
+        <div><h3>형태별 예수금 비중</h3><p class="chart-sub">요구불 비중 높은 순 (파킹통장 등 수시입출금)</p></div>
+        <span class="unit">2026.09.30</span>
+      </div>
+      <div class="legend" id="legend-dep-form"></div>
+      <div class="sbar-list" id="chart-dep-form"></div>
+    </div>
+    <div class="card">
+      <div class="chart-head">
+        <div><h3>예금자별 예수금 비중</h3><p class="chart-sub">개인 비중 높은 순</p></div>
+        <span class="unit">2026.09.30</span>
+      </div>
+      <div class="legend" id="legend-dep-owner"></div>
+      <div class="sbar-list" id="chart-dep-owner"></div>
+    </div>
+  </div>
+
+  <div class="card mb34">
+    <div class="chart-head">
+      <div>
+        <h3>공시 평균 수신금리 vs 12개월 정기예금 최고금리</h3>
+        <p class="chart-sub">왼쪽 막대가 공시 평균 수신금리(예수금 평균잔액 대비 이자율, 2026년 1~3분기 누적·연환산), 오른쪽 막대가 12개월 정기예금 최고 우대금리(2026-12-22)입니다.</p>
+      </div>
+      <span class="unit">단위: 연 %</span>
+    </div>
+    <div class="legend" id="legend-rate-cmp"></div>
+    <div class="rate-list" id="rate-cmp"></div>
+    <p class="rank-note" id="rate-cmp-note"></p>
+  </div>
+
+  <h2 class="sec">14개사 수신 지표 <span class="tag">표 · 모바일 카드</span></h2>
+  <p class="sec-desc"><span class="desk-only">정렬 기준을 바꾸면 순서가 바뀝니다. 행을 누르면 은행 상세가 열립니다.</span><span class="mob-only">카드를 누르면 은행 상세가 열립니다.</span></p>
+  <div class="toolbar-sub">
+    <span class="result-count" id="dep-count">14개사</span>
+    <div class="toolbar" style="margin:0; flex:1 1 260px; justify-content:flex-end">
+      <div class="search" style="max-width:230px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="dep-search" type="search" placeholder="은행명 검색" aria-label="수신 지표 은행명 검색">
+      </div>
+      <div class="sort-box show">
+        <label for="dep-sort">정렬</label>
+        <select id="dep-sort" aria-label="수신 정렬 지표">
+          <option value="totDep">총수신</option>
+          <option value="demand">요구불예금 비중</option>
+          <option value="time">거치식예금 비중</option>
+          <option value="sav">적립식예금 비중</option>
+          <option value="ind">개인 예금 비중</option>
+          <option value="rate">평균 수신금리</option>
+          <option value="td">12개월 정기예금 최고금리</option>
+          <option value="tdBase">12개월 정기예금 기본금리</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="dep-table">
+      <thead>
+        <tr>
+          <th class="l">저축은행</th>
+          <th>총수신(억원)</th>
+          <th>요구불(%)</th>
+          <th>거치식(%)</th>
+          <th>적립식(%)</th>
+          <th>개인(%)</th>
+          <th>법인·단체(%)</th>
+          <th>평균수신금리(%)</th>
+          <th>12M 최고(%)</th>
+          <th>12M 기본(%)</th>
+        </tr>
+      </thead>
+      <tbody id="dep-body"></tbody>
+    </table>
+  </div>
+  <div class="bank-cards" id="dep-cards"></div>
+  <p class="tbl-note">
+    ※ 총수신·형태별·예금자별 예수금, 예수금 평균 이자율은 각사 2026년 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다.
+    ‘평균수신금리’는 공시의 예수금 평균 이자율(2026년 1~9월 누적, 연환산)이고, ‘12M 최고·기본’은 저축은행중앙회 소비자포털 상품공시(2026-12-22 조회)의 12개월 만기 정기예금 금리입니다(최고금리는 우대조건이 붙은 상품이 있습니다. 단리·복리 중 높은 최고 우대금리를 썼습니다). 12개월 정기예금 금리 순위 카드는 저축은행 79개사 전체를 같은 공시 기준(2026-12-22)으로 보여 줍니다.
+    비중(%)은 공시 금액으로 계산해 반올림한 값이라 공시에 표기된 구성비와 0.01%p 차이가 날 수 있으며, KB저축은행의 개인·법인 구분은 공시표대로 개인사업자를 포함합니다.
+  </p>
+</section>
+
+<!-- ============ 재무·여신 (재무현황 + 여신 통합) ============ -->
 <section class="view" id="view-banks" role="tabpanel" aria-labelledby="tab-banks">
+  <div class="view-subnav">
+    <div class="view-seg" role="group" aria-label="재무·여신 화면 전환">
+      <button type="button" data-subtab="main" aria-pressed="true">재무현황·결산 시뮬레이터</button>
+      <button type="button" data-subtab="loans" aria-pressed="false">여신 구조·건전성 지표</button>
+    </div>
+  </div>
+  <div class="subpanel" id="view-banks-main" data-subpanel="main" role="tabpanel" aria-label="재무현황·결산 시뮬레이터">
   <h2 class="sec">저축은행별 재무 현황 <span class="tag">14개사 · 2026.09.30</span></h2>
   <p class="sec-desc"><span class="desk-only">열 제목을 누르면 정렬됩니다. 행을 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.</span><span class="mob-only">은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.</span></p>
 
@@ -1772,126 +1928,11 @@
 
     <p class="sim-foot" id="sim-foot"></p>
   </div>
-</section>
-
-
-<!-- ============ 수신 ============ -->
-<section class="view" id="view-deposits" role="tabpanel" aria-labelledby="tab-deposits">
-  <h2 class="sec">수신 구조와 정기예금 금리 <span class="tag">2026.09.30 통일경영공시 · 금리 2026-12-22</span></h2>
-
-  <div class="card mb34">
-    <div class="chart-head">
-      <div>
-        <h3>12개월 정기예금 금리 순위 <span class="tag" style="font-size:12.5px">기준일 2026-12-22</span></h3>
-        <p class="chart-sub">저축은행 79개사 12개월 만기 정기예금의 최고 우대금리 높은 순입니다. 단리·복리 중 높은 최고 우대금리를 썼고, 기본금리와 상품명을 함께 적었습니다. 막대의 주황 세로선이 기본금리 위치입니다. 행을 누르면 1년 금리 추이 차트가 열립니다.</p>
-      </div>
-      <span class="unit">단위: 연 %</span>
-    </div>
-    <div class="pick-label">
-      <span>은행 선택</span>
-      <span class="pick-hint" id="dep-rank-hint">79개사 전체</span>
-      <span class="pick-actions">
-        <button type="button" id="dr-all" aria-pressed="true">전체</button>
-        <button type="button" id="dr-top10" aria-pressed="false">상위 10개사</button>
-        <button type="button" id="dr-reset">초기화</button>
-      </span>
-    </div>
-    <div class="bank-picker" id="dep-rank-banks" role="group" aria-label="금리 순위를 볼 은행 선택"></div>
-    <div class="legend" id="dep-rank-legend"></div>
-    <div class="dep-rank-list" id="dep-rank"></div>
-    <div class="dep-rank-empty" id="dep-rank-empty" hidden><b>은행을 선택하면 금리 순위가 나와요</b><span>위의 ‘전체’ 또는 ‘상위 10개사’를 누르거나, 은행 칩을 눌러 고르세요.</span></div>
-    <p class="rank-note" id="dep-rank-note"></p>
   </div>
-
-  <h2 class="sec">수신 구조 <span class="tag">형태별 · 예금자별</span></h2>
-  <p class="sec-desc">왼쪽은 예수금을 형태(요구불·거치식·적립식)로, 오른쪽은 예금자(개인·법인·기타)로 나눈 비중입니다. 막대에 마우스를 올리거나 누르면 금액과 비중이 나오고, 한 번 더 누르면 은행 상세가 열립니다.</p>
-  <div class="chart-grid mb24">
-    <div class="card">
-      <div class="chart-head">
-        <div><h3>형태별 예수금 비중</h3><p class="chart-sub">요구불 비중 높은 순 (파킹통장 등 수시입출금)</p></div>
-        <span class="unit">2026.09.30</span>
-      </div>
-      <div class="legend" id="legend-dep-form"></div>
-      <div class="sbar-list" id="chart-dep-form"></div>
-    </div>
-    <div class="card">
-      <div class="chart-head">
-        <div><h3>예금자별 예수금 비중</h3><p class="chart-sub">개인 비중 높은 순</p></div>
-        <span class="unit">2026.09.30</span>
-      </div>
-      <div class="legend" id="legend-dep-owner"></div>
-      <div class="sbar-list" id="chart-dep-owner"></div>
-    </div>
-  </div>
-
-  <div class="card mb34">
-    <div class="chart-head">
-      <div>
-        <h3>공시 평균 수신금리 vs 12개월 정기예금 최고금리</h3>
-        <p class="chart-sub">왼쪽 막대가 공시 평균 수신금리(예수금 평균잔액 대비 이자율, 2026년 1~3분기 누적·연환산), 오른쪽 막대가 12개월 정기예금 최고 우대금리(2026-12-22)입니다.</p>
-      </div>
-      <span class="unit">단위: 연 %</span>
-    </div>
-    <div class="legend" id="legend-rate-cmp"></div>
-    <div class="rate-list" id="rate-cmp"></div>
-    <p class="rank-note" id="rate-cmp-note"></p>
-  </div>
-
-  <h2 class="sec">14개사 수신 지표 <span class="tag">표 · 모바일 카드</span></h2>
-  <p class="sec-desc"><span class="desk-only">정렬 기준을 바꾸면 순서가 바뀝니다. 행을 누르면 은행 상세가 열립니다.</span><span class="mob-only">카드를 누르면 은행 상세가 열립니다.</span></p>
-  <div class="toolbar-sub">
-    <span class="result-count" id="dep-count">14개사</span>
-    <div class="toolbar" style="margin:0; flex:1 1 260px; justify-content:flex-end">
-      <div class="search" style="max-width:230px">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="dep-search" type="search" placeholder="은행명 검색" aria-label="수신 지표 은행명 검색">
-      </div>
-      <div class="sort-box show">
-        <label for="dep-sort">정렬</label>
-        <select id="dep-sort" aria-label="수신 정렬 지표">
-          <option value="totDep">총수신</option>
-          <option value="demand">요구불예금 비중</option>
-          <option value="time">거치식예금 비중</option>
-          <option value="sav">적립식예금 비중</option>
-          <option value="ind">개인 예금 비중</option>
-          <option value="rate">평균 수신금리</option>
-          <option value="td">12개월 정기예금 최고금리</option>
-          <option value="tdBase">12개월 정기예금 기본금리</option>
-        </select>
-      </div>
-    </div>
-  </div>
-  <div class="table-wrap">
-    <table id="dep-table">
-      <thead>
-        <tr>
-          <th class="l">저축은행</th>
-          <th>총수신(억원)</th>
-          <th>요구불(%)</th>
-          <th>거치식(%)</th>
-          <th>적립식(%)</th>
-          <th>개인(%)</th>
-          <th>법인·단체(%)</th>
-          <th>평균수신금리(%)</th>
-          <th>12M 최고(%)</th>
-          <th>12M 기본(%)</th>
-        </tr>
-      </thead>
-      <tbody id="dep-body"></tbody>
-    </table>
-  </div>
-  <div class="bank-cards" id="dep-cards"></div>
-  <p class="tbl-note">
-    ※ 총수신·형태별·예금자별 예수금, 예수금 평균 이자율은 각사 2026년 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다.
-    ‘평균수신금리’는 공시의 예수금 평균 이자율(2026년 1~9월 누적, 연환산)이고, ‘12M 최고·기본’은 저축은행중앙회 소비자포털 상품공시(2026-12-22 조회)의 12개월 만기 정기예금 금리입니다(최고금리는 우대조건이 붙은 상품이 있습니다. 단리·복리 중 높은 최고 우대금리를 썼습니다). 12개월 정기예금 금리 순위 카드는 저축은행 79개사 전체를 같은 공시 기준(2026-12-22)으로 보여 줍니다.
-    비중(%)은 공시 금액으로 계산해 반올림한 값이라 공시에 표기된 구성비와 0.01%p 차이가 날 수 있으며, KB저축은행의 개인·법인 구분은 공시표대로 개인사업자를 포함합니다.
-  </p>
-</section>
-
-<!-- ============ 여신 ============ -->
-<section class="view" id="view-loans" role="tabpanel" aria-labelledby="tab-loans">
+  <!-- ============ 여신 (재무·여신 탭 서브) ============ -->
+  <div class="subpanel" id="view-loans" data-subpanel="loans" role="tabpanel" aria-label="여신 구조·건전성 지표" hidden>
   <h2 class="sec">여신 구조와 건전성 <span class="tag">2026.09.30 통일경영공시 · 14개사</span></h2>
-  <p class="sec-desc">각사 3분기 정기공시 원문의 ‘용도별·담보별 대출금’, ‘부동산업종별 신용공여’, 중소기업대출 비율입니다. 은행 선택은 <b>재무현황·수신</b> 탭과 함께 움직입니다.</p>
+  <p class="sec-desc">각사 3분기 정기공시 원문의 ‘용도별·담보별 대출금’, ‘부동산업종별 신용공여’, 중소기업대출 비율입니다. 은행 선택은 <b>재무·여신</b>·수신 탭과 함께 움직입니다.</p>
 
   <div class="pick-label">은행 선택 <span class="pick-hint">여러 곳을 눌러 함께 볼 수 있어요 · ‘전체’를 누르면 해제됩니다</span></div>
   <div class="bank-picker" id="pick-loans" role="group" aria-label="여신을 볼 은행 선택"></div>
@@ -1979,6 +2020,7 @@
     <b>웰컴저축은행</b>(대출금 운용 합계 41,687억원, 분기공시 총여신 44,038억원), <b>상상인저축은행</b>(14,359억원, 총여신 13,799억원), <b>JT저축은행</b>(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라 비중은 대출금 운용표 합계 기준으로 계산했습니다.
     중소기업대출 비율은 개인사업자를 제외한 공시값입니다.
   </p>
+  </div>
 </section>
 
 <!-- ============ 건전성 (Risk Desk) — risk-desk.js 를 이 탭에 들어올 때만 지연 로드 ============ -->
@@ -2188,8 +2230,15 @@
   </div>
 </section>
 
-<!-- ============ 이슈 ============ -->
+<!-- ============ 이슈·규제 (이슈 + 규제 통합) ============ -->
 <section class="view" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
+  <div class="view-subnav">
+    <div class="view-seg" role="group" aria-label="이슈·규제 화면 전환">
+      <button type="button" data-subtab="issues" aria-pressed="true">업권·은행별 이슈</button>
+      <button type="button" data-subtab="regs" aria-pressed="false">금융 규제·정책 동향</button>
+    </div>
+  </div>
+  <div class="subpanel" id="view-issues-main" data-subpanel="issues" role="tabpanel" aria-label="업권·은행별 이슈">
   <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
   <h2 class="sec">업권·은행별 주요 이슈 <span class="tag">2026년 하반기 ~ 12월</span></h2>
   <p class="sec-desc">카테고리를 눌러 걸러 볼 수 있습니다. 카드를 훑어보고 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.</p>
@@ -2208,12 +2257,11 @@
   <div class="issue-grid" id="issue-grid"></div>
 
   <h2 class="sec" style="margin-top:40px">은행별 최근 이슈 요약 <span class="tag">14개사</span></h2>
-  <p class="sec-desc">은행명을 누르면 펼쳐집니다. ‘재무현황’ 탭에서 은행을 눌러도 같은 내용을 볼 수 있습니다.</p>
+  <p class="sec-desc">은행명을 누르면 펼쳐집니다. ‘재무·여신’ 탭에서 은행을 눌러도 같은 내용을 볼 수 있습니다.</p>
   <div id="bank-issues" class="bank-issues"></div>
-</section>
-
-<!-- ============ 규제 ============ -->
-<section class="view" id="view-regs" role="tabpanel" aria-labelledby="tab-regs">
+  </div>
+  <!-- ============ 규제 (이슈·규제 탭 서브) ============ -->
+  <div class="subpanel" id="view-regs" data-subpanel="regs" role="tabpanel" aria-label="금융 규제·정책 동향" hidden>
   <h2 class="sec">금융 관련 규제·정책 동향 <span class="tag">저축은행 업권 중심</span></h2>
   <p class="sec-desc">저축은행에 직접 적용되는 규제·감독 기준을 우선 배치했습니다. 발표 시점, 주관 기관, 핵심 내용, 업권 영향을 함께 적었고, 확정되지 않은 ‘검토 단계’ 사안은 그렇게 표시했습니다.</p>
 
@@ -2227,11 +2275,76 @@
   </div>
 
   <div id="reg-list" class="reg-list"></div>
+  </div>
 </section>
 
-<!-- ============ 출처 ============ -->
-<section class="view" id="view-sources" role="tabpanel" aria-labelledby="tab-sources">
-  <h2 class="sec">출처 및 유의사항</h2>
+</main>
+
+<footer>
+  <div class="wrap">
+    저축은행 주요 재무 현황 &amp; 이슈 대시보드 · 공시 기준 시점 2026년 3분기(2026.09.30) · 금리 2026.12.22 · 시장 2026.12.21 종가 · 작성 2026.12.16 · 수정 2026.12.22<br>
+    공개 자료 정리본이며 투자 권유가 아닙니다.
+    <div class="foot-links">
+      <button type="button" class="foot-btn" id="sources-open" data-sources-open>출처 및 유의사항</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ modal ============ -->
+<div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="modal-title">—</h3>
+        <div class="sub2" id="modal-sub">—</div>
+      </div>
+      <button class="x" id="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ============ 지표 순위 모달 ============ -->
+<div class="modal-bg" id="rank-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rank-modal-title">
+  <div class="modal rank-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="rank-modal-title">지표 순위</h3>
+        <div class="sub2" id="rank-modal-sub">14개사 · 2026.09.30 3분기 공시 기준</div>
+      </div>
+      <button class="x" id="rank-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="rank-modal-body"></div>
+    <div class="modal-foot" id="rank-modal-foot"></div>
+  </div>
+</div>
+
+<!-- ============ 1년 금리 추이 모달 ============ -->
+<div class="modal-bg" id="rate-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rate-modal-title">
+  <div class="modal rate-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="rate-modal-title">—</h3>
+        <div class="sub2" id="rate-modal-sub">12개월 정기예금 · 1년 금리 추이</div>
+      </div>
+      <button class="x" id="rate-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="rate-modal-body"></div>
+    <div class="modal-foot" id="rate-modal-foot"></div>
+  </div>
+</div>
+
+<!-- ============ 출처 및 유의사항 모달 (하단 푸터 버튼 / 구 ?tab=sources) ============ -->
+<div class="modal-bg" id="sources-modal-bg" role="dialog" aria-modal="true" aria-labelledby="sources-modal-title">
+  <div class="modal sources-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="sources-modal-title">출처 및 유의사항</h3>
+        <div class="sub2" id="sources-modal-sub">공시·보도·정부 자료 원문과 유의사항</div>
+      </div>
+      <button class="x" id="sources-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="sources-modal-body">
   <p class="sec-desc">아래 자료를 조회해 작성했습니다(2026-12-21 기준). 링크는 외부 사이트로 연결됩니다.</p>
 
   <div class="card mb24">
@@ -2300,58 +2413,7 @@
     </ul>
   </div>
   <p class="tbl-note">개인정보나 비공개 내부 정보는 포함하지 않았습니다. 모든 내용은 공개된 공시·보도자료 기반입니다.</p>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    저축은행 주요 재무 현황 &amp; 이슈 대시보드 · 공시 기준 시점 2026년 3분기(2026.09.30) · 금리 2026.12.22 · 시장 2026.12.21 종가 · 작성 2026.12.16 · 수정 2026.12.21<br>
-    공개 자료 정리본이며 투자 권유가 아닙니다.
-  </div>
-</footer>
-
-<!-- ============ modal ============ -->
-<div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal">
-    <div class="modal-head">
-      <div>
-        <h3 id="modal-title">—</h3>
-        <div class="sub2" id="modal-sub">—</div>
-      </div>
-      <button class="x" id="modal-close" aria-label="닫기">✕</button>
     </div>
-    <div class="modal-body" id="modal-body"></div>
-  </div>
-</div>
-
-<!-- ============ 지표 순위 모달 ============ -->
-<div class="modal-bg" id="rank-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rank-modal-title">
-  <div class="modal rank-modal">
-    <div class="modal-head">
-      <div>
-        <h3 id="rank-modal-title">지표 순위</h3>
-        <div class="sub2" id="rank-modal-sub">14개사 · 2026.09.30 3분기 공시 기준</div>
-      </div>
-      <button class="x" id="rank-modal-close" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body" id="rank-modal-body"></div>
-    <div class="modal-foot" id="rank-modal-foot"></div>
-  </div>
-</div>
-
-<!-- ============ 1년 금리 추이 모달 ============ -->
-<div class="modal-bg" id="rate-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rate-modal-title">
-  <div class="modal rate-modal">
-    <div class="modal-head">
-      <div>
-        <h3 id="rate-modal-title">—</h3>
-        <div class="sub2" id="rate-modal-sub">12개월 정기예금 · 1년 금리 추이</div>
-      </div>
-      <button class="x" id="rate-modal-close" aria-label="닫기">✕</button>
-    </div>
-    <div class="modal-body" id="rate-modal-body"></div>
-    <div class="modal-foot" id="rate-modal-foot"></div>
   </div>
 </div>
 
@@ -2608,6 +2670,7 @@ var SB_JA_DICT = {
 "2028년 말": "2028年末",
 "2029년 말": "2029年末",
 "2년 변화": "2年変化",
+"2년 분기 추이(시계열)": "2年の四半期推移（時系列）",
 "2분기": "第2四半期",
 "3.00% → 3.25%, 찬성 5 · 동결 2(황건일·이수형 위원)": "3.00％ → 3.25％、賛成5・据え置き2（ファン・ゴニル・イ・スヒョン委員）",
 "3.625% 3명 · 3.500% 3명 · 3.375% 3명 · 3.000% 3명 · 3.875% 2명 · 3.250% 2명 · 4.000% 1명 · 3.125% 1명": "3.625％ 3名 · 3.500％ 3名 · 3.375％ 3名 · 3.000％ 3名 · 3.875％ 2名 · 3.250％ 2名 · 4.000％ 1名 · 3.125％ 1名",
@@ -2896,6 +2959,7 @@ var SB_JA_DICT = {
 "공시·보도·정부 자료 18건 · 원문 링크": "開示・報道・政府資料18件 · 原典リンク",
 "공시·보도·정부 자료 20건 · 원문 링크": "開示・報道・政府資料20件 · 原典リンク",
 "공시·보도·정부 자료 23건 · 원문 링크": "開示・報道・政府資料23件 · 原典リンク",
+"공시·보도·정부 자료 원문과 유의사항": "開示・報道・政府資料の原文と留意事項",
 "공시·보도에서 확인되지 않았습니다.": "開示・報道では確認できませんでした。",
 "관심 은행 나란히 비교": "関心銀行の並列比較",
 "교보SBI": "SBI",
@@ -2937,6 +3001,7 @@ var SB_JA_DICT = {
 "금리·점도표·국채 값은 2026-12-21 17:10 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-21 17:10 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리인하 수혜": "利下げの恩恵",
 "금융 관련 규제·정책 동향": "金融関連の規制・政策動向",
+"금융 규제·정책 동향": "金融規制・政策動向",
 "금융감독원": "金融監督院",
 "금융감독원 · 금융위원회 · 한국대부금융협회 · 저축은행중앙회": "金融監督院 · 金融委員会 · 韓国貸付金融協会 · 貯蓄銀行中央会",
 "금융위원회": "金融委員会",
@@ -3221,6 +3286,9 @@ var SB_JA_DICT = {
 "분기별 수치 표": "四半期別の数値表",
 "분석": "分析",
 "분석 탭에서 자세히 보기": "分析タブで詳しく見る",
+"분석·시계열": "分析・時系列",
+"분석·시계열 탭에서 자세히 보기": "分析・時系列タブで詳しく見る",
+"분석·시계열 화면 전환": "分析・時系列画面の切り替え",
 "분포(점 수)": "分布（点の数）",
 "불러오는 중": "読み込み中",
 "블로터": "ブロッター",
@@ -3304,6 +3372,7 @@ var SB_JA_DICT = {
 "수신을 볼 은행 선택": "受信を見る銀行の選択",
 "순위": "順位",
 "순위 지표 선택": "順位指標の選択",
+"순위·포지셔닝·3사 비교": "順位・ポジショニング・3社比較",
 "순위는 3분기 통일경영공시(2026.09.30, 잠정)를 확인한 14개사 기준입니다. 요약 탭 위쪽 숫자는 업권(79개사) 전체 기준이라 같은 지표라도 값이 다를 수 있습니다.": "順位は第3四半期統一経営開示（2026.09.30、暫定）を確認した14社基準です。概要タブ上部の数値は業界（79社）全体基準のため、同じ指標でも値が異なる場合があります。",
 "순위로 돌아가기": "順位に戻る",
 "순이자마진 변동(%p)": "純利息マージンの変動（％p）",
@@ -3398,12 +3467,15 @@ var SB_JA_DICT = {
 "업권 평균 6.2%": "業界平均 6.2％",
 "업권 합계": "業界合計",
 "업권 핵심 요약": "業界の核心要約",
+"업권·은행별 이슈": "業界・銀行別イシュー",
 "업권·은행별 주요 이슈": "業界・銀行別の主要イシュー",
 "업비트 KRW-BTC": "Upbit KRW-BTC",
 "여러 곳을 눌러 함께 볼 수 있어요 · ‘전체’를 누르면 해제됩니다": "複数の行を押して一緒に表示できます · 「全体」を押すと解除されます",
 "여신": "与信",
 "여신 구조": "与信構造",
 "여신 구조 (2026.09.30 통일경영공시)": "与信構造（2026.09.30 統一経営開示）",
+"여신 구조·건전성 지표": "与信構造・健全性指標",
+"여신 구조에서 보기": "与信構造で見る",
 "여신 구조와 건전성": "与信構造と健全性",
 "여신 상세 보기": "与信の詳細を見る",
 "여신 상세 보기\">": "与信の詳細を見る",
@@ -3550,11 +3622,13 @@ var SB_JA_DICT = {
 "은행 상세 보기": "銀行の詳細を見る",
 "은행 상세 보기 →": "銀行の詳細を見る →",
 "은행 선택": "銀行の選択",
+"은행 선택은": "銀行選択は",
 "은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.": "銀行カードを押すと詳細指標と最近のイシュー、出所が表示されます。",
 "은행·저축은행·보험·금융투자·종합금융회사와 농협·수협·신협·새마을금고·산림조합 모두 1억원으로 상향. 원금과 이자를 합쳐 금융회사별 1인당 1억원.": "銀行・貯蓄銀行・保険・金融投資・総合金融会社と農協・水協・信協・セマウル金庫・山林組合すべて1億ウォンに引き上げ。元本と利息を合わせて金融会社ごとに1人当たり1億ウォン。",
 "은행명": "銀行名",
 "은행명 검색": "銀行名で検索",
 "은행명 검색 (예: JT, 웰컴)": "銀行名で検索（例：JT、ウェルカム）",
+"은행명을 누르면 펼쳐집니다. ‘재무·여신’ 탭에서 은행을 눌러도 같은 내용을 볼 수 있습니다.": "銀行名を押すと展開されます。「財務・与信」タブで銀行を押しても同じ内容を確認できます。",
 "은행명을 누르면 펼쳐집니다. ‘재무현황’ 탭에서 은행을 눌러도 같은 내용을 볼 수 있습니다.": "銀行名を押すと展開されます。「財務状況」タブで銀行を押しても同じ内容を確認できます。",
 "은행별": "銀行別",
 "은행별 최근 이슈 요약": "銀行別の最近のイシュー要約",
@@ -3581,6 +3655,8 @@ var SB_JA_DICT = {
 "이슈": "イシュー",
 "이슈 카테고리": "イシューのカテゴリー",
 "이슈 탭에서 보기": "イシュータブで見る",
+"이슈·규제": "イシュー・規制",
+"이슈·규제 화면 전환": "イシュー・規制画面の切り替え",
 "이자비용 27.2% 감소, 판매관리비 26.1% 감소, 대손상각비 33.6% 감소로 적자 폭은 축소. 임직원 수는 368명→292명.": "利息費用27.2％減、販売管理費26.1％減、貸倒償却費33.6％減で赤字幅は縮小。従業員数は368名→292名。",
 "이찬진 금감원장이 12월 21일 “기본적인 보안 통제 소홀로 침해 사고가 반복된 금융사에 대해서는 제재를 검토하고 있다”고 밝혔다. 금융위는 12월 22일 5대 금융지주·은행을 소집한다.": "イ・チャンジン金融監督院長は12月21日「基本的なセキュリティ統制の不足で侵害事故が繰り返された金融会社に対しては制裁を検討している」と述べた。金融委員会は12月22日に5大金融持株・銀行を招集する。",
 "인성": "インソン",
@@ -3610,8 +3686,11 @@ var SB_JA_DICT = {
 "장 마감": "取引終了",
 "장기": "長期",
 "장기(중립)": "長期（中立）",
+"재무·여신": "財務・与信",
+"재무·여신 화면 전환": "財務・与信画面の切り替え",
 "재무현황": "財務状況",
 "재무현황 칩에서 은행 한 곳만 고르면 자동으로 맞춰집니다": "財務状況のチップで銀行を1行だけ選ぶと自動的に合わせられます",
+"재무현황·결산 시뮬레이터": "財務状況・決算シミュレーター",
 "재무현황·수신": "財務状況・受信",
 "재무현황·여신": "財務状況・与信",
 "재무현황을 볼 은행 선택": "財務状況を見る銀行の選択",
@@ -5114,7 +5193,7 @@ function openRankModal(key){
 function closeRankModal(){
   if (!rankModalBg.classList.contains('open')) return;
   rankModalBg.classList.remove('open');
-  if (!modal.classList.contains('open')) document.body.style.overflow = '';
+  if (!modal.classList.contains('open') && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (rankOpenFocus && rankOpenFocus.focus) { try { rankOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
 }
 
@@ -5156,7 +5235,7 @@ function renderRankModal(key){
   }).join('');
 
   const gotoLabel = m.go === 'deposits' ? '수신 탭에서 보기'
-    : m.go === 'loans' ? '여신 탭에서 보기' : '분석 탭에서 자세히 보기';
+    : m.go === 'loans' ? '여신 구조에서 보기' : '분석·시계열 탭에서 자세히 보기';
 
   rankBody.innerHTML = `
     <div class="metric-switch" id="rm-switch" role="group" aria-label="순위 지표 선택">
@@ -5228,7 +5307,7 @@ function goFromRank(){
   closeRankModal();
   if (m.go === 'analysis') {
     currentMetric = key;
-    switchTab('analysis', false);
+    switchTab('analysis', false, { sub: 'main' });
     metricSwitch.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.metric === key ? 'true' : 'false'));
     renderRanking(key, false);
     accOpen('analysis-rank');
@@ -5242,7 +5321,7 @@ function goFromRank(){
   } else if (m.go === 'loans') {
     const sel = document.getElementById('loan-sort');
     if (sel && sel.value !== 'totLoan') { sel.value = 'totLoan'; sel.dispatchEvent(new Event('change')); }
-    switchTab('loans', false);
+    switchTab('banks', false, { sub: 'loans' });
     accOpen('loans-table');
     scrollToEl(document.querySelector('#view-loans .toolbar-sub'));
   }
@@ -5889,7 +5968,7 @@ function openModal(b, fromRank){
 function closeModal(){
   modal.classList.remove('open');
   modal.classList.remove('on-top');
-  if (!rankModalBg.classList.contains('open') && !(rateModalBg && rateModalBg.classList.contains('open'))) document.body.style.overflow = '';
+  if (!rankModalBg.classList.contains('open') && !(rateModalBg && rateModalBg.classList.contains('open')) && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
 }
 document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -5899,6 +5978,51 @@ document.addEventListener('keydown', e => {
   if (modal.classList.contains('open')) { closeModal(); return; }
   if (rateModalBg && rateModalBg.classList.contains('open')) { closeDepRateModal(); return; }
   if (rankModalBg.classList.contains('open')) closeRankModal();
+});
+
+/* ---------- 출처 및 유의사항 모달 (푸터 버튼 · 구 ?tab=sources / #sources) ---------- */
+const sourcesModalBg = document.getElementById('sources-modal-bg');
+let sourcesOpenFocus = null;
+let sourcesFromView = null;
+function openSourcesModal(){
+  if (!sourcesModalBg || sourcesModalBg.classList.contains('open')) return;
+  hideTip();
+  sourcesOpenFocus = document.activeElement;
+  const activeBtn = tabButtons.find(b => b.getAttribute('aria-selected') === 'true');
+  sourcesFromView = activeBtn ? activeBtn.dataset.view : 'overview';
+  sourcesModalBg.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  sourcesModalBg.scrollTop = 0;
+  const mb = sourcesModalBg.querySelector('.modal-body');
+  if (mb) mb.scrollTop = 0;
+  const c = document.getElementById('sources-modal-close');
+  if (c) c.focus();
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('tab')) u.searchParams.set('tab', 'sources');
+    history.replaceState(null, '', u.pathname + (u.search || '') + '#sources');
+  } catch (e) {}
+}
+function closeSourcesModal(){
+  if (!sourcesModalBg || !sourcesModalBg.classList.contains('open')) return;
+  sourcesModalBg.classList.remove('open');
+  if (!modal.classList.contains('open') && !rankModalBg.classList.contains('open') && !(rateModalBg && rateModalBg.classList.contains('open'))) document.body.style.overflow = '';
+  if (sourcesOpenFocus && sourcesOpenFocus.focus) { try { sourcesOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
+  try {
+    const u = new URL(location.href);
+    const back = sourcesFromView || 'overview';
+    if (u.searchParams.get('tab') === 'sources') { u.searchParams.set('tab', back); history.replaceState(null, '', u.pathname + (u.search || '') + '#' + back); }
+    else if ((location.hash || '') === '#sources') history.replaceState(null, '', u.pathname + (u.search || '') + '#' + back);
+  } catch (e) {}
+}
+if (sourcesModalBg) {
+  sourcesModalBg.addEventListener('click', e => { if (e.target === sourcesModalBg) closeSourcesModal(); });
+  const sc = document.getElementById('sources-modal-close');
+  if (sc) sc.addEventListener('click', closeSourcesModal);
+}
+document.querySelectorAll('[data-sources-open]').forEach(btn => btn.addEventListener('click', openSourcesModal));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && sourcesModalBg && sourcesModalBg.classList.contains('open')) closeSourcesModal();
 });
 
 /* =========================================================
@@ -5995,7 +6119,7 @@ function bindPicker(id){
     renderDeposits();
     renderLoans();
     syncSimBankFromPicked();
-    /* 은행 선택은 재무현황·수신·여신 탭이 함께 쓰므로, 세 탭의 지표 표 섹션을 모두 펼쳐 둔다. */
+    /* 은행 선택은 재무·여신·수신 탭이 함께 쓰므로, 세 지표 표 섹션을 모두 펼쳐 둔다. */
     ['banks-table', 'deposits-table', 'loans-table'].forEach(k => accOpen(k));
   });
 }
@@ -6314,7 +6438,7 @@ let rateOpenFocus = null;
 function closeDepRateModal(){
   if (!rateModalBg || !rateModalBg.classList.contains('open')) return;
   rateModalBg.classList.remove('open');
-  if (!modal.classList.contains('open') && !rankModalBg.classList.contains('open')) document.body.style.overflow = '';
+  if (!modal.classList.contains('open') && !rankModalBg.classList.contains('open') && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (rateOpenFocus && rateOpenFocus.focus) { try { rateOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
 }
 function depRateChartSvg(b){
@@ -7080,7 +7204,7 @@ function bindSimulator(){
 }
 
 /* =========================================================
-   SECTION ACCORDION — 요약 탭을 뺀 8개 탭을 소제목 중심으로 접기/펼치기
+   SECTION ACCORDION — 요약 제외 통합 탭의 각 서브 화면을 소제목 중심으로 접기/펼치기
    ========================================================= */
 const ACC_CFG = {
   analysis: {
@@ -7140,13 +7264,6 @@ const ACC_CFG = {
       { key:'regs-flow', sum:'규모별 차등규제 · 생산적 금융 전환 · 건전성 강화' },
       { key:'regs-list', title:'규제·정책 항목', tag:'9건', sum:'시행중 5 · 추진 2 · 입법예고 1 · 시행예정 1' }
     ]
-  },
-  sources: {
-    marks: 'div.card, div.warnbox', trail: 1,
-    items: [
-      { key:'sources-list', sum:'공시·보도·정부 자료 23건 · 원문 링크' },
-      { key:'sources-note', title:'유의사항', hideSel:'b', sum:'잠정치·회계기준 차이 등 12개 항목' }
-    ]
   }
 };
 
@@ -7171,8 +7288,11 @@ function accTitleInfo(mark, item){
   return info;
 }
 
+/* 통합 탭의 본문 서브패널 — 최상위 section(view-analysis 등)이 아니라 그 안의 본문 패널에 아코디언을 만듭니다. */
+const ACC_ROOT_ID = { analysis: 'view-analysis-main', banks: 'view-banks-main', issues: 'view-issues-main' };
+function accRootId(viewKey){ return ACC_ROOT_ID[viewKey] || ('view-' + viewKey); }
 function accBuildView(viewKey, cfg){
-  const view = document.getElementById('view-' + viewKey);
+  const view = document.getElementById(accRootId(viewKey));
   if (!view || viewKey === 'overview' || view.dataset.accBuilt === '1') return;
   const kids = [...view.children];
   const marks = kids.filter(k => k.matches && k.matches(cfg.marks));
@@ -7304,6 +7424,7 @@ function accRepaint(viewKey){
       else if (viewKey === 'banks') renderSim();
       else if (viewKey === 'deposits') { renderDepRank(); renderRateCmp(); }
       else if (viewKey === 'timeseries') renderTimeseries();
+      else if (viewKey === 'loans') renderLoans();
     } catch (e) {}
   }));
 }
@@ -7336,20 +7457,86 @@ function ensureRiskDesk(){
   });
   return riskDeskPromise;
 }
-function switchTab(view, scroll){
+/* =========================================================
+   통합 탭 서브 세그먼트 (분석·시계열 / 재무·여신 / 이슈·규제)
+   ========================================================= */
+const SUB_VIEWS = {
+  analysis: ['main', 'ts'],
+  banks: ['main', 'loans'],
+  issues: ['issues', 'regs']
+};
+const activeSub = { analysis: 'main', banks: 'main', issues: 'issues' };
+/* 구 URL 호환: ?tab=timeseries → 분석·시계열(시계열 서브), ?tab=loans → 재무·여신(여신 서브), ?tab=regs → 이슈·규제(규제 서브) */
+const LEGACY_TABS = {
+  timeseries: { view: 'analysis', sub: 'ts' },
+  loans: { view: 'banks', sub: 'loans' },
+  regs: { view: 'issues', sub: 'regs' }
+};
+function resolveTab(view, sub){
+  if (LEGACY_TABS[view]) {
+    const l = LEGACY_TABS[view];
+    return { view: l.view, sub: sub || l.sub };
+  }
+  return { view: view, sub: sub || null };
+}
+function syncTabUrl(view, sub){
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.has('tab')) u.searchParams.set('tab', view);
+    if (SUB_VIEWS[view]) {
+      if (sub && sub !== SUB_VIEWS[view][0]) u.searchParams.set('sub', sub);
+      else u.searchParams.delete('sub');
+    } else {
+      u.searchParams.delete('sub');
+    }
+    history.replaceState(null, '', u.pathname + (u.search || '') + '#' + view);
+  } catch (e) {
+    try { history.replaceState(null, '', '#' + view); } catch (e2) {}
+  }
+}
+function applySubTab(view, sub, opts){
+  const defs = SUB_VIEWS[view];
+  if (!defs) return;
+  if (defs.indexOf(sub) < 0) sub = defs[0];
+  activeSub[view] = sub;
+  const sec = document.getElementById('view-' + view);
+  if (!sec) return;
+  sec.querySelectorAll('[data-subtab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.subtab === sub ? 'true' : 'false'));
+  sec.querySelectorAll('[data-subpanel]').forEach(p => { p.hidden = p.dataset.subpanel !== sub; });
+  if (view === 'analysis') {
+    if (sub === 'ts') {
+      /* 처음 시계열 서브에 들어올 때만 추이 차트 섹션을 펼쳐 둡니다(이후에는 사용자가 접고 펼친 상태를 존중). */
+      if (!tsFirstShown) { tsFirstShown = true; accOpen('timeseries-chart', { silent: true }); }
+      requestAnimationFrame(() => renderTimeseries());
+    } else {
+      requestAnimationFrame(() => renderScatter());
+    }
+  } else if (view === 'banks') {
+    if (sub === 'loans') requestAnimationFrame(() => renderLoans());
+    else requestAnimationFrame(() => renderSim());
+  }
+  if (!(opts && opts.silent)) syncTabUrl(view, sub);
+}
+function switchTab(view, scroll, opts){
+  opts = opts || {};
+  if (LEGACY_TABS[view]) {
+    const l = LEGACY_TABS[view];
+    opts = Object.assign({}, opts, { sub: opts.sub || l.sub });
+    view = l.view;
+  }
+  const prevSec = document.getElementById('view-' + view);
+  const wasActive = !!(prevSec && prevSec.classList.contains('active'));
   tabButtons.forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
   views.forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
   hideTip();
-  if (view === 'analysis') requestAnimationFrame(() => renderScatter());
-  if (view === 'market') requestAnimationFrame(() => renderDotplot());
-  if (view === 'banks') requestAnimationFrame(() => renderSim());
-  if (view === 'deposits') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
-  if (view === 'loans') requestAnimationFrame(() => renderLoans());
-  if (view === 'risk') ensureRiskDesk().catch(() => {});
-  if (view === 'timeseries') {
-    /* 처음 이 탭에 들어올 때만 추이 차트 섹션을 펼쳐 둡니다(이후에는 사용자가 접고 펼친 상태를 존중). */
-    if (!tsFirstShown) { tsFirstShown = true; accOpen('timeseries-chart', { silent: true }); }
-    requestAnimationFrame(() => renderTimeseries());
+  let sub = null;
+  if (SUB_VIEWS[view]) {
+    sub = opts.sub || (wasActive ? activeSub[view] : SUB_VIEWS[view][0]);
+    applySubTab(view, sub, { silent: true });
+  } else {
+    if (view === 'market') requestAnimationFrame(() => renderDotplot());
+    if (view === 'deposits') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
+    if (view === 'risk') ensureRiskDesk().catch(() => {});
   }
   const selBtn = tabButtons.find(b => b.dataset.view === view);
   if (selBtn && selBtn.parentElement && selBtn.parentElement.scrollWidth > selBtn.parentElement.clientWidth + 4) {
@@ -7360,15 +7547,16 @@ function switchTab(view, scroll){
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   }
   /* 주소 표시줄에 탭을 남깁니다 — ?tab=issues 로 들어온 경우엔 파라미터도 같이 맞춥니다. */
-  try {
-    const u = new URL(location.href);
-    if (u.searchParams.has('tab')) u.searchParams.set('tab', view);
-    history.replaceState(null, '', u.pathname + (u.search || '') + '#' + view);
-  } catch (e) {
-    try { history.replaceState(null, '', '#' + view); } catch (e2) {}
-  }
+  syncTabUrl(view, sub);
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
+document.querySelectorAll('[data-subtab]').forEach(btn => btn.addEventListener('click', () => {
+  const sec = btn.closest('section.view');
+  if (!sec) return;
+  applySubTab(sec.id.replace('view-', ''), btn.dataset.subtab);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+}));
 
 /* ---------------------------------------------------------
    모바일 좌우 스와이프로 인접 탭 이동
@@ -7380,7 +7568,7 @@ tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.data
      (표·차트·탭 바·칩·슬라이더 등)이면 동작하지 않습니다.
    --------------------------------------------------------- */
 (function bindTabSwipe(){
-  const ORDER = tabButtons.map(b => b.dataset.view);   // 요약 → 분석 → 재무현황 → 수신 → 여신 → 시장현황 → 이슈 → 규제 → 출처
+  const ORDER = tabButtons.map(b => b.dataset.view);   // 요약 → 분석·시계열 → 수신 → 재무·여신 → 건전성 → 시장현황 → 이슈·규제
   const MIN_DX = 56, MIN_RATIO = 1.6, MAX_DT = 700;
   let sx = 0, sy = 0, st = 0, tracking = false, horizontal = false;
 
@@ -7394,7 +7582,7 @@ tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.data
         const tag = n.tagName;
         if (tag === 'INPUT' && String(n.type || '').toLowerCase() === 'range') return true;
         if (tag === 'TEXTAREA' || n.isContentEditable) return true;
-        if (n.matches && n.matches('.table-wrap, .ts-table-wrap, .tabbar, .tabbar-in, .chips, .bank-chips, .rmchips, #ts-metrics, #ts-banks, #dep-rank-banks')) return true;
+        if (n.matches && n.matches('.table-wrap, .ts-table-wrap, .tabbar, .tabbar-in, .view-seg, .chips, .bank-chips, .rmchips, #ts-metrics, #ts-banks, #dep-rank-banks')) return true;
         const ox = getComputedStyle(n).overflowX;
         if ((ox === 'auto' || ox === 'scroll' || ox === 'overlay') && n.scrollWidth > n.clientWidth + 4) return true;
       }
@@ -8139,15 +8327,18 @@ bindSimulator();
 renderSim();
 (function initFromHash(){
   const h = (location.hash || '').replace('#', '');
-  let q = '';
-  try { q = new URLSearchParams(location.search).get('tab') || ''; } catch (e) {}
-  const target = views.some(s => s.id === 'view-' + q) ? q : h;
-  if (target && views.some(s => s.id === 'view-' + target)) {
-    switchTab(target, false);
+  let q = '', sq = '';
+  try { const sp = new URLSearchParams(location.search); q = sp.get('tab') || ''; sq = sp.get('sub') || ''; } catch (e) {}
+  const raw = q || h;
+  if (raw === 'sources' || raw === 'source') { openSourcesModal(); return; }
+  if (!raw) return;
+  const res = resolveTab(raw, sq);
+  if (res.view && views.some(s => s.id === 'view-' + res.view)) {
+    switchTab(res.view, false, { sub: res.sub });
     requestAnimationFrame(() => {
-      if (target === 'analysis') renderScatter();
-      if (target === 'market') renderDotplot();
-      if (target === 'banks') renderSim();
+      if (res.view === 'analysis') { if (res.sub === 'ts') renderTimeseries(); else renderScatter(); }
+      if (res.view === 'market') renderDotplot();
+      if (res.view === 'banks') { if (res.sub === 'loans') renderLoans(); else renderSim(); }
     });
   }
 })();
@@ -8302,7 +8493,7 @@ document.addEventListener('click', (e) => {
   const trigger = e.target.closest && e.target.closest('[data-urgent-go]');
   if (!trigger) return;
   e.preventDefault();
-  switchTab('issues', false);
+  switchTab('issues', false, { sub: 'issues' });
   const host = document.getElementById('urgent-issues');
   if (host) {
     requestAnimationFrame(() => {
@@ -8311,7 +8502,7 @@ document.addEventListener('click', (e) => {
       setTimeout(() => host.classList.remove('urgent-flash'), 2600);
     });
   } else {
-    switchTab('issues', true);
+    switchTab('issues', true, { sub: 'issues' });
   }
 });
 

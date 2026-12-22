@@ -9251,6 +9251,9 @@ setInterval(() => {
     }
     var sending = false;
     function sendVisit() {
+      /* 자동화 테스트 브라우저(Playwright 등)와 ?notrack=1 미리보기·검증은 방문자 수를 올리지 않습니다. */
+      if (navigator.webdriver) return;
+      try { if (location.search.indexOf('notrack=1') >= 0) return; } catch (e) {}
       if (sending) return;
       var day = todayKst();
       try { if (sessionStorage.getItem(SS_DAY) === day) return; } catch (e) {}

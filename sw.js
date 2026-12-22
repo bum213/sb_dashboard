@@ -56,8 +56,10 @@
  *      지연 로딩하며, 두 파일은 아이콘·risk-desk.js 와 같은 Stale-While-Revalidate 로 캐시합니다.
  *      구 ?tab=regs / #regs / ?tab=issues&sub=regs 주소는 준법감시 탭으로 연결됩니다. 이전 캐시 화면을 정리합니다.
  * v22: 준법감시 제재 상세 모달(#cd-modal-host)을 body 직계로 마운트해 모바일/iOS 화면 멈춤 현상 수정.
+ * v23: 12-22 장 마감 반영 — 시장현황(코스피·코스닥·미국 증시·국채금리) 갱신, 12-22 이슈 4건
+ *      (대부업 후속·SC제일은행 해킹·공동 AMC·중금리/건설업) 추가, 리스크 레이더·일정 보완. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v22';
+const VERSION = 'v23';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

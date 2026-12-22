@@ -77,8 +77,9 @@
  *      히어로 맨 위 왼쪽에 HOME 버튼 추가 — 어느 탭에서든(스크롤 중에도) 요약(overview) 탭 맨 위로 이동합니다. 이전 캐시 화면을 정리합니다.
  * v30: 건전성 → ④ 업무 캘린더 하위 메뉴 순서를 주요 금융·공시 일정(기본) → 업무 체크리스트 순으로 변경.
  * v31: HOME 버튼을 미니멀 SVG 아이콘·정돈된 버튼 스타일로 다듬고, 히어로 제목(모두의 저축은행) 크기를 키움.
+ * v32: HOME 버튼에서 텍스트를 제거하고 집 모양 아이콘만 표시.
  */
-const VERSION = 'v31';
+const VERSION = 'v32';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

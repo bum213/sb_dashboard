@@ -1467,20 +1467,20 @@
   .hero-txt{grid-area:txt; min-width:0}
   .hero-actions{grid-area:actions; justify-self:end; align-self:center; margin-top:0}
   .hero-actions .lang-switch{align-self:center; margin-top:0; margin-bottom:0}
-  .home-btn{grid-area:home; justify-self:start; align-self:center; display:inline-flex; align-items:center; gap:5px;
-    appearance:none; cursor:pointer; white-space:nowrap; border:1px solid #d5dfed; background:#f5f8fc; color:var(--navy);
-    border-radius:9px; padding:5px 10px; font-size:12.5px; font-weight:700; line-height:1.2; letter-spacing:.03em;
+  .home-btn{grid-area:home; justify-self:start; align-self:center; display:inline-flex; align-items:center; justify-content:center;
+    appearance:none; cursor:pointer; width:34px; height:34px; padding:0;
+    border:1px solid #d5dfed; background:#f5f8fc; color:var(--navy); border-radius:10px;
     transition:background .18s, color .18s, border-color .18s, box-shadow .18s}
   .home-btn:hover{background:#eaf0fa; border-color:#9fb3cf; box-shadow:0 1px 3px rgba(15,23,42,.08)}
   .home-btn:active{background:#dfe8f6}
-  .home-btn .hm-ico{display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; flex:0 0 14px}
-  .home-btn .hm-ico svg{width:14px; height:14px; display:block}
-  .home-btn .hm-txt{white-space:nowrap}
+  .home-btn .hm-ico{display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px}
+  .home-btn .hm-ico svg{width:17px; height:17px; display:block}
   .hero h1{cursor:pointer}
   @media (max-width:640px){
     .hero-in{column-gap:8px; row-gap:8px}
     .hero-actions{align-self:center; justify-self:end; margin:0}
-    .home-btn{padding:5px 9px; font-size:12px}
+    .home-btn{width:32px; height:32px; border-radius:9px}
+    .home-btn .hm-ico, .home-btn .hm-ico svg{width:16px; height:16px}
   }
   @media (max-width:380px){
     .home-btn{padding:4px 8px; font-size:12px; gap:4px}
@@ -1571,7 +1571,7 @@
 <header class="hero">
   <div class="wrap hero-in">
     <button type="button" class="home-btn" id="home-btn" aria-label="홈으로 — 요약 탭 맨 위로" title="홈으로 — 요약 탭 맨 위로">
-      <span class="hm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1.5 1.5 0 0 1 3 0V21H18a1 1 0 0 0 1-1V9.5"/></svg></span><span class="hm-txt">HOME</span>
+      <span class="hm-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1.5 1.5 0 0 1 3 0V21H18a1 1 0 0 0 1-1V9.5"/></svg></span>
     </button>
     <div class="hero-txt">
       <h1 title="홈으로 — 요약 탭 맨 위로">모두의 저축은행</h1>

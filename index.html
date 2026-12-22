@@ -1398,6 +1398,7 @@
     <button id="tab-banks" role="tab" aria-selected="false" aria-controls="view-banks" data-view="banks">재무현황</button>
     <button id="tab-deposits" role="tab" aria-selected="false" aria-controls="view-deposits" data-view="deposits">수신</button>
     <button id="tab-loans" role="tab" aria-selected="false" aria-controls="view-loans" data-view="loans">여신</button>
+    <button id="tab-risk" role="tab" aria-selected="false" aria-controls="view-risk" data-view="risk">건전성</button>
     <button id="tab-market" role="tab" aria-selected="false" aria-controls="view-market" data-view="market">시장현황</button>
     <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈</button>
     <button id="tab-regs" role="tab" aria-selected="false" aria-controls="view-regs" data-view="regs">규제</button>
@@ -1928,6 +1929,11 @@
     <b>웰컴저축은행</b>(대출금 운용 합계 41,687억원, 분기공시 총여신 44,038억원), <b>상상인저축은행</b>(14,359억원, 총여신 13,799억원), <b>JT저축은행</b>(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라 비중은 대출금 운용표 합계 기준으로 계산했습니다.
     중소기업대출 비율은 개인사업자를 제외한 공시값입니다.
   </p>
+</section>
+
+<!-- ============ 건전성 (Risk Desk) — risk-desk.js 를 이 탭에 들어올 때만 지연 로드 ============ -->
+<section class="view" id="view-risk" role="tabpanel" aria-labelledby="tab-risk">
+  <div id="risk-root" data-i18n-skip><p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">건전성 탭을 불러오는 중…</p></div>
 </section>
 
 <!-- ============ 시장현황 ============ -->
@@ -7213,6 +7219,29 @@ function accRepaint(viewKey){
    ========================================================= */
 const tabButtons = [...document.querySelectorAll('.tabbar button[data-view]')];
 const views = [...document.querySelectorAll('section.view')];
+/* 건전성(Risk Desk)은 이 탭을 열 때만 내려받습니다 — 초기 로딩 용량·속도에 영향을 주지 않습니다. */
+let riskDeskPromise = null;
+function ensureRiskDesk(){
+  if (window.RiskDesk) { try { window.RiskDesk.activate(); } catch (e) {} return Promise.resolve(window.RiskDesk); }
+  if (riskDeskPromise) return riskDeskPromise;
+  riskDeskPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/risk-desk.js';
+    s.async = true;
+    s.onload = () => {
+      try { window.RiskDesk.mount(document.getElementById('risk-root')); } catch (e) { console.warn('risk desk:', e); }
+      resolve(window.RiskDesk);
+    };
+    s.onerror = () => {
+      riskDeskPromise = null;
+      const r = document.getElementById('risk-root');
+      if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0">건전성 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      reject(new Error('risk-desk-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return riskDeskPromise;
+}
 function switchTab(view, scroll){
   tabButtons.forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
   views.forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
@@ -7222,6 +7251,7 @@ function switchTab(view, scroll){
   if (view === 'banks') requestAnimationFrame(() => renderSim());
   if (view === 'deposits') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
   if (view === 'loans') requestAnimationFrame(() => renderLoans());
+  if (view === 'risk') ensureRiskDesk().catch(() => {});
   if (view === 'timeseries') {
     /* 처음 이 탭에 들어올 때만 추이 차트 섹션을 펼쳐 둡니다(이후에는 사용자가 접고 펼친 상태를 존중). */
     if (!tsFirstShown) { tsFirstShown = true; accOpen('timeseries-chart', { silent: true }); }

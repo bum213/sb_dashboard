@@ -24,8 +24,11 @@
  *      행 클릭 시 1년 금리 추이 차트 모달. 이전 캐시 화면을 정리합니다.
  * v12: 수신 탭 상단의 은행 선택·KPI 카드(총수신·가중평균 공시 수신금리·12개월 정기예금 최고금리·요구불 비중)
  *      영역을 삭제해 12개월 정기예금 금리 순위 카드가 바로 시작되도록 정리. 이전 캐시 화면을 정리합니다.
+ * v13: 건전성(Risk Desk) 탭 1차 추가 — 실무 계산기·규정 가이드를 별도 파일(risk-desk.js, risk-guide.json)로
+ *      분리해 탭 진입 시에만 지연 로드합니다. 이 두 파일은 아이콘과 같은 Stale-While-Revalidate 로 캐시하고,
+ *      버전이 올라가면 이전 캐시를 정리합니다.
  */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -115,6 +118,13 @@ self.addEventListener('fetch', (event) => {
   // 화면(문서) 요청
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  // 건전성(Risk Desk) 지연 로드 파일 — 캐시 즉시 응답 + 백그라운드 갱신(Stale-While-Revalidate)
+  // · 탭을 열기 전에는 요청 자체가 없고, 한 번 연 뒤에는 캐시로 빠르게 뜨면서 최신 파일로 갱신됩니다.
+  if (url.pathname === '/risk-desk.js' || url.pathname === '/risk-guide.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }
 

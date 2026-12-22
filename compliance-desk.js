@@ -663,7 +663,7 @@
 
     /* 규제·정책 동향 */
     html += '<section class="cd-card" id="cd-regs">' +
-      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑦</span>금융 규제·정책 동향 <span class="cd-tag gray">' + DATA.regs.length + '건</span></h3>' +
+      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑦</span>금융 규제·정책 동향 · 캘린더 <span class="cd-tag gray">' + DATA.regs.length + '건</span></h3>' +
       '<p class="cd-sub">기존 이슈·규제 탭에 있던 규제·정책 동향을 준법감시 탭으로 옮겨 정리했습니다. 발표 시점·주관 기관·업권 영향을 함께 봅니다.</p></div></div>' +
       DATA.regs.map(regCardHtml).join('') +
     '</section>';

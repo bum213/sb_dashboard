@@ -20,8 +20,10 @@
  *     · 열린 보이는 창이 없을 때만 기존처럼 안 읽은 배지·unreadIds 에 쌓습니다.
  * v10: 동적 배너 일본어 지원 — 배너의 일본어 필드(_ja)와 언어 전환(한국어↔日本語)에 맞춰
  *      긴급 배너·이슈 카드를 바로 다시 그립니다. 이전 캐시 화면을 정리합니다.
+ * v11: 수신 탭 개편 — 12개월 정기예금 금리 순위 79개사 전체·한 줄 은행 선택(전체·상위 10개사·초기화)·
+ *      행 클릭 시 1년 금리 추이 차트 모달. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

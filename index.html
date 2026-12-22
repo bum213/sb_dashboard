@@ -196,10 +196,6 @@
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; overscroll-behavior-x:none}
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    *,*:before,*:after{animation-duration:.001ms !important; transition-duration:.001ms !important}
-  }
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:'Paperlogy', -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
@@ -369,7 +365,7 @@
   .rank-no{font-size:13.5px; font-weight:700; color:var(--ink-3); text-align:right; font-variant-numeric:tabular-nums}
   .rank-name{font-size:14.5px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .rank-track{position:relative; height:24px; background:#edf1f7; border-radius:7px; overflow:hidden}
-  .rank-fill{position:absolute; top:0; bottom:0; border-radius:7px; transition:width .55s cubic-bezier(.2,.8,.2,1)}
+  .rank-fill{position:absolute; top:0; bottom:0; border-radius:7px; transition:width .42s cubic-bezier(.22,1,.36,1)}
   .rank-fill.f-assets,.rank-fill.f-q3,.rank-fill.f-ytd{background:linear-gradient(90deg,#1c3d7a,#4f7ac7)}
   .rank-fill.f-bis{background:linear-gradient(90deg,#0b6e7c,#2bb3a3)}
   .rank-fill.f-liq{background:linear-gradient(90deg,#0f766e,#34d399)}
@@ -449,7 +445,7 @@
   .cmp-bank{font-size:14.5px; font-weight:700; color:var(--ink); display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .cmp-bank i{width:10px; height:10px; border-radius:50%; flex:0 0 auto; background:var(--c)}
   .cmp-track{position:relative; height:20px; background:#edf1f7; border-radius:6px; overflow:hidden}
-  .cmp-fill{position:absolute; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg, var(--c), var(--c2)); transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .cmp-fill{position:absolute; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg, var(--c), var(--c2)); transition:width .42s cubic-bezier(.22,1,.36,1)}
   .cmp-fill.neg{background:linear-gradient(90deg,#b42318,#ef4444)}
   .cmp-avgmark{position:absolute; top:0; bottom:0; width:0; border-left:2px dashed #2563eb; z-index:2}
   .cmp-zero{position:absolute; top:0; bottom:0; width:1.5px; background:#475569; z-index:3}
@@ -1581,6 +1577,85 @@
     .view-seg button{flex:0 0 auto; padding:8px 10px; font-size:12.5px; letter-spacing:-.03em}
     html[lang="ja"] .view-seg button{font-size:11.5px; padding:8px 7px; letter-spacing:-.045em}
   }
+
+  /* ===== SB ANIMATION ENGINE (2026-12-22) — 차트·숫자·카드·신호등 다이나믹 효과 =====
+     · prefers-reduced-motion: reduce 여도 항상 재생되도록 끄는 미디어쿼리를 두지 않습니다.
+     · 모든 등장/차트/카운트업/이동 효과는 0.5초 이내입니다(최대 지연 70ms + 420ms = 490ms). */
+  :root{ --sb-ease:cubic-bezier(.22,1,.36,1); --sb-dur:.42s; }
+  @keyframes sbBarGrowX{ from{ transform:scaleX(0); } to{ transform:scaleX(1); } }
+  @keyframes sbBarGrowY{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+  @keyframes sbFadeIn{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes sbPopIn{ 0%{ opacity:0; transform:scale(.22); } 62%{ opacity:1; transform:scale(1.14); } 100%{ opacity:1; transform:scale(1); } }
+  @keyframes sbGlowBadge{
+    0%,100%{ box-shadow:0 0 0 0 var(--sb-glow-ring, rgba(37,99,235,0)), 0 0 4px 0 var(--sb-glow, rgba(37,99,235,.20)); }
+    50%{ box-shadow:0 0 0 2px var(--sb-glow-ring, rgba(37,99,235,.10)), 0 0 11px 1px var(--sb-glow, rgba(37,99,235,.46)); }
+  }
+  @keyframes sbGlowCard{
+    0%,100%{ filter:drop-shadow(0 0 1px var(--sb-glow, rgba(37,99,235,.16))); }
+    50%{ filter:drop-shadow(0 0 7px var(--sb-glow, rgba(37,99,235,.44))); }
+  }
+  @keyframes sbDotGlow{
+    0%,100%{ box-shadow:0 0 0 2px #fff, 0 0 4px 0 rgba(15,23,42,.22); }
+    50%{ box-shadow:0 0 0 2px #fff, 0 0 10px 1px rgba(15,23,42,.38); }
+  }
+  /* 막대: 가로 왼쪽→오른쪽 / 세로 아래→위 */
+  .sb-gx{ transform-origin:left center; animation:sbBarGrowX var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+  .sb-gy{ transform-origin:bottom center; animation:sbBarGrowY var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+  svg .sb-gx{ transform-box:fill-box; transform-origin:left center; }
+  svg .sb-gy{ transform-box:fill-box; transform-origin:bottom center; }
+  #sim-wf rect.wf-neg{ transform-origin:top center; }
+  /* 산점도 기준선·임계선: 선이 자라나듯 */
+  .sb-line-h{ transform-box:fill-box; transform-origin:left center; animation:sbBarGrowX var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+  .sb-line-v{ transform-box:fill-box; transform-origin:top center; animation:sbBarGrowY var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+  /* 영역 페이드인 */
+  .sb-fade{ animation:sbFadeIn var(--sb-dur,.40s) ease var(--sb-delay,0ms) backwards; }
+  /* 점(게이지·포지셔닝·분포) 팝 */
+  .sb-pop{ transform-origin:center center; animation:sbPopIn var(--sb-dur,.40s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+  svg .sb-pop{ transform-box:fill-box; transform-origin:center; }
+  #scatter .pt-dot.sb-pt-dot{ will-change:transform; }
+  /* 추이 막대: 배경을 ::before 로 옮겨 라벨(span)은 확대되지 않게 */
+  .trend .bar{ background:none; }
+  .trend .bar::before{ content:""; position:absolute; inset:0; border-radius:8px 8px 0 0; background:linear-gradient(180deg,#4f7ac7,#1c3d7a); transform-origin:bottom center; z-index:0; }
+  .trend .bar span{ z-index:1; }
+  .trend .bar.sb-gy-host::before{ animation:sbBarGrowY var(--sb-dur,.42s) var(--sb-ease) var(--sb-delay,0ms) backwards; }
+
+  /* 카드 호버: 살짝 떠오르고 은은한 그림자 (터치 기기는 active 로 부드럽게) */
+  @media (hover:hover){
+    .card, .kpi, .mkt, .rc-card, .issue, .reg, .bank-card, .fk, .sim-out, .rate-stat, .urgent-card, .urgent-banner,
+    details.bi, .rd-card, .rd-kpi, .rd-ind, .rd-reg, .rd-sector, .rd-acc, .rd-prog, .rd-basis-card, .rd-term, .rd-trend-col, .rd-peer-row, .rd-sched, .rd-stat,
+    .cd-card, .cd-kpi, .cd-mini, .cd-sn, .cd-reg, .cd-cmp-card, .cd-res, .p2-card, .p2-mini, .p2-art{
+      transition:transform .2s ease, box-shadow .2s ease, border-color .15s;
+    }
+    .card:hover, .kpi:hover, .mkt:hover, .rc-card:hover, .issue:hover, .reg:hover, .bank-card:hover, .fk:hover, .sim-out:hover, .rate-stat:hover, .urgent-card:hover, .urgent-banner:hover,
+    details.bi:hover, .rd-card:hover, .rd-kpi:hover, .rd-ind:hover, .rd-reg:hover, .rd-sector:hover, .rd-acc:hover, .rd-prog:hover, .rd-basis-card:hover, .rd-term:hover, .rd-trend-col:hover, .rd-peer-row:hover, .rd-sched:hover, .rd-stat:hover,
+    .cd-card:hover, .cd-kpi:hover, .cd-mini:hover, .cd-sn:hover, .cd-reg:hover, .cd-cmp-card:hover, .cd-res:hover, .p2-card:hover, .p2-mini:hover, .p2-art:hover{
+      transform:translateY(-2px);
+      box-shadow:var(--shadow-hover, 0 2px 4px rgba(15,23,42,.07), 0 14px 34px rgba(15,23,42,.11));
+    }
+    .rc-card:hover{ border-color:#9fb3cf; }
+  }
+  @media (hover:none){
+    .card:active, .kpi:active, .mkt:active, .rc-card:active, .issue:active, .fk:active, .bank-card:active,
+    .rd-card:active, .rd-kpi:active, .rd-ind:active, .cd-card:active, .cd-kpi:active, .p2-card:active{ transform:scale(.995); }
+  }
+
+  /* 신호등·상태 뱃지·인디케이터: 은은한 발광(과하지 않게) */
+  .kpi.ok, .rd-kpi.ok{ --sb-glow:rgba(11,110,124,.34); }
+  .kpi.warn, .rd-kpi.warn{ --sb-glow:rgba(180,83,9,.32); }
+  .kpi.bad, .rd-kpi.bad{ --sb-glow:rgba(180,35,24,.32); }
+  .kpi.ok, .kpi.warn, .kpi.bad, .rd-kpi.ok, .rd-kpi.warn, .rd-kpi.bad{ animation:sbGlowCard 2.8s ease-in-out infinite; }
+  .urgent-banner, .urgent-card{ --sb-glow:rgba(180,35,24,.36); animation:sbGlowCard 2.8s ease-in-out infinite; }
+  .status.시행중{ --sb-glow:rgba(22,101,52,.42); --sb-glow-ring:rgba(22,101,52,.14); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .status.시행예정, .flag.a, .dd, .rd-imp.medium{ --sb-glow:rgba(180,83,9,.42); --sb-glow-ring:rgba(180,83,9,.14); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .status.입법예고, .flag.r, .uc-level, .rd-imp.high, .if-pill.up, .rd-ind-dir.up{ --sb-glow:rgba(180,35,24,.42); --sb-glow-ring:rgba(180,35,24,.14); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .uc-level.notice{ --sb-glow:rgba(180,83,9,.42); --sb-glow-ring:rgba(180,83,9,.14); }
+  .status.추진중, .dd.fed{ --sb-glow:rgba(29,78,216,.40); --sb-glow-ring:rgba(29,78,216,.13); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .rd-imp.low, .rd-ind-dir.flat{ --sb-glow:rgba(71,85,105,.32); --sb-glow-ring:rgba(71,85,105,.10); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .rd-ind-dir.down{ --sb-glow:rgba(11,110,124,.42); --sb-glow-ring:rgba(11,110,124,.14); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .rd-dots button[aria-pressed="true"] i{ --sb-glow:rgba(56,189,248,.70); --sb-glow-ring:rgba(56,189,248,.22); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .kdot-dot.cur{ --sb-glow:rgba(217,119,6,.55); --sb-glow-ring:rgba(217,119,6,.18); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .foot-offline-badge::before{ --sb-glow:rgba(47,125,79,.55); --sb-glow-ring:rgba(47,125,79,.15); animation:sbGlowBadge 2.6s ease-in-out infinite; }
+  .rd-gdot, .if-stage-dot{ animation:sbDotGlow 2.8s ease-in-out infinite; }
 </style>
 </head>
 <body>
@@ -2413,6 +2488,472 @@
 </section>
 
 </main>
+
+<!-- ===== SB ANIMATION ENGINE — 차트·숫자·게이지·카드 다이나믹 효과 =====
+     · prefers-reduced-motion 설정과 무관하게 항상 재생합니다(끄는 규칙 없음).
+     · 탭/서브탭/아코디언/필터/기간/지표가 바뀌어 DOM이 다시 그려지면 MutationObserver 가
+       바뀐 컨테이너를 찾아 효과를 다시 재생합니다(드래그 프레임 등은 거르고 디바운스).
+     · 모든 효과는 0.5초 이내(최대 지연 70ms + 420ms). -->
+<script id="sb-anim-engine">
+(function () {
+  'use strict';
+  if (window.__sbAnimEngine) return;
+
+  var EASE = 'cubic-bezier(.22,1,.36,1)';
+  /* 지연(rAF 2프레임 약 32ms + stagger 24ms)까지 합쳐 사용자 조작 후 0.5초 안에 끝나도록 */
+  var LINE_MS = 420, COUNT_MS = 420;
+  var MAX_STAGGER = 24;
+
+  var SEL_H_GROW = '.sbar-seg, .dep-fill, .rate-fill, .cmp-bar, .y-fill, .rd-peer-bar i, .cd-bar-row .bf';
+  var SEL_V_GROW = '.trend .bar, #sim-wf rect, .if-wf rect, .cd-vbar .bf';
+  var SEL_MARKS = '.rank-mark, .cmp-avgmark, .dep-base, .rate-ref, .rd-peer-bar u';
+  var SEL_FADE = '#scatter > rect, #dotplot > rect, .pol-band-fed, .pol-mini-band, .rank-zero, .cmp-zero';
+  var SEL_POP = '#dotplot .dp-dot, #dotplot > path, #rate-chart .rc-dot-top, #rate-chart .rc-dot-base, #pol-chart .pol-dot, .kdot-dot, #ts-chart > circle';
+  var SEL_LINES = '#ts-chart > path, #rate-chart polyline, #pol-chart .pol-line-fed, #pol-chart .pol-line-fed-lo, #pol-chart .pol-line-bok, #pol-mini .pol-mini-fed, #pol-mini .pol-mini-bok';
+  var SEL_W_FILL = '.rank-fill[data-w], .cmp-fill[data-w]';
+  var SEL_W_RESTORE = '.rd-stack i, .rd-prog-track i';
+  var SEL_NUM = [
+    '.kpi .value', '.kpi-oneline b', '.chipstat b', '.mkt .v', '.fk .v', '.rc-big',
+    '.rate-stat .v:not(.prod)', '.sim-base .v', '.sim-cmp .v', '.sim-delta .big', '.sim-ctrl .vv',
+    '.rank-val', '.cmp-val', '.dep-rate', '.sbar-val', '.hbar-val', '.y-val', '.y-chg', '.bc-val',
+    '.ts-fact b',
+    '.rd-kpi .v', '.rd-big-box b', '.rd-cmp-cell .rd-cmpv', '.rd-stat b', '.rd-ind-v', '.rd-gval',
+    '.rd-quiz-result .score', '.cd-kpi .v', '.cd-vbar .bv', '.cd-bar-row .bv', '.if-kv b'
+  ].join(', ');
+
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  function isVisible(el) {
+    if (!el || !el.isConnected) return false;
+    try {
+      if (el.getClientRects && el.getClientRects().length) return true;
+      var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      return !!(r && (r.width > 0 || r.height > 0));
+    } catch (e) { return false; }
+  }
+
+  function collect(root, sel) {
+    if (!root || root.nodeType !== 1) return [];
+    var out = [];
+    try {
+      if (root.matches && root.matches(sel)) out.push(root);
+      var list = root.querySelectorAll(sel);
+      for (var i = 0; i < list.length; i++) out.push(list[i]);
+    } catch (e) {}
+    return out;
+  }
+
+  function reflow() { void document.documentElement.offsetWidth; }
+
+  /* 클래스 제거 → 한 번 리플로우 → 다시 추가: CSS 애니메이션을 처음부터 재생 */
+  function startClasses(groups) {
+    var any = false;
+    groups.forEach(function (g) {
+      g.els.forEach(function (el) {
+        if (g.cls) el.classList.remove(g.cls);
+        if (g.cls2) el.classList.remove(g.cls2);
+        if (g.perItem) { el.classList.remove('sb-gy'); el.classList.remove('sb-gy-host'); }
+      });
+      if (g.els.length) any = true;
+    });
+    if (!any) return;
+    reflow();
+    groups.forEach(function (g) {
+      g.els.forEach(function (el, i) {
+        if (g.delayStep) el.style.setProperty('--sb-delay', Math.min(i * g.delayStep, MAX_STAGGER) + 'ms');
+        else el.style.setProperty('--sb-delay', '0ms');
+        var cls = (g.perItem && el.__sbTmpCls) ? el.__sbTmpCls : g.cls;
+        if (cls) el.classList.add(cls);
+      });
+    });
+  }
+
+  /* ---------- 산점도 점: 이전 위치에서 목표 위치로 이동 + 팝 ---------- */
+  var prevScatter = {};
+  function animateScatterDots(root) {
+    var dots = collect(root, '#scatter .pt-dot');
+    if (!dots.length) return;
+    var next = {};
+    dots.forEach(function (dot, i) {
+      var g = dot.closest ? dot.closest('.pt') : null;
+      var bank = g ? (g.getAttribute('data-bank') || '') : '';
+      var cx = parseFloat(dot.getAttribute('cx')) || 0;
+      var cy = parseFloat(dot.getAttribute('cy')) || 0;
+      var prev = bank ? prevScatter[bank] : null;
+      var dx = 0, dy = 0;
+      if (prev && isFinite(prev.x) && isFinite(prev.y)) {
+        dx = prev.x - cx; dy = prev.y - cy;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { dx = 0; dy = 0; }
+      }
+      if (bank) next[bank] = { x: cx, y: cy };
+      var old = dot.__sbDotAnim;
+      if (old) { try { old.cancel(); } catch (e) {} }
+      dot.classList.add('sb-pt-dot');
+      dot.style.transformBox = 'fill-box';
+      dot.style.transformOrigin = 'center';
+      var kf;
+      if (dx || dy) {
+        kf = [
+          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.35)', opacity: .35 },
+          { transform: 'translate(0px,0px) scale(1.12)', opacity: 1, offset: .72 },
+          { transform: 'translate(0px,0px) scale(1)', opacity: 1 }
+        ];
+      } else {
+        kf = [
+          { transform: 'scale(.2)', opacity: 0 },
+          { transform: 'scale(1.15)', opacity: 1, offset: .66 },
+          { transform: 'scale(1)', opacity: 1 }
+        ];
+      }
+      try {
+        var a = dot.animate(kf, { duration: 380, easing: EASE, delay: Math.min(i * 4, 40), fill: 'backwards' });
+        dot.__sbDotAnim = a;
+        a.onfinish = function () { if (dot.__sbDotAnim === a) dot.__sbDotAnim = null; };
+      } catch (e) {}
+    });
+    prevScatter = next;
+  }
+
+  /* ---------- 산점도 평균선·임계선: 선이 자라나듯 ---------- */
+  function animateScatterLines(root) {
+    var lines = collect(root, '#scatter line');
+    if (!lines.length) return;
+    var hit = [];
+    lines.forEach(function (ln) {
+      var st = ln.getAttribute('stroke');
+      if (st !== '#2563eb' && st !== '#d97706') return;
+      var vertical = ln.getAttribute('x1') === ln.getAttribute('x2');
+      ln.__sbTmpCls = vertical ? 'sb-line-v' : 'sb-line-h';
+      hit.push(ln);
+    });
+    if (!hit.length) return;
+    hit.forEach(function (ln) { ln.classList.remove('sb-line-h', 'sb-line-v'); });
+    reflow();
+    hit.forEach(function (ln, i) {
+      ln.style.setProperty('--sb-delay', Math.min(i * 10, 24) + 'ms');
+      ln.classList.add(ln.__sbTmpCls);
+    });
+  }
+
+  /* ---------- 평균 눈금·기준선 마커: 시작 위치(left:0)에서 목표 위치로 ---------- */
+  function slideMarks(els) {
+    if (!els.length) return;
+    var items = [];
+    els.forEach(function (el) {
+      var target = el.style.left;
+      if (!target) return;
+      items.push({ el: el, target: target });
+    });
+    if (!items.length) return;
+    items.forEach(function (it) {
+      it.el.style.transition = 'none';
+      it.el.style.left = '0%';
+    });
+    reflow();
+    items.forEach(function (it, i) {
+      it.el.style.transition = 'left .42s ' + EASE + ' ' + Math.min(i * 8, 24) + 'ms';
+      it.el.style.left = it.target;
+    });
+  }
+
+  /* ---------- data-w 로 너비가 정해지는 막대(순위·비교): 0에서 목표로 재생 ---------- */
+  function replayWidthFills(els) {
+    if (!els.length) return;
+    var todo = [];
+    els.forEach(function (el) {
+      var target = el.dataset.w;
+      if (target == null || target === '') return;
+      try { if (el.getAnimations && el.getAnimations().length) { return; } } catch (e) {}
+      todo.push({ el: el, target: target + '%' });
+    });
+    if (!todo.length) return;
+    todo.forEach(function (it) {
+      it.el.style.transition = 'none';
+      it.el.style.width = '0%';
+    });
+    reflow();
+    todo.forEach(function (it) {
+      it.el.style.transition = '';
+      it.el.style.width = it.target;
+    });
+  }
+
+  /* ---------- 신용등급 스택·진행률 막대(내부 텍스트가 있는 i): width 0에서 목표로 ---------- */
+  function replayWidthRestore(els) {
+    if (!els.length) return;
+    var todo = [];
+    els.forEach(function (el) {
+      var w = el.style.width;
+      if (!w) return;
+      todo.push({ el: el, w: w });
+    });
+    if (!todo.length) return;
+    todo.forEach(function (it) { it.el.style.width = '0%'; });
+    reflow();
+    todo.forEach(function (it) { it.el.style.width = it.w; });
+  }
+
+  /* ---------- SVG 라인: stroke-dasharray/offset 으로 왼쪽→오른쪽 그어지게 ---------- */
+  function animateLines(root) {
+    var els = collect(root, SEL_LINES);
+    if (!els.length) return;
+    els.forEach(function (el, i) {
+      var old = el.__sbLineAnim;
+      if (old) { try { old.cancel(); } catch (e) {} el.__sbLineAnim = null; }
+      if (!isVisible(el)) return;
+      var len = 0;
+      try { len = el.getTotalLength ? el.getTotalLength() : 0; } catch (e) { len = 0; }
+      if (!len || !isFinite(len) || len <= 0) return;
+      var arr = len.toFixed(1) + ' ' + len.toFixed(1);
+      try {
+        var a = el.animate(
+          [ { strokeDasharray: arr, strokeDashoffset: len.toFixed(1) },
+            { strokeDasharray: arr, strokeDashoffset: '0' } ],
+          { duration: LINE_MS, easing: EASE, delay: Math.min(i * 10, 24), fill: 'backwards' }
+        );
+        el.__sbLineAnim = a;
+        a.onfinish = function () { if (el.__sbLineAnim === a) el.__sbLineAnim = null; };
+      } catch (e) {}
+    });
+  }
+
+  /* ---------- 숫자 카운트업 ---------- */
+  var countTargets = new WeakMap();   /* textNode → 원래 최종 문구 */
+  var NUM_RE = /\d[\d,]*(?:\.\d+)?/g;
+  var DATE_RE = /\d{4}[.\-]\d{1,2}[.\-]\d{1,2}/;
+
+  function fmtProgress(val, dec, comma) {
+    var s = dec > 0 ? val.toFixed(dec) : String(Math.round(val));
+    if (!comma) return s;
+    var neg = s.charAt(0) === '-';
+    if (neg) s = s.slice(1);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+
+  function parseTextNode(node) {
+    if (!node) return null;
+    var stored = countTargets.get(node);
+    var text = (stored != null) ? stored : node.nodeValue;
+    if (!text || !/\d/.test(text)) return null;
+    if (DATE_RE.test(text)) return null;
+    var matches = [], m;
+    NUM_RE.lastIndex = 0;
+    while ((m = NUM_RE.exec(text))) {
+      var raw = m[0];
+      var num = parseFloat(raw.replace(/,/g, ''));
+      if (!isFinite(num)) continue;
+      var dot = raw.indexOf('.');
+      var dec = dot >= 0 ? raw.length - dot - 1 : 0;
+      if (dec > 4) continue;
+      matches.push({ s: m.index, e: m.index + raw.length, num: num, dec: dec, comma: raw.indexOf(',') >= 0 });
+    }
+    if (!matches.length) return null;
+    return { node: node, text: text, matches: matches };
+  }
+
+  function animateCountEl(el, delay) {
+    if (el.__sbCountRaf) { cancelAnimationFrame(el.__sbCountRaf); el.__sbCountRaf = 0; }
+    var nodes = [];
+    try {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue || !/\d/.test(n.nodeValue)) continue;
+        var p = n.parentElement;
+        if (p && p.closest && p.closest('small') && el.contains(p.closest('small')) && p.closest('small') !== el) continue;
+        nodes.push(n);
+      }
+    } catch (e) { return; }
+    var items = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var it = parseTextNode(nodes[i]);
+      if (!it) continue;
+      try { countTargets.set(nodes[i], it.text); } catch (e) {}
+      items.push(it);
+    }
+    if (!items.length) return;
+
+    function apply(p) {
+      var e = 1 - Math.pow(1 - p, 3);
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k], s = it.text;
+        for (var j = it.matches.length - 1; j >= 0; j--) {
+          var mt = it.matches[j];
+          var out = fmtProgress(mt.num * e, mt.dec, mt.comma);
+          s = s.slice(0, mt.s) + out + s.slice(mt.e);
+        }
+        try { if (it.node.nodeValue !== s) it.node.nodeValue = s; } catch (err) {}
+      }
+    }
+    function finish() {
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k];
+        try { if (it.node.nodeValue !== it.text) it.node.nodeValue = it.text; } catch (err) {}
+        try { if (countTargets.get(it.node) === it.text) countTargets.delete(it.node); } catch (err) {}
+      }
+      el.__sbCountRaf = 0;
+    }
+    apply(0);
+    var startedAt = 0;
+    function tick(ts) {
+      if (!startedAt) startedAt = ts;
+      var p = (ts - startedAt - delay) / COUNT_MS;
+      if (p <= 0) { el.__sbCountRaf = requestAnimationFrame(tick); return; }
+      if (p >= 1) { finish(); return; }
+      apply(p);
+      el.__sbCountRaf = requestAnimationFrame(tick);
+    }
+    el.__sbCountRaf = requestAnimationFrame(tick);
+  }
+
+  function animateCounts(root) {
+    var els = collect(root, SEL_NUM);
+    if (!els.length) return;
+    /* 가장 안쪽만: 다른 매칭 요소의 자손은 제외 */
+    var set = new Set(els);
+    els = els.filter(function (el) {
+      var p = el.parentElement;
+      while (p) { if (set.has(p)) return false; p = p.parentElement; }
+      return true;
+    });
+    els.forEach(function (el, i) {
+      animateCountEl(el, Math.min(i * 4, 20));
+    });
+  }
+
+  /* ---------- 스코프 하나를 통째로 재생 ---------- */
+  function animateScope(root) {
+    if (!root || root.nodeType !== 1) root = document.body;
+    if (!root || !isVisible(root)) return;
+    root.__sbScopedAt = now();
+
+    animateScatterDots(root);
+    animateScatterLines(root);
+
+    var hgrow = collect(root, SEL_H_GROW);
+    var vgrow = collect(root, SEL_V_GROW);
+    var trendBars = [], vRects = [];
+    vgrow.forEach(function (el) {
+      if (el.matches && el.matches('.trend .bar')) { el.__sbTmpCls = 'sb-gy-host'; trendBars.push(el); }
+      else { el.__sbTmpCls = 'sb-gy'; vRects.push(el); }
+    });
+    var fades = collect(root, SEL_FADE);
+    var pops = collect(root, SEL_POP);
+
+    startClasses([
+      { els: hgrow, cls: 'sb-gx', delayStep: 12 },
+      { els: trendBars, cls: null, perItem: true, delayStep: 26 },
+      { els: vRects, cls: null, perItem: true, delayStep: 18 },
+      { els: fades, cls: 'sb-fade', delayStep: 0 },
+      { els: pops, cls: 'sb-pop', delayStep: 3 }
+    ]);
+
+    slideMarks(collect(root, SEL_MARKS));
+    replayWidthFills(collect(root, SEL_W_FILL));
+    replayWidthRestore(collect(root, SEL_W_RESTORE));
+    animateLines(root);
+    animateCounts(root);
+  }
+
+  /* ---------- 재생 트리거: 탭/서브탭/아코디언/모달 ---------- */
+  function replayEl(el) {
+    if (!el) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (!el.isConnected) return;
+        try { animateScope(el); } catch (e) {}
+      });
+    });
+  }
+  window.__sbAnimateScope = function (root) { try { animateScope(root || document.body); } catch (e) {} };
+  window.__sbReplayEl = replayEl;
+  window.__sbReplayView = function (view) {
+    var sec = document.getElementById('view-' + view);
+    if (sec) replayEl(sec);
+  };
+
+  /* ---------- MutationObserver: 다시 그려진 컨테이너 자동 재생 ---------- */
+  var obs = null, queue = [], flushTimer = 0;
+  var FLUSH_DELAY = 14;
+  /* 시뮬레이터 슬라이더처럼 입력이 연속되는 영역은 멈춘 뒤 한 번만 재생 */
+  var SIM_DELAY = 110;
+
+  function coveredByAncestor(el, t) {
+    var a = el;
+    while (a && a.nodeType === 1) {
+      if (a.__sbScopedAt && a.__sbScopedAt >= t) return true;
+      if (a === document.body) break;
+      a = a.parentElement;
+    }
+    return false;
+  }
+
+  function flushQueue() {
+    flushTimer = 0;
+    var items = queue; queue = [];
+    var list = [];
+    items.forEach(function (it) {
+      var el = it.el;
+      if (!el || !el.isConnected) return;
+      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+      if (coveredByAncestor(el, it.t)) return;
+      if (!isVisible(el)) return;
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i] === el || list[i].contains(el)) return;
+        if (el.contains(list[i])) list.splice(i, 1);
+      }
+      list.push(el);
+    });
+    list.forEach(function (el) { try { animateScope(el); } catch (e) {} });
+  }
+
+  function queueScope(el, t) {
+    if (!el || el.nodeType !== 1) return;
+    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+    var ae = document.activeElement;
+    var isSim = !!(el.closest && el.closest('#sim')) && !!(ae && ae.classList && ae.classList.contains('sim-range'));
+    queue.push({ el: el, t: t });
+    if (queue.length > 240) queue.splice(0, queue.length - 240);
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(flushQueue, isSim ? SIM_DELAY : FLUSH_DELAY);
+  }
+
+  function startObserver() {
+    if (obs || !document.body || typeof MutationObserver === 'undefined') return;
+    obs = new MutationObserver(function (muts) {
+      var t = now();
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'childList') {
+          var tgt = m.target;
+          if (tgt && tgt.nodeType === 1) queueScope(tgt, t);
+          else if (tgt && tgt.nodeType === 11 && tgt.host) queueScope(tgt.host, t);
+        } else if (m.type === 'attributes' && m.attributeName === 'hidden') {
+          var el = m.target;
+          if (el && el.nodeType === 1 && !el.hidden) queueScope(el, t);
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  window.__sbAnimateInitial = function () {
+    startObserver();
+    var active = document.querySelector('section.view.active');
+    if (active) replayEl(active);
+    else replayEl(document.body);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.__sbAnimInitDone) { window.__sbAnimInitDone = true; window.__sbAnimateInitial(); }
+    });
+  }
+  window.__sbAnimEngine = true;
+})();
+</script>
 
 <footer>
   <div class="wrap">
@@ -5669,6 +6210,7 @@ function openRankModal(key){
   document.body.style.overflow = 'hidden';
   rankModalBg.scrollTop = 0;
   rankBody.scrollTop = 0;
+  if (window.__sbReplayEl) window.__sbReplayEl(rankBody);
   try { document.getElementById('rank-modal-close').focus({ preventScroll: true }); } catch (e) {}
 }
 function closeRankModal(){
@@ -5777,9 +6319,8 @@ function renderRankModal(key){
 
 function scrollToEl(el){
   if (!el) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => {
-    try { el.scrollIntoView({ block:'start', behavior: reduce ? 'auto' : 'smooth' }); }
+    try { el.scrollIntoView({ block:'start', behavior: 'smooth' }); }
     catch (e) { el.scrollIntoView(); }
   }, 80);
 }
@@ -7000,6 +7541,7 @@ function openDepRateModal(b){
   document.body.style.overflow = 'hidden';
   rateModalBg.scrollTop = 0;
   rateBodyEl.scrollTop = 0;
+  if (window.__sbReplayEl) window.__sbReplayEl(rateBodyEl);
   /* 차트 포인트 툴팁 */
   const svg = rateBodyEl.querySelector('#rate-chart');
   const wrap = rateBodyEl.querySelector('.rate-chart-wrap');
@@ -7614,7 +8156,7 @@ function renderSimWf(c){
     const yBot = Y(Math.min(b.from, b.to));
     const h = Math.max(1.6, yBot - yTop);
     const fill = b.abs ? '#1c3d7a' : b.v > 0 ? '#0b6e7c' : b.v < 0 ? '#b42318' : '#94a3b8';
-    s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"/>`;
+    s += `<rect class="${b.v < 0 && !b.abs ? 'wf-neg' : ''}" x="${(cx - bw / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}"/>`;
     if (i > 0) {
       const py = Y(bars[i - 1].to);
       s += `<line x1="${(padL + (i - 1) * cw + cw / 2 + bw / 2).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(cx - bw / 2).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>`;
@@ -7845,6 +8387,7 @@ function accSet(key, open, opts){
   if (open === isOpen) return;
   rec.sec.classList.toggle('open', !!open);
   rec.head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open && window.__sbReplayEl) window.__sbReplayEl(rec.body);
   if (open && !(opts && opts.silent)) accRepaint(rec.view);
 }
 
@@ -7990,6 +8533,11 @@ function applySubTab(view, sub, opts){
   if (!sec) return;
   sec.querySelectorAll('[data-subtab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.subtab === sub ? 'true' : 'false'));
   sec.querySelectorAll('[data-subpanel]').forEach(p => { p.hidden = p.dataset.subpanel !== sub; });
+  /* 서브탭 전환: 보이는 서브패널의 차트·숫자·게이지 효과를 다시 재생 */
+  if (window.__sbReplayEl) {
+    const shownPanel = sec.querySelector('[data-subpanel]:not([hidden])');
+    if (shownPanel) window.__sbReplayEl(shownPanel);
+  }
   if (view === 'analysis') {
     if (sub === 'ts') {
       /* 처음 시계열 서브에 들어올 때만 추이 차트 섹션을 펼쳐 둡니다(이후에는 사용자가 접고 펼친 상태를 존중). */
@@ -8031,11 +8579,12 @@ function switchTab(view, scroll, opts){
     try { selBtn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
   if (scroll) {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   /* 주소 표시줄에 탭을 남깁니다 — ?tab=issues 로 들어온 경우엔 파라미터도 같이 맞춥니다. */
   syncTabUrl(view, sub);
+  /* 탭 전환: 새로 보이는 화면의 차트·숫자·카드·게이지 효과를 다시 재생 */
+  if (window.__sbReplayView) window.__sbReplayView(view);
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
 /* 맨 위 왼쪽 HOME 버튼(그리고 히어로 제목) — 어느 탭·스크롤 위치에서도 요약(overview) 탭 맨 위로 */
@@ -8050,8 +8599,7 @@ document.querySelectorAll('[data-subtab]').forEach(btn => btn.addEventListener('
   const sec = btn.closest('section.view');
   if (!sec) return;
   applySubTab(sec.id.replace('view-', ''), btn.dataset.subtab);
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (e) {}
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 }));
 
 /* ---------------------------------------------------------
@@ -8821,6 +9369,8 @@ renderYields();
 renderDotplot();
 bindSimulator();
 renderSim();
+/* 첫 화면(요약)의 차트·숫자·카드·신호등 효과 시작 + 이후 동적 렌더 자동 재생 옵서버 시작 */
+try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sbAnimateInitial(); } catch (e) {}
 (function initFromHash(){
   const h = (location.hash || '').replace('#', '');
   let q = '', sq = '';
@@ -10280,6 +10830,17 @@ setInterval(() => {
     svg.addEventListener('pointercancel', end);
   }
 
+  /* 기준금리 모달 차트 효과 — 모달 열기·탭 전환·기간 프리셋 전환 때만 재생합니다.
+     드래그 팬·핀치/휠 줌·미니 타임라인 드래그(scheduleDraw→drawAll 매 프레임)에서는 재생하지 않습니다. */
+  function playPolAnim() {
+    requestAnimationFrame(function () {
+      if (!BG.classList.contains('open')) return;
+      if (window.__sbAnimateScope) {
+        try { window.__sbAnimateScope(BODY); } catch (e) {}
+      }
+    });
+  }
+
   function bindPresets() {
     BODY.querySelectorAll('#pol-presets .pol-preset').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -10289,6 +10850,7 @@ setInterval(() => {
         var r = presetRange(p);
         viewA = r[0]; viewB = r[1];
         drawAll();
+        playPolAnim();
       });
     });
   }
@@ -10318,6 +10880,7 @@ setInterval(() => {
     bindChart(mode);
     bindMini();
     drawAll();
+    playPolAnim();
   }
 
   function setTab(mode) {

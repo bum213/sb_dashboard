@@ -10485,6 +10485,9 @@ setInterval(() => {
   var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js'];
   var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
     'compliance-data.json', 'compliance-phase2.json'];
+  /* 오프라인 저장본이 인터넷 없이도 같은 글꼴(Paperlogy)로 보이도록 웹폰트 5종을 data: URL 로 심습니다. */
+  var ASSET_FONT_WEIGHTS = ['4Regular', '5Medium', '6SemiBold', '7Bold', '8ExtraBold'];
+  var FONT_BASE_URL = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-';
   var FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#12264e"/><path d="M16 33 32 19l16 14v14a2 2 0 0 1-2 2H34V39h-4v10H18a2 2 0 0 1-2-2z" fill="#fff"/></svg>';
 
   function fetchText(url) {
@@ -10510,6 +10513,23 @@ setInterval(() => {
         } catch (e) { return '{"banners":[]}'; }
       })
       .catch(function () { return '{"banners":[]}'; });
+  }
+  function arrayBufferToBase64(buf) {
+    var bytes = new Uint8Array(buf), parts = [], chunk = 0x8000, i;
+    for (i = 0; i < bytes.length; i += chunk) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    return btoa(parts.join(''));
+  }
+  function reEsc(str) { return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function fetchFontData(weight) {
+    return fetch(FONT_BASE_URL + weight + '.woff2', { cache: 'force-cache' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then(function (buf) { return 'data:font/woff2;base64,' + arrayBufferToBase64(buf); })
+      .catch(function () { return ''; });
   }
 
   /* 오프라인 저장본 안에서 실행되는 부트 코드 — toString() 으로 그대로 주입합니다.
@@ -10573,7 +10593,7 @@ setInterval(() => {
     };
   }
 
-  function buildOfflineHtml(rawHtml, date, assets) {
+  function buildOfflineHtml(rawHtml, date, assets, fonts) {
     var data = JSON.stringify(assets)
       .replace(/</g, '\\u003c')
       .replace(/\u2028/g, '\\u2028')
@@ -10590,7 +10610,22 @@ setInterval(() => {
 
     var html = rawHtml
       .replace(/\s*<link\b[^>]*\brel=["']manifest["'][^>]*>/i, '')
-      .replace(/\s*<link\b[^>]*\brel=["'](?:apple-touch-icon|icon)["'][^>]*>/gi, '');
+      .replace(/\s*<link\b[^>]*\brel=["'](?:apple-touch-icon|icon)["'][^>]*>/gi, '')
+      .replace(/\s*<link\b[^>]*\brel=["'](?:preconnect|dns-prefetch)["'][^>]*>/gi, '');
+    if (fonts) {
+      Object.keys(fonts).forEach(function (w) {
+        var dataUrl = fonts[w];
+        if (!dataUrl) return;
+        var cdn = FONT_BASE_URL + w + '.woff2';
+        var fastly = FONT_BASE_URL.replace('cdn.jsdelivr.net', 'fastly.jsdelivr.net') + w + '.woff2';
+        var re = new RegExp("src:url\\(\\s*['\"]" + reEsc(cdn) + "['\"]\\s*\\)\\s*format\\(\\s*['\"]woff2['\"]\\s*\\),\\s*url\\(\\s*['\"]" + reEsc(fastly) + "['\"]\\s*\\)\\s*format\\(\\s*['\"]woff2['\"]\\s*\\);");
+        if (re.test(html)) html = html.replace(re, "src:url('" + dataUrl + "') format('woff2');");
+        else {
+          html = html.split(cdn).join(dataUrl);
+          html = html.split(fastly).join(dataUrl);
+        }
+      });
+    }
     var fav = '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent(FAVICON_SVG) + '">';
     if (/<\/title>/i.test(html)) html = html.replace(/<\/title>/i, '<\/title>\n' + fav);
     else html = html.replace(/<\/head>/i, fav + '\n<\/head>');
@@ -10615,6 +10650,7 @@ setInterval(() => {
 
     var date = kstToday();
     var assets = { js: {}, json: {}, banner: '{"banners":[]}' };
+    var fonts = {};
     var rawHtml = '';
     var jobs = [];
     ASSET_JS.forEach(function (name) {
@@ -10625,10 +10661,13 @@ setInterval(() => {
     });
     jobs.push(fetchIndexHtml().then(function (t) { rawHtml = t; }));
     jobs.push(fetchBannerSnapshot().then(function (t) { assets.banner = t; }));
+    ASSET_FONT_WEIGHTS.forEach(function (w) {
+      jobs.push(fetchFontData(w).then(function (t) { if (t) fonts[w] = t; }));
+    });
 
     Promise.all(jobs).then(function () {
       if (!rawHtml) throw new Error('index.html 을 불러오지 못했습니다');
-      var offlineHtml = buildOfflineHtml(rawHtml, date, assets);
+      var offlineHtml = buildOfflineHtml(rawHtml, date, assets, fonts);
       var blob = new Blob([offlineHtml], { type: 'text/html;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');

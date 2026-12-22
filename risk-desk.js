@@ -129,6 +129,8 @@
       subAria: '건전성 화면 전환',
       subCalc: '① 실무 계산기',
       subGuide: '② 규정·판단 가이드',
+      segPrevAria: '이전 세그먼트로 스크롤',
+      segNextAria: '다음 세그먼트로 스크롤',
       calcSubAria: '실무 계산기 화면 전환',
       calcSub1: '1. 등급별 잔액 · KPI',
       calcSub2: '2. 시나리오 · 역산',
@@ -397,6 +399,8 @@
       subAria: '健全性画面の切り替え',
       subCalc: '① 実務計算機',
       subGuide: '② 規程・判断ガイド',
+      segPrevAria: '前のセグメントへスクロール',
+      segNextAria: '次のセグメントへスクロール',
       calcSubAria: '実務計算機の画面切り替え',
       calcSub1: '1. 段階別残高・KPI',
       calcSub2: '2. シナリオ・逆算',
@@ -1161,6 +1165,30 @@
   .rd-seg.rd-seg-sm button{padding:8px 12px; font-size:13.5px; border-radius:9px; font-weight:700}
   .rd-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
   .rd-head .rd-seg button:focus-visible{outline-color:#bfdbfe}
+  /* 상단 5세그먼트 내비: 좌우 화살표 + 페이드 마스크 + 5점 인디케이터 */
+  .rd-topnav{display:flex; align-items:center; gap:6px; margin-top:16px; max-width:100%}
+  .rd-topnav .rd-topseg{flex:1 1 auto; min-width:0; display:flex; background:rgba(255,255,255,.12); border-radius:14px; overflow:hidden}
+  .rd-head .rd-topnav .rd-seg{flex:1 1 auto; min-width:0; width:100%; margin-top:0; padding:5px 6px; background:transparent; border-radius:0;
+    -webkit-mask-image:linear-gradient(to right, rgba(0,0,0,var(--rd-fl-a,1)) 0, #000 var(--rd-fl-w,0px), #000 calc(100% - var(--rd-fr-w,0px)), rgba(0,0,0,var(--rd-fr-a,1)) 100%);
+    mask-image:linear-gradient(to right, rgba(0,0,0,var(--rd-fl-a,1)) 0, #000 var(--rd-fl-w,0px), #000 calc(100% - var(--rd-fr-w,0px)), rgba(0,0,0,var(--rd-fr-a,1)) 100%)}
+  .rd-head .rd-topnav .rd-seg.is-more-l{--rd-fl-a:0; --rd-fl-w:28px}
+  .rd-head .rd-topnav .rd-seg.is-more-r{--rd-fr-a:0; --rd-fr-w:28px}
+  .rd-arrow{appearance:none; flex:0 0 auto; width:32px; height:36px; border-radius:11px; border:1px solid rgba(255,255,255,.38);
+    background:rgba(255,255,255,.18); color:#fff; font-size:22px; font-weight:800; line-height:1; padding:0 0 3px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent;
+    box-shadow:0 2px 10px rgba(6,18,44,.22); transition:background .16s, border-color .16s, opacity .16s}
+  .rd-arrow:hover:not(:disabled){background:rgba(255,255,255,.32); border-color:rgba(255,255,255,.72)}
+  .rd-arrow:active:not(:disabled){background:rgba(255,255,255,.44); border-color:#fff}
+  .rd-arrow:disabled{opacity:.3; cursor:default; box-shadow:none}
+  .rd-arrow:focus-visible{outline:3px solid #bfdbfe; outline-offset:2px}
+  .rd-topnav.rd-nav-static .rd-arrow{display:none}
+  .rd-dots{display:flex; justify-content:center; align-items:center; gap:2px; margin-top:7px}
+  .rd-dots button{appearance:none; border:0; background:transparent; padding:0; width:22px; height:22px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; border-radius:8px}
+  .rd-dots button i{display:block; width:8px; height:8px; border-radius:999px; background:rgba(191,219,254,.45); transition:width .2s ease, background .2s ease, box-shadow .2s ease}
+  .rd-dots button:hover:not([aria-pressed="true"]) i{background:rgba(219,234,254,.85)}
+  .rd-dots button[aria-pressed="true"] i{width:22px; background:#fff; box-shadow:0 0 9px rgba(56,189,248,.85)}
+  .rd-dots button:focus-visible{outline:3px solid #bfdbfe; outline-offset:1px}
   .rd-panel[hidden], .rd-subpanel[hidden]{display:none !important}
   .rd-subseg{display:flex; width:100%; margin:0 0 14px}
   .rd-subseg button{flex:1 1 0; padding:10px 10px; font-size:14px; min-width:0}
@@ -1469,6 +1497,8 @@
     .rd-zero{font-size:12.5px; padding:9px 11px}
     .rd-ver{font-size:11.5px}
     .rd-head .rd-seg button{padding:10px 11px; font-size:13.5px}
+    .rd-topnav{gap:5px; margin-top:14px}
+    .rd-arrow{width:28px; height:34px; font-size:19px; border-radius:10px}
     .rd-card{padding:17px 15px; border-radius:16px}
     .rd-h3{font-size:16.5px}
     .rd-sub{font-size:13px}
@@ -1744,12 +1774,25 @@
         '<span class="rd-ver">' + esc(t.ver) + '</span></div>' +
         '<p class="rd-lead">' + esc(t.lead) + '</p>' +
         '<div class="rd-zero" role="note">🔒 <span><b>' + esc(t.zeroB) + '</b> — ' + esc(t.zeroT) + '</span></div>' +
-        '<div class="rd-seg" role="group" aria-label="' + esc(t.subAria) + '">' +
-          '<button type="button" data-sub="calc">' + esc(t.subCalc) + '</button>' +
-          '<button type="button" data-sub="guide">' + esc(t.subGuide) + '</button>' +
-          '<button type="button" data-sub="peer">' + esc(t.subPeer) + '</button>' +
-          '<button type="button" data-sub="calendar">' + esc(t.subCalendar) + '</button>' +
-          '<button type="button" data-sub="academy">' + esc(t.subAcademy) + '</button>' +
+        '<div class="rd-topnav">' +
+          '<button type="button" class="rd-arrow rd-arrow-prev" data-sub-nav="prev" aria-label="' + esc(t.segPrevAria) + '" disabled>‹</button>' +
+          '<div class="rd-topseg">' +
+            '<div class="rd-seg" role="group" aria-label="' + esc(t.subAria) + '">' +
+              '<button type="button" data-sub="calc">' + esc(t.subCalc) + '</button>' +
+              '<button type="button" data-sub="guide">' + esc(t.subGuide) + '</button>' +
+              '<button type="button" data-sub="peer">' + esc(t.subPeer) + '</button>' +
+              '<button type="button" data-sub="calendar">' + esc(t.subCalendar) + '</button>' +
+              '<button type="button" data-sub="academy">' + esc(t.subAcademy) + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="rd-arrow rd-arrow-next" data-sub-nav="next" aria-label="' + esc(t.segNextAria) + '" disabled>›</button>' +
+        '</div>' +
+        '<div class="rd-dots" role="group" aria-label="' + esc(t.subAria) + '">' +
+          '<button type="button" data-sub-dot="calc" aria-label="' + esc(t.subCalc) + '" aria-pressed="false"><i></i></button>' +
+          '<button type="button" data-sub-dot="guide" aria-label="' + esc(t.subGuide) + '" aria-pressed="false"><i></i></button>' +
+          '<button type="button" data-sub-dot="peer" aria-label="' + esc(t.subPeer) + '" aria-pressed="false"><i></i></button>' +
+          '<button type="button" data-sub-dot="calendar" aria-label="' + esc(t.subCalendar) + '" aria-pressed="false"><i></i></button>' +
+          '<button type="button" data-sub-dot="academy" aria-label="' + esc(t.subAcademy) + '" aria-pressed="false"><i></i></button>' +
         '</div>' +
       '</div>' +
       '<div class="rd-panel" data-panel="calc">' + calc + '</div>' +
@@ -2877,10 +2920,90 @@
   /* =========================================================
      13. 서브 화면 전환·프리셋
      ========================================================= */
+  /* 상단 5세그먼트 내비: 화살표·페이드·도트 상태 */
+  function topSegEl() {
+    return state.root ? state.root.querySelector('.rd-topnav .rd-seg') : null;
+  }
+  function centerSubButton(val, smooth) {
+    var seg = topSegEl();
+    if (!seg) return;
+    var btn = seg.querySelector('[data-sub="' + val + '"]');
+    if (!btn || seg.scrollWidth <= seg.clientWidth + 2) return;
+    try {
+      var br = btn.getBoundingClientRect(), sr = seg.getBoundingClientRect();
+      var max = seg.scrollWidth - seg.clientWidth;
+      var target = seg.scrollLeft + (br.left - sr.left) - (seg.clientWidth - br.width) / 2;
+      target = Math.max(0, Math.min(max, target));
+      if (typeof seg.scrollTo === 'function') seg.scrollTo({ left: target, behavior: smooth === false ? 'auto' : 'smooth' });
+      else seg.scrollLeft = target;
+    } catch (e) {}
+  }
+  var topNavRaf = 0;
+  function updateTopNav() {
+    if (!state.root) return;
+    var nav = state.root.querySelector('.rd-topnav');
+    if (!nav) return;
+    var seg = nav.querySelector('.rd-seg');
+    var prev = nav.querySelector('[data-sub-nav="prev"]');
+    var next = nav.querySelector('[data-sub-nav="next"]');
+    if (!seg || !prev || !next) return;
+    nav.classList.remove('rd-nav-static');
+    var max = seg.scrollWidth - seg.clientWidth;
+    if (max <= 2) {
+      nav.classList.add('rd-nav-static');
+      seg.classList.remove('is-more-l', 'is-more-r');
+      prev.disabled = true; next.disabled = true;
+      return;
+    }
+    /* scroll-snap(align start) 때문에 맨 처음에도 scrollLeft 가 패딩(약 6px)만큼 잡히므로
+       첫/마지막 버튼의 실제 가장자리를 기준으로 더 스크롤할 내용이 있는지 판단합니다. */
+    var btns = seg.querySelectorAll('button');
+    var sr = seg.getBoundingClientRect();
+    var startEdge = 0, endEdge = max;
+    if (btns.length) {
+      var fb = btns[0].getBoundingClientRect(), lb = btns[btns.length - 1].getBoundingClientRect();
+      startEdge = Math.max(0, fb.left - sr.left + seg.scrollLeft);
+      endEdge = Math.min(max, lb.right - sr.left + seg.scrollLeft - seg.clientWidth);
+    }
+    var canL = seg.scrollLeft > startEdge + 2;
+    var canR = seg.scrollLeft < endEdge - 2;
+    seg.classList.toggle('is-more-l', canL);
+    seg.classList.toggle('is-more-r', canR);
+    prev.disabled = !canL; next.disabled = !canR;
+  }
+  function scheduleTopNav() {
+    if (topNavRaf) return;
+    topNavRaf = requestAnimationFrame(function () { topNavRaf = 0; updateTopNav(); });
+  }
+  var topNavRO = null;
+  function bindTopNav() {
+    if (!state.root) return;
+    var nav = state.root.querySelector('.rd-topnav');
+    if (!nav) return;
+    var seg = nav.querySelector('.rd-seg');
+    if (seg && !seg.dataset.rdScrollBound) {
+      seg.addEventListener('scroll', scheduleTopNav, { passive: true });
+      seg.dataset.rdScrollBound = '1';
+    }
+    if (topNavRO) { try { topNavRO.disconnect(); } catch (e) {} }
+    if (typeof ResizeObserver !== 'undefined') {
+      topNavRO = new ResizeObserver(function () { scheduleTopNav(); });
+      topNavRO.observe(nav);
+      if (seg) topNavRO.observe(seg);
+    }
+    scheduleTopNav();
+    if (document.fonts && document.fonts.ready) {
+      try { document.fonts.ready.then(function () { scheduleTopNav(); }); } catch (e) {}
+    }
+  }
+
   function applySub() {
     if (!state.root) return;
     state.root.querySelectorAll('[data-sub]').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.sub === state.sub ? 'true' : 'false');
+    });
+    state.root.querySelectorAll('[data-sub-dot]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.subDot === state.sub ? 'true' : 'false');
     });
     state.root.querySelectorAll('[data-panel]').forEach(function (p) {
       p.hidden = p.dataset.panel !== state.sub;
@@ -2890,6 +3013,7 @@
     applyPeerView();
     applyCalView();
     applyAcadView();
+    scheduleTopNav();
     if ((state.sub === 'calendar' || state.sub === 'academy') && !state.phase2 && !state.phase2Loading) loadPhase2();
   }
 
@@ -2955,19 +3079,25 @@
     var b = e.target && e.target.closest ? e.target.closest('button') : null;
     if (!b || !state.root.contains(b)) return;
 
-    if (b.dataset.sub) {
-      state.sub = b.dataset.sub;
+    if (b.dataset.subNav) {
+      // 상단 5세그먼트 내비 좌우 화살표: 한 칸(약 160px)씩 부드럽게 스크롤
+      var navBox = b.closest('.rd-topnav');
+      var navSeg = navBox ? navBox.querySelector('.rd-seg') : null;
+      if (navSeg) {
+        var dir = b.dataset.subNav === 'prev' ? -1 : 1;
+        var step = Math.max(120, Math.min(200, Math.round(navSeg.clientWidth * 0.6)));
+        if (typeof navSeg.scrollBy === 'function') navSeg.scrollBy({ left: dir * step, behavior: 'smooth' });
+        else navSeg.scrollLeft += dir * step;
+        scheduleTopNav();
+      }
+      return;
+    }
+    if (b.dataset.sub || b.dataset.subDot) {
+      state.sub = b.dataset.sub || b.dataset.subDot;
       applySub();
       // 상단 가로 스크롤 필만 부드럽게 가운데로 맞춥니다(.rd-head 의 overflow:hidden 은 건드리지 않음)
-      try {
-        var seg = b.parentElement;
-        if (seg && seg.scrollWidth > seg.clientWidth + 4) {
-          var br = b.getBoundingClientRect(), sr = seg.getBoundingClientRect();
-          var target = seg.scrollLeft + (br.left - sr.left) - (seg.clientWidth - br.width) / 2;
-          if (typeof seg.scrollTo === 'function') seg.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-          else seg.scrollLeft = Math.max(0, target);
-        }
-      } catch (e) {}
+      centerSubButton(state.sub, true);
+      scheduleTopNav();
       return;
     }
     if (b.dataset.calcView) { state.calcView = b.dataset.calcView; applyCalcView(); return; }
@@ -3088,6 +3218,7 @@
     if (!state.root) return;
     var active = document.activeElement;
     state.root.innerHTML = buildSkeleton();
+    bindTopNav();
     // 스켈레톤이 다시 그려졌으므로 입력값·칩 상태를 다시 맞춥니다.
     syncBaseInputs();
     syncBaseControls();
@@ -3119,11 +3250,17 @@
     loadProgress();
     injectCSS();
     root.innerHTML = buildSkeleton();
+    bindTopNav();
     if (!root.dataset.rdBound) {
       root.addEventListener('click', onRootClick);
       root.addEventListener('input', onRootInput);
       root.addEventListener('change', onRootChange);
       root.dataset.rdBound = '1';
+    }
+    if (!state._rdResizeBound) {
+      window.addEventListener('resize', scheduleTopNav);
+      window.addEventListener('orientationchange', scheduleTopNav);
+      state._rdResizeBound = true;
     }
     state.mounted = true;
     syncBaseInputs();
@@ -3139,6 +3276,7 @@
     var r = document.getElementById('risk-root');
     if (!state.mounted) mount(r);
     else if (state.root && !state.root.firstChild) mount(state.root);
+    else scheduleTopNav();
   }
 
   window.RiskDesk = {

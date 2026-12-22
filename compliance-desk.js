@@ -234,7 +234,7 @@
      스타일 (지연 주입) — 건전성 탭과 같은 네이비·화이트·블루
      ========================================================= */
   var CSS = `
-  .cd{--cd-navy:#12264e; --cd-blue:#1d4ed8; --cd-ink:#0f172a; --cd-line:#dbe3ef; --cd-panel:#fff; --cd-shadow:0 6px 20px rgba(18,38,78,.08)}
+  .cd{--cd-navy:#12264e; --cd-blue:#1d4ed8; --cd-ink:#0f172a; --cd-line:#dbe3ef; --cd-panel:#fff; --cd-shadow:0 6px 20px rgba(18,38,78,.08); line-height:1.55}
   .cd *{box-sizing:border-box}
   .cd-head{background:linear-gradient(135deg,#0f2246 0%,#17376e 62%,#1d4ed8 140%); color:#fff; border-radius:20px;
     padding:24px 26px 22px; box-shadow:0 10px 30px rgba(15,34,70,.22); margin-bottom:16px; position:relative; overflow:hidden}
@@ -286,7 +286,7 @@
   .cd-card-h{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px}
   .cd-h3{font-size:17.5px; font-weight:800; letter-spacing:-.015em; margin:0; color:var(--cd-ink); line-height:1.35; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
   .cd-num{display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; border-radius:8px; background:var(--cd-navy); color:#fff; font-size:13px; font-weight:800; line-height:1; flex:0 0 auto}
-  .cd-sub{font-size:13px; color:#475569; font-weight:600; line-height:1.6; margin:4px 0 0; word-break:keep-all}
+  .cd-sub{font-size:13px; color:#475569; font-weight:600; line-height:1.65; margin:4px 0 0; word-break:keep-all}
   .cd-kpis{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 16px}
   .cd-kpi{background:#fff; border:1px solid var(--cd-line); border-radius:16px; padding:15px 16px 13px; box-shadow:var(--cd-shadow); position:relative; overflow:hidden; min-width:0}
   .cd-kpi:before{content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
@@ -305,10 +305,10 @@
   .cd-btn.ghost:hover{background:#f1f5f9; border-color:#94a3b8}
   .cd-btn.sm{padding:6px 10px; font-size:12px; border-radius:8px}
   .cd-btn:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .cd-chips{display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:2px 0 6px; scrollbar-width:none; max-width:100%}
+  .cd-chips{display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:2px 0 8px; scrollbar-width:none; max-width:100%; align-items:center}
   .cd-chips{width:100%}
   .cd-chips::-webkit-scrollbar{display:none}
-  .cd-chip{appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700; color:#334155; background:#fff; border:1.5px solid var(--cd-line); border-radius:999px; padding:7px 13px; line-height:1.3; white-space:nowrap; flex:0 0 auto; -webkit-tap-highlight-color:transparent}
+  .cd-chip{appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700; color:#334155; background:#fff; border:1.5px solid var(--cd-line); border-radius:999px; padding:8px 14px; line-height:1.35; white-space:nowrap; flex:0 0 auto; -webkit-tap-highlight-color:transparent}
   .cd-chip:hover{border-color:#94a3b8; color:var(--cd-navy)}
   .cd-chip[aria-pressed="true"]{background:var(--cd-navy); color:#fff; border-color:var(--cd-navy)}
   .cd-chip .cnt{opacity:.75; font-weight:700; margin-left:4px}
@@ -327,7 +327,7 @@
   .cd-mini{display:block; width:100%; min-width:0; text-align:left; appearance:none; cursor:pointer; font:inherit; background:#f8fafc; border:1px solid var(--cd-line); border-radius:12px; padding:10px 12px; color:var(--cd-ink)}
   .cd-mini:hover{border-color:#93c5fd; background:#f0f7ff}
   .cd-mini .top{display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; font-weight:700; color:#64748b}
-  .cd-mini .tt{font-size:14px; font-weight:800; line-height:1.45; margin-top:3px; word-break:keep-all}
+  .cd-mini .tt{font-size:14px; font-weight:800; line-height:1.5; margin-top:3px; word-break:keep-all; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   .cd-mini .ds{font-size:12.5px; color:#475569; line-height:1.5; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
   .cd-top-articles{display:flex; flex-direction:column; gap:6px}
   .cd-top-row{display:flex; align-items:center; gap:8px; width:100%; min-width:0; appearance:none; text-align:left; cursor:pointer; background:#fff; border:1px solid var(--cd-line); border-radius:11px; padding:8px 10px; font:inherit}
@@ -345,22 +345,24 @@
   .cd-vbar .bf{width:max(34px,58%); border-radius:10px 10px 4px 4px; background:linear-gradient(180deg,#3b82f6,#1d4ed8); min-height:4px}
   .cd-vbar .bv{font-size:13px; font-weight:800; color:var(--cd-navy); margin-bottom:4px}
   .cd-vbar .bl{font-size:12px; font-weight:700; color:#475569; margin-top:5px}
-  .cd-search-head{display:flex; flex-direction:column; gap:10px; margin-bottom:12px}
+  .cd-search-head{display:flex; flex-direction:column; gap:10px; margin-bottom:14px}
   .cd-search-row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
   .cd-search-row input[type=search]{flex:1 1 240px; min-width:0; height:46px; border:1.5px solid #cbd5e1; border-radius:12px; padding:0 13px; font:inherit; font-size:15.5px; font-weight:700; color:var(--cd-ink); background:#fff}
   .cd-search-row input[type=search]:focus{outline:3px solid #bfdbfe; outline-offset:1px; border-color:#1d4ed8}
   .cd-search-row select, .cd-cmp-select select{height:42px; border:1.5px solid #cbd5e1; border-radius:10px; padding:0 10px; font:inherit; font-size:13.5px; font-weight:700; color:var(--cd-navy); background:#fff; max-width:100%}
   .cd-count{font-size:12.5px; font-weight:700; color:#64748b}
-  .cd-results{display:flex; flex-direction:column; gap:10px}
-  .cd-res{min-width:0; background:#fff; border:1px solid var(--cd-line); border-radius:14px; padding:13px 15px; box-shadow:0 2px 8px rgba(18,38,78,.05)}
+  .cd-results{display:flex; flex-direction:column; gap:12px}
+  .cd-res{min-width:0; background:#fff; border:1px solid var(--cd-line); border-radius:16px; padding:14px 16px; box-shadow:0 2px 8px rgba(18,38,78,.05)}
   .cd-res.focus{border-color:#1d4ed8; box-shadow:0 0 0 3px rgba(29,78,216,.14)}
-  .cd-res-top{display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:4px}
-  .cd-res-title{font-size:15.5px; font-weight:800; color:var(--cd-navy); line-height:1.4; margin:0; word-break:keep-all}
+  .cd-res-top{display:flex; gap:6px; align-items:center; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; margin-bottom:5px; max-width:100%}
+  .cd-res-top::-webkit-scrollbar{display:none}
+  .cd-res-top .cd-tag{flex:0 0 auto}
+  .cd-res-title{font-size:16px; font-weight:800; color:var(--cd-navy); line-height:1.45; margin:0; word-break:keep-all}
   .cd-res-title button{appearance:none; border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:left}
   .cd-res-title button:hover{text-decoration:underline}
-  .cd-snip{font-size:13px; color:#334155; line-height:1.6; margin:5px 0 0; word-break:keep-all}
+  .cd-snip{font-size:13.5px; color:#334155; line-height:1.6; margin:6px 0 0; word-break:keep-all}
   .cd-snip mark, .cd-article-text mark{background:#fde68a; color:#78350f; border-radius:3px; padding:0 2px}
-  .cd-res-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+  .cd-res-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
   .cd-article-text{font-size:13.5px; line-height:1.75; color:#1e293b; white-space:pre-wrap; word-break:keep-all; background:#f8fafc; border:1px solid var(--cd-line); border-radius:12px; padding:13px 14px; margin:10px 0 0; max-height:420px; overflow:auto}
   .cd-detail{background:#f8fbff; border:1.5px solid #bfdbfe; border-radius:16px; padding:16px 18px; margin-bottom:14px}
   .cd-detail h3{font-size:18px; font-weight:800; margin:0; color:var(--cd-navy); line-height:1.4}
@@ -376,7 +378,7 @@
   .cd-map-ctl input{flex:1 1 200px; min-width:0; height:42px; border:1.5px solid #cbd5e1; border-radius:10px; padding:0 11px; font:inherit; font-size:14px; font-weight:700}
   .cd-zoom{display:inline-flex; gap:4px}
   .cd-zoom button{width:38px; height:38px; border-radius:10px; border:1.5px solid #cbd5e1; background:#fff; color:var(--cd-navy); font-size:19px; font-weight:800; cursor:pointer}
-  .cd-legend{display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700; color:#475569; margin:2px 0 10px}
+  .cd-legend{display:flex; gap:10px 14px; flex-wrap:wrap; align-items:center; font-size:12px; font-weight:700; color:#475569; margin:0 0 12px}
   .cd-legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
   .cd-legend svg{flex:0 0 auto}
   .cd-graph-wrap{width:100%; border:1px solid var(--cd-line); border-radius:16px; background:radial-gradient(circle at 50% 45%, #ffffff 0, #f4f8ff 100%); overflow:hidden; touch-action:none; -webkit-user-select:none; user-select:none}
@@ -390,11 +392,18 @@
   .cd-gnode:focus circle, .cd-gnode:focus rect{stroke:#f59e0b; stroke-width:3}
   .cd-gnode:hover circle{filter:brightness(1.08)}
   /* ④ 다단 비교 */
-  .cd-cmp-top{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px}
-  .cd-cmp-select{display:flex; gap:6px; align-items:center; font-size:13px; font-weight:800; color:#475569}
+  .cd-cmp-top{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
+  .cd-cmp-select{display:flex; flex-direction:column; align-items:stretch; gap:4px; width:100%; max-width:100%; min-width:0; flex:1 1 100%; font-size:12.5px; font-weight:800; color:#475569; line-height:1.4}
+  .cd-cmp-select select, #cd-cmp-ref{width:100%; max-width:100%; min-width:0; box-sizing:border-box; text-overflow:ellipsis; overflow:hidden; white-space:nowrap}
+  .cd-cmp-select select option{max-width:100%}
   .cd-cmp-mtabs{display:none; gap:4px; margin:0 0 10px; background:#edf1f7; border-radius:12px; padding:4px}
-  .cd-cmp-mtabs button{flex:1 1 0; appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-size:13px; font-weight:800; color:#475569; border-radius:9px; padding:9px 4px; line-height:1.25}
+  .cd-cmp-mtabs button{flex:1 1 0; min-width:0; appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-size:13px; font-weight:800; color:#475569; border-radius:9px; padding:7px 2px; line-height:1.2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px}
+  .cd-cmp-mtabs button .mt-name{font-size:12.5px; font-weight:800; white-space:nowrap}
+  .cd-cmp-mtabs button .mt-sub{font-size:10.5px; font-weight:800; color:#475569; background:rgba(100,116,139,.14); border-radius:999px; padding:1px 7px; line-height:1.35; white-space:nowrap}
+  .cd-cmp-mtabs button .mt-sub.is-linked{background:#dbeafe; color:#1d4ed8}
   .cd-cmp-mtabs button[aria-pressed="true"]{background:var(--cd-navy); color:#fff}
+  .cd-cmp-mtabs button[aria-pressed="true"] .mt-sub{background:rgba(255,255,255,.2); color:#e2eaf8}
+  .cd-cmp-mtabs button[aria-pressed="true"] .mt-sub.is-linked{background:#fff; color:#1d4ed8}
   .cd-cmp-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:start}
   .cd-cmp-col{min-width:0; background:#f8fafc; border:1px solid var(--cd-line); border-radius:14px; padding:10px}
   .cd-cmp-col-h{display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 2px 8px; font-size:13.5px; font-weight:800; color:var(--cd-navy)}
@@ -407,17 +416,36 @@
   .cd-cmp-text{font-size:12.5px; line-height:1.65; color:#334155; white-space:pre-wrap; word-break:keep-all; margin:7px 0 0; max-height:280px; overflow:auto; border-top:1px dashed var(--cd-line); padding-top:7px}
   .cd-cmp-actions{display:flex; gap:5px; flex-wrap:wrap; margin-top:7px}
   /* ⑤ 제재 */
-  .cd-sn-filters{display:flex; flex-direction:column; gap:8px; margin-bottom:12px}
-  .cd-sn-filters .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .cd-sn-filters{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+  .cd-sn-filters .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:0}
   .cd-sn-filters input[type=search]{flex:1 1 200px; min-width:0; height:42px; border:1.5px solid #cbd5e1; border-radius:10px; padding:0 11px; font:inherit; font-size:14px; font-weight:700}
   .cd-sn-filters select{height:40px; border:1.5px solid #cbd5e1; border-radius:10px; padding:0 9px; font:inherit; font-size:13px; font-weight:700; color:var(--cd-navy); background:#fff; max-width:100%}
-  .cd-sn-list{display:flex; flex-direction:column; gap:10px}
-  .cd-sn{background:#fff; border:1px solid var(--cd-line); border-radius:14px; padding:13px 15px; box-shadow:0 2px 8px rgba(18,38,78,.05)}
-  .cd-sn-top{display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; font-weight:700; color:#64748b}
-  .cd-sn-co{font-size:16px; font-weight:800; color:var(--cd-navy); margin:2px 0 3px; line-height:1.4}
-  .cd-sn-sum{font-size:13.5px; color:#334155; line-height:1.6; margin:0; word-break:keep-all}
-  .cd-sn-tags{display:flex; gap:5px; flex-wrap:wrap; margin-top:8px}
-  .cd-sn-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; align-items:center}
+  .cd-sn-list{display:flex; flex-direction:column; gap:12px}
+  .cd-sn{background:#fff; border:1px solid var(--cd-line); border-radius:16px; padding:15px 17px; box-shadow:0 2px 8px rgba(18,38,78,.05)}
+  .cd-sn-head{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px}
+  .cd-sn-co{font-size:16.5px; font-weight:800; color:var(--cd-navy); margin:0; line-height:1.4}
+  .cd-sn-sum{font-size:14px; color:#334155; line-height:1.6; margin:0; word-break:keep-all}
+  .cd-sn-tags{display:flex; gap:5px; flex-wrap:wrap; margin-top:9px}
+  .cd-sn-arts{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .cd-sn-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:11px; align-items:center}
+  .cd-clamp3{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all}
+  .cd-linkchip.more{color:#475569; background:#f8fafc; border-style:dashed}
+  /* 접이식 아코디언 (① 규제 동향 · ⑤ 제재 통계) */
+  .cd-acc{margin:0}
+  .cd-acc > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:2px 0; -webkit-tap-highlight-color:transparent}
+  .cd-acc > summary::-webkit-details-marker{display:none}
+  .cd-acc > summary:focus-visible{outline:3px solid #93c5fd; outline-offset:3px; border-radius:10px}
+  .cd-acc > summary .cd-h3{margin:0}
+  .cd-acc-hint{margin-left:auto; display:inline-flex; align-items:center; font-size:12.5px; font-weight:800; color:var(--cd-blue); background:#eff6ff; border:1px solid #bfdbfe; border-radius:999px; padding:6px 12px; line-height:1.3; white-space:nowrap}
+  .cd-acc[open] .cd-acc-when-closed{display:none}
+  .cd-acc:not([open]) .cd-acc-when-open{display:none}
+  .cd-acc[open] > summary{margin-bottom:6px}
+  .cd-acc-body{margin-top:8px}
+  .cd-acc-inline{background:#f8fafc; border:1px solid var(--cd-line); border-radius:14px; padding:11px 14px; margin:0 0 14px}
+  .cd-acc-inline > summary .cd-h3{font-size:15px}
+  .cd-acc-inline .cd-acc-hint{background:#fff}
+  .cd-dash-more{display:flex; justify-content:flex-end; margin-top:10px}
+  .cd-dash-more .cd-btn{display:inline-flex; align-items:center; gap:4px}
   /* 모달 */
   .cd-modal-host{position:fixed; inset:0; z-index:1200; display:none}
   .cd-modal-host.open{display:block}
@@ -455,11 +483,15 @@
   @media (min-width:721px){ .cd-modal-bg{align-items:center; padding:22px} .cd-modal{border-radius:20px} }
   @media (max-width:720px){
     .cd-head{padding:18px 16px 16px; border-radius:16px}
-    .cd-kpis{grid-template-columns:1fr 1fr}
-    .cd-grid2, .cd-grid3{grid-template-columns:1fr}
+    .cd-kpis{grid-template-columns:1fr 1fr; gap:10px}
+    .cd-grid2, .cd-grid3{grid-template-columns:1fr; gap:12px}
     .cd-seg button{padding:10px 11px; font-size:13.5px}
     .cd-arrow{width:28px; height:34px; font-size:19px; border-radius:10px}
-    .cd-card{padding:16px 14px; border-radius:16px}
+    .cd-card{padding:16px 15px; border-radius:16px; margin-bottom:14px}
+    .cd-sn{padding:14px 15px}
+    .cd-sn-co{font-size:16px}
+    .cd-res{padding:13px 14px}
+    .cd-acc-hint{padding:5px 10px; font-size:12px}
     .cd-cmp-mtabs{display:flex}
     .cd-cmp-grid{display:block}
     .cd-cmp-grid[data-active-tier="law"] .cd-cmp-col:not([data-tier="law"]),
@@ -474,7 +506,7 @@
   }
   html[lang="ja"] .cd-seg button{font-size:12px; padding:10px 8px; letter-spacing:-.03em}
   html[lang="ja"] .cd-sub, html[lang="ja"] .cd-h3, html[lang="ja"] .cd-lead, html[lang="ja"] .cd-mini .tt, html[lang="ja"] .cd-mini .ds,
-  html[lang="ja"] .cd-sn-sum, html[lang="ja"] .cd-viol .vd, html[lang="ja"] .cd-sn-co, html[lang="ja"] .cd-top-row .nm,
+  html[lang="ja"] .cd-sn-sum, html[lang="ja"] .cd-viol .vd, html[lang="ja"] .cd-sn-co, html[lang="ja"] .cd-top-row .nm, html[lang="ja"] .cd-acc-hint,
   html[lang="ja"] .cd-kpi .l, html[lang="ja"] .cd-kpi .f, html[lang="ja"] .cd-reg h4, html[lang="ja"] .cd-reg .lead, html[lang="ja"] .cd-res-title,
   html[lang="ja"] .cd-cmp-card .at, html[lang="ja"] .cd-detail h3, html[lang="ja"] .cd-modal-h h3, html[lang="ja"] .cd-zero span{word-break:normal; overflow-wrap:anywhere}
   .cd-card-h > div{min-width:0}
@@ -655,18 +687,16 @@
     var sanctions = DATA.sanctions.slice().sort(function (a, b) { return b.sanctionDate.localeCompare(a.sanctionDate); });
     var recent = sanctions.slice(0, 3);
     var upcoming = DATA.regs.filter(function (r) { return r.status === '입법예고' || r.status === '추진중' || r.status === '시행예정'; }).slice(0, 3);
-    var years = Object.keys(st.yearCounts).sort().map(function (y) { return { label: y + '년', count: st.yearCounts[y] }; });
-    var types = Object.keys(st.typeCounts).map(function (k) { return { label: k, count: st.typeCounts[k] }; }).slice(0, 7);
-    var fams = Object.keys(st.lawFamilyCounts).map(function (k) { return { label: k, count: st.lawFamilyCounts[k] }; }).sort(function (a, b) { return b.count - a.count; });
-    var topArts = (st.topArticles || []).slice(0, 6).map(function (t) {
-      var a = byId[t.articleId];
-      return { id: t.articleId, label: a ? (lawName(a.lawId) + ' ' + artLabel(a)) : t.articleId, count: t.count, lawId: a ? a.lawId : '' };
-    });
-    var famLawDefault = { shbsb: 'shbsb-law', fscpa: 'fscpa-law', cia: 'cia-law' };
+    var topArt = (st.topArticles || [])[0];
+    var topArtLabel = '-';
+    if (topArt && byId[topArt.articleId]) {
+      var ta = byId[topArt.articleId];
+      topArtLabel = lawName(ta.lawId) + ' ' + artLabel(ta);
+    }
     var famDefaultTopic = { shbsb: 'loan', fscpa: 'consumer', cia: 'ci_collect' };
 
     var html = '';
-    /* 검색 + 3법 칩 */
+    /* 1) 통합 검색 + 3법 칩 (간결하게) */
     html += '<section class="cd-card">' +
       '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">🔍</span>통합 검색 · 핵심 3법 바로가기</h3>' +
       '<p class="cd-sub">약칭(금소법·저축은행법·신정법)과 조문번호(제19조)를 함께 인식합니다. 검색어를 입력하고 Enter를 누르면 ② 법령 통합 검색으로 이동합니다.</p></div></div>' +
@@ -684,24 +714,25 @@
       '</div>' +
     '</section>';
 
-    /* KPI */
+    /* 2) 핵심 KPI 4개 */
     html += '<div class="cd-kpis">' +
       '<div class="cd-kpi"><div class="l">수록 법령 조문</div><div class="v">' + st.articleCount + '<small>개</small></div><div class="f">법령 ' + st.lawCount + '개 · 3법 + 시행령·감독규정·시행세칙</div></div>' +
       '<div class="cd-kpi"><div class="l">공개 제재사례</div><div class="v">' + st.sanctionCount + '<small>건</small></div><div class="f">금감원 검사제재현황 · 2020~2026년 저축은행</div></div>' +
-      '<div class="cd-kpi"><div class="l">최다 위반 조문</div><div class="v">' + (topArts[0] ? topArts[0].count : 0) + '<small>건</small></div><div class="f">' + esc(topArts[0] ? topArts[0].label : '-') + '</div></div>' +
+      '<div class="cd-kpi"><div class="l">최다 위반 조문</div><div class="v">' + (topArt ? topArt.count : 0) + '<small>건</small></div><div class="f">' + esc(topArtLabel) + '</div></div>' +
       '<div class="cd-kpi"><div class="l">규제·정책 동향</div><div class="v">' + st.regCount + '<small>건</small></div><div class="f">입법예고·추진·시행예정 포함</div></div>' +
     '</div>';
 
-    /* 최근 제재 + 시행 예정 */
+    /* 3) 최근 제재 공개 + 4) 시행 예정 · 추진 규제 */
     html += '<div class="cd-grid2">' +
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">①</span>최근 제재 공개</h3><p class="cd-sub">금융감독원 검사제재현황 최신 3건 · 카드를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (recent.length ? recent.map(function (s) {
           return '<button type="button" class="cd-mini" data-action="open-sanction" data-id="' + esc(s.id) + '">' +
-            '<div class="top"><span class="cd-tag red">' + esc(s.sanctionDate) + '</span><span>' + esc(s.company) + '</span>' +
+            '<div class="top"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span>' + esc(s.company) + '</span>' +
             (s.sanctions.fine && s.sanctions.fine !== '미확인' ? '<span class="cd-tag orange">과태료 ' + esc(s.sanctions.fine) + '</span>' : '') + '</div>' +
             '<div class="tt">' + esc(s.summary) + '</div>' +
             '<div class="ds">' + esc((s.violations || []).map(function (v) { return v.title; }).join(' · ')) + '</div></button>';
         }).join('') : '<p class="cd-empty">공개된 제재사례가 없습니다.</p>') + '</div>' +
+        '<div class="cd-dash-more"><button type="button" class="cd-btn ghost" data-action="seg" data-seg="sanctions">전체 ' + st.sanctionCount + '건 보기 →</button></div>' +
       '</section>' +
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">②</span>시행 예정 · 추진 규제</h3><p class="cd-sub">입법예고·추진중·시행예정 항목입니다. 자세한 내용은 아래 규제 동향 카드에 있습니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (upcoming.length ? upcoming.map(function (r) {
@@ -712,30 +743,17 @@
       '</section>' +
     '</div>';
 
-    /* 차트: 연도별 + 유형별 */
-    html += '<div class="cd-grid2">' +
-      '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">③</span>연도별 제재 추이</h3><p class="cd-sub">금감원 검사제재현황 공개 제재조치일 기준 · 저축은행</p></div></div>' +
-        vbarChart(years, '건') + '</section>' +
-      '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">④</span>유형별 제재 분포</h3><p class="cd-sub">한 사례가 여러 유형에 해당할 수 있습니다.</p></div></div>' +
-        hbarChart(types) + '</section>' +
-    '</div>';
-
-    /* 빈발 위반 조항 + 위반 법령 */
-    html += '<div class="cd-grid2">' +
-      '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑤</span>빈발 위반 조항 TOP ' + topArts.length + '</h3><p class="cd-sub">공개 제재사례에서 위반 근거로 연결된 조문입니다. 누르면 ③ 관계도에서 이 조문 중심으로 재구성합니다.</p></div></div>' +
-        '<div class="cd-top-articles">' + topArts.map(function (t, i) {
-          return '<button type="button" class="cd-top-row" data-action="open-map" data-id="' + esc(t.id) + '">' +
-            '<span class="rank">' + (i + 1) + '</span><span class="nm">' + esc(t.label) + '</span><span class="ct">' + t.count + '건</span></button>';
-        }).join('') + '</div></section>' +
-      '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑥</span>위반 법령 분포</h3><p class="cd-sub">제재사례에 연결된 위반 근거를 법령 가족별로 묶은 값입니다.</p></div></div>' +
-        hbarChart(fams) + '</section>' +
-    '</div>';
-
-    /* 규제·정책 동향 */
-    html += '<section class="cd-card" id="cd-regs">' +
-      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑦</span>금융 규제·정책 동향 · 캘린더 <span class="cd-tag gray">' + DATA.regs.length + '건</span></h3>' +
-      '<p class="cd-sub">기존 이슈·규제 탭에 있던 규제·정책 동향을 준법감시 탭으로 옮겨 정리했습니다. 발표 시점·주관 기관·업권 영향을 함께 봅니다.</p></div></div>' +
-      DATA.regs.map(regCardHtml).join('') +
+    /* 5) 규제·정책 동향 · 캘린더 — 기본 접힘 아코디언 */
+    html += '<section class="cd-card" id="cd-regs-card">' +
+      '<details class="cd-acc" id="cd-regs">' +
+        '<summary class="cd-acc-sum">' +
+          '<h3 class="cd-h3"><span class="cd-num">③</span>금융 규제·정책 동향 · 캘린더</h3>' +
+          '<span class="cd-tag gray">' + DATA.regs.length + '건</span>' +
+          '<span class="cd-acc-hint"><span class="cd-acc-when-closed">▾ ' + DATA.regs.length + '건 펼쳐보기</span><span class="cd-acc-when-open">▴ 접기</span></span>' +
+        '</summary>' +
+        '<p class="cd-sub">기존 이슈·규제 탭에 있던 규제·정책 동향을 준법감시 탭으로 옮겨 정리했습니다. 발표 시점·주관 기관·업권 영향을 함께 봅니다.</p>' +
+        '<div class="cd-acc-body">' + DATA.regs.map(regCardHtml).join('') + '</div>' +
+      '</details>' +
     '</section>';
 
     setPanelHtml(panel, html);
@@ -845,10 +863,16 @@
     toast(i >= 0 ? '즐겨찾기에서 뺐습니다.' : '즐겨찾기에 추가했습니다.');
   }
 
-  function topicsHtml(a) {
-    return (a.topics || []).map(function (t) {
+  function topicsHtml(a, max) {
+    var ts = a.topics || [];
+    var shown = max ? ts.slice(0, max) : ts;
+    var html = shown.map(function (t) {
       return '<span class="cd-tag purple">' + esc((DATA.topics && DATA.topics[t]) || t) + '</span>';
     }).join('');
+    if (max && ts.length > shown.length) {
+      html += '<span class="cd-tag gray">+' + (ts.length - shown.length) + '</span>';
+    }
+    return html;
   }
   function linkageChips(ids, opts) {
     opts = opts || {};
@@ -942,12 +966,12 @@
         '<div class="cd-res-top">' +
           '<span class="cd-tag ' + esc(a.tier) + '">' + esc(TIER_LABEL[a.tier] || a.tier) + '</span>' +
           '<span class="cd-tag gray">' + esc(lawName(a.lawId)) + '</span>' +
-          topicsHtml(a) +
+          topicsHtml(a, 1) +
           (sn ? '<span class="cd-tag orange">제재 ' + sn + '건</span>' : '') +
         '</div>' +
         '<h4 class="cd-res-title"><button type="button" data-action="focus-article" data-id="' + esc(a.id) + '">' +
           esc(a.articleNo) + (a.title ? ' ' + esc(a.title) : '') + '</button></h4>' +
-        '<p class="cd-snip" data-i18n-skip>' + hlHtml(snip, pq.tokens) + '</p>' +
+        '<p class="cd-snip cd-clamp3" data-i18n-skip>' + hlHtml(snip, pq.tokens) + '</p>' +
         '<div class="cd-res-actions">' +
           '<button type="button" class="cd-btn sm ghost" data-action="focus-article" data-id="' + esc(a.id) + '">원문 펼치기</button>' +
           '<button type="button" class="cd-btn sm ghost" data-action="open-map" data-id="' + esc(a.id) + '">③ 관계도</button>' +
@@ -1494,16 +1518,27 @@
     var refOptions = lawTier.map(function (a) {
       return '<option value="' + esc(a.id) + '"' + (a.id === state.compareRef ? ' selected' : '') + '>' + esc(a.articleNo + (a.title ? ' ' + a.title : '')) + '</option>';
     }).join('');
-    var mtabs = tiers.map(function (t) {
-      return '<button type="button" data-action="cmp-mtab" data-tier="' + t + '" aria-pressed="' + (state.compareMobileTier === t ? 'true' : 'false') + '">' + esc(TIER_LABEL[t]) + '</button>';
-    }).join('');
-
-    var colsHtml = tiers.map(function (tier) {
+    var cmpListByTier = {}, cmpStats = {};
+    tiers.forEach(function (tier) {
       var list = famArticles.filter(function (a) {
         if (a.tier !== tier) return false;
         if (topic !== 'all' && !(a.topics || []).some(function (x) { return x === topic; })) return false;
         return true;
       });
+      cmpListByTier[tier] = list;
+      var linked = list.filter(function (a) { var r = cmpRelation(a, ref); return !!r && r !== '기준'; }).length;
+      cmpStats[tier] = { total: list.length, linked: linked };
+    });
+    var mtabs = tiers.map(function (t) {
+      var cst = cmpStats[t] || { total: 0, linked: 0 };
+      var sub = cst.linked > 0 ? (cst.linked + '연결') : ('(' + cst.total + ')');
+      return '<button type="button" data-action="cmp-mtab" data-tier="' + t + '" aria-pressed="' + (state.compareMobileTier === t ? 'true' : 'false') + '">' +
+        '<span class="mt-name">' + esc(TIER_LABEL[t]) + '</span>' +
+        '<span class="mt-sub' + (cst.linked > 0 ? ' is-linked' : '') + '">' + esc(sub) + '</span></button>';
+    }).join('');
+
+    var colsHtml = tiers.map(function (tier) {
+      var list = cmpListByTier[tier] || [];
       var LIMIT = 8;
       var shown = list.slice(0, LIMIT);
       var colLabel = TIER_LABEL[tier] || tier;
@@ -1531,13 +1566,11 @@
 
     var panelHtml = '<section class="cd-card">' +
       '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">④</span>조문 다단 비교 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Legal Comparison</span></h3>' +
-      '<p class="cd-sub">법률 → 시행령 → 감독규정 → 시행세칙을 PC에서는 가로 다단으로, 모바일에서는 위계 탭으로 전환해 나란히 비교합니다. 기준 조문과 위임·인용으로 연결된 조문은 파란 테두리와 배지로 강조됩니다.</p></div></div>' +
+      '<p class="cd-sub">법·주제를 고르면 위임·인용으로 연결된 하위 조문이 파란 테두리로 표시됩니다.</p></div></div>' +
       '<div class="cd-cmp-top">' +
-        '<div class="cd-chips" role="group" aria-label="법령 가족 선택">' + famChips + '</div>' +
+        '<label class="cd-cmp-select"><span>기준 조문</span><select id="cd-cmp-ref" data-cmp-ref="1">' + refOptions + '</select></label>' +
       '</div>' +
-      '<div class="cd-cmp-top">' +
-        '<label class="cd-cmp-select">기준 조문 <select id="cd-cmp-ref" data-cmp-ref="1">' + refOptions + '</select></label>' +
-      '</div>' +
+      '<div class="cd-chips" role="group" aria-label="법령 가족 선택">' + famChips + '</div>' +
       '<div class="cd-chips" role="group" aria-label="업무주제 선택">' + topicChips + '</div>' +
       relSummary +
       '<div class="cd-cmp-mtabs" role="group" aria-label="위계 탭 선택(모바일)">' + mtabs + '</div>' +
@@ -1598,17 +1631,24 @@
     return true;
   }
   function sanctionCardHtml(s) {
-    var arts = (s.violatedArticleIds || []).map(function (id) {
-      var a = byId[id]; if (!a) return '';
+    var artIds = (s.violatedArticleIds || []).filter(function (id) { return !!byId[id]; });
+    var shownArtIds = artIds.slice(0, 2);
+    var moreArts = artIds.length - shownArtIds.length;
+    var arts = shownArtIds.map(function (id) {
+      var a = byId[id];
       return '<button type="button" class="cd-linkchip" data-action="focus-article" data-id="' + esc(id) + '"><b>' + esc(a.articleNo) + '</b> ' + esc(lawName(a.lawId)) + '</button>';
-    }).join('');
+    }).join('') +
+      (moreArts > 0 ? '<button type="button" class="cd-linkchip more" data-action="open-sanction" data-id="' + esc(s.id) + '" title="상세에서 전체 ' + artIds.length + '개 조항 보기">+' + moreArts + '개</button>' : '');
+    var types = s.types || [];
+    var shownTypes = types.slice(0, 2);
+    var moreTypes = types.length - shownTypes.length;
+    var tags = shownTypes.map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') +
+      (moreTypes > 0 ? '<span class="cd-tag gray" title="' + esc(types.slice(2).join(', ')) + '">+' + moreTypes + '</span>' : '');
     return '<article class="cd-sn" data-sanction-id="' + esc(s.id) + '">' +
-      '<div class="cd-sn-top"><span class="cd-tag red">' + esc(s.sanctionDate) + '</span><span>' + esc(s.sector) + '</span>' +
-        '<span>공개일 ' + esc(s.disclosureDate) + '</span></div>' +
-      '<div class="cd-sn-co">' + esc(s.company) + ' <span style="font-size:11.5px;font-weight:700;color:#94a3b8">' + esc(s.companyRaw !== s.company ? s.companyRaw : '') + '</span></div>' +
-      '<p class="cd-sn-sum" data-i18n-skip>' + esc(s.summary) + '</p>' +
-      '<div class="cd-sn-tags">' + (s.types || []).map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') + '</div>' +
-      (arts ? '<div class="cd-subhead">위반 조항 바로가기</div><div class="cd-linkchips">' + arts + '</div>' : '') +
+      '<div class="cd-sn-head"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="cd-sn-co">' + esc(s.company) + '</span></div>' +
+      '<p class="cd-sn-sum cd-clamp3" data-i18n-skip>' + esc(s.summary) + '</p>' +
+      (tags ? '<div class="cd-sn-tags">' + tags + '</div>' : '') +
+      (arts ? '<div class="cd-linkchips cd-sn-arts">' + arts + '</div>' : '') +
       '<div class="cd-sn-actions">' +
         '<button type="button" class="cd-btn blue" data-action="open-sanction" data-id="' + esc(s.id) + '">상세 제재내용 보기</button>' +
         '<a class="cd-btn ghost" href="' + esc(s.sourceUrl) + '" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">금감원 원문 ↗</a>' +
@@ -1654,28 +1694,35 @@
       '<option value="cia"' + (state.sanctionFamily === 'cia' ? ' selected' : '') + '>신용정보의 이용 및 보호에 관한 법률</option>' +
       '<option value="etc"' + (state.sanctionFamily === 'etc' ? ' selected' : '') + '>기타 법령</option>';
 
+    var statsHtml =
+      '<details class="cd-acc cd-acc-inline" id="cd-sn-stats">' +
+        '<summary class="cd-acc-sum">' +
+          '<h3 class="cd-h3"><span class="cd-num">📊</span>제재 통계 요약 보기</h3>' +
+          '<span class="cd-acc-hint"><span class="cd-acc-when-closed">펼쳐보기 ▾</span><span class="cd-acc-when-open">접기 ▴</span></span>' +
+        '</summary>' +
+        '<p class="cd-sub">연도별 제재 추이·유형별 분포·위반 법령 분포·빈발 위반 조항 TOP ' + topArts.length + ' 통계입니다.</p>' +
+        '<div class="cd-acc-body">' +
+          '<div class="cd-grid2">' +
+            '<div><div class="cd-subhead" style="margin-top:0">연도별 제재 추이</div>' + vbarChart(years, '건') + '</div>' +
+            '<div><div class="cd-subhead" style="margin-top:0">유형별 분포</div>' + hbarChart(types.slice(0, 7)) + '</div>' +
+          '</div>' +
+          '<div class="cd-grid2" style="margin-top:14px">' +
+            '<div><div class="cd-subhead" style="margin-top:0">위반 법령 분포</div>' + hbarChart(fams) + '</div>' +
+            '<div><div class="cd-subhead" style="margin-top:0">위반 조항 TOP ' + topArts.length + '</div>' +
+              '<div class="cd-top-articles">' + topArts.map(function (t, i) {
+                return '<button type="button" class="cd-top-row" data-action="sanc-by-article" data-id="' + esc(t.id) + '">' +
+                  '<span class="rank">' + (i + 1) + '</span><span class="nm">' + esc(t.label) + '</span><span class="ct">' + t.count + '건</span></button>';
+              }).join('') + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</details>';
+
     var panelHtml =
-      '<section class="cd-card">' +
+      '<section class="cd-card" id="cd-sn-main">' +
         '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">⑤</span>제재사례 분석 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Sanction Monitor</span></h3>' +
-        '<p class="cd-sub">금융감독원 검사제재현황에 공개된 저축은행 제재사례 ' + DATA.sanctions.length + '건(2020~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.</p></div></div>' +
-        '<div class="cd-grid2">' +
-          '<div><div class="cd-subhead" style="margin-top:0">연도별 제재 추이</div>' + vbarChart(years, '건') + '</div>' +
-          '<div><div class="cd-subhead" style="margin-top:0">유형별 분포</div>' + hbarChart(types.slice(0, 7)) + '</div>' +
-        '</div>' +
-      '</section>' +
-      '<section class="cd-card">' +
-        '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">📊</span>위반 법령 · 조항 통계</h3></div></div>' +
-        '<div class="cd-grid2">' +
-          '<div><div class="cd-subhead" style="margin-top:0">위반 법령 분포</div>' + hbarChart(fams) + '</div>' +
-          '<div><div class="cd-subhead" style="margin-top:0">위반 조항 TOP ' + topArts.length + '</div>' +
-            '<div class="cd-top-articles">' + topArts.map(function (t, i) {
-              return '<button type="button" class="cd-top-row" data-action="sanc-by-article" data-id="' + esc(t.id) + '">' +
-                '<span class="rank">' + (i + 1) + '</span><span class="nm">' + esc(t.label) + '</span><span class="ct">' + t.count + '건</span></button>';
-            }).join('') + '</div></div>' +
-        '</div>' +
-      '</section>' +
-      '<section class="cd-card">' +
-        '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">🔎</span>제재사례 검색 · 필터</h3><p class="cd-sub" id="cd-sn-count"></p></div></div>' +
+        '<p class="cd-sub">금융감독원 검사제재현황에 공개된 저축은행 제재사례 ' + DATA.sanctions.length + '건(2020~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.</p></div>' +
+        '<span class="cd-count" id="cd-sn-count"></span></div>' +
         '<div class="cd-sn-filters">' +
           '<div class="row">' +
             '<input id="cd-sn-q" type="search" autocomplete="off" value="' + esc(state.sanctionQuery) + '" placeholder="회사명·위반행위·법령 키워드 (예: 여신심사, 신용정보, 오케이)" aria-label="제재사례 검색어">' +
@@ -1687,6 +1734,7 @@
             (activeArt ? '<button type="button" class="cd-chip" data-action="clear-sanc-article" aria-pressed="true">조항 필터: ' + esc(lawName(activeArt.lawId) + ' ' + activeArt.articleNo) + ' ✕</button>' : '') +
           '</div>' +
         '</div>' +
+        statsHtml +
         '<div id="cd-sn-list" class="cd-sn-list"></div>' +
       '</section>';
     setPanelHtml(panel, panelHtml);
@@ -2009,8 +2057,14 @@
     if (act === 'clear-sanc-article') { e.preventDefault(); state.sanctionArticle = null; renderSanctions(); return; }
     if (act === 'jump-regs') {
       e.preventDefault();
-      var el = qs('#cd-regs');
-      if (el && el.scrollIntoView) { try { markScrollIntent(900); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {} }
+      var acc = qs('#cd-regs');
+      if (acc && acc.tagName === 'DETAILS' && !acc.open) acc.open = true;
+      var el = qs('#cd-regs-card') || acc;
+      if (el && el.scrollIntoView) {
+        requestAnimationFrame(function () {
+          try { markScrollIntent(900); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {}
+        });
+      }
       return;
     }
   }

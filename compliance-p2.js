@@ -50,6 +50,33 @@
   }
   function toast(msg) { if (api && api.toast) api.toast(msg); }
 
+  /* 가로 스크롤 칩 바(.cd-chips)의 scrollLeft를 재렌더링 전후로 보존합니다.
+     예) ⑥ 업무별 교차 탐색에서 업무 영역·법령 필터 칩을 오른쪽으로 밀어 놓고 뒤쪽 칩을 눌러도 맨 앞(0)으로 튀지 않게.
+     컨테이너는 aria-label 로 구분합니다(업무 영역 선택 · 법령 가족 필터 · 회신 구분 필터 · 관련 법령 필터 · 변경 조문 선택). */
+  function captureChipScroll(panel) {
+    var map = {};
+    if (!panel) return map;
+    var nodes = panel.querySelectorAll('.cd-chips');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('aria-label') || ('#' + i);
+      map[key] = nodes[i].scrollLeft;
+    }
+    return map;
+  }
+  function restoreChipScroll(panel, map) {
+    if (!panel || !map) return;
+    var nodes = panel.querySelectorAll('.cd-chips');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('aria-label') || ('#' + i);
+      if (map[key] > 0) nodes[i].scrollLeft = map[key];
+    }
+  }
+  function keepChipScroll(panel, map) {
+    restoreChipScroll(panel, map);
+    /* 글꼴·일본어 번역 등으로 폭이 바뀐 뒤에도 한 번 더 맞춥니다. */
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { restoreChipScroll(panel, map); });
+  }
+
   /* ---------- 코어 데이터(compliance-data.json) 인덱스 ---------- */
   function initCore() {
     if (C) return;
@@ -241,6 +268,7 @@
   function renderCross(panel) {
     var a = idx.area[state.cross.area] || idx.areaList[0];
     if (!a) { panel.innerHTML = '<div class="p2-card"><p class="p2-loading">업무 영역 데이터가 없습니다.</p></div>'; return; }
+    var chipScroll = captureChipScroll(panel);
     var fam = state.cross.family;
     var arts = a.articleIds.map(function (id) { return C.byId[id]; }).filter(Boolean);
     var famCounts = a.familyCounts || {};
@@ -328,6 +356,7 @@
 
     html += '</div>';
     api.setPanelHtml(panel, html);
+    keepChipScroll(panel, chipScroll);
   }
 
   function articleCardHtml(a) {
@@ -370,6 +399,7 @@
 
   function renderInterp(panel) {
     var st = state.interp;
+    var chipScroll = captureChipScroll(panel);
     var all = idx.interpList;
     var counts = { all: all.length, law: 0, op: 0 };
     all.forEach(function (it) { if (it.kind === '법령해석') counts.law++; else counts.op++; });
@@ -400,6 +430,7 @@
       (list.length > st.limit ? '<div class="p2-more" id="p2-interp-more"><button type="button" class="cd-btn blue" data-p2="interp-more">더 보기 (' + (list.length - st.limit) + '건)</button></div>' : '') +
       '</section></div>';
     api.setPanelHtml(panel, html);
+    keepChipScroll(panel, chipScroll);
   }
 
   function interpListHtml(list) {
@@ -457,6 +488,7 @@
     var list = idx.amendList;
     var am = idx.amend[state.amend.id] || list[0];
     if (!am) { panel.innerHTML = '<div class="p2-card"><p class="p2-loading">개정 비교 데이터가 없습니다.</p></div>'; return; }
+    var chipScroll = captureChipScroll(panel);
     if (!state.amend.articleNo || !am.articles.some(function (x) { return x.no === state.amend.articleNo; })) {
       state.amend.articleNo = am.articles.length ? am.articles[0].no : null;
     }
@@ -528,6 +560,7 @@
     }
     html += '</section></div>';
     api.setPanelHtml(panel, html);
+    keepChipScroll(panel, chipScroll);
   }
 
   function diffRowHtml(r, side) {

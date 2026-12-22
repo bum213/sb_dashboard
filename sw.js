@@ -67,8 +67,11 @@
  * v26: 준법감시 2단계 — ⑥ 업무별 교차 탐색(Cross-Law Explorer)·⑦ 금융위 법령해석·비조치의견서·⑧ 신·구 조문 비교.
  *      compliance-p2.js 와 compliance-phase2.json 은 2단계 메뉴를 처음 열 때만 지연 로딩하며,
  *      아이콘·compliance-desk.js 와 같은 Stale-While-Revalidate 로 캐시합니다. 이전 캐시 화면을 정리합니다.
+ * v27: 시장현황 탭 기준금리 카드(미국 연준(Fed)·한국은행(BOK))를 누르면 열리는 ‘기준금리 5년 추이’ 모달 —
+ *      2021-12 ~ 2026-12 계단형 SVG 차트(연준은 목표 범위 하단~상단 음영 밴드, 한은은 단일 실선), 날짜·금리·변동폭 툴팁,
+ *      5년 최저·최고·현재 요약과 최근 결정 이력 표(최신순), 미국 연준 / 한국은행 / 한·미 동시 비교 탭. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v26';
+const VERSION = 'v27';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

@@ -907,6 +907,68 @@
     .rate-stat.wide{grid-column:1 / -1}
   }
 
+  /* ---------- 기준금리 5년 추이 모달 ---------- */
+  .modal.pol-modal{max-width:740px}
+  @media (min-width:641px){ .modal.pol-modal{max-height:calc(100vh - 48px); display:flex; flex-direction:column} }
+  .pol-modal .modal-head{padding:16px 24px 10px; flex:0 0 auto}
+  .pol-modal .modal-head h3{font-size:21px; margin-bottom:2px}
+  .pol-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-top:12px}
+  .pol-modal .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom))}
+  .pol-tabs{display:flex; gap:6px; padding:0 24px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .pol-tab{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font-size:13.5px; font-weight:800;
+    padding:7px 13px; border-radius:999px; white-space:nowrap; line-height:1.3; transition:background .15s, color .15s, border-color .15s}
+  .pol-tab:hover{border-color:#9fb3cf; color:var(--navy)}
+  .pol-tab[aria-selected="true"]{background:var(--navy); border-color:var(--navy); color:#fff}
+  .pol-tab:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .pol-sec{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:16px 0 8px; font-size:13.5px; font-weight:800; color:var(--teal); letter-spacing:.02em}
+  .pol-sec small{font-size:12px; font-weight:700; color:var(--ink-3); letter-spacing:0}
+  .pol-svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none}
+  .pol-svg text{font-family:inherit}
+  .pol-grid{stroke:#e2e8f0; stroke-width:1}
+  .pol-grid-v{stroke:#eef2f7; stroke-width:1}
+  .pol-tick{font-size:11px; fill:#64748b; font-weight:700}
+  .pol-year{font-size:11.5px; fill:#64748b; font-weight:700}
+  .pol-band-fed{fill:rgba(28,61,122,.13)}
+  .pol-line-fed{fill:none; stroke:#1c3d7a; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round}
+  .pol-line-fed-lo{fill:none; stroke:#1c3d7a; stroke-width:1.4; stroke-dasharray:4 3; opacity:.55; stroke-linejoin:round}
+  .pol-line-bok{fill:none; stroke:#d97706; stroke-width:2.8; stroke-linejoin:round; stroke-linecap:round}
+  .pol-dot{stroke:#fff; stroke-width:1.4}
+  .pol-dot.fed{fill:#1c3d7a}
+  .pol-dot.bok{fill:#d97706}
+  .pol-pt{cursor:pointer; outline:none}
+  .pol-pt:hover .pol-dot, .pol-pt:focus-visible .pol-dot{stroke:#0b1528; stroke-width:2}
+  .pol-guide{stroke:#94a3b8; stroke-width:1; stroke-dasharray:4 3; pointer-events:none}
+  .pol-hl{pointer-events:none; stroke:#0b1528; stroke-width:2}
+  .pol-hl.fed{fill:#1c3d7a}
+  .pol-hl.bok{fill:#d97706}
+  .pol-lab{font-size:11.5px; font-weight:800; paint-order:stroke; stroke:#fff; stroke-width:3px; stroke-linejoin:round}
+  .pol-lab.fed{fill:#1c3d7a}
+  .pol-lab.bok{fill:#b45309}
+  .pol-tip{white-space:normal; width:max-content; max-width:min(270px, 80vw)}
+  .pol-tip .pt-row{display:flex; justify-content:space-between; gap:10px}
+  .pol-tip .pt-k{color:#cbd5e1}
+  .pol-tip .pt-sub{color:#cbd5e1; font-size:11.5px; line-height:1.35; margin:-2px 0 4px}
+  .pol-tip b.up{color:#fca5a5}
+  .pol-tip b.down{color:#93c5fd}
+  .rate-legend .sw.band{background:rgba(28,61,122,.16); border-top:2.5px solid #1c3d7a; height:7px; border-radius:2px}
+  .rate-legend .sw.bok{background:#d97706}
+  .pol-table-wrap{max-height:240px; overflow-y:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:12px}
+  .pol-table{width:100%; border-collapse:collapse; margin:0}
+  .pol-table th,.pol-table td{padding:7px 10px; font-size:13px; border-bottom:1px solid var(--line-2); text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink)}
+  .pol-table th{position:sticky; top:0; z-index:1; background:#f8fafc; color:var(--ink-2); font-weight:800; font-size:12.5px}
+  .pol-table th:first-child,.pol-table td:first-child{text-align:left}
+  .pol-table td.bank{text-align:center}
+  .pol-table tbody tr:last-child td{border-bottom:0}
+  .pol-chg{font-weight:800}
+  .pol-chg.up{color:#b42318}
+  .pol-chg.down{color:#1d4ed8}
+  .pol-chg.base{color:var(--ink-3); font-weight:700}
+  @media (max-width:640px){
+    .pol-tabs{padding:0 18px 10px}
+    .pol-tab{font-size:13px; padding:6px 11px}
+    .pol-table th,.pol-table td{padding:7px 8px; font-size:12.5px}
+  }
+
   /* ---------- 시장현황 ---------- */
   .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
@@ -947,6 +1009,14 @@
 
   .rate-cards{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:900px){ .rate-cards{grid-template-columns:1fr} }
+  .rc-card{cursor:pointer; transition:border-color .15s, box-shadow .15s}
+  .rc-card:hover{border-color:#9fb3cf; box-shadow:0 8px 22px rgba(18,38,78,.10)}
+  .rc-card:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .rc-more{display:flex; justify-content:flex-end; margin-top:12px}
+  .rc-more-pill{display:inline-flex; align-items:center; background:#eef4ff; color:var(--navy); border:1px solid #d5e2ff; border-radius:999px;
+    padding:5px 12px; font-size:12.5px; font-weight:800; letter-spacing:-.01em; line-height:1.3; white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s}
+  .rc-card:hover .rc-more-pill{background:var(--navy); color:#fff; border-color:var(--navy)}
   .rc-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:6px}
   .rc-head h3{margin:0; font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px}
   .rc-big{font-size:clamp(26px,4.4vw,34px); font-weight:800; letter-spacing:-.03em; line-height:1.2; font-variant-numeric:tabular-nums; color:var(--navy)}
@@ -2084,7 +2154,7 @@
 
   <h3 class="sec-sub"><span class="n">2</span>기준금리와 다음 결정일</h3>
   <div class="rate-cards">
-    <div class="card">
+    <div class="card rc-card" data-pol-card="fed" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="rc-head">
         <h3>미국 연준(Fed)</h3>
         <span class="dd fed">D−36 · 다음 FOMC</span>
@@ -2095,8 +2165,9 @@
       <div class="rc-row"><span class="k">직전 회의</span><span class="v">2026-12-08~09<small>성명·점도표 발표 2026-12-10 04:00 KST</small></span></div>
       <div class="rc-row"><span class="k">다음 결정일</span><span class="v">2027-01-26~27 (현지)<small>결정 발표 2027-01-28 04:00 KST</small></span></div>
       <div class="rc-row"><span class="k">2027년 전망</span><span class="v">4.6%<small>12월 점도표 중앙값 · 추가 2회 인상 시사</small></span></div>
+      <div class="rc-more"><span class="rc-more-pill">📈 5년 추이 보기 ›</span></div>
     </div>
-    <div class="card">
+    <div class="card rc-card" data-pol-card="bok" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="rc-head">
         <h3>한국은행(BOK)</h3>
         <span class="dd">D−22 · 다음 금통위</span>
@@ -2107,6 +2178,7 @@
       <div class="rc-row"><span class="k">다음 결정일</span><span class="v">2027-01-14 (목)<small>2027년 통화정책방향 결정회의 1회차</small></span></div>
       <div class="rc-row"><span class="k">물가·성장</span><span class="v">소비자물가 2.8%<small>2026년 10월 · 2027년 성장률 전망 4.1%</small></span></div>
       <div class="rc-row"><span class="k">정책 기조</span><span class="v">추가 인상 열어둠<small>“추가 인상의 시기 등을 결정” (11월 의결문)</small></span></div>
+      <div class="rc-more"><span class="rc-more-pill">📈 5년 추이 보기 ›</span></div>
     </div>
   </div>
   <div class="gapbox">
@@ -2315,6 +2387,28 @@
     </div>
     <div class="modal-body" id="rate-modal-body"></div>
     <div class="modal-foot" id="rate-modal-foot"></div>
+  </div>
+</div>
+
+<!-- ============ 기준금리 5년 추이 모달 (시장현황 기준금리 카드 → 모달) ============ -->
+<div class="modal-bg" id="pol-modal-bg" role="dialog" aria-modal="true" aria-labelledby="pol-modal-title">
+  <div class="modal pol-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="pol-modal-title">기준금리 5년 추이</h3>
+        <div class="sub2" id="pol-modal-sub">2021.12 ~ 2026.12 · 한·미 기준금리 결정 추이</div>
+      </div>
+      <button class="x" id="pol-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="pol-tabs" id="pol-tabs" role="tablist" aria-label="중앙은행 선택">
+      <button type="button" role="tab" class="pol-tab" data-pol="fed" aria-selected="false">미국 연준(Fed)</button>
+      <button type="button" role="tab" class="pol-tab" data-pol="bok" aria-selected="false">한국은행(BOK)</button>
+      <button type="button" role="tab" class="pol-tab" data-pol="both" aria-selected="false">한·미 동시 비교</button>
+    </div>
+    <div class="modal-body" id="pol-modal-body"></div>
+    <div class="modal-foot" id="pol-modal-foot">
+      <div class="rm-actions"><button type="button" class="rm-act primary" id="pol-close-btn">닫기</button></div>
+    </div>
   </div>
 </div>
 
@@ -2612,6 +2706,7 @@ var SB_JA_DICT = {
 "1단계 MVP": "第1段階 MVP",
 "1분기": "第1四半期",
 "1차 출시: KB·OK·SBI·신한·예가람·한국투자저축은행. 하반기 14개 저축은행과 은행·카드·캐피탈업권에서 추가 출시 예정.": "第1次販売：KB・OK・SBI・新韓・イェガラム・韓国投資貯蓄銀行。下半期には14社の貯蓄銀行と銀行・カード・キャピタル業界で追加販売予定。",
+"2021.12 ~ 2026.12 · 한·미 기준금리 결정 추이": "2021.12〜2026.12 · 韓米政策金利の決定推移",
 "2023년 1분기부터 2026년 3분기까지 15개 분기 연속 적자. 누적 순손실 153억원(전년 동기 401억원). 희망퇴직 영향으로 임직원이 1년 새 76명 줄었고, BIS비율은 11.32%로 하락.": "2023年第1四半期から2026年第3四半期まで15四半期連続の赤字。累計純損失153億ウォン（前年同期401億ウォン）。希望退職の影響で従業員が1年で76名減り、BIS比率は11.32％へ低下。",
 "2023년 1분기부터 2026년 3분기까지 15개 분기 연속 적자. 누적 순손실 153억원, 임직원은 1년 새 76명 줄어 292명이 됐다.": "2023年第1四半期から2026年第3四半期まで15四半期連続の赤字。累計純損失153億ウォン、従業員は1年で76名減り292名になった。",
 "2024.09~2026.06는 금감원 FISIS 업무보고서(저축은행 단수 통계표), 2026.09는 저축은행중앙회 분기공시(통일경영공시, 2026-11-30 게시)이고, 2026.09 연체율만 공시 기반 보도값입니다.": "2024.09〜2026.06は金融監督院 FISISの業務報告書（貯蓄銀行単数統計表）、2026.09は貯蓄銀行中央会の四半期開示（統一経営開示、2026-11-30 掲載）で、2026.09の延滞率のみ開示に基づく報道値です。",
@@ -2737,6 +2832,9 @@ var SB_JA_DICT = {
 "3분기 전체 BIS비율은 15.45%로 전년 동기 대비 0.22%p 하락했다. 대아·신한·OK 하락 폭이 컸으나 적기시정조치 기준(5% 미만)에 해당하는 곳은 없다.": "第3四半期の全体BIS比率は15.45％で前年同期比0.22％p低下した。大亜・新韓・OKの下げ幅が大きかったが、早期是正措置の基準（5％未満）に該当する先はない。",
 "4.125% 5명 · 3.875% 5명 · 4.625% 3명 · 4.375% 2명 · 4.875% 1명 · 3.625% 1명": "4.125％ 5名 · 3.875％ 5名 · 4.625％ 3名 · 4.375％ 2名 · 4.875％ 1名 · 3.625％ 1名",
 "4.625% 9명 · 4.875% 8명 · 3.625% 1명": "4.625％ 9名 · 4.875％ 8名 · 3.625％ 1名",
+"5년 범위 (2021.12 ~ 2026.12)": "5年レンジ（2021.12〜2026.12）",
+"5년 최고": "5年最高",
+"5년 최저": "5年最低",
 "6개월 연장.": "6か月延長。",
 "6개월 후 전망 중앙값 3.50% · 3.75%가 7점": "6か月後の見通し中央値 3.50％ · 3.75％が7点",
 "6개월 후 조건부 기준금리 전망(K점도표)": "6か月後の条件付き政策金利見通し（Kドットチャート）",
@@ -3087,12 +3185,16 @@ var SB_JA_DICT = {
 "규제·정책 동향": "規制・政策動向",
 "규제·정책 항목": "規制・政策の項目",
 "그 시각의 실시간 시세로 새로고침": "その時点のリアルタイム相場に更新",
+"그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.": "グラフの点を押すかマウスを重ねると、日付・金利・変動幅を表示します。FRBの5年最低・最高は目標レンジの下限・上限基準です。",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
 "금감원 검사제재현황 · 2020~2026년 저축은행": "金融監督院 検査制裁現況・2020〜2026年 貯蓄銀行",
 "금감원 검사제재현황 · 2024~2026년 저축은행": "金融監督院 検査制裁現況・2024〜2026年 貯蓄銀行",
 "금감원 원문": "金融監督院 原文",
 "금감원 원문 보기": "金融監督院 原文を見る",
 "금감원장 “보안 통제 소홀로 침해사고 반복 땐 제재 검토”…금융권 해킹 확산": "金融監督院長「セキュリティ統制の不足で侵害事故を繰り返したら制裁検討」…金融圏でハッキング拡大",
+"금리": "金利",
+"금리 (목표 범위)": "金利（目標レンジ）",
+"금리 (연준은 목표 범위)": "金利（FRBは目標レンジ）",
 "금리·약관": "金利・約款",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다.": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。",
 "금리·점도표·국채 값은 2026-12-17 17:15 KST에 조회한 공개 자료의 종가·발표치이고, 증시·비트코인 카드는 위 기준 시각의 시세입니다. 🔄": "金利・ドットチャート・国債の値は2026-12-17 17:15 KSTに照会した公開資料の終値・発表値で、株式・ビットコインのカードは上記の基準時刻の相場です。🔄",
@@ -3149,6 +3251,7 @@ var SB_JA_DICT = {
 "금융지주 계열": "金融持株系列",
 "금융지주 실적보고서 기준으로는 3분기 누적 당기순이익 60억원 흑자로 표시됨 — 회계기준·집계범위 차이로 공시 수치와 다름.": "金融持株の実績報告書基準では第3四半期累計当期純利益60億ウォンの黒字と表示される — 会計基準・集計範囲の違いで開示値と異なる。",
 "금융지주·증권·보험 계열": "金融持株・証券・保険系列",
+"금통위": "金融通貨委員会",
 "금통위원 7명이 각 3개씩, 모두 21개의 점입니다. 점 하나가 위원이 제시한 전망 하나이고, 주황 점은 현재 기준금리(3.25%) 수준입니다.": "金融通貨委員7名が各3点、合計21点です。1つの点が委員の提示した見通し1つで、オレンジの点は現在の政策金利（3.25％）の水準です。",
 "금통위원의 6개월 후 기준금리 전망": "金融通貨委員の6か月後の政策金利見通し",
 "금화": "クムファ",
@@ -3172,6 +3275,7 @@ var SB_JA_DICT = {
 "기준 순이익": "基準の純利益",
 "기준 은행": "基準銀行",
 "기준 조문": "基準条文",
+"기준금리 5년 추이": "政策金利5年推移",
 "기준금리와 다음 결정일": "政策金利と次回決定日",
 "기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.": "基準で、政策金利は各中央銀行の直近の決定結果と次回決定日を記載しています。",
 "기준일": "基準日",
@@ -3192,6 +3296,7 @@ var SB_JA_DICT = {
 "긴급 이슈": "緊急イシュー",
 "긴급속보 C 해임": "緊急速報 C 解任",
 "나스닥 종합": "ナスダック総合",
+"날짜": "日付",
 "남양": "ナムヤン",
 "남양저축은행": "ナムヤン貯蓄銀行",
 "낮은 순": "低い順",
@@ -3258,6 +3363,7 @@ var SB_JA_DICT = {
 "단위: %": "単位：％",
 "단위: 억원": "単位：億ウォン",
 "단위: 연 %": "単位：年％",
+"단위: 연 % · 결정일 계단형": "単位：年％ · 決定日ステップ型",
 "단위: 연 % · 최근 1년 월별(13개 시점)": "単位：年％ · 直近1年の月別（13時点）",
 "닫기": "閉じる",
 "담보별 대출금": "担保別貸出金",
@@ -3370,8 +3476,12 @@ var SB_JA_DICT = {
 "미국 3대 지수 종가": "米国3大指数の終値",
 "미국 국채": "米国国債",
 "미국 국채 일별 수익률": "米国債の日次利回り",
+"미국 연준": "米国連邦準備制度",
+"미국 연준 목표 범위": "米国連邦準備制度の目標レンジ",
+"미국 연준 연방기금금리 목표 범위 최근 5년 추이 차트": "米国連邦準備制度のフェデラルファンド金利目標レンジ 直近5年推移チャート",
 "미국 연준 점도표": "米FRBのドットチャート",
 "미국 연준(Fed)": "米国連邦準備制度（Fed）",
+"미국은 연방기금금리 목표 범위(하단~상단 음영), 한국은 단일 기준금리입니다. 연준은 FOMC 결정일(현지 날짜), 한국은행은 금통위 결정일 기준의 계단형입니다.": "米国はフェデラルファンド金利の目標レンジ（下限〜上限の陰影）、韓国は単一の政策金利です。FRBはFOMCの決定日（現地日付）、韓国銀行は金融通貨委員会の決定日基準のステップ型です。",
 "미집계": "未集計",
 "미확인": "未確認",
 "민국": "ミンクク",
@@ -3408,6 +3518,7 @@ var SB_JA_DICT = {
 "변경": "変更",
 "변경 조문": "変更条文",
 "변경 조문 선택": "変更条文の選択",
+"변동": "変動",
 "변동 없음": "変動なし",
 "보건복지부와 금감원은 내년 1월부터 저축은행 71개사·카드·캐피탈 24개사가 대출·채무조정 거절 취약차주에게 ‘복지위기 알림 앱’을 안내한다고 밝혔다.": "保健福祉部と金融監督院は来年1月から、貯蓄銀行71社・カード・キャピタル24社が融資・債務調整を断られた脆弱借主に「福祉危機通知アプリ」を案内すると明らかにした。",
 "보기": "表示",
@@ -3482,7 +3593,9 @@ var SB_JA_DICT = {
 "삼정저축은행": "三正貯蓄銀行",
 "삼호": "三湖",
 "삼호저축은행": "三湖貯蓄銀行",
+"상단 기준": "上限ベース",
 "상단 기준 1.00%p": "上限ベース 1.00％p",
+"상단 기준 5년 변동": "上限ベースの5年変動",
 "상상인": "想像人",
 "상상인저축은행": "想像人貯蓄銀行",
 "상상인저축은행 매각 협상 장기화…처분기일 8차 연기": "想像人貯蓄銀行の売却交渉が長期化…処分期限を8回延期",
@@ -3723,8 +3836,11 @@ var SB_JA_DICT = {
 "연도": "年",
 "연도별 제재 추이": "年度別制裁推移",
 "연도별 제재 추이·유형별 분포·위반 법령 분포·빈발 위반 조항 TOP 8 통계입니다.": "年度別制裁推移・類型別分布・違反法令分布・頻発違反条文 TOP 8の統計です。",
+"연방기금금리 목표 범위": "フェデラルファンド金利の目標レンジ",
+"연방기금금리 목표 범위 (하단~상단 음영·상단 실선)": "フェデラルファンド金利の目標レンジ（下限〜上限の陰影・上限の実線）",
 "연방기금금리 목표 범위 · 2026-12-09 FOMC에서 25bp 인상": "フェデラルファンド金利の目標レンジ · 2026-12-09 FOMCで25bp利上げ",
 "연방기금금리 목표 범위 중간값 전망": "フェデラルファンド金利の目標レンジ中央値の見通し",
+"연방기금금리 목표 범위는 FOMC 결정일(현지 날짜)에 바로 바뀌는 계단형으로 그렸습니다. 2021-12-22 기준점(0.00~0.25%)은 그 이전 FOMC 결정이 유지된 수준입니다.": "フェデラルファンド金利の目標レンジは、FOMCの決定日（現地日付）にすぐ切り替わるステップ型で描きました。2021-12-22の基準点（0.00〜0.25％）は、それ以前のFOMC決定が維持された水準です。",
 "연준 2026-12-09 기자회견 · StockHub 2026-12-10 정리": "FRB 2026-12-09 記者会見 · StockHub 2026-12-10 整理",
 "연준은 9월·12월 두 차례 인상으로 상단 기준 한−미 금리차가 0.75%p에서 1.00%p로 확대됐습니다.": "FRBは9月・12月の2回の利上げで、上限ベースの韓米金利差が0.75％pから1.00％pに拡大しました。",
 "연체 없음": "延滞なし",
@@ -4127,6 +4243,8 @@ var SB_JA_DICT = {
 "중앙값": "中央値",
 "중앙값 3.50%": "中央値 3.50％",
 "중앙값(주황 삼각형)": "中央値（オレンジの三角）",
+"중앙은행": "中央銀行",
+"중앙은행 선택": "中央銀行の選択",
 "중앙일보 2026-12-04": "中央日報 2026-12-04",
 "중앙일보 — 전국 79개 저축은행 3분기 통일경영공시 분석": "中央日報 — 全国79社の貯蓄銀行 第3四半期統一経営開示分析",
 "중형": "中型",
@@ -4184,6 +4302,7 @@ var SB_JA_DICT = {
 "최고 우대금리 높은 순 · 주황선이 기본금리": "最高優遇金利の高い順 · 橙色の線が基本金利",
 "최고 우대금리 높은 순입니다. 기본금리와 상품명을 함께 적었고, 막대의 주황 세로선이 기본금리 위치입니다. 행을 누르면 은행 상세가 열립니다.": "最高優遇金利の高い順です。基本金利と商品名を併記し、バーのオレンジの縦線が基本金利の位置です。行を押すと銀行の詳細が開きます。",
 "최근": "最近",
+"최근 결정 이력": "直近の決定履歴",
 "최근 동향·이슈": "最近の動向・イシュー",
 "최근 제재 공개": "最近の制裁公開",
 "최다 위반 조문": "最多違反条文",
@@ -4194,6 +4313,7 @@ var SB_JA_DICT = {
 "최대 5개사 · ‘초기화’=자산 상위 5개사": "最大5社 · 「初期化」＝総資産上位5社",
 "최대 5개사까지 함께 볼 수 있어요 · ‘초기화’를 누르면 자산 상위 5개사": "最大5社まで一緒に表示できます · 「初期化」を押すと総資産上位5社",
 "최신 제재조치일 순": "最新の制裁措置日順",
+"최신순": "新しい順",
 "추가 의혹(12-22)": "追加疑惑（12-22）",
 "추가 인상 열어둠": "追加利上げの余地を残す",
 "추가·변경된 부분": "追加・変更された部分",
@@ -4211,6 +4331,7 @@ var SB_JA_DICT = {
 "출처: 연합인포맥스": "出所：連合インフォマックス",
 "출처: 저축은행중앙회 2026년 3분기 결산(잠정), 2026-11-29": "出所：貯蓄銀行中央会 2026年第3四半期決算（暫定）、2026-11-29",
 "출처: 한국은행 「통화정책방향」(2026-11-26) 조건부 금리전망, 연합뉴스·아이뉴스24 2026-11-26": "出所：韓国銀行「通貨政策方向」（2026-11-26）条件付き金利見通し、聯合ニュース·アイニュース24 2026-11-26",
+"출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문": "出所：韓国銀行「韓国銀行の政策金利推移」（bok.or.kr）、米国連邦準備制度（federalreserve.gov）FOMC決定文",
 "충당금 추가 적립": "引当金の追加積立",
 "취약": "脆弱",
 "카드를 누르면 은행 상세가 열립니다.": "カードを押すと銀行の詳細が開きます。",
@@ -4277,7 +4398,10 @@ var SB_JA_DICT = {
 "한 번 더 누르면 상세 보기": "もう一度押すと詳細を表示",
 "한 번에 최대 5개사까지 비교할 수 있습니다. 하나를 해제한 뒤 다시 눌러 주세요.": "一度に最大5社まで比較できます。1社を解除してからもう一度押してください。",
 "한 사례가 여러 유형에 해당할 수 있습니다.": "1件の事例が複数の類型に該当することがあります。",
+"한·미 기준금리 최근 5년 비교 차트": "韓米政策金利 直近5年比較チャート",
+"한·미 동시 비교": "韓米同時比較",
 "한−미 금리차": "韓米金利差",
+"한−미 금리차(상단)": "韓米金利差（上限）",
 "한계": "限界",
 "한국 국고채": "韓国国債",
 "한국 국고채는 2026-12-16 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-16 미 재무부 일별 수익률입니다.": "韓国国債は2026-12-16の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-16の米財務省日次利回りです。",
@@ -4292,12 +4416,16 @@ var SB_JA_DICT = {
 "한국대부금융협회": "韓国貸付金融協会",
 "한국신용신문 — 대부업법 개정안 발의(우수대부업자 법제화·총자산한도 10배→12배)": "韓国信用新聞 — 貸付業法改正案の発議（優秀貸付業者の法制化・総資産限度10倍→12倍）",
 "한국은 미국식 연도별 점도표가 없습니다.": "韓国には米国式の年別ドットチャートがありません。",
+"한국은행": "韓国銀行",
 "한국은행 K점도표": "韓国銀行のKドットチャート",
 "한국은행 「통화정책방향」(2026.11.26)": "韓国銀行「通貨政策方向」（2026.11.26）",
 "한국은행 금융안정 상황 / 예금보험공사": "韓国銀行 金融安定状況／預金保険公社",
 "한국은행 금융통화위원회 회의 일정": "韓国銀行 金融通貨委員会の会合日程",
+"한국은행 기준금리": "韓国銀行の政策金利",
 "한국은행 기준금리 · 2026-11-26 금통위에서 25bp 인상": "韓国銀行の政策金利 · 2026-11-26 金融通貨委員会で25bp利上げ",
+"한국은행 기준금리 최근 5년 추이 차트": "韓国銀行の政策金利 直近5年推移チャート",
 "한국은행 기준금리·K점도표": "韓国銀行の政策金利・Kドットチャート",
+"한국은행 기준금리는 금통위 결정일에 바로 바뀌는 계단형으로 그렸습니다. 2021-12-22 기준점(1.00%)은 2021-11-25 금통위 결정으로 유지된 수준입니다.": "韓国銀行の政策金利は、金融通貨委員会の決定日にすぐ切り替わるステップ型で描きました。2021-12-22の基準点（1.00％）は、2021-11-25の金融通貨委員会決定で維持された水準です。",
 "한국은행(BOK)": "韓国銀行（BOK）",
 "한국은행은 2026년 2월부터 경제전망 발표월(2·5·8·11월)에": "韓国銀行は2026年2月から経済見通しの発表月（2・5・8・11月）に",
 "한국투자": "韓国投資",
@@ -4321,6 +4449,7 @@ var SB_JA_DICT = {
 "행을 누르면 그 은행의 상세로 이어집니다.": "行を押すとその銀行の詳細に移動します。",
 "현 금리(3.25%) 유지 6점": "現行金利（3.25％）維持 6点",
 "현 금리보다 높은 전망 15점 (71.4%)": "現在金利より高い見通し 15点（71.4％）",
+"현재 금리": "現在の金利",
 "현재 기준금리 범위": "現在の政策金利レンジ",
 "현재 최고 우대금리": "現在の最高優遇金利",
 "현행 조문 ② 검색에서 보기": "現行条文を②検索で見る",
@@ -4346,6 +4475,7 @@ var SB_JA_DICT = {
 "회전정기예금": "回転定期預金",
 "흥국": "興国",
 "흥국저축은행": "興国貯蓄銀行",
+"📈 5년 추이 보기 ›": "📈 5年推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
 "🔔 알림 받기": "🔔 通知を受け取る"
@@ -9310,6 +9440,440 @@ setInterval(() => {
   }
   if (document.readyState === 'complete') setTimeout(boot, 300);
   else window.addEventListener('load', function () { setTimeout(boot, 300); });
+})();
+</script>
+<script>
+/* =========================================================
+   기준금리 5년 추이 모달 — 시장현황 탭의 미국 연준(Fed) · 한국은행(BOK) 기준금리 카드
+   · 2021-12-22 ~ 2026-12-22 최근 5년, 회의 결정일에 계단식으로 바뀌는 기준금리
+   · 연준(Fed): 연방기금금리 목표 범위 하단~상단을 음영 밴드 + 상단 실선 · 하단 점선으로 표시
+   · 한국은행(BOK): 단일 실선
+   · 모달 상단 탭: 미국 연준(Fed) / 한국은행(BOK) / 한·미 동시 비교 (기본값 = 누른 카드)
+   · 포인트 호버·터치·키보드 포커스 시 날짜·금리·변동폭 툴팁, 최근 결정 이력 표(최신순 스크롤)
+   · 출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문
+   ========================================================= */
+(function () {
+  'use strict';
+  var BG = document.getElementById('pol-modal-bg');
+  var BODY = document.getElementById('pol-modal-body');
+  if (!BG || !BODY) return;
+
+  var POL_START = '2021-12-22', POL_END = '2026-12-22';
+  var T0 = Date.parse(POL_START + 'T00:00:00Z'), T1 = Date.parse(POL_END + 'T00:00:00Z');
+
+  /* 연준 날짜는 FOMC 결정일(현지 기준), 한국은행은 금통위 결정일 기준. 첫 항목은 2021-12-22 기준점입니다. */
+  var FED = [
+    { d: '2021-12-22', lo: 0.00, hi: 0.25 },
+    { d: '2022-03-16', lo: 0.25, hi: 0.50 },
+    { d: '2022-05-04', lo: 0.75, hi: 1.00 },
+    { d: '2022-06-15', lo: 1.50, hi: 1.75 },
+    { d: '2022-07-27', lo: 2.25, hi: 2.50 },
+    { d: '2022-09-21', lo: 3.00, hi: 3.25 },
+    { d: '2022-11-02', lo: 3.75, hi: 4.00 },
+    { d: '2022-12-14', lo: 4.25, hi: 4.50 },
+    { d: '2023-02-01', lo: 4.50, hi: 4.75 },
+    { d: '2023-03-22', lo: 4.75, hi: 5.00 },
+    { d: '2023-05-03', lo: 5.00, hi: 5.25 },
+    { d: '2023-07-26', lo: 5.25, hi: 5.50 },
+    { d: '2024-09-18', lo: 4.75, hi: 5.00 },
+    { d: '2024-11-07', lo: 4.50, hi: 4.75 },
+    { d: '2024-12-18', lo: 4.25, hi: 4.50 },
+    { d: '2025-09-17', lo: 4.00, hi: 4.25 },
+    { d: '2025-10-29', lo: 3.75, hi: 4.00 },
+    { d: '2025-12-10', lo: 3.50, hi: 3.75 },
+    { d: '2026-09-16', lo: 3.75, hi: 4.00 },
+    { d: '2026-12-09', lo: 4.00, hi: 4.25 }
+  ];
+  var BOK = [
+    { d: '2021-12-22', r: 1.00 },
+    { d: '2022-01-14', r: 1.25 },
+    { d: '2022-04-14', r: 1.50 },
+    { d: '2022-05-26', r: 1.75 },
+    { d: '2022-07-13', r: 2.25 },
+    { d: '2022-08-25', r: 2.50 },
+    { d: '2022-10-12', r: 3.00 },
+    { d: '2022-11-24', r: 3.25 },
+    { d: '2023-01-13', r: 3.50 },
+    { d: '2024-10-11', r: 3.25 },
+    { d: '2024-11-28', r: 3.00 },
+    { d: '2025-02-25', r: 2.75 },
+    { d: '2025-05-29', r: 2.50 },
+    { d: '2026-07-16', r: 2.75 },
+    { d: '2026-08-27', r: 3.00 },
+    { d: '2026-11-26', r: 3.25 }
+  ];
+  function prep(arr, kind) {
+    return arr.map(function (p, i) {
+      var prev = i ? arr[i - 1] : null;
+      var chg = 0;
+      if (prev) chg = Math.round((kind === 'fed' ? p.hi - prev.hi : p.r - prev.r) * 100);
+      return { d: p.d, lo: p.lo, hi: p.hi, r: p.r, chg: chg, base: i === 0 };
+    });
+  }
+  var FEDP = prep(FED, 'fed'), BOKP = prep(BOK, 'bok');
+
+  function ts(d) { return Date.parse(d + 'T00:00:00Z'); }
+  function dayBefore(d) { return new Date(ts(d) - 86400000).toISOString().slice(0, 10); }
+  function isoDate(t) { return new Date(t).toISOString().slice(0, 10); }
+  function pct(v) { return v.toFixed(2) + '%'; }
+  function fedRange(p) { return p.lo.toFixed(2) + '~' + p.hi.toFixed(2) + '%'; }
+  function chgTxt(chg) { return chg > 0 ? '+' + chg + 'bp' : chg < 0 ? '−' + Math.abs(chg) + 'bp' : ''; }
+  function chgHtml(chg) {
+    if (!chg) return '<span class="pt-k">기준</span>';
+    return '<b class="' + (chg > 0 ? 'up' : 'down') + '">' + chgTxt(chg) + '</b>';
+  }
+
+  var W = 680, H = 318, MG = { l: 46, r: 18, t: 18, b: 34 };
+  var PW = W - MG.l - MG.r, PH = H - MG.t - MG.b;
+  function xOf(d) { return MG.l + PW * (ts(d) - T0) / (T1 - T0); }
+  function domain(mode) {
+    var vals = [];
+    if (mode !== 'bok') FEDP.forEach(function (p) { vals.push(p.lo, p.hi); });
+    if (mode !== 'fed') BOKP.forEach(function (p) { vals.push(p.r); });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var span = mx - mn;
+    var step = span > 4 ? 1 : span > 1.5 ? 0.5 : 0.25;
+    var yLo = Math.max(0, Math.floor((mn - 0.25) / step) * step);
+    var yHi = Math.ceil((mx + 0.25) / step) * step;
+    return { yLo: yLo, yHi: yHi, step: step };
+  }
+  function yOf(v, dm) { return MG.t + PH * (dm.yHi - v) / (dm.yHi - dm.yLo); }
+  function stepPoly(pts, endX) {
+    var s = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 1; i < pts.length; i++) s += ' H' + pts[i][0].toFixed(1) + ' V' + pts[i][1].toFixed(1);
+    if (endX != null) s += ' H' + endX.toFixed(1);
+    return s;
+  }
+  function bandD(dm) {
+    var endX = MG.l + PW;
+    var up = FEDP.map(function (p) { return [xOf(p.d), yOf(p.hi, dm)]; });
+    var lo = FEDP.map(function (p) { return [xOf(p.d), yOf(p.lo, dm)]; });
+    var d = stepPoly(up, endX) + ' V' + lo[lo.length - 1][1].toFixed(1);
+    for (var i = lo.length - 1; i >= 1; i--) d += ' H' + lo[i][0].toFixed(1) + ' V' + lo[i - 1][1].toFixed(1);
+    d += ' H' + lo[0][0].toFixed(1) + ' Z';
+    return d;
+  }
+
+  function chartSvg(mode) {
+    var dm = domain(mode), endX = MG.l + PW;
+    var dec = dm.step < 1 ? 1 : 0;
+    var s = '';
+    for (var t = dm.yLo; t <= dm.yHi + 1e-9; t += dm.step) {
+      var gy = yOf(t, dm);
+      s += '<line class="pol-grid" x1="' + MG.l + '" y1="' + gy.toFixed(1) + '" x2="' + endX + '" y2="' + gy.toFixed(1) + '"/>';
+      s += '<text class="pol-tick" x="' + (MG.l - 7) + '" y="' + (gy + 3.5).toFixed(1) + '" text-anchor="end">' + t.toFixed(dec) + '</text>';
+    }
+    for (var yy = 2022; yy <= 2026; yy++) {
+      var gx = xOf(yy + '-01-01');
+      s += '<line class="pol-grid-v" x1="' + gx.toFixed(1) + '" y1="' + MG.t + '" x2="' + gx.toFixed(1) + '" y2="' + (MG.t + PH) + '"/>';
+      var cx = xOf(yy + '-07-01');
+      s += '<text class="pol-year" x="' + cx.toFixed(1) + '" y="' + (MG.t + PH + 20) + '" text-anchor="middle">' + yy + '</text>';
+    }
+    if (mode !== 'bok') {
+      var upPts = FEDP.map(function (p) { return [xOf(p.d), yOf(p.hi, dm)]; });
+      var loPts = FEDP.map(function (p) { return [xOf(p.d), yOf(p.lo, dm)]; });
+      s += '<path class="pol-band-fed" d="' + bandD(dm) + '"/>';
+      s += '<path class="pol-line-fed-lo" d="' + stepPoly(loPts, endX) + '"/>';
+      s += '<path class="pol-line-fed" d="' + stepPoly(upPts, endX) + '"/>';
+    }
+    if (mode !== 'fed') {
+      var bokPts = BOKP.map(function (p) { return [xOf(p.d), yOf(p.r, dm)]; });
+      s += '<path class="pol-line-bok" d="' + stepPoly(bokPts, endX) + '"/>';
+    }
+    /* 끝값 라벨 */
+    var lx = endX - 5;
+    if (mode !== 'bok') {
+      var fLast = FEDP[FEDP.length - 1];
+      s += '<text class="pol-lab fed" x="' + lx + '" y="' + (yOf(fLast.hi, dm) - 7).toFixed(1) + '" text-anchor="end">' + pct(fLast.hi) + '</text>';
+    }
+    if (mode !== 'fed') {
+      var bLast = BOKP[BOKP.length - 1];
+      s += '<text class="pol-lab bok" x="' + lx + '" y="' + (yOf(bLast.r, dm) - 8).toFixed(1) + '" text-anchor="end">' + pct(bLast.r) + '</text>';
+    }
+    /* 포인트(결정일) — tabindex는 단일 보기에서만 0 (동시 비교는 아래 결정 이력 표로 모두 확인 가능) */
+    var ptab = mode === 'both' ? '-1' : '0';
+    function drawPts(arr, kind) {
+      arr.forEach(function (p, i) {
+        var px = xOf(p.d), py = yOf(kind === 'fed' ? p.hi : p.r, dm);
+        var lab = p.d + ' ' + (kind === 'fed' ? '연방기금금리 목표 범위 ' + fedRange(p) : '한국은행 기준금리 ' + pct(p.r));
+        if (p.chg) lab += ', ' + chgTxt(p.chg);
+        s += '<g class="pol-pt" data-bank="' + kind + '" data-i="' + i + '" tabindex="' + ptab + '" role="button" aria-label="' + lab + '">'
+          + '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="10" fill="transparent"/>'
+          + '<circle class="pol-dot ' + kind + '" cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (i === arr.length - 1 ? 4 : 2.6) + '"/></g>';
+      });
+    }
+    if (mode !== 'bok') drawPts(FEDP, 'fed');
+    if (mode !== 'fed') drawPts(BOKP, 'bok');
+    s += '<line id="pol-guide" class="pol-guide" x1="0" y1="' + MG.t + '" x2="0" y2="' + (MG.t + PH) + '" visibility="hidden"/>';
+    if (mode !== 'bok') s += '<circle id="pol-hl-fed" class="pol-hl fed" r="5.4" cx="0" cy="0" visibility="hidden"/>';
+    if (mode !== 'fed') s += '<circle id="pol-hl-bok" class="pol-hl bok" r="5.4" cx="0" cy="0" visibility="hidden"/>';
+    var aria = mode === 'fed' ? '미국 연준 연방기금금리 목표 범위 최근 5년 추이 차트'
+      : mode === 'bok' ? '한국은행 기준금리 최근 5년 추이 차트'
+      : '한·미 기준금리 최근 5년 비교 차트';
+    return '<svg id="pol-chart" class="pol-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + aria + '">' + s + '</svg>';
+  }
+
+  function minMax(arr, kind) {
+    var loP = arr[0], hiP = arr[0];
+    arr.forEach(function (p) {
+      var v = kind === 'fed' ? p.lo : p.r;
+      if (v < (kind === 'fed' ? loP.lo : loP.r)) loP = p;
+    });
+    arr.forEach(function (p) {
+      var v = kind === 'fed' ? p.hi : p.r;
+      if (v > (kind === 'fed' ? hiP.hi : hiP.r)) hiP = p;
+    });
+    function span(p) {
+      var idx = arr.indexOf(p);
+      var next = arr[idx + 1];
+      return p.d + ' ~ ' + (next ? dayBefore(next.d) : POL_END);
+    }
+    return { lo: loP, hi: hiP, loSpan: span(loP), hiSpan: span(hiP) };
+  }
+
+  function statsHtml(mode) {
+    var curF = FEDP[FEDP.length - 1], curB = BOKP[BOKP.length - 1];
+    var prevF = FEDP[FEDP.length - 2], prevB = BOKP[BOKP.length - 2];
+    if (mode === 'fed') {
+      var mmF = minMax(FEDP, 'fed');
+      return '<div class="rate-stats">'
+        + '<div class="rate-stat main"><div class="l">현재 금리</div><div class="v">' + curF.lo.toFixed(2) + '~' + curF.hi.toFixed(2) + '<small>%</small></div>'
+        + '<div class="s">' + curF.d + ' FOMC · ' + fedRange(prevF) + ' → ' + fedRange(curF) + '</div></div>'
+        + '<div class="rate-stat"><div class="l">5년 최저</div><div class="v sm">' + fedRange(mmF.lo) + '</div><div class="s">' + mmF.loSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">5년 최고</div><div class="v sm">' + fedRange(mmF.hi) + '</div><div class="s">' + mmF.hiSpan + '</div></div>'
+        + '</div>';
+    }
+    if (mode === 'bok') {
+      var mmB = minMax(BOKP, 'bok');
+      return '<div class="rate-stats">'
+        + '<div class="rate-stat main"><div class="l">현재 금리</div><div class="v">' + curB.r.toFixed(2) + '<small>%</small></div>'
+        + '<div class="s">' + curB.d + ' 금통위 · ' + pct(prevB.r) + ' → ' + pct(curB.r) + ' (' + chgTxt(curB.chg) + ')</div></div>'
+        + '<div class="rate-stat"><div class="l">5년 최저</div><div class="v sm">' + pct(mmB.lo.r) + '</div><div class="s">' + mmB.loSpan + '</div></div>'
+        + '<div class="rate-stat"><div class="l">5년 최고</div><div class="v sm">' + pct(mmB.hi.r) + '</div><div class="s">' + mmB.hiSpan + '</div></div>'
+        + '</div>';
+    }
+    var mmF2 = minMax(FEDP, 'fed'), mmB2 = minMax(BOKP, 'bok');
+    var gapHi = (curF.hi - curB.r).toFixed(2), gapLo = (curF.lo - curB.r).toFixed(2);
+    var fed5 = Math.round((curF.hi - FEDP[0].hi) * 100), bok5 = Math.round((curB.r - BOKP[0].r) * 100);
+    function sgn(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + 'bp'; }
+    return '<div class="rate-stats">'
+      + '<div class="rate-stat main"><div class="l">미국 연준(Fed)</div><div class="v">' + curF.lo.toFixed(2) + '~' + curF.hi.toFixed(2) + '<small>%</small></div><div class="s">' + curF.d + ' FOMC</div></div>'
+      + '<div class="rate-stat"><div class="l">한국은행(BOK)</div><div class="v">' + curB.r.toFixed(2) + '<small>%</small></div><div class="s">' + curB.d + ' 금통위</div></div>'
+      + '<div class="rate-stat"><div class="l">한−미 금리차</div><div class="v sm">' + gapHi + '%p</div><div class="s">상단 기준 · 하단 기준 ' + gapLo + '%p</div></div>'
+      + '<div class="rate-stat wide"><div class="l">5년 범위 (2021.12 ~ 2026.12)</div><div class="v sm"><span>미국 연준</span> ' + mmF2.lo.lo.toFixed(2) + '~' + mmF2.hi.hi.toFixed(2) + '% <span>/</span> <span>한국은행</span> ' + pct(mmB2.lo.r) + ' ~ ' + pct(mmB2.hi.r) + '</div>'
+      + '<div class="s">상단 기준 5년 변동 <b><span>미국 연준</span> ' + sgn(fed5) + ' · <span>한국은행</span> ' + sgn(bok5) + '</b></div></div>'
+      + '</div>';
+  }
+
+  function legendHtml(mode) {
+    if (mode === 'fed') {
+      return '<div class="rate-legend pol-legend">'
+        + '<span class="lg"><i class="sw band"></i>연방기금금리 목표 범위 (하단~상단 음영·상단 실선)</span>'
+        + '<span class="lg">단위: 연 % · 결정일 계단형</span></div>';
+    }
+    if (mode === 'bok') {
+      return '<div class="rate-legend pol-legend">'
+        + '<span class="lg"><i class="sw bok"></i>한국은행 기준금리</span>'
+        + '<span class="lg">단위: 연 % · 결정일 계단형</span></div>';
+    }
+    return '<div class="rate-legend pol-legend">'
+      + '<span class="lg"><i class="sw band"></i>미국 연준 목표 범위</span>'
+      + '<span class="lg"><i class="sw bok"></i>한국은행 기준금리</span>'
+      + '<span class="lg">단위: 연 %</span></div>';
+  }
+
+  function histHtml(mode) {
+    var rows = [];
+    if (mode !== 'bok') FEDP.forEach(function (p) {
+      rows.push({ d: p.d, bank: 'fed', rate: fedRange(p), chg: p.chg, base: p.base });
+    });
+    if (mode !== 'fed') BOKP.forEach(function (p) {
+      rows.push({ d: p.d, bank: 'bok', rate: pct(p.r), chg: p.chg, base: p.base });
+    });
+    rows.sort(function (a, b) {
+      if (a.d !== b.d) return a.d < b.d ? 1 : -1;
+      return a.bank === 'fed' ? -1 : 1;
+    });
+    var head = mode === 'both'
+      ? '<tr><th>날짜</th><th>중앙은행</th><th>금리 (연준은 목표 범위)</th><th>변동</th></tr>'
+      : '<tr><th>날짜</th><th>' + (mode === 'fed' ? '금리 (목표 범위)' : '금리') + '</th><th>변동</th></tr>';
+    var body = rows.map(function (r) {
+      var chg = r.base ? '<span class="pol-chg base">기준</span>'
+        : '<span class="pol-chg ' + (r.chg > 0 ? 'up' : 'down') + '">' + chgTxt(r.chg) + '</span>';
+      var bank = mode === 'both' ? '<td class="bank">' + (r.bank === 'fed' ? '미국 연준' : '한국은행') + '</td>' : '';
+      return '<tr><td>' + r.d + '</td>' + bank + '<td>' + r.rate + '</td><td>' + chg + '</td></tr>';
+    }).join('');
+    return '<h4 class="pol-sec"><span>최근 결정 이력</span><small>최신순</small></h4>'
+      + '<div class="pol-table-wrap"><table class="pol-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
+
+  function notesHtml(mode) {
+    var n1 = mode === 'fed'
+      ? '연방기금금리 목표 범위는 FOMC 결정일(현지 날짜)에 바로 바뀌는 계단형으로 그렸습니다. 2021-12-22 기준점(0.00~0.25%)은 그 이전 FOMC 결정이 유지된 수준입니다.'
+      : mode === 'bok'
+      ? '한국은행 기준금리는 금통위 결정일에 바로 바뀌는 계단형으로 그렸습니다. 2021-12-22 기준점(1.00%)은 2021-11-25 금통위 결정으로 유지된 수준입니다.'
+      : '미국은 연방기금금리 목표 범위(하단~상단 음영), 한국은 단일 기준금리입니다. 연준은 FOMC 결정일(현지 날짜), 한국은행은 금통위 결정일 기준의 계단형입니다.';
+    return '<p class="rate-note">' + n1 + '</p>'
+      + '<p class="rate-note">그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.</p>'
+      + '<p class="rate-note">출처: 한국은행 「한국은행 기준금리 추이」(bok.or.kr), 미국 연방준비제도(federalreserve.gov) FOMC 결정문</p>';
+  }
+
+  var cur = 'fed';
+
+  function activeAt(arr, t) {
+    var idx = 0;
+    for (var i = 0; i < arr.length; i++) { if (ts(arr[i].d) <= t + 1) idx = i; else break; }
+    return idx;
+  }
+
+  function bindChart(mode) {
+    var svg = BODY.querySelector('#pol-chart');
+    var wrap = BODY.querySelector('.pol-chart-wrap');
+    var tip = BODY.querySelector('#pol-tip');
+    if (!svg || !wrap || !tip) return;
+    var dm = domain(mode);
+    var guide = svg.querySelector('#pol-guide');
+    var hlFed = svg.querySelector('#pol-hl-fed');
+    var hlBok = svg.querySelector('#pol-hl-bok');
+
+    function hide() {
+      tip.hidden = true;
+      if (guide) guide.setAttribute('visibility', 'hidden');
+      if (hlFed) hlFed.setAttribute('visibility', 'hidden');
+      if (hlBok) hlBok.setAttribute('visibility', 'hidden');
+    }
+    function tipFor(iF, iB, t) {
+      if (mode === 'fed') {
+        var pf = FEDP[iF];
+        return '<b>' + pf.d + '</b>'
+          + '<div class="pt-row"><span class="pt-k">연방기금금리 목표 범위</span><b>' + fedRange(pf) + '</b></div>'
+          + '<div class="pt-row"><span class="pt-k">변동</span>' + chgHtml(pf.chg) + '</div>';
+      }
+      if (mode === 'bok') {
+        var pb = BOKP[iB];
+        return '<b>' + pb.d + '</b>'
+          + '<div class="pt-row"><span class="pt-k">한국은행 기준금리</span><b>' + pct(pb.r) + '</b></div>'
+          + '<div class="pt-row"><span class="pt-k">변동</span>' + chgHtml(pb.chg) + '</div>';
+      }
+      var bf = FEDP[iF], bb = BOKP[iB];
+      return '<b>' + isoDate(t) + '</b> <span class="pt-k">기준</span>'
+        + '<div class="pt-row"><span class="pt-k">미국 연준</span><b>' + fedRange(bf) + '</b></div>'
+        + '<div class="pt-sub">' + bf.d + (bf.chg ? ' · ' + chgTxt(bf.chg) : '') + '</div>'
+        + '<div class="pt-row"><span class="pt-k">한국은행</span><b>' + pct(bb.r) + '</b></div>'
+        + '<div class="pt-sub">' + bb.d + (bb.chg ? ' · ' + chgTxt(bb.chg) : '') + '</div>'
+        + '<div class="pt-row"><span class="pt-k">한−미 금리차(상단)</span><b>' + (bf.hi - bb.r).toFixed(2) + '%p</b></div>';
+    }
+    function paint(t, sxSvg) {
+      t = Math.max(T0, Math.min(T1, t));
+      var iF = activeAt(FEDP, t), iB = activeAt(BOKP, t);
+      var showF = mode !== 'bok', showB = mode !== 'fed';
+      var yF = yOf(FEDP[iF].hi, dm), yB = yOf(BOKP[iB].r, dm);
+      tip.innerHTML = tipFor(iF, iB, t);
+      tip.hidden = false;
+      if (guide) { guide.setAttribute('x1', sxSvg.toFixed(1)); guide.setAttribute('x2', sxSvg.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
+      if (showF && hlFed) {
+        hlFed.setAttribute('cx', xOf(FEDP[iF].d).toFixed(1)); hlFed.setAttribute('cy', yF.toFixed(1)); hlFed.setAttribute('visibility', 'visible');
+      }
+      if (showB && hlBok) {
+        hlBok.setAttribute('cx', xOf(BOKP[iB].d).toFixed(1)); hlBok.setAttribute('cy', yB.toFixed(1)); hlBok.setAttribute('visibility', 'visible');
+      }
+      var r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      var px = r.left - wr.left + sxSvg * (r.width / W);
+      var yAnchor = mode === 'bok' ? yB : mode === 'fed' ? yF : Math.min(yF, yB);
+      var py = r.top - wr.top + yAnchor * (r.height / H);
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var left = Math.max(4, Math.min(px - tw / 2, wr.width - tw - 4));
+      var topPx = py - th - 14;
+      if (topPx < 4) topPx = py + 16;
+      if (topPx + th > wr.height - 2) topPx = Math.max(4, wr.height - th - 4);
+      tip.style.left = left + 'px';
+      tip.style.top = topPx + 'px';
+    }
+    function fromEvent(e) {
+      var r = svg.getBoundingClientRect();
+      var sx = (e.clientX - r.left) * (W / r.width);
+      sx = Math.max(MG.l, Math.min(MG.l + PW, sx));
+      return { sx: sx, t: T0 + (sx - MG.l) / PW * (T1 - T0) };
+    }
+    svg.addEventListener('pointermove', function (e) { var q = fromEvent(e); paint(q.t, q.sx); });
+    svg.addEventListener('pointerdown', function (e) { var q = fromEvent(e); paint(q.t, q.sx); });
+    svg.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+    svg.addEventListener('pointercancel', hide);
+    document.addEventListener('pointerdown', function (e) {
+      if (!BG.classList.contains('open')) return;
+      if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
+      if (e.target.closest && e.target.closest('.pol-pt')) return;
+      hide();
+    });
+    svg.querySelectorAll('.pol-pt').forEach(function (g) {
+      var bank = g.getAttribute('data-bank'), i = +g.getAttribute('data-i');
+      var arr = bank === 'fed' ? FEDP : BOKP;
+      g.addEventListener('focus', function () { paint(ts(arr[i].d), xOf(arr[i].d)); });
+      g.addEventListener('blur', hide);
+    });
+  }
+
+  function render(mode) {
+    BODY.innerHTML = statsHtml(mode)
+      + legendHtml(mode)
+      + '<div class="rate-chart-wrap pol-chart-wrap">' + chartSvg(mode) + '<div class="rate-tip pol-tip" id="pol-tip" hidden></div></div>'
+      + histHtml(mode)
+      + notesHtml(mode);
+    bindChart(mode);
+  }
+
+  function setTab(mode) {
+    cur = mode;
+    document.querySelectorAll('#pol-tabs .pol-tab').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-pol') === mode ? 'true' : 'false');
+    });
+    render(mode);
+    BODY.scrollTop = 0;
+  }
+
+  var lastFocus = null;
+  function openPolModal(mode) {
+    lastFocus = document.activeElement;
+    try { if (typeof hideTip === 'function') hideTip(); } catch (e) {}
+    setTab(mode === 'bok' ? 'bok' : 'fed');
+    BG.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    BG.scrollTop = 0;
+    BODY.scrollTop = 0;
+    try { document.getElementById('pol-modal-close').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closePolModal() {
+    if (!BG.classList.contains('open')) return;
+    BG.classList.remove('open');
+    if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  document.querySelectorAll('#view-market .rate-cards .rc-card').forEach(function (card) {
+    var mode = card.getAttribute('data-pol-card') === 'bok' ? 'bok' : 'fed';
+    card.addEventListener('click', function () { openPolModal(mode); });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); openPolModal(mode); }
+    });
+  });
+  var tabs = document.querySelectorAll('#pol-tabs .pol-tab');
+  tabs.forEach(function (b) {
+    b.addEventListener('click', function () { if (b.getAttribute('data-pol') !== cur) setTab(b.getAttribute('data-pol')); });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var list = Array.prototype.slice.call(tabs);
+      var i = list.indexOf(b);
+      var n = list[(i + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+      if (n) { n.focus(); setTab(n.getAttribute('data-pol')); }
+    });
+  });
+  document.getElementById('pol-modal-close').addEventListener('click', closePolModal);
+  document.getElementById('pol-close-btn').addEventListener('click', closePolModal);
+  BG.addEventListener('click', function (e) { if (e.target === BG) closePolModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && BG.classList.contains('open')) { e.preventDefault(); closePolModal(); }
+  });
 })();
 </script>
 <script>

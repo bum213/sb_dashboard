@@ -103,7 +103,7 @@
     peerMetric: 'delinq',
     trendMetric: 'delinq',
     trendPeriod: 'qoq',
-    calView: 'check',
+    calView: 'sched',
     checkGroup: 'daily',
     schedKind: 'all',
     showPast: false,
@@ -1829,8 +1829,8 @@
 
     var calendar =
       '<div class="rd-seg rd-seg-sm rd-subseg" role="group" aria-label="' + esc(t.calSubAria) + '">' +
-        '<button type="button" data-cal-view="check">' + esc(t.calViewCheck) + '</button>' +
         '<button type="button" data-cal-view="sched">' + esc(t.calViewSched) + '</button>' +
+        '<button type="button" data-cal-view="check">' + esc(t.calViewCheck) + '</button>' +
       '</div>' +
       '<div class="rd-subpanel" data-cal-panel="check">' +
         '<section class="rd-card" aria-labelledby="rd-check-title">' +

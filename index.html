@@ -1469,7 +1469,6 @@
   /* ===== timeseries:end ===== */
 
   /* ===== 시장현황 금리·자금조달 분석 (Market Rate & Funding Intelligence, 1단계) ===== */
-  .mr-brief-host{margin:0 0 18px}
   .mr-brief .chart-head{margin-bottom:10px}
   .mr-brief-list{list-style:none; margin:0; padding:0; display:grid; gap:8px}
   .mr-brief-item{border:1px solid var(--line-2); border-radius:12px; padding:10px 12px 9px; background:#fbfdff}
@@ -1479,7 +1478,6 @@
   .mr-tag.ok{color:#0b6e7c; background:#e0f2f1; border-color:#99d5d0}
   .mr-tag.warn{color:#92400e; background:#fef3c7; border-color:#fcd34d}
   .mr-brief-item p{margin:0; font-size:13.5px; line-height:1.55; color:var(--ink); font-weight:700; word-break:keep-all}
-  .mr-basis{display:block; margin-top:4px; font-size:12px; line-height:1.45; color:var(--ink-3); font-weight:600; word-break:keep-all}
   .mr-go{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--navy); font:inherit; font-size:12px; font-weight:800; border-radius:999px; padding:4px 10px; white-space:nowrap; line-height:1.3}
   .mr-go:hover{border-color:#9fb3cf; background:#f3f7fd}
   .mr-go:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
@@ -1498,9 +1496,13 @@
   .mr-chip[aria-pressed="true"]{border-color:#9fb3cf; color:var(--ink); background:#f5f9ff}
   .mr-chip[aria-pressed="false"]{opacity:.5}
   .mr-chip:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .mr-chip-group{display:grid; gap:5px}
-  .mr-chip-group + .mr-chip-group{margin-top:9px}
-  .mr-chip-group-name{font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:.02em}
+  /* 지표 선택은 그룹(정책금리·한국 국고채·미국 국채 등)마다 한 줄 — 좁은 화면에서는 칩 줄만 가로 스크롤 */
+  .mr-chip-group{display:flex; align-items:center; gap:8px; flex-wrap:nowrap; min-width:0}
+  .mr-chip-group + .mr-chip-group{margin-top:7px}
+  .mr-chip-group-name{font-size:11.5px; font-weight:800; color:var(--ink-3); letter-spacing:.02em; flex:0 0 auto; width:68px; white-space:nowrap; line-height:1.3}
+  .mr-chip-group .mr-chips{flex:1 1 auto; flex-wrap:nowrap; gap:5px; min-width:0; overflow-x:auto; overflow-y:hidden; padding:1px 22px 3px 0; scrollbar-width:none; -ms-overflow-style:none; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent 100%); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent 100%)}
+  .mr-chip-group .mr-chips::-webkit-scrollbar{display:none}
+  .mr-chip-group .mr-chip{flex:0 0 auto}
   .mr-chart-wrap{position:relative; width:100%}
   .mr-svg{display:block; width:100%; height:auto; -webkit-user-select:none; user-select:none; touch-action:pan-y}
   .mr-svg text{font-family:inherit}
@@ -1555,6 +1557,8 @@
     .mr-table th,.mr-table td{padding:7px 8px}
     .mr-seg button{padding:6px 9px; font-size:12px}
     .mr-chip{font-size:12px; padding:5px 9px}
+    .mr-chip-group{gap:6px}
+    .mr-chip-group-name{width:60px; font-size:11px}
     .mr-brief-item p{font-size:13px}
   }
 
@@ -2537,7 +2541,6 @@
     </div>
   </div>
   <div class="subpanel" id="view-market-summary" data-subpanel="summary" role="tabpanel" aria-label="시장현황 요약">
-  <div id="mr-brief" class="mr-brief-host"></div>
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-23 08:15 KST 조회</span></h2>
   <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-22 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.</p>
 
@@ -4189,6 +4192,7 @@ var SB_JA_DICT = {
 "국고 3년 3.528% · 10년 3.671% · 미 10년 4.98%": "国債3年 3.528％ · 10年 3.671％ · 米10年 4.98％",
 "국고 3년 3.543% · 10년 3.677% · 미 10년 4.99%": "国債3年 3.543％ · 10年 3.677％ · 米10年 4.99％",
 "국고 5년": "国債5年",
+"국고채 30년": "国債30年",
 "국고채 3년물은 3.475%로 2026-04-27(3.492%) 이후 약 8개월 만에 3.5%를 밑돌았습니다.": "国債3年物は3.475％と、2026-04-27（3.492％）以来約8か月ぶりに3.5％を下回りました。",
 "국고채 금리는 미국 장기금리 반등과 유가 상승 영향으로 전 구간 상승했고, 10년물은 7.2bp 올라 3.6%대에 다시 들어섰습니다.": "国債金利は米国の長期金利反発と原油高の影響で全区分で上昇し、10年物は7.2bp上昇して3.6％台に戻しました。",
 "국고채 수익률 곡선": "国債利回り曲線",
@@ -4542,6 +4546,7 @@ var SB_JA_DICT = {
 "미국 3대 지수 종가": "米国3大指数の終値",
 "미국 국채": "米国国債",
 "미국 국채 10년": "米国国債10年",
+"미국 국채 30년": "米国国債30年",
 "미국 국채 월평균": "米国国債 月平均",
 "미국 국채 일별 수익률": "米国債の日次利回り",
 "미국 국채 최근 5년 추이 차트": "米国国債 直近5年推移チャート",
@@ -5526,6 +5531,7 @@ var SB_JA_DICT = {
 "한국 국고채 10년": "韓国国債10年",
 "한국 국고채 10년과 미국 국채 10년을 같은 축에 겹쳐 비교합니다. 한국은 2026-12-22 최종호가수익률, 미국은 2026-12-21 재무부 수익률이 마지막 점입니다.": "韓国国債10年と米国国債10年を同じ軸に重ねて比較します。韓国は2026-12-22の最終呼び値利回り、米国は2026-12-21の財務省利回りが最後の点です。",
 "한국 국고채 10년과 미국 국채 10년을 같은 축에 겹쳐 비교합니다. 한국은 2026-12-22 최종호가수익률, 미국은 2026-12-22 재무부 수익률이 마지막 점입니다.": "韓国国債10年と米国国債10年を同じ軸に重ねて比較します。韓国は2026-12-22の最終呼び値利回り、米国は2026-12-22の財務省利回りが最後の点です。",
+"한국 국고채 30년": "韓国国債30年",
 "한국 국고채 월평균": "韓国国債 月平均",
 "한국 국고채 최근 5년 추이 차트": "韓国国債 直近5年推移チャート",
 "한국 국고채는 2026-12-16 최종호가수익률(금융투자협회 고시), 미국 국채는 2026-12-16 미 재무부 일별 수익률입니다.": "韓国国債は2026-12-16の最終呼び値利回り（金融投資協会告示）、米国国債は2026-12-16の米財務省日次利回りです。",
@@ -9050,7 +9056,7 @@ function ensureComplianceDesk(){
   });
   return complianceDeskPromise;
 }
-/* 시장현황 금리 분석(금리 통합 추이·국고채 수익률 곡선·금리 스프레드·규칙 기반 브리핑) —
+/* 시장현황 금리 분석(금리 통합 추이·국고채 수익률 곡선·금리 스프레드) —
    시장현황 탭에 처음 들어올 때만 market-rates.js 와 market-rates.json 을 내려받습니다. */
 let marketRatesPromise = null;
 function ensureMarketRates(){
@@ -9074,7 +9080,7 @@ function ensureMarketRates(){
     };
     s.onerror = () => {
       marketRatesPromise = null;
-      ['mr-brief', 'mr-rates', 'mr-curve', 'mr-spread'].forEach((id) => {
+      ['mr-rates', 'mr-curve', 'mr-spread'].forEach((id) => {
         const r = document.getElementById(id);
         if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">시장 금리 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
       });

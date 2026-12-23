@@ -1,10 +1,11 @@
 /* 모두의 저축은행 — 시장현황 금리·자금조달 분석 (Market Rate & Funding Intelligence, 1단계)
  * -----------------------------------------------------------------------------
  * · index.html 의 시장현황 탭을 열 때 market-rates.js · market-rates.json 을 1회 지연 로딩합니다.
- * · 시장현황 하위 메뉴: 시장현황 요약(기존) / 금리 통합 추이 / 국고채 수익률 곡선 / 금리 스프레드
- *   + 시장현황 요약 상단의 규칙 기반 시장 브리핑.
- * · 데이터(공개): 한국은행 ECOS 817Y002(시장금리 일별)·722Y001(기준금리)·121Y002·121Y004(수신금리 월별),
- *   금융투자협회 채권정보센터 채권시가평가기준수익률(은행채 AAA 1·3년), 미 연준 FOMC 결정(목표 범위).
+ * · 시장현황 하위 메뉴: 시장현황 요약(기존) / 금리 통합 추이 / 국고채 수익률 곡선 / 금리 스프레드.
+ *   (v44: 시장현황 요약의 규칙 기반 시장 브리핑은 삭제)
+ * · 데이터(공개): 한국은행 ECOS 817Y002(시장금리 일별 — 국고채 1·3·5·30년 등)·722Y001(기준금리)·121Y002·121Y004(수신금리 월별),
+ *   금융투자협회 채권정보센터 채권시가평가기준수익률(은행채 AAA 1·3년), 미 연준 FOMC 결정(목표 범위),
+ *   미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년 일별).
  * · 값이 없는 날·만기는 null 로 두며 임의 추정·보간하지 않습니다. LLM·외부 AI API 미사용 — 모든 문장은
  *   관측 수치와 사전에 정한 규칙으로만 만들고, 미래 금리 방향·개별 회사 경영 상태를 단정하지 않습니다.
  * -----------------------------------------------------------------------------
@@ -33,14 +34,16 @@
     { id: 'M', label: '월별', ja: '月別' }
   ];
 
-  /* 금리 통합 추이 지표 15종 — 색상은 국채금리 5년 추이 모달(v37)과 같은 고대비 계열을 재사용 */
+  /* 금리 통합 추이 지표 17종 — 색상은 고대비 팔레트(선끼리 구분되는 색). v44: 국고 30년(한국)·미 국채 30년(미국) 추가 */
   var INDICATORS = [
     { id: 'bok_base', name: '한국은행 기준금리', ja: '韓国銀行基準金利', short: '한은 기준금리', shortJa: '韓銀基準金利', group: '정책금리', color: '#ea580c', kind: 'step', freq: 'D' },
     { id: 'fed_upper', name: '미국 연준 기준금리(목표범위 상단)', ja: '米連準基準金利（目標範囲上限）', short: '미 연준(상단)', shortJa: '米連準(上限)', group: '정책금리', color: '#1d4ed8', kind: 'step', freq: 'D' },
-    { id: 'ktb1', name: '국고채 1년', ja: '国債1年', short: '국고 1년', shortJa: '国債1年', group: '국고채', color: '#0891b2', kind: 'line', freq: 'D' },
-    { id: 'ktb3', name: '국고채 3년', ja: '国債3年', short: '국고 3년', shortJa: '国債3年', group: '국고채', color: '#0284c7', kind: 'line', freq: 'D' },
-    { id: 'ktb5', name: '국고채 5년', ja: '国債5年', short: '국고 5년', shortJa: '国債5年', group: '국고채', color: '#059669', kind: 'line', freq: 'D' },
-    { id: 'ktb10', name: '국고채 10년', ja: '国債10年', short: '국고 10년', shortJa: '国債10年', group: '국고채', color: '#dc2626', kind: 'line', freq: 'D' },
+    { id: 'ktb1', name: '국고채 1년', ja: '国債1年', short: '국고 1년', shortJa: '国債1年', group: '한국 국고채', color: '#0891b2', kind: 'line', freq: 'D' },
+    { id: 'ktb3', name: '국고채 3년', ja: '国債3年', short: '국고 3년', shortJa: '国債3年', group: '한국 국고채', color: '#0284c7', kind: 'line', freq: 'D' },
+    { id: 'ktb5', name: '국고채 5년', ja: '国債5年', short: '국고 5년', shortJa: '国債5年', group: '한국 국고채', color: '#059669', kind: 'line', freq: 'D' },
+    { id: 'ktb10', name: '국고채 10년', ja: '国債10年', short: '국고 10년', shortJa: '国債10年', group: '한국 국고채', color: '#dc2626', kind: 'line', freq: 'D' },
+    { id: 'ktb30', name: '국고채 30년', ja: '国債30年', short: '국고 30년', shortJa: '国債30年', group: '한국 국고채', color: '#a21caf', kind: 'line', freq: 'D' },
+    { id: 'us30', name: '미국 국채 30년', ja: '米国国債30年', short: '미 국채 30년', shortJa: '米国債30年', group: '미국 국채', color: '#475569', kind: 'line', freq: 'D' },
     { id: 'cd91', name: 'CD 91일', ja: 'CD 91日', short: 'CD 91일', shortJa: 'CD 91日', group: '단기시장', color: '#7c3aed', kind: 'line', freq: 'D' },
     { id: 'cp91', name: 'CP 91일', ja: 'CP 91日', short: 'CP 91일', shortJa: 'CP 91日', group: '단기시장', color: '#db2777', kind: 'line', freq: 'D' },
     { id: 'kofr', name: 'KOFR', ja: 'KOFR', short: 'KOFR', shortJa: 'KOFR', group: '단기시장', color: '#ca8a04', kind: 'line', freq: 'D' },
@@ -51,8 +54,8 @@
     { id: 'bank_dep12m', name: '은행 12개월 정기예금 평균', ja: '銀行 12ヶ月定期預金 平均', short: '은행 12M 예금', shortJa: '銀行 12M 預金', group: '수신', color: '#0f766e', kind: 'line', freq: 'M' },
     { id: 'sb_dep12m', name: '저축은행 12개월 정기예금 평균', ja: '貯蓄銀行 12ヶ月定期預金 平均', short: '저축은행 12M 예금', shortJa: '貯蓄銀行 12M 預金', group: '수신', color: '#65a30d', kind: 'line', freq: 'M' }
   ];
-  var GROUP_ORDER = ['정책금리', '국고채', '단기시장', '신용', '수신'];
-  var GROUP_JA = { '정책금리': '政策金利', '국고채': '国債', '단기시장': '短期市場', '신용': '信用', '수신': '受信' };
+  var GROUP_ORDER = ['정책금리', '한국 국고채', '미국 국채', '단기시장', '신용', '수신'];
+  var GROUP_JA = { '정책금리': '政策金利', '한국 국고채': '韓国国債', '미국 국채': '米国国債', '단기시장': '短期市場', '신용': '信用', '수신': '受信' };
   var IND = {};
   INDICATORS.forEach(function (x) { IND[x.id] = x; });
 
@@ -101,7 +104,7 @@
   /* ---------- 상태 ---------- */
   var state = {
     sub: 'summary',
-    rates: { period: '1Y', freq: 'D', selected: { bok_base: true, fed_upper: true, ktb3: true, ktb10: true, bank_aaa1: true, sb_dep12m: true } },
+    rates: { period: '1Y', freq: 'D', selected: { bok_base: true, fed_upper: true, ktb3: true, ktb10: true, ktb30: true, us30: true, bank_aaa1: true, sb_dep12m: true } },
     curve: { bench: { cur: true, w1: false, m1: true, m3: false, y1: true, custom: false }, customDate: '', base: true },
     spread: {
       id: 'ktb10_ktb3', period: '3Y',
@@ -161,7 +164,8 @@
   }
   function axisTicks(lo, hi, count) {
     var step = niceStep(hi - lo, count);
-    var start = Math.ceil(lo / step - 1e-9) * step;
+    /* 아래끝은 내림: lo 바로 위 눈금을 시작점으로 쓰면 lo~첫 눈금 사이의 값(선)이 플롯 아래로 벗어나 잘립니다. */
+    var start = Math.floor(lo / step + 1e-9) * step;
     var out = [];
     for (var v = start; v <= hi + step * 0.001; v += step) out.push(Math.round(v * 1e6) / 1e6);
     if (out.length < 2) out = [lo, hi];
@@ -366,158 +370,6 @@
   }
 
   /* =====================================================================
-     규칙 기반 시장 브리핑 (시장현황 요약 상단)
-     ===================================================================== */
-  function computeBrief() {
-    var N = D.N, last = D.dates[N - 1];
-    var out = [];
-    var kb = D.bokEvents[D.bokEvents.length - 1];
-    var kf = D.fedEvents[D.fedEvents.length - 1];
-    var ktb3 = D.daily.ktb3[N - 1], ktb10 = D.daily.ktb10[N - 1], ktb1 = D.daily.ktb1[N - 1];
-    var bokRate = D.daily.bok_base[N - 1];
-
-    /* 1) 정책금리 vs 국고채 3년 */
-    if (ktb3 != null && bokRate != null) {
-      var d1 = Math.round((ktb3 - bokRate) * 1000) / 10;
-      out.push({
-        cat: T('정책·시장', '政策・市場'), tone: d1 >= 0 ? 'ok' : 'warn',
-        text: d1 >= 0
-          ? T('국고채 3년(' + fmtRate(ktb3) + '%)이 한국은행 기준금리(' + fmtRate(bokRate) + '%)보다 ' + Math.abs(d1).toFixed(1) + 'bp 높은 수준에서 거래되고 있습니다.',
-            '国債3年（' + fmtRate(ktb3) + '%）は韓国銀行基準金利（' + fmtRate(bokRate) + '%）より' + Math.abs(d1).toFixed(1) + 'bp高い水準で取引されています。')
-          : T('국고채 3년(' + fmtRate(ktb3) + '%)이 한국은행 기준금리(' + fmtRate(bokRate) + '%)보다 ' + Math.abs(d1).toFixed(1) + 'bp 낮은 수준에서 거래되고 있습니다.',
-            '国債3年（' + fmtRate(ktb3) + '%）は韓国銀行基準金利（' + fmtRate(bokRate) + '%）より' + Math.abs(d1).toFixed(1) + 'bp低い水準で取引されています。'),
-        basis: T('근거: ' + last + ' 국고채 3년 ' + fmtRate(ktb3) + '% − 기준금리 ' + fmtRate(bokRate) + '% = ' + fmtSigned(d1, 1) + 'bp · ECOS 817Y002·722Y001',
-          '根拠: ' + last + ' 国債3年 ' + fmtRate(ktb3) + '% − 基準金利 ' + fmtRate(bokRate) + '% = ' + fmtSigned(d1, 1) + 'bp · ECOS 817Y002·722Y001'),
-        go: 'rates', preset: { select: ['bok_base', 'ktb3', 'ktb10'] }
-      });
-    }
-
-    /* 2) 수익률 곡선 형태 + 1개월 장단기차 변화 */
-    if (ktb10 != null && ktb1 != null && ktb3 != null) {
-      var sp101 = Math.round((ktb10 - ktb1) * 1000) / 10;
-      var sp103 = Math.round((ktb10 - ktb3) * 1000) / 10;
-      var shape = sp101 >= 30 ? T('정상형', '正常型') : sp101 <= -30 ? T('역전형', '逆転型') : T('평탄형', '平坦型');
-      var shapeTone = sp101 >= 30 ? 'ok' : sp101 <= -30 ? 'alert' : 'warn';
-      var m1 = addMonths(last, -1);
-      var j = bisectRight(D.dates, m1) - 1;
-      var prev103 = null;
-      if (j >= 0 && D.daily.ktb10[j] != null && D.daily.ktb3[j] != null) prev103 = Math.round((D.daily.ktb10[j] - D.daily.ktb3[j]) * 1000) / 10;
-      var d103 = prev103 == null ? null : Math.round((sp103 - prev103) * 10) / 10;
-      var move = d103 == null ? null : d103 >= 3 ? T('스티프닝(가팔라짐)', 'スティープニング（急勾配化）') : d103 <= -3 ? T('플래트닝(평탄화)', 'フラットニング（平坦化）') : T('유지', '維持');
-      var t2 = T('국고채 수익률 곡선은 10년−1년 금리차 ' + fmtSigned(sp101, 1) + 'bp로 ' + shape + '(기준 ±30bp)으로 분류됩니다.',
-        '国債利回り曲線は10年−1年金利差 ' + fmtSigned(sp101, 1) + 'bpで' + shape + '（基準±30bp）に分類されます。');
-      if (d103 != null) t2 += T(' 10년−3년 금리차는 1개월 전 ' + prev103.toFixed(1) + 'bp에서 ' + sp103.toFixed(1) + 'bp로 ' + Math.abs(d103).toFixed(1) + 'bp ' + (d103 > 0 ? '확대' : d103 < 0 ? '축소' : '유지') + '(스티프닝/플래트닝 기준 ±3bp: ' + move + ').',
-        ' 10年−3年金利差は1ヶ月前 ' + prev103.toFixed(1) + 'bpから ' + sp103.toFixed(1) + 'bpへ ' + Math.abs(d103).toFixed(1) + 'bp' + (d103 > 0 ? '拡大' : d103 < 0 ? '縮小' : '維持') + '（基準±3bp: ' + move + '）。');
-      out.push({
-        cat: T('수익률 곡선', '利回り曲線'), tone: shapeTone, text: t2,
-        basis: T('근거: ' + last + ' 10년 ' + fmtRate(ktb10) + '% · 3년 ' + fmtRate(ktb3) + '% · 1년 ' + fmtRate(ktb1) + '% · 분류: 10Y−1Y ±30bp, 스티프닝/플래트닝: 10Y−3Y ±3bp(1개월)',
-          '根拠: ' + last + ' 10年 ' + fmtRate(ktb10) + '% · 3年 ' + fmtRate(ktb3) + '% · 1年 ' + fmtRate(ktb1) + '% · 分類: 10Y−1Y ±30bp、スティープニング/フラットニング: 10Y−3Y ±3bp（1ヶ月）'),
-        go: 'curve'
-      });
-    }
-
-    /* 3) 신용 스프레드 vs 최근 1년 평균 */
-    var aa = D.spreads.corp_aa3_ktb3;
-    if (aa && aa.values.length) {
-      var ci = aa.values.length - 1, cur = aa.values[ci], cd = aa.dates[ci];
-      var cut = addMonths(cd, -12), sum = 0, n = 0;
-      for (var i = 0; i < aa.values.length; i++) if (aa.dates[i] >= cut) { sum += aa.values[i]; n++; }
-      var avg = n ? sum / n : null;
-      if (avg != null) {
-        var diff = Math.round((cur - avg) * 10) / 10;
-        out.push({
-          cat: T('신용 스프레드', '信用スプレッド'), tone: diff >= 0 ? 'warn' : 'ok',
-          text: T('회사채 AA- 3년 신용스프레드(국고채 3년 대비)는 ' + cur.toFixed(1) + 'bp로 최근 1년 평균(' + avg.toFixed(1) + 'bp)을 ' + Math.abs(diff).toFixed(1) + 'bp ' + (diff >= 0 ? '상회' : '하회') + '하고 있습니다.',
-            '社債 AA- 3年信用スプレッド（国債3年比）は ' + cur.toFixed(1) + 'bpで、直近1年平均（' + avg.toFixed(1) + 'bp）を ' + Math.abs(diff).toFixed(1) + 'bp ' + (diff >= 0 ? '上回って' : '下回って') + 'います。'),
-          basis: T('근거: ' + cd + ' 회사채 AA- 3년 ' + fmtRate(D.daily.corp_aa3[D.lastIdx.corp_aa3]) + '% − 국고채 3년 ' + fmtRate(D.daily.ktb3[D.lastIdx.ktb3]) + '% · 1년 평균 = ' + cd + ' 이전 12개월 관측치 단순평균(' + n + '개)',
-            '根拠: ' + cd + ' 社債 AA- 3年 ' + fmtRate(D.daily.corp_aa3[D.lastIdx.corp_aa3]) + '% − 国債3年 ' + fmtRate(D.daily.ktb3[D.lastIdx.ktb3]) + '% · 1年平均 = ' + cd + ' 以前12ヶ月観測値の単純平均（' + n + '件）'),
-          go: 'spread', preset: { spread: 'corp_aa3_ktb3' }
-        });
-      }
-    }
-
-    /* 4) 저축은행 − 은행 12개월 정기예금 격차 (월별, 신규취급액 기준) */
-    var sb = D.monthlyMap.sb_dep12m, bk = D.monthlyMap.bank_dep12m, md = D.monthlyDates;
-    if (md.length >= 2 && sb && bk) {
-      var ym = md[md.length - 1], ymPrev = md[md.length - 2];
-      var curGap = Math.round((sb[ym] - bk[ym]) * 1000) / 10;
-      var prevGap = Math.round((sb[ymPrev] - bk[ymPrev]) * 1000) / 10;
-      var dg = Math.round((curGap - prevGap) * 10) / 10;
-      out.push({
-        cat: T('수신 경쟁', '受信競争'), tone: dg > 0 ? 'warn' : 'ok',
-        text: T('저축은행과 은행의 12개월 정기예금 금리 격차(신규취급액 기준)는 ' + ym + ' ' + curGap.toFixed(1) + 'bp로 전월(' + prevGap.toFixed(1) + 'bp) 대비 ' + Math.abs(dg).toFixed(1) + 'bp ' + (dg > 0 ? '확대' : dg < 0 ? '축소' : '유지') + '되었습니다.',
-          '貯蓄銀行と銀行の12ヶ月定期預金金利格差（新規取扱額基準）は ' + ym + ' ' + curGap.toFixed(1) + 'bpで、前月（' + prevGap.toFixed(1) + 'bp）比 ' + Math.abs(dg).toFixed(1) + 'bp' + (dg > 0 ? '拡大' : dg < 0 ? '縮小' : '維持') + 'しました。'),
-        basis: T('근거: ' + ym + ' 저축은행 ' + fmtRate(sb[ym]) + '% − 은행 ' + fmtRate(bk[ym]) + '% = ' + fmtSigned(curGap, 1) + 'bp · 전월 ' + ymPrev + ' ' + fmtSigned(prevGap, 1) + 'bp · ECOS 121Y004·121Y002 신규취급액 가중평균(월별)',
-          '根拠: ' + ym + ' 貯蓄銀行 ' + fmtRate(sb[ym]) + '% − 銀行 ' + fmtRate(bk[ym]) + '% = ' + fmtSigned(curGap, 1) + 'bp · 前月 ' + ymPrev + ' ' + fmtSigned(prevGap, 1) + 'bp · ECOS 121Y004·121Y002 新規取扱額加重平均（月別）'),
-        go: 'spread', preset: { spread: 'sb_dep_bankdep' },
-        hasNext: true
-      });
-    }
-
-    /* 5) 기준금리 현황 */
-    if (kb && kf) {
-      var bokTxt = kb.prev == null ? T('한국은행 기준금리는 ' + fmtRate(kb.cur) + '%입니다.', '韓国銀行基準金利は ' + fmtRate(kb.cur) + '%です。')
-        : T('한국은행 기준금리는 ' + kb.date + ' ' + Math.abs(kb.bp) + 'bp ' + (kb.bp > 0 ? '인상' : kb.bp < 0 ? '인하' : '동결') + '되어 ' + fmtRate(kb.cur) + '%입니다(직전 ' + fmtRate(kb.prev) + '%).',
-          '韓国銀行基準金利は ' + kb.date + ' に ' + Math.abs(kb.bp) + 'bp ' + (kb.bp > 0 ? '引き上げ' : kb.bp < 0 ? '引き下げ' : '据え置き') + 'され、' + fmtRate(kb.cur) + '%です（直前 ' + fmtRate(kb.prev) + '%）。');
-      var fedTxt = T('미국 연방기금금리 목표 범위는 ' + kf.lo.toFixed(2) + '~' + kf.hi.toFixed(2) + '%입니다(' + kf.date + ' FOMC).',
-        '米連邦基金金利の目標範囲は ' + kf.lo.toFixed(2) + '~' + kf.hi.toFixed(2) + '%です（' + kf.date + ' FOMC）。');
-      out.push({
-        cat: T('기준금리', '基準金利'), tone: 'ok', text: bokTxt + ' ' + fedTxt,
-        basis: T('근거: 한국은행 「통화정책방향」 결정일 기준(ECOS 722Y001) · 미 연준 FOMC 결정일 기준 목표 범위 · 마지막 결정 이후 변경 없음',
-          '根拠: 韓国銀行「通貨政策方向」決定日基準（ECOS 722Y001）· 米連準 FOMC 決定日基準の目標範囲 · 直近決定以降の変更なし'),
-        go: 'rates', preset: { select: ['bok_base', 'fed_upper', 'ktb3'] }
-      });
-    }
-
-    /* 6) 급변 알림 (규칙: 일별 스프레드 전일 |변동| ≥ 5bp, 월별 스프레드 전월 |변동| ≥ 15bp) */
-    var alerts = spreadAlerts();
-    if (alerts.length) {
-      var a0 = alerts[0];
-      out.push({
-        cat: T('급변 알림', '急変アラート'), tone: 'alert',
-        text: T(a0.label + ' 스프레드가 ' + (a0.period === 'D' ? '전일' : '전월') + ' 대비 ' + Math.abs(a0.delta).toFixed(1) + 'bp 변동했습니다(' + a0.prev.toFixed(1) + 'bp → ' + a0.cur.toFixed(1) + 'bp).',
-          a0.jaLabel + ' スプレッドが' + (a0.period === 'D' ? '前日' : '前月') + '比 ' + Math.abs(a0.delta).toFixed(1) + 'bp変動しました（' + a0.prev.toFixed(1) + 'bp → ' + a0.cur.toFixed(1) + 'bp）。'),
-        basis: T('규칙: 일별 스프레드 전일 |변동| ≥ 5bp · 월별(수신) 전월 |변동| ≥ 15bp · ' + alerts.length + '건 감지',
-          'ルール: 日別スプレッド前日 |変動| ≥ 5bp · 月別（受信）前月 |変動| ≥ 15bp · ' + alerts.length + '件検出'),
-        go: 'spread', preset: { spread: a0.id }
-      });
-    }
-    return out;
-  }
-
-  function renderBriefing() {
-    var host = document.getElementById('mr-brief');
-    if (!host || !D) return;
-    var items = computeBrief();
-    var last = D.dates[D.N - 1];
-    var html = '<div class="card mr-brief">'
-      + '<div class="chart-head"><div><h3>' + T('규칙 기반 시장 브리핑', 'ルールベース市場ブリーフィング') + '</h3>'
-      + '<p class="chart-sub">' + T('관측 수치와 사전에 정한 조건만으로 자동 생성합니다(LLM·외부 AI 미사용). 기준일 ' + last + '. 미래 금리 방향은 단정하지 않습니다.',
-        '観測値と事前定義の条件のみで自動生成します（LLM・外部AI未使用）。基準日 ' + last + '。将来の金利方向は断定しません。') + '</p></div>'
-      + '<span class="unit">' + T('자동 생성', '自動生成') + '</span></div>'
-      + '<ul class="mr-brief-list">';
-    items.forEach(function (it, idx) {
-      html += '<li class="mr-brief-item" data-brief="' + idx + '">'
-        + '<div class="mr-brief-top"><span class="mr-tag ' + (it.tone || '') + '">' + esc(it.cat) + '</span>'
-        + '<button type="button" class="mr-go" data-go="' + it.go + '" data-brief-idx="' + idx + '">' + T('상세 분석 ›', '詳細分析 ›') + '</button></div>'
-        + '<p>' + esc(it.text) + '</p>'
-        + '<span class="mr-basis">' + esc(it.basis) + '</span>'
-        + '</li>';
-    });
-    html += '</ul>'
-      + '<p class="mkt-note">' + T('출처: 한국은행 ECOS(817Y002·722Y001·121Y002·121Y004), 금융투자협회 채권정보센터 채권시가평가기준수익률(은행채 AAA 1·3년), 미 연준 FOMC. 모든 문장은 실제 관측 수치와 위 규칙으로만 만들며, 시장 환경에 따라 해석이 달라질 수 있습니다.',
-        '出所: 韓国銀行 ECOS（817Y002・722Y001・121Y002・121Y004）、金融投資協会 債券情報センター 債券時価評価基準利回り（銀行債 AAA 1・3年）、米連準 FOMC。すべての文は実際の観測値と上記ルールのみで作成し、市場環境により解釈は異なります。') + '</p>'
-      + '</div>';
-    host.innerHTML = html;
-    host.querySelectorAll('.mr-go').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var it = items[Number(b.getAttribute('data-brief-idx'))];
-        goTo(it.go, it.preset);
-      });
-    });
-  }
-
-  /* =====================================================================
      금리 통합 추이
      ===================================================================== */
   function selectedRateIds() {
@@ -554,8 +406,12 @@
     }).join('');
 
     root.innerHTML = '<h2 class="sec">' + j('금리 통합 추이', '金利統合推移') + ' <span class="tag">' + j('기준일 ' + D.dates[D.N - 1], '基準日 ' + D.dates[D.N - 1]) + '</span></h2>'
-      + '<p class="sec-desc">' + j('한국은행·미 연준 기준금리(계단형)와 국고채·단기시장·신용·수신금리를 한 차트에서 비교합니다. 지표를 눌러 여러 개를 켜고 끌 수 있고, 기준금리 변경 시점과 폭을 함께 표시합니다.',
-        '韓国銀行・米連準の基準金利（階段型）と国債・短期市場・信用・受信金利を1つのチャートで比較します。指標を押して複数選択でき、基準金利の変更時点と幅も表示します。') + '</p>'
+      + '<p class="sec-desc">' + j('한국은행·미 연준 기준금리(계단형), 한국 국고채 1·3·5·10·30년, 미국 국채 30년, 단기시장·신용·수신금리를 한 차트에서 비교합니다. 위 지표 선택에서 여러 개를 켜고 끌 수 있고, 기준금리 변경 시점과 폭을 함께 표시합니다.',
+        '韓国銀行・米連準の基準金利（階段型）、韓国国債1・3・5・10・30年、米国国債30年、短期市場・信用・受信金利を1つのチャートで比較します。上の指標選択で複数選択でき、基準金利の変更時点と幅も表示します。') + '</p>'
+      + '<div class="card">'
+      + '<div class="mr-subhead"><h4>' + j('지표 선택', '指標選択') + '</h4><span class="u">' + j('복수 선택 가능', '複数選択可') + '</span></div>'
+      + '<div id="mr-rate-chips">' + chipsHtml + '</div>'
+      + '</div>'
       + '<div class="card">'
       + '<div class="chart-head"><div><h3>' + j('주요 금리 통합 추이', '主要金利の統合推移') + '</h3><p class="chart-sub">' + j('일별·주별·월별 조회. 기준금리는 결정일 계단형, 시장금리는 선형입니다. 마우스를 올리거나 탭하면 그 날의 값을 보여 줍니다.', '日別・週別・月別照会。基準金利は決定日階段型、市場金利は線形です。マウスを重ねるかタップするとその日の値を表示します。') + '</p></div><span class="unit">' + j('단위: 연 %', '単位：年 %') + '</span></div>'
       + '<div class="mr-controls">'
@@ -570,10 +426,6 @@
       + '</div>'
       + '<div class="mr-legend" id="mr-rate-legend"></div>'
       + '<div id="mr-rate-events"></div>'
-      + '</div>'
-      + '<div class="card">'
-      + '<div class="mr-subhead"><h4>' + j('지표 선택', '指標選択') + '</h4><span class="u">' + j('복수 선택 가능', '複数選択可') + '</span></div>'
-      + '<div id="mr-rate-chips">' + chipsHtml + '</div>'
       + '</div>'
       + '<div class="card">'
       + '<div class="mr-subhead"><h4>' + j('선택 지표 최신값과 변화', '選択指標の最新値と変化') + '</h4><span class="u">' + j('bp = 0.01%p', 'bp = 0.01%p') + '</span></div>'
@@ -784,8 +636,8 @@
     var el = document.getElementById('mr-rate-note');
     if (!el) return;
     var freq = state.rates.freq;
-    var txt = T('출처: 한국은행 ECOS 817Y002·722Y001·121Y002·121Y004, 금융투자협회 채권정보센터 시가평가(은행채 AAA 1·3년), 미 연준 FOMC. 일별 금리는 영업일 최종호가수익률 기준이며, KOFR은 1영업일 늦게 공표되어 마지막 날 값이 비어 있습니다(null).',
-      '出所: 韓国銀行 ECOS 817Y002・722Y001・121Y002・121Y004、金融投資協会 債券情報センター 時価評価（銀行債 AAA 1・3年）、米連準 FOMC。日別金利は営業日最終呼び値利回り基準で、KOFRは1営業日遅れて公表されるため最終日の値は空欄（null）です。');
+    var txt = T('출처: 한국은행 ECOS 817Y002·722Y001·121Y002·121Y004, 금융투자협회 채권정보센터 시가평가(은행채 AAA 1·3년), 미 연준 FOMC, 미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년 일별 — 미국 휴장일은 null). 일별 금리는 영업일 최종호가수익률 기준이며, KOFR은 1영업일 늦게 공표되어 마지막 날 값이 비어 있습니다(null).',
+      '出所: 韓国銀行 ECOS 817Y002・722Y001・121Y002・121Y004、金融投資協会 債券情報センター 時価評価（銀行債 AAA 1・3年）、米連準 FOMC、米財務省 Daily Treasury Par Yield Curve Rates（米国国債30年 日別 — 米国休場日は null）。日別金利は営業日最終呼び値利回り基準で、KOFRは1営業日遅れて公表されるため最終日の値は空欄（null）です。');
     if (freq !== 'M') txt += T(' 주별·월별 보기는 각 주·월의 마지막 관측값이며, 수신금리(은행·저축은행 12개월 정기예금)는 월별 통계여서 공표 월의 마지막 영업일 위치에만 표시됩니다.',
       ' 週別・月別表示は各週・月の最終観測値で、受信金利（銀行・貯蓄銀行 12ヶ月定期預金）は月別統計のため公表月の最終営業日のみに表示されます。');
     if (freq === 'M') txt += T(' 월별 보기는 각 달의 마지막 관측값입니다. 수신금리 월별 통계의 최신 공표월은 ' + D.monthlyDates[D.monthlyDates.length - 1] + '입니다.', ' 月別表示は各月の最終観測値です。受信金利の最新公表月は ' + D.monthlyDates[D.monthlyDates.length - 1] + 'です。');
@@ -1508,7 +1360,7 @@
     state.sub = sub;
     lastShownSub = sub;
     if (!D) return;
-    if (sub === 'summary') { renderBriefing(); return; }
+    if (sub === 'summary') return;
     if (sub === 'rates') {
       if (!document.querySelector('#mr-rates #mr-rate-chart') || builtLang.rates !== langKey()) buildRatesPanel();
       updateRateViews();
@@ -1537,7 +1389,7 @@
 
   function rerenderCurrent() {
     if (!D) return;
-    if (state.sub === 'summary') { renderBriefing(); return; }
+    if (state.sub === 'summary') return;
     /* 언어 전환: 패널 문구를 현재 언어로 다시 그립니다(지표 선택·기간 등 상태는 유지). */
     if (state.sub === 'rates') { buildRatesPanel(); updateRateViews(); }
     else if (state.sub === 'curve') { buildCurvePanel(); renderCurveViews(); }
@@ -1580,11 +1432,10 @@
       mounted = true;
       state.curve.customDate = addMonths(D.dates[D.N - 1], -6);
       bindGlobal();
-      renderBriefing();
       if (state.sub && state.sub !== 'summary') show(state.sub);
     }).catch(function (e) {
       var msg = T('시장 금리 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', '市場金利データを読み込めませんでした。少し後でもう一度お試しください。');
-      ['mr-brief', 'mr-rates', 'mr-curve', 'mr-spread'].forEach(function (id) {
+      ['mr-rates', 'mr-curve', 'mr-spread'].forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">' + msg + '</p>';
       });

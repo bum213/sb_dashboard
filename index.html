@@ -1617,6 +1617,34 @@
   .fd-pos-tip .mr-go{pointer-events:auto}
   .fd-pos-dot{cursor:pointer}
   #fd-pos-wrap .mr-tip{max-width:min(300px,84vw)}
+  /* 수신 경쟁 포지셔닝 — 선택 컨트롤: 작은 캡션 위 · 컨트롤 아래의 폼 그리드 (모바일 2열 / PC 4열) */
+  #fd-pos .fd-pos-ctl{display:grid; gap:10px; margin:0 0 14px}
+  #fd-pos .fpc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end}
+  #fd-pos .fpc-col2{grid-column:span 2}
+  #fd-pos .fpc-field{display:flex; flex-direction:column; gap:4px; min-width:0; margin:0}
+  #fd-pos .fpc-lb{font-size:11.5px; font-weight:800; color:var(--ink-3); line-height:1.25; letter-spacing:.01em}
+  #fd-pos .fpc-field .fd-sel{width:100%; height:36px; padding:0 26px 0 10px; font-size:12.5px; border-radius:10px;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center}
+  #fd-pos .fpc-seg{display:flex; width:100%; height:36px; padding:3px; gap:3px; border-radius:10px}
+  #fd-pos .fpc-seg button{flex:1 1 auto; min-width:0; padding:0 6px; font-size:12px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center}
+  #fd-pos .fpc-switch{grid-column:span 2; display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; height:36px; padding:0 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; font:inherit; font-size:12.5px; font-weight:800; color:var(--ink-2); line-height:1.3; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  #fd-pos .fpc-switch:hover{border-color:#9fb3cf; background:#f8fbff}
+  #fd-pos .fpc-switch:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  #fd-pos .fpc-switch[aria-pressed="true"]{border-color:var(--navy); background:#eef3fb; color:var(--navy)}
+  #fd-pos .fpc-switch:disabled{opacity:.45; cursor:default; background:#fff; border-color:var(--line)}
+  #fd-pos .fpc-switch .fpc-sw{position:relative; flex:0 0 auto; width:34px; height:20px; border-radius:999px; background:#cbd5e1; transition:background .15s}
+  #fd-pos .fpc-switch .fpc-sw::after{content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(15,23,42,.25); transition:transform .15s}
+  #fd-pos .fpc-switch[aria-pressed="true"] .fpc-sw{background:var(--navy)}
+  #fd-pos .fpc-switch[aria-pressed="true"] .fpc-sw::after{transform:translateX(14px)}
+  @media (min-width:720px){
+    #fd-pos .fpc-grid{grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:end}
+    #fd-pos .fpc-field .fd-sel{padding:0 26px 0 12px}
+  }
+  @media (max-width:640px){
+    #fd-pos .fpc-field .fd-sel{font-size:12px; padding:0 24px 0 8px}
+  }
+  /* 일본어: 좁은 화면에서 keep-all 문장이 통째로 넘치지 않도록 어절 어디서든 줄바꿈 */
+  html[lang="ja"] #fd-pos .mr-note, html[lang="ja"] #fd-pos .sec-desc{word-break:normal; overflow-wrap:anywhere}
   #fd-cmp-kpis{margin-bottom:12px}
   #fd-pt-kpis{margin-bottom:4px}
   #view-deposits .mr-controls{min-width:0}
@@ -4087,6 +4115,8 @@ var SB_JA_DICT = {
 "SNT저축은행": "SNT貯蓄銀行",
 "Safari에서 공유(□↑) → '홈 화면에 추가' 누르기": "Safariで共有(□↑) →「ホーム画面に追加」を押す",
 "Safari에서 열어 홈 화면에 추가해 주세요.": "Safariで開いてホーム画面に追加してください。",
+"X축 지표": "X軸指標",
+"Y축 지표": "Y軸指標",
 "better.fsc.go.kr 금융규제민원 — 비조치의견서 회신": "better.fsc.go.kr 金融規制民願 — 非措置意見書の回答",
 "biz.sbs.co.kr 2026-12-22": "biz.sbs.co.kr 2026-12-22",
 "bp · 상품": "bp · 商品",
@@ -4309,6 +4339,7 @@ var SB_JA_DICT = {
 "공유 화면을 열지 못했습니다. 잠시 후 다시 시도해 주세요.": "共有画面を開けませんでした。しばらくしてからもう一度お試しください。",
 "공유·저장": "共有・保存",
 "공포": "公布",
+"과거 분기 이동 경로 보기": "過去四半期の移動経路を見る",
 "과징금": "過徴金",
 "과태료": "過怠金",
 "관계도": "関係図",
@@ -4319,6 +4350,7 @@ var SB_JA_DICT = {
 "관련 법령해석·비조치": "関連法令解釈・非措置",
 "관련 조문": "関連条文",
 "관련 조문 ②": "関連条文 ②",
+"관심 은행": "注目銀行",
 "관심 은행 나란히 비교": "関心銀行の並列比較",
 "교보SBI": "SBI",
 "교보SBI저축은행": "SBI貯蓄銀行",
@@ -4412,6 +4444,7 @@ var SB_JA_DICT = {
 "금융감독원 검사제재현황 최신 3건 · 카드를 누르면 상세 제재내용이 열립니다.": "金融監督院 検査制裁現況の最新3件・カードを押すと制裁内容の詳細が開きます。",
 "금융감독원 검사제재현황에 공개된 저축은행 제재사례 19건(2024~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.": "金融監督院 検査制裁現況に公開された貯蓄銀行の制裁事例19件（2024〜2026年の制裁措置日基準）をルールベースで分類しました。違反条項を押すと②検索で該当条文が開き、詳細画面からも②/③/④へ直接移動できます。",
 "금융감독원 검사제재현황에 공개된 저축은행 제재사례 85건(2020~2026년 제재조치일 기준)을 규칙 기반으로 분류했습니다. 위반 조항을 누르면 ② 검색으로 해당 조문이 열리고, 상세 화면에서도 ②/③/④로 바로 갈 수 있습니다.": "金融監督院 検査制裁現況に公開された貯蓄銀行の制裁事例85件（2020〜2026年の制裁措置日基準）をルールベースで分類しました。違反条項を押すと②検索で該当条文が開き、詳細画面からも②/③/④へ直接移動できます。",
+"금융그룹": "金融グループ",
 "금융사고·윤리": "金融事故・倫理",
 "금융소비자 보호에 관한 감독규정": "金融消費者保護監督規定",
 "금융소비자 보호에 관한 법률": "金融消費者保護法",
@@ -4479,6 +4512,7 @@ var SB_JA_DICT = {
 "기준 조문": "基準条文",
 "기준금리 5년 추이": "政策金利5年推移",
 "기준금리와 다음 결정일": "政策金利と次回決定日",
+"기준선": "基準線",
 "기준월": "基準月",
 "기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.": "基準で、政策金利は各中央銀行の直近の決定結果と次回決定日を記載しています。",
 "기준일": "基準日",
@@ -4719,6 +4753,7 @@ var SB_JA_DICT = {
 "바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.": "すぐに確認が必要な情報です。確認が終わった項目は削除します。",
 "바로저축은행": "バロ貯蓄銀行",
 "배경": "背景",
+"버블 크기": "バブルサイズ",
 "버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.": "ボタンを押すとその時点の相場に切り替わり、その後の市場状況によって変わります。",
 "버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는": "ボタンを押すとその時点のリアルタイム相場に切り替わります。国内国債は",
 "버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.": "ボタンを押すと照会時点の相場に切り替わり、カード下の時刻がその基準時刻です。",
@@ -4855,6 +4890,7 @@ var SB_JA_DICT = {
 "상호저축은행업감독규정": "相互貯蓄銀行業監督規定",
 "새 소식·긴급 이슈를 알림으로 받기": "新着・緊急イシューを通知で受け取る",
 "새로고침": "更新",
+"색 기준": "色基準",
 "생산적 금융으로의 전환": "生産的金融への転換",
 "서울경제 2026-12-22 (네이트 뉴스)": "ソウル経済 2026-12-22（ネイトニュース）",
 "서울경제 2026-12-22 · 저축은행중앙회·한국은행 인용": "ソウル経済 2026-12-22 · 貯蓄銀行中央会・韓国銀行引用",
@@ -4942,6 +4978,7 @@ var SB_JA_DICT = {
 "시장현황 출처": "市場状況の出所",
 "시장현황 탭 — 증시·기준금리·점도표·국채금리": "市場状況タブ — 株式・政策金利・ドットチャート・国債金利",
 "시장현황 화면 전환": "市場現況 画面切替",
+"시점": "時点",
 "시행": "施行",
 "시행 예정": "施行予定",
 "시행 예정 · 추진 규제": "施行予定・推進中の規制",
@@ -5331,6 +5368,7 @@ var SB_JA_DICT = {
 "자산건전성": "資産健全性",
 "자산건전성·대손충당금": "資産健全性・貸倒引当金",
 "자산건전성·회계": "資産健全性・会計",
+"자산규모": "資産規模",
 "자세한 링크는": "詳細なリンクは",
 "자세히 →": "詳細 →",
 "자세히 보기": "詳細を見る",

@@ -137,8 +137,13 @@
  *      홈 화면에 추가 안내만 띄웁니다(아이폰 Safari: 공유 → 홈 화면에 추가 / 아이폰 Chrome·인앱: Safari로 열기·링크 복사 /
  *      안드로이드 Chrome·삼성인터넷: beforeinstallprompt 있으면 설치 창, 없으면 ⋮ → 홈 화면에 추가 /
  *      안드로이드 인앱: Chrome으로 열기 + ⋮ → 홈 화면에 추가). 이전 캐시 화면을 정리합니다.
+ * v46: 수신 경쟁 포지셔닝 맵 선택 영역 정리 — 상단 컨트롤을 작은 캡션 위·컨트롤 아래의 폼 그리드로 재배치
+ *      (모바일 2열 / PC 4열): X·Y·버블 크기 선택, 색 기준·기준선 세그먼트, 관심 은행(약칭), 시점,
+ *      과거 분기 이동 경로 스위치. 중복 머리글·긴 설명을 줄이고 셀렉트에 화살표 표시,
+ *      분기 시계열 없는 지표에서는 이동 경로 스위치도 비활성. 차트·툴팁·상세 모달·이동 경로 동작은 그대로.
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v45';
+const VERSION = 'v46';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

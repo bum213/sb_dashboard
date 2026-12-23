@@ -21,6 +21,7 @@
 
   var C_BANK = '#1d4ed8', C_SB = '#0d9488', C_MAX = '#1d4ed8', C_BASE = '#ea580c', C_UP = '#b42318', C_DOWN = '#1d4ed8';
   var C_FAM = { '금융지주': '#1d4ed8', '보험': '#7c3aed', '증권': '#ea580c', '기타': '#0d9488' };
+  var FAM_JA = { '금융지주': '金融持株', '보험': '保険', '증권': '証券', '기타': 'その他' };
   /* 은행 약칭 일본어 표기(차트·표) — 저축은행 79개사 약칭은 i18n 사전에 있습니다. */
   var BANK_JA = { '부산': '釜山', '광주': '光州', '전북': '全北', '경남': '慶南', '제주': '済州', '국민': '国民', '신한': '新韓', '하나': 'ハナ', '우리': 'ウリ', '농협': '農協', '기업': '企業', '산업': '産業', '수협': '水協', '카카오': 'カカオ', 'ケ': 'ケ', '케이': 'ケイ', '토스': 'トス', 'iM': 'iM', 'SC': 'SC', 'IBK': 'IBK' };
   var PROD_JA = {
@@ -1346,21 +1347,19 @@
     var opts = function (list) { return list.map(function (id) { return '<option value="' + id + '">' + esc(T(POS_IND[id].label, POS_IND[id].ja)) + '</option>'; }).join(''); };
     root.innerHTML =
       '<h2 class="sec">' + T('수신 경쟁 포지셔닝', '受信競争ポジショニング') + ' <span class="tag">' + T('14개사 · 공시 2026.09.30 × 금리 2026-12-23', '14社・開示 2026.09.30 × 金利 2026-12-23') + '</span></h2>'
-      + '<p class="sec-desc">' + T('14개 비교대상 저축은행을 ‘금리(수신 유치 조건)’와 ‘전분기 대비 예수금 증가율(수신 성장)’의 두 축에 올려 경쟁 위치를 봅니다. 버블 크기는 예수금 규모, 색은 자산규모 또는 금융그룹 계열입니다. 축·크기·색·기준선을 바꿀 수 있고, 버블을 누르면 기존 은행 상세 모달이 열립니다.',
-        '14の比較対象貯蓄銀行を「金利（受信誘致条件）」と「前四半期比預貯金増加率（受信成長）」の2軸に置いて競争位置を見ます。バブルの大きさは預貯金規模、色は資産規模または金融グループ系列です。軸・大きさ・色・基準線を変えられ、バブルを押すと既存の銀行詳細モーダルが開きます。') + '</p>'
+      + '<p class="sec-desc">' + T('14개 비교대상 저축은행을 ‘금리(수신 유치 조건)’와 ‘전분기 대비 예수금 증가율(수신 성장)’의 두 축에 올려 경쟁 위치를 봅니다. 버블 크기는 예수금 규모, 색은 자산규모 또는 금융그룹 계열이고, 버블을 누르면 기존 은행 상세 모달이 열립니다. 사분면은 기준선(14개사 평균 또는 중앙값)으로 나눈 표시일 뿐 우열을 뜻하지 않습니다.',
+        '14の比較対象貯蓄銀行を「金利（受信誘致条件）」と「前四半期比預貯金増加率（受信成長）」の2軸に置いて競争位置を見ます。バブルの大きさは預貯金規模、色は資産規模または金融グループ系列で、バブルを押すと既存の銀行詳細モーダルが開きます。象限は基準線（14社平均または中央値）で分けた表示にすぎず優劣を意味しません。') + '</p>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('수신 경쟁 포지셔닝 맵', '受信競争ポジショニングマップ') + '</h3>'
-      +   '<p class="chart-sub">' + T('기본값: X축 12개월 정기예금 기본금리, Y축 전분기 대비 예수금 증가율, 버블 크기 총예수금, 색 자산규모. 사분면은 기준선(14개사 평균 또는 중앙값)을 기준으로 나눈 표시일 뿐 우열을 뜻하지 않습니다.', '既定値: X軸12か月定期預金基本金利、Y軸前四半期比預貯金増加率、バブルサイズ総預貯金、色は資産規模。象限は基準線（14社平均または中央値）で分けた表示にすぎず優劣を意味しません。') + '</p></div></div>'
-      + '  <div class="mr-controls">'
-      + '    <div class="mr-ctl-row"><span class="mr-ctl-label">X</span><select id="fd-pos-x" class="fd-sel" aria-label="' + escAttr(T('X축 지표', 'X軸指標')) + '">' + opts(POS_X) + '</select>'
-      +     '<span class="mr-ctl-label">Y</span><select id="fd-pos-y" class="fd-sel" aria-label="' + escAttr(T('Y축 지표', 'Y軸指標')) + '">' + opts(POS_Y) + '</select></div>'
-      + '    <div class="mr-ctl-row"><span class="mr-ctl-label">' + T('크기', 'サイズ') + '</span><select id="fd-pos-size" class="fd-sel" aria-label="' + escAttr(T('버블 크기 지표', 'バブルサイズ指標')) + '">' + opts(POS_SIZE) + '</select>'
-      +     '<span class="mr-ctl-label">' + T('색', '色') + '</span><div class="mr-seg" id="fd-pos-color" role="group" aria-label="' + escAttr(T('색상 기준', '色基準')) + '"><button type="button" data-c="group" aria-pressed="true">' + T('자산규모', '資産規模') + '</button><button type="button" data-c="family" aria-pressed="false">' + T('금융그룹 계열', '金融グループ系列') + '</button></div></div>'
-      + '    <div class="mr-ctl-row"><span class="mr-ctl-label">' + T('기준선', '基準線') + '</span><div class="mr-seg" id="fd-pos-ref" role="group" aria-label="' + escAttr(T('기준선', '基準線')) + '"><button type="button" data-r="mean" aria-pressed="true">' + T('14개사 평균', '14社平均') + '</button><button type="button" data-r="median" aria-pressed="false">' + T('14개사 중앙값', '14社中央値') + '</button></div>'
-      +     '<span class="mr-ctl-label">' + T('시점', '時点') + '</span><div class="mr-seg" id="fd-pos-period" role="group" aria-label="' + escAttr(T('시점', '時点')) + '">' + PERIODS.map(function (p, i) { return '<button type="button" data-p="' + i + '" aria-pressed="' + (i === 3 ? 'true' : 'false') + '">' + esc(T(p.label, p.ja)) + '</button>'; }).join('') + '</div></div>'
-      + '    <div class="mr-ctl-row"><span class="mr-ctl-label">' + T('관심 은행', '注目銀行') + '</span><select id="fd-pos-focus" class="fd-sel" aria-label="' + escAttr(T('관심 저축은행', '注目貯蓄銀行')) + '"><option value="">' + T('선택 없음', '選択なし') + '</option>' + BANKS.map(function (b) { return '<option value="' + escAttr(b.name) + '">' + esc(b.short === b.name ? b.name : b.short + ' (' + b.name + ')') + '</option>'; }).join('') + '</select>'
-      +     '<button type="button" id="fd-pos-path" class="mr-go" aria-pressed="false">' + T('과거 분기 이동 경로 보기', '過去四半期の移動経路を見る') + '</button></div>'
-      + '  </div>'
+      + '  <div class="fd-pos-ctl" id="fd-pos-ctl"><div class="fpc-grid">'
+      + '    <label class="fpc-field fpc-col2"><span class="fpc-lb">' + T('X축 지표', 'X軸指標') + '</span><select id="fd-pos-x" class="fd-sel" aria-label="' + escAttr(T('X축 지표', 'X軸指標')) + '">' + opts(POS_X) + '</select></label>'
+      + '    <label class="fpc-field fpc-col2"><span class="fpc-lb">' + T('Y축 지표', 'Y軸指標') + '</span><select id="fd-pos-y" class="fd-sel" aria-label="' + escAttr(T('Y축 지표', 'Y軸指標')) + '">' + opts(POS_Y) + '</select></label>'
+      + '    <label class="fpc-field"><span class="fpc-lb">' + T('버블 크기', 'バブルサイズ') + '</span><select id="fd-pos-size" class="fd-sel" aria-label="' + escAttr(T('버블 크기 지표', 'バブルサイズ指標')) + '">' + opts(POS_SIZE) + '</select></label>'
+      + '    <div class="fpc-field"><span class="fpc-lb">' + T('색 기준', '色基準') + '</span><div class="mr-seg fpc-seg" id="fd-pos-color" role="group" aria-label="' + escAttr(T('색상 기준', '色基準')) + '"><button type="button" data-c="group" aria-pressed="true">' + T('자산규모', '資産規模') + '</button><button type="button" data-c="family" aria-pressed="false">' + T('금융그룹', '金融グループ') + '</button></div></div>'
+      + '    <div class="fpc-field"><span class="fpc-lb">' + T('기준선', '基準線') + '</span><div class="mr-seg fpc-seg" id="fd-pos-ref" role="group" aria-label="' + escAttr(T('기준선', '基準線')) + '"><button type="button" data-r="mean" aria-pressed="true">' + T('평균', '平均') + '</button><button type="button" data-r="median" aria-pressed="false">' + T('중앙값', '中央値') + '</button></div></div>'
+      + '    <label class="fpc-field"><span class="fpc-lb">' + T('관심 은행', '注目銀行') + '</span><select id="fd-pos-focus" class="fd-sel" aria-label="' + escAttr(T('관심 저축은행', '注目貯蓄銀行')) + '"><option value="">' + T('선택 없음', '選択なし') + '</option>' + BANKS.map(function (b) { return '<option value="' + escAttr(b.name) + '">' + esc(b.short) + '</option>'; }).join('') + '</select></label>'
+      + '    <div class="fpc-field fpc-col2"><span class="fpc-lb">' + T('시점', '時点') + '</span><div class="mr-seg fpc-seg" id="fd-pos-period" role="group" aria-label="' + escAttr(T('시점', '時点')) + '">' + PERIODS.map(function (p, i) { return '<button type="button" data-p="' + i + '" aria-pressed="' + (i === 3 ? 'true' : 'false') + '">' + esc(T(p.label, p.ja)) + '</button>'; }).join('') + '</div></div>'
+      + '    <button type="button" id="fd-pos-path" class="fpc-switch" aria-pressed="false"><span>' + T('과거 분기 이동 경로 보기', '過去四半期の移動経路を見る') + '</span><i class="fpc-sw" aria-hidden="true"></i></button>'
+      + '  </div></div>'
       + '  <div class="mr-chart-wrap" id="fd-pos-wrap"><svg id="fd-pos-svg" class="mr-svg" role="img" aria-label="' + escAttr(T('수신 경쟁 포지셔닝 맵', '受信競争ポジショニングマップ')) + '"></svg><div class="mr-tip fd-pos-tip" id="fd-pos-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-pos-legend"></div>'
       + '  <p class="mr-note" id="fd-pos-note"></p>'
@@ -1397,7 +1396,9 @@
   function onPosIndicatorChange(root) {
     var hist = posAllHist();
     root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.disabled = !hist; x.style.opacity = hist ? '' : '.45'; });
-    if (!hist) { pState.period = 3; root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === '3' ? 'true' : 'false'); }); if (pState.path) { pState.path = false; var pb = root.querySelector('#fd-pos-path'); if (pb) pb.setAttribute('aria-pressed', 'false'); } }
+    var pb0 = root.querySelector('#fd-pos-path');
+    if (pb0) pb0.disabled = !hist;
+    if (!hist) { pState.period = 3; root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === '3' ? 'true' : 'false'); }); if (pState.path) { pState.path = false; if (pb0) pb0.setAttribute('aria-pressed', 'false'); } }
     drawPos();
   }
 
@@ -1539,7 +1540,7 @@
     var lg = document.getElementById('fd-pos-legend');
     if (lg) {
       if (pState.color === 'family') {
-        lg.innerHTML = Object.keys(C_FAM).map(function (k) { return '<span class="lg"><i style="background:' + C_FAM[k] + ';width:10px;height:10px;border-radius:50%"></i>' + esc(T(k + ' 계열', k + '系列')) + '</span>'; }).join('');
+        lg.innerHTML = Object.keys(C_FAM).map(function (k) { return '<span class="lg"><i style="background:' + C_FAM[k] + ';width:10px;height:10px;border-radius:50%"></i>' + esc(T(k + ' 계열', (FAM_JA[k] || k) + '系列')) + '</span>'; }).join('');
       } else {
         lg.innerHTML = '<span class="lg"><i style="background:' + C_BANK + ';width:10px;height:10px;border-radius:50%"></i>' + T('대형 (자산 5조원 이상)', '大型（資産5兆ウォン以上）') + '</span><span class="lg"><i style="background:' + C_SB + ';width:10px;height:10px;border-radius:50%"></i>' + T('중형 (자산 1~5조원)', '中型（資産1〜5兆ウォン）') + '</span>';
       }

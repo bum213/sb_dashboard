@@ -610,14 +610,14 @@
     var wrap = root.querySelector('#mr-rate-chartwrap');
     wrap.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return;
-      ratePointer(e);
+      ratePointer(e, false);
     });
-    wrap.addEventListener('pointerdown', function (e) { ratePointer(e); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; ratePointer(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip('mr-rate-tip'); });
     builtLang.rates = langKey();
   }
 
-  function ratePointer(e) {
+  function ratePointer(e, tap) {
     var wrap = document.getElementById('mr-rate-chartwrap');
     var svg = document.getElementById('mr-rate-chart');
     var tip = document.getElementById('mr-rate-tip');
@@ -630,6 +630,8 @@
     var idx = bisectRight(D.ts, t) - 1;
     if (idx < rateGeo.i0) idx = rateGeo.i0;
     if (idx > rateGeo.i1) idx = rateGeo.i1;
+    /* 같은 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+    if (tap && TIP_KEYS['mr-rate-tip'] === idx && tipIsOpen('mr-rate-tip')) { hideTip('mr-rate-tip'); return; }
     var html = '<div class="t-date">' + D.dates[idx] + '</div>';
     var ids = selectedRateIds();
     ids.forEach(function (id) {
@@ -644,17 +646,26 @@
       html += '<div class="t-date" style="margin-top:4px">' + ev.bank + ' ' + T('기준금리', '基準金利') + ' ' + (ev.bp > 0 ? '+' : '') + ev.bp + 'bp'
         + (ev.txt ? ' (' + ev.txt + ')' : ' (' + fmtRate(ev.prev) + '% → ' + fmtRate(ev.cur) + '%)') + '</div>';
     }
+    TIP_KEYS['mr-rate-tip'] = idx;
     tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
   }
 
+  var TIP_KEYS = {};
+  function tipIsOpen(id) { var t = document.getElementById(id); return !!(t && !t.hidden); }
   function hideTip(id) {
     var t = document.getElementById(id);
     if (t) t.hidden = true;
+    TIP_KEYS[id] = null;
   }
+  function hideAllTips() {
+    ['mr-rate-tip', 'mr-curve-tip', 'mr-spread-tip', 'mr-spread-cmptip'].forEach(function (id) { hideTip(id); });
+  }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideAllTips);
 
   function drawRateChart() {
     var svg = document.getElementById('mr-rate-chart');
     if (!svg) return;
+    hideTip('mr-rate-tip');
     var g = geomRates();
     svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
     var i0 = periodStartIdx(state.rates.period), i1 = D.N - 1;
@@ -890,9 +901,9 @@
     var wrap = root.querySelector('#mr-curve-chartwrap');
     wrap.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return;
-      curvePointer(e);
+      curvePointer(e, false);
     });
-    wrap.addEventListener('pointerdown', function (e) { curvePointer(e); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; curvePointer(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip('mr-curve-tip'); });
     builtLang.curve = langKey();
   }
@@ -912,7 +923,7 @@
   }
   function curveGeoCache() { return window.__mrCurveGeo || null; }
 
-  function curvePointer(e) {
+  function curvePointer(e, tap) {
     var wrap = document.getElementById('mr-curve-chartwrap');
     var svg = document.getElementById('mr-curve-chart');
     var tip = document.getElementById('mr-curve-tip');
@@ -923,6 +934,8 @@
     var best = null, bd = Infinity;
     geo.points.forEach(function (p) { var d = Math.abs(p.x - px); if (d < bd) { bd = d; best = p; } });
     if (!best) return;
+    /* 같은 만기 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+    if (tap && TIP_KEYS['mr-curve-tip'] === best.m.id && tipIsOpen('mr-curve-tip')) { hideTip('mr-curve-tip'); return; }
     var curVal = D.daily[best.m.id][D.N - 1];
     var html = '<div class="t-date">' + T(best.m.name, best.m.ja) + T(' 만기', ' 満期') + '</div>';
     geo.benches.forEach(function (b) {
@@ -931,12 +944,14 @@
       html += '<div class="t-row"><span class="t-k"><i style="background:' + b.color + '"></i>' + esc(b.labelText) + '</span>'
         + '<span class="t-v">' + (v == null ? '–' : fmtRate(v) + '%') + (b.id === 'cur' || dv == null ? '' : ' <small style="color:#cbd5e1">(' + fmtSigned(dv, 1) + 'bp)</small>') + '</span></div>';
     });
+    TIP_KEYS['mr-curve-tip'] = best.m.id;
     tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
   }
 
   function drawCurveChart() {
     var svg = document.getElementById('mr-curve-chart');
     if (!svg) return;
+    hideTip('mr-curve-tip');
     var g = geomCurve(), MG = g.MG, W = g.W, H = g.H;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     var plotW = W - MG.l - MG.r, plotH = H - MG.t - MG.b;
@@ -1205,12 +1220,12 @@
       });
     });
     var wrap = root.querySelector('#mr-spread-chartwrap');
-    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return; spreadPointer(e); });
-    wrap.addEventListener('pointerdown', function (e) { spreadPointer(e); });
+    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return; spreadPointer(e, false); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; spreadPointer(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip('mr-spread-tip'); });
     var cwrap = root.querySelector('#mr-spread-cmpwrap');
-    cwrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return; cmpPointer(e); });
-    cwrap.addEventListener('pointerdown', function (e) { cmpPointer(e); });
+    cwrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && e.pressure === 0) return; cmpPointer(e, false); });
+    cwrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; cmpPointer(e, true); });
     cwrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTip('mr-spread-cmptip'); });
     builtLang.spread = langKey();
   }
@@ -1269,6 +1284,7 @@
   function drawSpreadChart() {
     var svg = document.getElementById('mr-spread-chart');
     if (!svg) return;
+    hideTip('mr-spread-tip');
     var sdef = SP[state.spread.id], sp = spreadSeries(state.spread.id);
     var g = geomSpread('detail'), MG = g.MG, W = g.W, H = g.H;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -1325,7 +1341,7 @@
     svg.setAttribute('aria-label', T(sdef.label, sdef.ja) + ' ' + T('스프레드 추이: 현재 ', 'スプレッド推移: 現在 ') + fmtSigned(lp.v, 1) + 'bp');
   }
 
-  function spreadPointer(e) {
+  function spreadPointer(e, tap) {
     var wrap = document.getElementById('mr-spread-chartwrap'), svg = document.getElementById('mr-spread-chart'), tip = document.getElementById('mr-spread-tip');
     var geo = window.__mrSpreadGeo; if (!wrap || !svg || !tip || !geo || !geo.pts.length) return;
     var rect = svg.getBoundingClientRect();
@@ -1336,8 +1352,10 @@
     var best = 0, bd = Infinity;
     geo.pts.forEach(function (p, i) { var dd = Math.abs(p.t - t); if (dd < bd) { bd = dd; best = i; } });
     var p = geo.pts[best];
+    if (tap && TIP_KEYS['mr-spread-tip'] === p.t && tipIsOpen('mr-spread-tip')) { hideTip('mr-spread-tip'); return; }
     var sdef = SP[geo.spreadId];
     var html = '<div class="t-date">' + p.d + '</div><div class="t-row"><span class="t-k"><i style="background:' + sdef.color + '"></i>' + esc(T(sdef.short, sdef.jaShort)) + '</span><span class="t-v">' + fmtSigned(p.v, 1) + 'bp</span></div>';
+    TIP_KEYS['mr-spread-tip'] = p.t;
     tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
   }
 
@@ -1394,6 +1412,7 @@
   function drawSpreadCmpChart() {
     var svg = document.getElementById('mr-spread-cmpchart');
     if (!svg) return;
+    hideTip('mr-spread-cmptip');
     var ids = cmpSelectedIds();
     var g = geomSpread('cmp'), MG = g.MG, W = g.W, H = g.H;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
@@ -1444,7 +1463,7 @@
     svg.setAttribute('aria-label', T('주요 스프레드 통합 비교 차트', '主要スプレッド統合比較チャート') + ': ' + series.map(function (sr) { return T(sr.def.short, sr.def.jaShort); }).join(', '));
   }
 
-  function cmpPointer(e) {
+  function cmpPointer(e, tap) {
     var wrap = document.getElementById('mr-spread-cmpwrap'), svg = document.getElementById('mr-spread-cmpchart'), tip = document.getElementById('mr-spread-cmptip');
     var geo = window.__mrCmpGeo; if (!wrap || !svg || !tip || !geo || !geo.series.length) return;
     var rect = svg.getBoundingClientRect();
@@ -1453,6 +1472,7 @@
     var frac = Math.min(1, Math.max(0, (px - MG.l) / plotW));
     var t = geo.t0 + frac * (geo.t1 - geo.t0);
     var iso = new Date(t).toISOString().slice(0, 10);
+    if (tap && TIP_KEYS['mr-spread-cmptip'] === iso && tipIsOpen('mr-spread-cmptip')) { hideTip('mr-spread-cmptip'); return; }
     var html = '<div class="t-date">' + iso + '</div>';
     geo.series.forEach(function (sr) {
       var best = null, bd = Infinity;
@@ -1460,6 +1480,7 @@
       if (!best) return;
       html += '<div class="t-row"><span class="t-k"><i style="background:' + sr.def.color + '"></i>' + esc(T(sr.def.short, sr.def.jaShort)) + '</span><span class="t-v">' + fmtSigned(best.v, 1) + 'bp <small style="color:#cbd5e1">' + best.d.slice(5) + '</small></span></div>';
     });
+    TIP_KEYS['mr-spread-cmptip'] = iso;
     tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
   }
 
@@ -1483,6 +1504,7 @@
   var lastShownSub = '';
   function show(sub) {
     if (!sub) sub = state.sub || 'summary';
+    if (lastShownSub !== sub) hideAllTips();
     state.sub = sub;
     lastShownSub = sub;
     if (!D) return;
@@ -1535,7 +1557,7 @@
         var t = document.getElementById(id);
         if (!t || t.hidden) return;
         var wrap = t.parentElement;
-        if (wrap && !wrap.contains(e.target)) t.hidden = true;
+        if (wrap && !wrap.contains(e.target)) hideTip(id);
       });
     });
     var rt = 0;

@@ -85,7 +85,11 @@
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';
   }
-  function hideTipEl(id) { var t = byId(id); if (t) t.hidden = true; }
+  var TIP_KEYS = {};
+  function tipIsOpen(id) { var t = byId(id); return !!(t && !t.hidden); }
+  function hideTipEl(id) { var t = byId(id); if (t) t.hidden = true; TIP_KEYS[id] = null; }
+  function hideAllTips() { ['fr-overlay-tip', 'fr-scatter-tip'].forEach(function (id) { hideTipEl(id); }); }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideAllTips);
   function tipRow(color, label, value) {
     return '<div class="t-row"><span class="t-k"><i style="background:' + color + '"></i>' + esc(label) + '</span><span class="t-v">' + esc(value) + '</span></div>';
   }
@@ -573,6 +577,7 @@
   function drawOverlay() {
     var wrap = byId('fr-overlay-wrap'), svg = byId('fr-overlay');
     if (!wrap || !svg) return;
+    hideTipEl('fr-overlay-tip');
     var W = Math.round(wrap.clientWidth);
     if (!W) return;
     var narrow = W < 520;
@@ -658,26 +663,30 @@
 
     /* 호버·탭 툴팁 */
     var tip = byId('fr-overlay-tip');
-    function showAt(ev) {
+    function showAt(ev, tap) {
       var rect = svg.getBoundingClientRect();
       if (!rect.width) return;
       var px = (ev.clientX - rect.left) * (W / rect.width);
       var best = null, bd = 1e18;
       pts.forEach(function (p) { var d = Math.abs(X(p.ti) - px); if (d < bd) { bd = d; best = p; } });
       if (!best) return;
+      /* 같은 분기 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fr-overlay-tip'] === best.q && tipIsOpen('fr-overlay-tip')) { hideTipEl('fr-overlay-tip'); return; }
       var html = '<div class="t-date">' + esc(best.q.replace('-', '.')) + ' · ' + esc(T('시차 ' + state.lag + '분기', 'ラグ' + state.lag + '四半期')) + '</div>' +
         tipRow('#1d4ed8', (isDiff ? 'Δ' : '') + rateShort(ri) + ' (' + best.rq.replace('-', '.') + ')', isDiff ? fmtDeltaRate(best.x) : fmtRateVal(best.x)) +
         tipRow('#ea580c', (isDiff ? 'Δ' : '') + metricShort(ind) + ' (' + best.q.replace('-', '.') + ')', fmtIndVal(ind, best.y, isDiff));
+      TIP_KEYS['fr-overlay-tip'] = best.q;
       showTip(tip, wrap, html, ev.clientX, ev.clientY);
     }
-    wrap.onpointermove = function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; showAt(e); };
-    wrap.onpointerdown = function (e) { showAt(e); };
+    wrap.onpointermove = function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; showAt(e, false); };
+    wrap.onpointerdown = function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; showAt(e, true); };
     wrap.onpointerleave = function (e) { if (e.pointerType === 'mouse') hideTipEl('fr-overlay-tip'); };
   }
 
   function drawScatter() {
     var wrap = byId('fr-scatter-wrap'), svg = byId('fr-scatter');
     if (!wrap || !svg) return;
+    hideTipEl('fr-scatter-tip');
     var W = Math.round(wrap.clientWidth);
     if (!W) return;
     var narrow = W < 520;
@@ -743,7 +752,7 @@
     }
 
     var tip = byId('fr-scatter-tip');
-    function showAt(ev) {
+    function showAt(ev, tap) {
       var rect = svg.getBoundingClientRect();
       if (!rect.width) return;
       var px = (ev.clientX - rect.left) * (W / rect.width), py = (ev.clientY - rect.top) * (H / rect.height);
@@ -751,13 +760,16 @@
       ptsPx.forEach(function (o) { var d = (o.cx - px) * (o.cx - px) + (o.cy - py) * (o.cy - py); if (d < bd) { bd = d; best = o; } });
       if (!best) return;
       var p = best.p;
+      /* 같은 분기 점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fr-scatter-tip'] === p.q && tipIsOpen('fr-scatter-tip')) { hideTipEl('fr-scatter-tip'); return; }
       var html = '<div class="t-date">' + esc(p.q.replace('-', '.')) + ' · ' + esc(T('시차 ' + state.lag + '분기', 'ラグ' + state.lag + '四半期')) + '</div>' +
         tipRow('#1d4ed8', (isDiff ? 'Δ' : '') + rateShort(ri) + ' (' + p.rq.replace('-', '.') + ')', isDiff ? fmtDeltaRate(p.x) : fmtRateVal(p.x)) +
         tipRow('#ea580c', (isDiff ? 'Δ' : '') + metricShort(ind) + ' (' + p.q.replace('-', '.') + ')', fmtIndVal(ind, p.y, isDiff));
+      TIP_KEYS['fr-scatter-tip'] = p.q;
       showTip(tip, wrap, html, ev.clientX, ev.clientY);
     }
-    wrap.onpointermove = function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; showAt(e); };
-    wrap.onpointerdown = function (e) { showAt(e); };
+    wrap.onpointermove = function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; showAt(e, false); };
+    wrap.onpointerdown = function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; showAt(e, true); };
     wrap.onpointerleave = function (e) { if (e.pointerType === 'mouse') hideTipEl('fr-scatter-tip'); };
   }
 
@@ -1083,6 +1095,7 @@
 
   /* ---------- show / lang / resize ---------- */
   function show(sub) {
+    if (activeSub !== (sub || 'main')) hideAllTips();
     activeSub = sub || 'main';
     if (!mounted || !D) return;
     ensureSimUI();
@@ -1121,7 +1134,7 @@
         var t = byId(id);
         if (!t || t.hidden) return;
         var w = t.parentElement;
-        if (w && !w.contains(e.target)) t.hidden = true;
+        if (w && !w.contains(e.target)) hideTipEl(id);
       });
     });
     var rt = 0;

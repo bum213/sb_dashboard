@@ -103,7 +103,13 @@
     tip.style.left = Math.round(left) + 'px';
     tip.style.top = Math.round(top) + 'px';
   }
-  function hideTipEl(id) { var t = document.getElementById(id); if (t) t.hidden = true; }
+  var TIP_KEYS = {};
+  function tipIsOpen(id) { var t = document.getElementById(id); return !!(t && !t.hidden); }
+  function hideTipEl(id) { var t = document.getElementById(id); if (t) t.hidden = true; TIP_KEYS[id] = null; }
+  function hideAllTips() {
+    ['fd-gap-tip', 'fd-hist-tip', 'fd-ev-tip', 'fd-lag-level-tip', 'fd-pos-tip'].forEach(function (id) { hideTipEl(id); });
+  }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideAllTips);
 
   /* ---------- 데이터 로드 ---------- */
   function loadData() {
@@ -479,6 +485,7 @@
   function drawGapChart() {
     var svg = document.getElementById('fd-gap');
     if (!svg) return;
+    hideTipEl('fd-gap-tip');
     var G = DATA.gapMonthly, n = G.dates.length;
     var small = window.innerWidth <= 640;
     var g = small ? { W: 360, H: 270, MG: { l: 34, r: 8, t: 12, b: 30 } } : { W: 680, H: 330, MG: { l: 44, r: 12, t: 14, b: 32 } };
@@ -540,7 +547,7 @@
   function bindGapPointer(root) {
     var wrap = root.querySelector('#fd-gap-wrap');
     if (!wrap) return;
-    function move(e) {
+    function move(e, tap) {
       if (!gapGeo) return;
       var svg = document.getElementById('fd-gap'), tip = document.getElementById('fd-gap-tip');
       if (!svg || !tip) return;
@@ -548,15 +555,18 @@
       var px = (e.clientX - rect.left) / rect.width * gapGeo.W;
       var frac = Math.max(0, Math.min(1, (px - gapGeo.MG.l) / gapGeo.plotW));
       var idx = Math.round(frac * (gapGeo.n - 1));
+      /* 같은 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fd-gap-tip'] === idx && tipIsOpen('fd-gap-tip')) { hideTipEl('fd-gap-tip'); return; }
       var G = DATA.gapMonthly;
       var html = '<div class="t-date">' + G.dates[idx] + '</div>'
         + '<div class="t-row"><span class="t-k"><i style="background:' + C_BANK + '"></i>' + T('은행 12M', '銀行 12M') + '</span><span class="t-v">' + fmt(G.bank[idx], 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k"><i style="background:' + C_SB + '"></i>' + T('저축은행 12M', '貯蓄銀行 12M') + '</span><span class="t-v">' + fmt(G.sb[idx], 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k">' + T('격차', '格差') + '</span><span class="t-v">' + fSigned(G.gapBp[idx], 1) + 'bp</span></div>';
+      TIP_KEYS['fd-gap-tip'] = idx;
       tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
     }
-    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e); });
-    wrap.addEventListener('pointerdown', move);
+    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e, false); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; move(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTipEl('fd-gap-tip'); });
   }
 
@@ -565,6 +575,7 @@
   function drawHistoryChart() {
     var svg = document.getElementById('fd-hist');
     if (!svg) return;
+    hideTipEl('fd-hist-tip');
     var H = DATA.history.monthly, n = H.length;
     var small = window.innerWidth <= 640;
     var g = small ? { W: 360, H: 220, MG: { l: 34, r: 8, t: 12, b: 28 } } : { W: 680, H: 270, MG: { l: 44, r: 12, t: 14, b: 30 } };
@@ -608,7 +619,7 @@
   function bindHistPointer(root) {
     var wrap = root.querySelector('#fd-hist-wrap');
     if (!wrap) return;
-    function move(e) {
+    function move(e, tap) {
       if (!histGeo) return;
       var svg = document.getElementById('fd-hist'), tip = document.getElementById('fd-hist-tip');
       if (!svg || !tip) return;
@@ -616,6 +627,8 @@
       var px = (e.clientX - rect.left) / rect.width * histGeo.W;
       var frac = Math.max(0, Math.min(1, (px - histGeo.MG.l) / histGeo.plotW));
       var idx = Math.round(frac * (histGeo.n - 1));
+      /* 같은 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fd-hist-tip'] === idx && tipIsOpen('fd-hist-tip')) { hideTipEl('fd-hist-tip'); return; }
       var H = DATA.history.monthly, x = H[idx], prev = idx > 0 ? H[idx - 1] : null;
       var d = prev ? (x.avg - prev.avg) : null;
       var html = '<div class="t-date">' + x.full + '</div>'
@@ -623,10 +636,11 @@
         + '<div class="t-row"><span class="t-k">' + T('중앙값', '中央値') + '</span><span class="t-v">' + fmt(x.med, 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k">' + T('범위', '範囲') + '</span><span class="t-v">' + fmt(x.min, 2) + '~' + fmt(x.max, 2) + '%</span></div>'
         + (prev ? '<div class="t-row"><span class="t-k">' + T('전월 대비', '前月比') + '</span><span class="t-v">' + fSigned(d, 2) + '%p</span></div><div class="t-row"><span class="t-k">' + T('변동 회사', '変動会社') + '</span><span class="t-v">▲' + x.up + ' ▼' + x.down + ' –' + x.flat + '</span></div>' : '');
+      TIP_KEYS['fd-hist-tip'] = idx;
       tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
     }
-    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e); });
-    wrap.addEventListener('pointerdown', move);
+    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e, false); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; move(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTipEl('fd-hist-tip'); });
   }
   function renderHistoryTable() {
@@ -869,6 +883,7 @@
   function drawEventPath() {
     var svg = document.getElementById('fd-ev-path');
     if (!svg) return;
+    hideTipEl('fd-ev-tip');
     var e = D.events[lState.ev];
     if (!e) return;
     var title = document.getElementById('fd-ev-path-title');
@@ -924,7 +939,7 @@
   function bindEvPathPointer(root) {
     var wrap = root.querySelector('#fd-ev-path-wrap');
     if (!wrap) return;
-    function move(e) {
+    function move(e, tap) {
       if (!evPathGeo) return;
       var svg = document.getElementById('fd-ev-path'), tip = document.getElementById('fd-ev-tip');
       if (!svg || !tip) return;
@@ -932,16 +947,19 @@
       var px = (e.clientX - rect.left) / rect.width * evPathGeo.W;
       var frac = Math.max(0, Math.min(1, (px - evPathGeo.MG.l) / evPathGeo.plotW));
       var idx = Math.round(frac * (evPathGeo.offs.length - 1));
+      /* 같은 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fd-ev-tip'] === idx && tipIsOpen('fd-ev-tip')) { hideTipEl('fd-ev-tip'); return; }
       var p = evPathGeo.e.path;
       var html = '<div class="t-date">' + p.dates[idx] + ' · D' + (p.off[idx] > 0 ? '+' : '') + p.off[idx] + '</div>';
       PATH_INDS.forEach(function (pi) {
         var v = p[pi.k][idx];
         html += '<div class="t-row"><span class="t-k"><i style="background:' + pi.color + '"></i>' + esc(T(pi.label, pi.ja)) + '</span><span class="t-v">' + fBp(v, 1) + '</span></div>';
       });
+      TIP_KEYS['fd-ev-tip'] = idx;
       tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
     }
-    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e); });
-    wrap.addEventListener('pointerdown', move);
+    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e, false); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; move(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTipEl('fd-ev-tip'); });
   }
 
@@ -970,6 +988,7 @@
   function drawLagLevelChart() {
     var svg = document.getElementById('fd-lag-level');
     if (!svg) return;
+    hideTipEl('fd-lag-level-tip');
     var M = DATA.lag.monthly, n = M.dates.length;
     var small = window.innerWidth <= 640;
     var g = small ? { W: 360, H: 240, MG: { l: 34, r: 8, t: 12, b: 28 } } : { W: 680, H: 300, MG: { l: 44, r: 12, t: 14, b: 30 } };
@@ -1021,7 +1040,7 @@
   function bindLagLevelPointer(root) {
     var wrap = root.querySelector('#fd-lag-level-wrap');
     if (!wrap) return;
-    function move(e) {
+    function move(e, tap) {
       if (!lagLevelGeo) return;
       var svg = document.getElementById('fd-lag-level'), tip = document.getElementById('fd-lag-level-tip');
       if (!svg || !tip) return;
@@ -1029,16 +1048,19 @@
       var px = (e.clientX - rect.left) / rect.width * lagLevelGeo.W;
       var frac = Math.max(0, Math.min(1, (px - lagLevelGeo.MG.l) / lagLevelGeo.plotW));
       var idx = Math.round(frac * (lagLevelGeo.n - 1));
+      /* 같은 지점을 한 번 더 누르면 닫는다(터치·PC 클릭). */
+      if (tap && TIP_KEYS['fd-lag-level-tip'] === idx && tipIsOpen('fd-lag-level-tip')) { hideTipEl('fd-lag-level-tip'); return; }
       var M = DATA.lag.monthly;
       var html = '<div class="t-date">' + M.dates[idx] + '</div>'
         + '<div class="t-row"><span class="t-k"><i style="background:#111827"></i>' + T('기준금리', '基準金利') + '</span><span class="t-v">' + fmt(M.policy[idx], 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k"><i style="background:' + C_BANK + '"></i>' + T('은행 12M', '銀行 12M') + '</span><span class="t-v">' + fmt(M.bank[idx], 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k"><i style="background:' + C_SB + '"></i>' + T('저축은행 12M', '貯蓄銀行 12M') + '</span><span class="t-v">' + fmt(M.sb[idx], 2) + '%</span></div>'
         + '<div class="t-row"><span class="t-k">' + T('저축은행 − 은행', '貯蓄銀行 − 銀行') + '</span><span class="t-v">' + fSigned((M.sb[idx] - M.bank[idx]) * 100, 1) + 'bp</span></div>';
+      TIP_KEYS['fd-lag-level-tip'] = idx;
       tipShow(tip, wrap, html, e.clientX, e.clientY, rect);
     }
-    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e); });
-    wrap.addEventListener('pointerdown', move);
+    wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; move(e, false); });
+    wrap.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button !== 0) return; move(e, true); });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTipEl('fd-lag-level-tip'); });
   }
 
@@ -1383,6 +1405,7 @@
   function drawPos() {
     var svg = document.getElementById('fd-pos-svg');
     if (!svg) return;
+    hideTipEl('fd-pos-tip');
     var small = window.innerWidth <= 640;
     var g = small ? { W: 360, H: 330, MG: { l: 38, r: 10, t: 14, b: 34 } } : { W: 680, H: 440, MG: { l: 52, r: 16, t: 18, b: 40 } };
     var MG = g.MG, plotW = g.W - MG.l - MG.r, plotH = g.H - MG.t - MG.b;
@@ -1576,7 +1599,7 @@
       var n = nearest(e);
       var tip = document.getElementById('fd-pos-tip');
       if (!tip) return;
-      if (!n) { tip.hidden = true; return; }
+      if (!n) { hideTipEl('fd-pos-tip'); return; }
       var p = n.pt.p, b = p.b, f = b.fund;
       var html = '<div class="t-date">' + esc(b.name) + ' · ' + esc(b.group) + ' · ' + esc(b.family) + '</div>'
         + '<div class="t-row"><span class="t-k">' + esc(T(POS_IND[pState.x].label, POS_IND[pState.x].ja)) + '</span><span class="t-v">' + fmt(p.x, POS_IND[pState.x].dec) + posUnit(pState.x) + '</span></div>'
@@ -1588,11 +1611,20 @@
         + '<div class="t-row"><span class="t-k">BIS / ' + T('연체율', '延滞率') + ' / NPL</span><span class="t-v">' + fmt(b.bis, 2) + ' / ' + fmt(b.delinq, 2) + ' / ' + fmt(b.npl, 2) + '</span></div>'
         + '<div class="t-row"><span class="t-k">' + T('요구불 비중', '要求払比率') + ' / ' + T('개인 비중', '個人比率') + '</span><span class="t-v">' + fmt(f.dep.d / f.dep.tot * 100, 1) + '% / ' + fmt(f.own.ind / f.dep.tot * 100, 1) + '%</span></div>'
         + '<div style="margin-top:5px"><button type="button" class="mr-go" data-open="' + escAttr(b.name) + '" style="pointer-events:auto">' + T('은행 상세 보기 →', '銀行詳細を見る →') + '</button></div>';
+      TIP_KEYS['fd-pos-tip'] = b.name;
       tipShow(tip, wrap, html, e.clientX, e.clientY, n.rect);
     }
     var lastTouchAt = 0;
     wrap.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' && e.buttons === 0 && !e.pressure) return; show(e); });
-    wrap.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('#fd-pos-tip')) return; if (e.pointerType === 'touch') lastTouchAt = Date.now(); show(e); });
+    wrap.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#fd-pos-tip')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType === 'touch') lastTouchAt = Date.now();
+      var n = nearest(e);
+      /* 같은 버블을 한 번 더 누르면 툴팁을 닫는다(터치·PC 클릭). */
+      if (n && TIP_KEYS['fd-pos-tip'] === n.pt.p.b.name && tipIsOpen('fd-pos-tip')) { hideTipEl('fd-pos-tip'); return; }
+      show(e);
+    });
     wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideTipEl('fd-pos-tip'); });
     wrap.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('[data-open]') : null;
@@ -1612,6 +1644,7 @@
 
   function show(sub) {
     if (!DATA) return;
+    if (state.sub !== sub) hideAllTips();
     state.sub = sub;
     if (sub === 'compare') {
       if (builtLang.compare !== langKey() || !document.querySelector('#fd-matbars')) buildComparePanel();
@@ -1641,11 +1674,11 @@
     document.addEventListener('click', function (e) {
       var lb = e.target && e.target.closest ? e.target.closest('.lang-btn') : null;
       if (lb) setTimeout(function () { rerenderCurrent(); }, 40);
-      ['fd-pos-tip'].forEach(function (id) {
+      ['fd-gap-tip', 'fd-hist-tip', 'fd-ev-tip', 'fd-lag-level-tip', 'fd-pos-tip'].forEach(function (id) {
         var t = document.getElementById(id);
         if (!t || t.hidden) return;
         var wrap = t.parentElement;
-        if (wrap && !wrap.contains(e.target)) t.hidden = true;
+        if (wrap && !wrap.contains(e.target)) hideTipEl(id);
       });
     });
     var rt = 0;

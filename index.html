@@ -6463,8 +6463,28 @@ function handleTap(el, bank, showFn){
     openModal(bank);
   }
 }
-window.addEventListener('scroll', () => { if (tip.classList.contains('show')) hideTip(); }, { passive: true });
-window.addEventListener('resize', () => { if (tip.classList.contains('show')) hideTip(); });
+/* 차트 툴팁 전체 정리 — lazy 모듈(market-rates·funding-desk·fin-rates 등)이 각자 닫기·토글 초기화 함수를 등록한다.
+   탭/서브메뉴 전환, 모달 닫기, 스크롤, 차트 바깥 탭에서 모두 같은 방식으로 초기화한다. */
+window.__sbTipCleanups = window.__sbTipCleanups || [];
+window.__sbRegisterTipCleanup = function(fn){ if (typeof fn === 'function') window.__sbTipCleanups.push(fn); };
+function hideAllChartTips(){
+  try { hideTip(); } catch (e) {}
+  var list = window.__sbTipCleanups || [];
+  for (var i = 0; i < list.length; i++) { try { list[i](); } catch (e) {} }
+}
+window.__sbHideAllChartTips = hideAllChartTips;
+function __sbOnScroll(){ hideAllChartTips(); }
+window.addEventListener('scroll', __sbOnScroll, { passive: true, capture: true });
+document.addEventListener('scroll', __sbOnScroll, { passive: true, capture: true });
+window.addEventListener('resize', () => { hideAllChartTips(); });
+/* 차트 바깥(다른 곳)을 누르면 열려 있던 툴팁을 닫는다.
+   툴팁을 띄우는 차트 요소 자체를 누른 경우는 각 요소의 클릭/토글 핸들러가 처리하므로 건드리지 않는다. */
+document.addEventListener('click', function (e) {
+  if (!tip.classList.contains('show')) return;
+  var t = e.target;
+  if (t && t.closest && t.closest('#ts-chart,.rank-row,.sbar-row,.y-row,.dep-row,.pt,.dp-dot')) return;
+  hideAllChartTips();
+}, false);
 let __resizeT = 0;
 window.addEventListener('resize', () => {
   clearTimeout(__resizeT);
@@ -6698,6 +6718,7 @@ function openRankModal(key){
 }
 function closeRankModal(){
   if (!rankModalBg.classList.contains('open')) return;
+  hideAllChartTips();
   rankModalBg.classList.remove('open');
   if (!modal.classList.contains('open') && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (rankOpenFocus && rankOpenFocus.focus) { try { rankOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -7471,6 +7492,7 @@ function openModal(b, fromRank){
   document.getElementById('modal-close').focus();
 }
 function closeModal(){
+  hideAllChartTips();
   modal.classList.remove('open');
   modal.classList.remove('on-top');
   if (!rankModalBg.classList.contains('open') && !(rateModalBg && rateModalBg.classList.contains('open')) && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
@@ -7510,6 +7532,7 @@ function openSourcesModal(){
 }
 function closeSourcesModal(){
   if (!sourcesModalBg || !sourcesModalBg.classList.contains('open')) return;
+  hideAllChartTips();
   sourcesModalBg.classList.remove('open');
   if (!modal.classList.contains('open') && !rankModalBg.classList.contains('open') && !(rateModalBg && rateModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (sourcesOpenFocus && sourcesOpenFocus.focus) { try { sourcesOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -7919,9 +7942,24 @@ const rateFootEl = document.getElementById('rate-modal-foot');
 let rateOpenFocus = null;
 function closeDepRateModal(){
   if (!rateModalBg || !rateModalBg.classList.contains('open')) return;
+  hideAllChartTips();
   rateModalBg.classList.remove('open');
   if (!modal.classList.contains('open') && !rankModalBg.classList.contains('open') && !(sourcesModalBg && sourcesModalBg.classList.contains('open'))) document.body.style.overflow = '';
   if (rateOpenFocus && rateOpenFocus.focus) { try { rateOpenFocus.focus({ preventScroll: true }); } catch (e) {} }
+}
+/* 1년 금리 추이 모달 차트의 툴팁을 닫고 토글 상태를 초기화한다. */
+function hideRateTip(){
+  const t = document.getElementById('rate-tip');
+  if (t) t.hidden = true;
+  if (rateBodyEl) rateBodyEl.dataset.tipKey = '';
+}
+if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideRateTip);
+if (rateBodyEl) {
+  rateBodyEl.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('.rc-pt')) return;
+    hideRateTip();
+  });
+  rateBodyEl.addEventListener('scroll', hideRateTip, { passive: true });
 }
 function depRateChartSvg(b){
   const W = 660, H = 280, mg = { l: 48, r: 18, t: 20, b: 34 };
@@ -8052,15 +8090,21 @@ function openDepRateModal(b){
       if (topPx + th > wr.height - 2) topPx = Math.max(4, wr.height - th - 4);
       tipEl.style.left = left + 'px';
       tipEl.style.top = topPx + 'px';
+      rateBodyEl.dataset.tipKey = i + ':' + k;
     };
-    const hidePt = () => { tipEl.hidden = true; };
+    const hidePt = () => { tipEl.hidden = true; rateBodyEl.dataset.tipKey = ''; };
     wrap.querySelectorAll('.rc-pt').forEach(g => {
       const i = +g.dataset.i, k = g.dataset.k;
       g.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; showPt(i, k); });
       g.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; hidePt(); });
       g.addEventListener('focus', () => showPt(i, k));
       g.addEventListener('blur', hidePt);
-      g.addEventListener('click', () => showPt(i, k));
+      g.addEventListener('click', () => {
+        /* 같은 점을 한 번 더 누르면 닫힌다(터치·PC 모두). */
+        const key = i + ':' + k;
+        if (!tipEl.hidden && rateBodyEl.dataset.tipKey === key) { hidePt(); return; }
+        showPt(i, k);
+      });
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPt(i, k); } });
     });
   }
@@ -9153,6 +9197,7 @@ function applySubTab(view, sub, opts){
   const defs = SUB_VIEWS[view];
   if (!defs) return;
   if (defs.indexOf(sub) < 0) sub = defs[0];
+  hideAllChartTips();
   activeSub[view] = sub;
   const sec = document.getElementById('view-' + view);
   if (!sec) return;
@@ -9197,7 +9242,7 @@ function switchTab(view, scroll, opts){
   const wasActive = !!(prevSec && prevSec.classList.contains('active'));
   tabButtons.forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
   views.forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
-  hideTip();
+  hideAllChartTips();
   let sub = null;
   if (SUB_VIEWS[view]) {
     sub = opts.sub || (wasActive ? activeSub[view] : SUB_VIEWS[view][0]);
@@ -9344,6 +9389,8 @@ let tsMetric = 'assets';
 let tsShowAvg = false;
 let tsPicked = new Set();
 let tsPinnedIdx = null;
+let tsShownIdx = null;
+let tsPtrAt = 0;   /* 마지막 포인터 조작 시각 — 클릭 직후 포커스 타임아웃이 툴팁을 다시 띄우지 않게 */
 let tsPinAt = 0;
 let tsDown = null;
 let tsHintKeep = false;
@@ -9551,6 +9598,7 @@ function tsChart(){
   svg.__tsGeo = { W:W, H:H, mg:mg, pw:pw, ph:ph, stepX:stepX, X:X, Y:Y, list:list, m:m };
 
   svg.onpointerdown = e => {
+    tsPtrAt = Date.now();
     const i = tsIndexFromXY(e.clientX, e.clientY);
     tsDown = i === null ? null : { i:i, x:e.clientX, y:e.clientY };
   };
@@ -9561,9 +9609,10 @@ function tsChart(){
     const i = tsIndexFromXY(e.clientX, e.clientY);
     if (i === null || i !== d.i) return;
     if (tsPinnedIdx === i) { tsPinnedIdx = null; tsRelease(); }
+    else if (tsPinnedIdx === null && tsShownIdx === i) { tsRelease(); }   /* 호버로 이미 표시된 열을 클릭하면 닫기 */
     else { tsPinnedIdx = i; tsPinAt = Date.now(); tsHold(i); tsEnsureTip(i); }
   };
-  svg.onpointerleave = e => { if (e.pointerType !== 'touch' && tsPinnedIdx === null) tsRelease(); };
+  svg.onpointerleave = e => { if (e.pointerType === 'touch') return; tsUnpin(); };
 
   Array.prototype.forEach.call(svg.querySelectorAll('.ts-hot'), r => {
     const i = +r.getAttribute('data-i');
@@ -9577,10 +9626,11 @@ function tsChart(){
     });
     r.addEventListener('focus', () => {
       if (tsPinnedIdx !== null) return;
+      if (Date.now() - tsPtrAt < 1000) return;   /* 터치·클릭 직후의 포커스는 포인터 핸들러가 처리 */
       tsCross(i);
       /* 포커스로 화면이 부드럽게 스크롤되는 동안 툴팁이 지워지므로, 스크롤이 끝난 뒤 다시 띄웁니다. */
       [60, 240, 520, 820].forEach(ms => setTimeout(() => {
-        if (document.activeElement === r && tsPinnedIdx === null) tsHold(i);
+        if (document.activeElement === r && tsPinnedIdx === null && Date.now() - tsPtrAt > 1000) tsHold(i);
       }, ms));
     });
     r.addEventListener('blur', () => { if (tsPinnedIdx === null) tsRelease(); });
@@ -9605,6 +9655,7 @@ function tsIndexFromXY(cx, cy){
   return Math.max(0, Math.min(TS_PERIODS.length - 1, Math.round((x - geo.mg.l) / geo.stepX - 0.5)));
 }
 function tsHold(i){
+  tsShownIdx = i;
   tsCross(i);
   tsTipAt(i);
 }
@@ -9615,9 +9666,16 @@ function tsEnsureTip(i){
   }, ms));
 }
 function tsRelease(){
+  tsShownIdx = null;
   tsCross(null);
   hideTip();
 }
+/* 스크롤·탭 전환·바깥 탭 등에서 고정(핀)된 크로스헤어와 툴팁을 모두 초기화한다. */
+function tsUnpin(){
+  tsPinnedIdx = null;
+  tsRelease();
+}
+if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(tsUnpin);
 function tsCross(i){
   const svg = document.getElementById('ts-chart');
   const g = svg && svg.querySelector('#ts-cross');
@@ -11170,13 +11228,18 @@ setInterval(() => {
     return '';
   }
 
+  /* 툴팁 토글(터치·클릭 시 같은 지점을 다시 누르면 닫기)용 현재 표시 키 */
+  var polTipKey = null;
+  var polPtrAt = 0;
   function hideTipOnly() {
     var tip = BODY.querySelector('#pol-tip');
     if (tip) tip.hidden = true;
+    polTipKey = null;
   }
   function hideTooltip() {
     var tip = BODY.querySelector('#pol-tip');
     if (tip) tip.hidden = true;
+    polTipKey = null;
     var svg = BODY.querySelector('#pol-chart');
     if (!svg) return;
     var g = svg.querySelector('#pol-guide');
@@ -11185,6 +11248,8 @@ setInterval(() => {
     if (f) f.setAttribute('visibility', 'hidden');
     if (b) b.setAttribute('visibility', 'hidden');
   }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideTooltip);
+  BODY.addEventListener('scroll', function () { hideTooltip(); }, { passive: true });
 
   function scheduleDraw() {
     if (rafPending) return;
@@ -11262,6 +11327,7 @@ setInterval(() => {
       var yF = yV(FEDP[iF].hi, dm), yB = yV(BOKP[iB].r, dm);
       tip.innerHTML = tipFor(iF, iB, t);
       tip.hidden = false;
+      polTipKey = Math.floor(t / DAY);
       var guide = svg.querySelector('#pol-guide');
       if (guide) { guide.setAttribute('x1', sxx.toFixed(1)); guide.setAttribute('x2', sxx.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
       var hlF = svg.querySelector('#pol-hl-fed'), hlB = svg.querySelector('#pol-hl-bok');
@@ -11297,12 +11363,21 @@ setInterval(() => {
       sx = clampSx(sx);
       paint(viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA), sx);
     }
+    /* 탭·클릭: 표시 중인 같은 지점이면 닫고, 아니면 그 지점을 표시한다. */
+    function tapAtSx(sx) {
+      sx = clampSx(sx);
+      var t = viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA);
+      var key = Math.floor(Math.max(viewA, Math.min(viewB, t)) / DAY);
+      if (polTipKey === key && !tip.hidden) { hide(); return; }
+      paint(t, sx);
+    }
 
     var activePtr = {};
     var down = null, pinch = null;
 
     svg.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      polPtrAt = Date.now();
       activePtr[e.pointerId] = { x: e.clientX, y: e.clientY };
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
       var ids = Object.keys(activePtr);
@@ -11316,7 +11391,7 @@ setInterval(() => {
         hide();
       } else if (ids.length === 1) {
         down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(), moved: false, vA0: viewA, vB0: viewB };
-        if (e.pointerType !== 'mouse') paintAtSx(svgXOf(e.clientX));
+        if (e.pointerType !== 'mouse') { down.touchTapped = true; tapAtSx(svgXOf(e.clientX)); }
       }
       svg.classList.add('dragging');
     });
@@ -11362,9 +11437,10 @@ setInterval(() => {
       var ids = Object.keys(activePtr);
       if (ids.length < 2) pinch = null;
       if (down && down.id === e.pointerId) {
-        var wasMoved = down.moved, t0 = down.t0;
+        var wasMoved = down.moved, t0 = down.t0, isTouch = down.touchTapped;
         down = null;
-        if (!wasMoved && Date.now() - t0 < 700) paintAtSx(svgXOf(e.clientX));
+        /* 터치는 pointerdown에서 이미 토글 처리. 마우스는 클릭(이동 없음)할 때 같은 지점이면 닫는다. */
+        if (!wasMoved && !isTouch && Date.now() - t0 < 700) tapAtSx(svgXOf(e.clientX));
       }
       if (ids.length === 1) {
         var rem = activePtr[ids[0]];
@@ -11393,6 +11469,7 @@ setInterval(() => {
     svg.addEventListener('focusin', function (e) {
       var g = e.target.closest ? e.target.closest('.pol-pt') : null;
       if (!g) return;
+      if (Date.now() - polPtrAt < 500) return;   /* 터치·클릭 직후 포커스로 다시 띄우지 않음(토글 유지) */
       var bank = g.getAttribute('data-bank'), i = +g.getAttribute('data-i');
       var arr = bank === 'fed' ? FEDP : BOKP;
       var t = ts(arr[i].d);
@@ -11540,6 +11617,7 @@ setInterval(() => {
   }
   function closePolModal() {
     if (!BG.classList.contains('open')) return;
+    hideTooltip();
     BG.classList.remove('open');
     if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
@@ -11966,9 +12044,13 @@ var YIELD_SER = {
     return '';
   }
 
+  /* 툴팁 토글(터치·클릭 시 같은 지점을 다시 누르면 닫기)용 현재 표시 키 */
+  var ylTipKey = null;
+  var ylPtrAt = 0;
   function hideTipOnly() {
     var tip = BODY.querySelector('#yl-tip');
     if (tip) tip.hidden = true;
+    ylTipKey = null;
   }
   function hideTooltip() {
     hideTipOnly();
@@ -11978,6 +12060,8 @@ var YIELD_SER = {
     if (g) g.setAttribute('visibility', 'hidden');
     svg.querySelectorAll('.yl-hl').forEach(function (c) { c.setAttribute('visibility', 'hidden'); });
   }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideTooltip);
+  BODY.addEventListener('scroll', function () { hideTooltip(); }, { passive: true });
 
   function scheduleDraw() {
     if (rafPending) return;
@@ -12078,6 +12162,7 @@ var YIELD_SER = {
     var sxx = xT(best.t);
     tip.innerHTML = tipHtml(best, curMode);
     tip.hidden = false;
+    ylTipKey = best.t;
     var guide = svg.querySelector('#yl-guide');
     if (guide) { guide.setAttribute('x1', sxx.toFixed(1)); guide.setAttribute('x2', sxx.toFixed(1)); guide.setAttribute('visibility', 'visible'); }
     vis.forEach(function (ser) {
@@ -12120,12 +12205,22 @@ var YIELD_SER = {
       sx = clampSx(sx);
       paint(viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA));
     }
+    /* 탭·클릭: 표시 중인 같은 지점이면 닫고, 아니면 그 지점을 표시한다. */
+    function tapAtSx(sx) {
+      sx = clampSx(sx);
+      var t = viewA + (sx - GEO.MG.l) / plotW() * (viewB - viewA);
+      var best = snapPoint(t, visibleAll(curMode));
+      if (!best) { hide(); return; }
+      if (ylTipKey === best.t && !tip.hidden) { hide(); return; }
+      paint(t);
+    }
 
     var activePtr = {};
     var down = null, pinch = null;
 
     svg.addEventListener('pointerdown', function (e) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      ylPtrAt = Date.now();
       activePtr[e.pointerId] = { x: e.clientX, y: e.clientY };
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
       var ids = Object.keys(activePtr);
@@ -12139,7 +12234,7 @@ var YIELD_SER = {
         hide();
       } else if (ids.length === 1) {
         down = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: Date.now(), moved: false, vA0: viewA, vB0: viewB };
-        if (e.pointerType !== 'mouse') paintAtSx(svgXOf(e.clientX));
+        if (e.pointerType !== 'mouse') { down.touchTapped = true; tapAtSx(svgXOf(e.clientX)); }
       }
       svg.classList.add('dragging');
     });
@@ -12185,12 +12280,10 @@ var YIELD_SER = {
       var ids = Object.keys(activePtr);
       if (ids.length < 2) pinch = null;
       if (down && down.id === e.pointerId) {
-        var wasMoved = down.moved, t0 = down.t0;
+        var wasMoved = down.moved, t0 = down.t0, isTouch = down.touchTapped;
         down = null;
-        if (!wasMoved && Date.now() - t0 < 700) {
-          if (e.pointerType === 'touch') paintAtSx(svgXOf(e.clientX));
-          kbT = null;
-        }
+        /* 터치는 pointerdown에서 이미 토글 처리. 마우스는 클릭(이동 없음)할 때 같은 지점이면 닫는다. */
+        if (!wasMoved && !isTouch && Date.now() - t0 < 700) { tapAtSx(svgXOf(e.clientX)); kbT = null; }
       }
       if (ids.length === 1) {
         var rem = activePtr[ids[0]];
@@ -12237,6 +12330,7 @@ var YIELD_SER = {
     svg.addEventListener('focusin', function (e) {
       var g = e.target.closest ? e.target.closest('.yl-pt') : null;
       if (!g) return;
+      if (Date.now() - ylPtrAt < 500) return;   /* 터치·클릭 직후 포커스로 다시 띄우지 않음(토글 유지) */
       var id = g.getAttribute('data-s'), ser = null;
       visibleAll(mode).forEach(function (s) { if (s.id === id) ser = s; });
       if (!ser) return;
@@ -12406,6 +12500,7 @@ var YIELD_SER = {
   }
   function closeYieldModal() {
     if (!BG.classList.contains('open')) return;
+    hideTooltip();
     BG.classList.remove('open');
     if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }

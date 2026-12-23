@@ -142,8 +142,14 @@
  *      과거 분기 이동 경로 스위치. 중복 머리글·긴 설명을 줄이고 셀렉트에 화살표 표시,
  *      분기 시계열 없는 지표에서는 이동 경로 스위치도 비활성. 차트·툴팁·상세 모달·이동 경로 동작은 그대로.
  *      이전 캐시 화면을 정리합니다.
+ * v47: 앱 직접 열기 확인 집계(app-open) 신뢰성 개선 — clearUnreadBadge 가 unreadIds 를 먼저 비운 뒤 보고하던 흐름을
+ *      '서버 POST 성공 후에만 지우기'로 변경했습니다. 네트워크 오류·5xx 로 실패한 알림은 unreadIds 에 남겨 두어
+ *      다음 포커스·visibilitychange·CLEAR_BADGE 때 다시 보고합니다(400/404 최종 응답만 지움).
+ *      동시에 들어온 CLEAR_BADGE 는 하나만 실행(clearBadgeFlow)하고 알림 id 별 inFlightAppOpen 가드로 중복 보고를 막고, 서비스워커 fetch 의
+ *      keepalive: true 를 제거했습니다(waitUntil 이 수명을 유지하므로 iOS WebKit 에서 keepalive fetch 가
+ *      누락·실패할 수 있음). 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v46';
+const VERSION = 'v47';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -399,24 +405,6 @@ function badgeRemoveId(notificationId) {
   })).catch(() => []);
 }
 
-// 안 읽은 알림 id 목록을 읽는 즉시 비워 돌려줍니다(같은 알림이 두 번 보고되지 않도록 한 트랜잭션에서 처리).
-function badgeDrainIds() {
-  return badgeDb().then((db) => new Promise((resolve, reject) => {
-    try {
-      const tx = db.transaction(BADGE_STORE, 'readwrite');
-      const store = tx.objectStore(BADGE_STORE);
-      let ids = [];
-      const req = store.get(UNREAD_IDS_KEY);
-      req.onsuccess = () => {
-        ids = cleanIdList(req.result);
-        try { store.put([], UNREAD_IDS_KEY); } catch (e) { /* 저장 실패는 무시 */ }
-      };
-      tx.oncomplete = () => resolve(ids);
-      tx.onerror = () => reject(tx.error || new Error('idb_clear_ids_failed'));
-    } catch (e) { reject(e); }
-  })).catch(() => []);
-}
-
 // 안 읽은 알림 id 전부 비우기
 function badgeClearIds() {
   return badgeDb().then((db) => new Promise((resolve, reject) => {
@@ -442,33 +430,65 @@ async function incrementUnreadBadge() {
   return next;
 }
 
-// 앱을 직접 열어 확인한 알림들을 서버 집계(/api/push-click, tag: 'app-open')로 보고합니다.
-// 실패해도 배지·알림 정리에는 영향이 없습니다.
-async function reportAppOpen(notificationIds) {
-  const ids = Array.isArray(notificationIds) ? notificationIds.filter(Boolean) : [];
-  if (!ids.length) return;
-  let endpoint = '';
+// 앱 열기 확인(app-open) 보고가 진행 중인 알림 id — 동시에 들어온 CLEAR_BADGE 가 같은 알림을 두 번 보고하지 않게 합니다.
+const inFlightAppOpen = new Set();
+
+// app-open 1건 POST. 서버가 최종 응답(2xx · 400 잘못된 id · 404 모르는 알림)을 준 경우에만 true.
+// 네트워크 오류·5xx 는 false — unreadIds 에 남겨 두어 다음에 다시 보고합니다.
+async function postAppOpen(notificationId, endpoint) {
   try {
-    const sub = await self.registration.pushManager.getSubscription();
-    if (sub && sub.endpoint) endpoint = sub.endpoint;
-  } catch (e) { /* 구독이 없거나 조회 실패 — 총 확인 수만 셉니다 */ }
-  await Promise.all(ids.map(async (notificationId) => {
+    const res = await fetch('/api/push-click', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notificationId, tag: 'app-open', endpoint }),
+      cache: 'no-store',
+      credentials: 'omit'
+    });
+    return !!(res && (res.ok || res.status === 400 || res.status === 404));
+  } catch (e) {
+    return false; // 집계 실패는 무시 — 앱 동작은 계속 진행
+  }
+}
+
+// 앱을 직접 열어 확인한 알림들을 서버 집계(/api/push-click, tag: 'app-open')로 보고합니다.
+// removeOnSuccess 가 true 면 서버가 확인해 준 알림만 unreadIds 에서 지웁니다(실패 건은 남겨 재시도).
+async function reportAppOpen(notificationIds, removeOnSuccess) {
+  const ids = (Array.isArray(notificationIds) ? notificationIds : [])
+    .filter((id) => id && !inFlightAppOpen.has(id));
+  if (!ids.length) return [];
+  ids.forEach((id) => inFlightAppOpen.add(id));
+  try {
+    let endpoint = '';
     try {
-      await fetch('/api/push-click', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notificationId, tag: 'app-open', endpoint }),
-        keepalive: true,
-        cache: 'no-store',
-        credentials: 'omit'
-      });
-    } catch (e) { /* 집계 실패는 무시 — 앱 동작은 계속 진행 */ }
-  }));
+      const sub = await self.registration.pushManager.getSubscription();
+      if (sub && sub.endpoint) endpoint = sub.endpoint;
+    } catch (e) { /* 구독이 없거나 조회 실패 — 총 확인 수만 셉니다 */ }
+    const confirmed = [];
+    await Promise.all(ids.map(async (notificationId) => {
+      const ok = await postAppOpen(notificationId, endpoint);
+      if (!ok) return;
+      confirmed.push(notificationId);
+      if (removeOnSuccess) await badgeRemoveId(notificationId);
+    }));
+    return confirmed;
+  } finally {
+    ids.forEach((id) => inFlightAppOpen.delete(id));
+  }
 }
 
 // 앱을 확인했을 때: 안 읽은 개수 0 · 앱 아이콘 배지 지우기 · 쌓인 알림 닫기(안드로이드 OS 배지도 함께 사라짐)
 // · 아직 보고하지 않은 알림 id 는 꺼내서 '앱 열기 확인'(app-open)으로 서버에 보고
-async function clearUnreadBadge() {
+// 앱 로드 시 CLEAR_BADGE 가 두 번(controller·ready.then(active)) 올 수 있어 한 번에 하나만 실행합니다.
+let clearBadgeFlow = null;
+function clearUnreadBadge() {
+  if (clearBadgeFlow) return clearBadgeFlow;
+  clearBadgeFlow = doClearUnreadBadge()
+    .catch(() => null)
+    .then(() => { clearBadgeFlow = null; });
+  return clearBadgeFlow;
+}
+
+async function doClearUnreadBadge() {
   await badgeSet(0);
   try {
     if (self.navigator && 'clearAppBadge' in self.navigator) {
@@ -480,9 +500,10 @@ async function clearUnreadBadge() {
     list.forEach((n) => { try { n.close(); } catch (e) {} });
   } catch (e) { /* 알림 조회 실패는 무시 */ }
   try {
-    // 읽는 즉시 비워 두어(중복 전송 방지) 집계 실패가 있어도 다시 보고하지 않습니다.
-    const ids = await badgeDrainIds();
-    if (ids.length) await reportAppOpen(ids);
+    // 먼저 읽고, 서버가 최종 응답을 준 알림만 지웁니다.
+    // 네트워크 오류·5xx 로 실패한 알림은 unreadIds 에 남아 다음 포커스·visibilitychange·CLEAR_BADGE 때 다시 보고됩니다.
+    const ids = await badgeGetIds();
+    if (ids.length) await reportAppOpen(ids, true);
   } catch (e) { /* 집계 실패는 무시 — 배지 초기화는 이미 완료 */ }
 }
 
@@ -598,7 +619,6 @@ async function reportClick(notification) {
         tag: (data.tag && String(data.tag)) || (notification.tag && String(notification.tag)) || '',
         endpoint
       }),
-      keepalive: true,
       cache: 'no-store',
       credentials: 'omit'
     });

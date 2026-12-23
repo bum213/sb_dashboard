@@ -6,6 +6,16 @@
 - 데이터 기준: 2026-09-30 통일경영공시, 저축은행중앙회 소비자포털 분기공시(2026-11-30 게시) 등 공개 자료. 자세한 출처는 페이지 하단 `출처 및 유의사항` 버튼(모달) 참고.
 - 구성: 단일 파일 `index.html` (Vercel 정적 배포용 `vercel.json` 포함). 웹폰트는 페이퍼로지(Paperlogy, OFL) woff2를 jsDelivr CDN(눈누 `projectnoonnu/2408-3@1.0`)에서 `font-display: swap`으로 불러오며, 로드되지 않으면 시스템 산세리프로 폴백합니다.
 
+## 앱 직접 열기 확인 집계 신뢰성 개선 (`sw.js` v47)
+
+푸시 알림(에코프로 신용등급 강등 `nmxzqz2u3fb668a50`, 2026-12-23 06:24Z 발송)을 누르지 않고 나중에 홈 화면 앱을 직접 열어 확인했는데 `/api/push-stats` 의 `clicks`·`uniqueClicks` 가 0 으로 남던 문제를 고쳐 `sw.js` **v46 → v47**로 배포했습니다.
+
+- **보내고 나서 지우기**: `clearUnreadBadge()` 가 `badgeDrainIds()` 로 `unreadIds` 를 먼저 비운 뒤 `reportAppOpen()` 을 호출하던 흐름을 바꿨습니다. 이제 `badgeGetIds()` 로 읽어 `POST /api/push-click`(`tag: 'app-open'`)을 보내고, 서버가 최종 응답(2xx·400·404)을 준 알림만 `badgeRemoveId()` 로 지웁니다. 네트워크 오류나 5xx 면 id 가 `unreadIds` 에 남아 다음 `focus`·`visibilitychange`·`CLEAR_BADGE` 때 다시 보고됩니다.
+- **중복 방지**: 동시에 들어온 `CLEAR_BADGE` 는 `clearBadgeFlow` 로 하나만 실행하고, 알림 id 별 `inFlightAppOpen` Set 으로 보고 중복을 막습니다. `notificationclick` 은 그대로 클릭된 id 를 먼저 `badgeRemoveId()` 한 뒤 `reportClick()` 을 보내 이중 집계되지 않습니다.
+- **keepalive 제거**: 서비스워커의 `fetch('/api/push-click')`(`reportAppOpen`·`reportClick`)에서 `keepalive: true` 를 뺐습니다. `event.waitUntil()` 이 워커 수명을 유지하므로 iOS WebKit 에서 keepalive fetch 가 누락·실패할 수 있는 문제를 피합니다.
+- `index.html` 의 `clearAppUnreadBadge()` 는 로드·`focus`·`visibilitychange(visible)` 에서 정상 호출되며 변경 없이 동작합니다.
+- **검증**: `tmp/test_badge_v47_local.py` 로컬 **24/24** (정상 보고·네트워크 실패 재시도·500 유지/400·404 제거·부분 실패·동시 CLEAR_BADGE 1회·notificationclick 중복 없음·보이는 창 푸시 즉시 보고·keepalive 미전송) · 실서버 Vercel `sw.js` v47 및 dryRun `app-open` 집계 확인.
+
 ## 알림 받기 → 홈 화면에 추가 안내 모달 (`sw.js` v45)
 
 2026-12-23 요청("알림받기 누르면 이브라우져에서는 지원하지않습니다. 나와서 포기하는것 같더라고. 홈화면에 추가하는걸 더 쉽게 할수있게 할수없을까")을 반영해 `sw.js` **v44 → v45**로 홈 화면 추가·알림 안내 흐름을 정리했습니다. 목표는 **홈 화면에 추가해서 알림 받기** 하나이고, 다른 선택지·부가 설명은 넣지 않았습니다.

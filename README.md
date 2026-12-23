@@ -85,6 +85,17 @@
 - **검증**: 로컬 **68/68** · 실서버 Vercel **61/61** 통과 — Python 독립 계산과 상관계수·시뮬레이터 수식 교차검증, 지연 로딩 1회·딥링크·히트맵/순위표/툴팁·JA(한글 잔존 0)·모바일 390×844(가로 넘침 0·`touch-action:manipulation`)·`file://` 오프라인 저장본(콘솔 에러 0). 스크린샷은 `downloads/` 참고.
 - **i18n·캐시**: `tools/i18n/extra.json`에 정적 문구(하위 메뉴·로딩·ACC 요약·금리수신/여신금리 등) 추가 후 `build.py` 재생성(사전 2,069항목). `sw.js` **v40 → v41**(`/fin-rates.js`·`/fin-rates.json` SWR 캐시 라우트 추가), `vercel.json` 헤더 2건 추가. 오프라인 `ASSET_JS`·`ASSET_JSON`에 두 파일 추가.
 
+## 차트 툴팁 토글·자동 숨김 (전수 수정, `sw.js` v43)
+
+모든 차트의 호버·터치 툴팁/지표 표시/십자선/하이라이트가 남지 않도록 정리했습니다(`sw.js` **v42 → v43**).
+
+- **같은 지점 다시 누르면 닫기(토글)**: 시장현황 금리 통합 추이·국고채 수익률 곡선·금리 스프레드·주요 스프레드 비교(`market-rates.js`), 수신 격차·79개사 이력·금리 이벤트 경로·기준/예금금리 수준·수신 경쟁 포지셔닝 맵(`funding-desk.js`), 재무·여신 상관 오버레이·산점도(`fin-rates.js`), 분석 시계열 십자선(호버 중 같은 열 클릭도 닫힘)·산점도·점도표, 1년 금리 추이 모달, 기준금리·국채금리 5년 추이 모달(터치·마우스 클릭 모두).
+- **마우스가 차트를 벗어나면 즉시 숨김**: 라인·영역 차트 `pointerleave`, 분석 시계열은 핀(고정) 상태라도 마우스가 차트 밖으로 나가면 해제.
+- **차트 바깥 탭·스크롤(모달 내부 스크롤 포함)·탭/서브메뉴 전환·모달 닫기 시 초기화**: `hideAllChartTips()`가 전역 툴팁(`#tooltip`)과 lazy 모듈 툴팁·십자선·하이라이트를 함께 정리(각 모듈이 `window.__sbRegisterTipCleanup`에 등록). `switchTab`·`applySubTab`·`closeModal`·`closeRankModal`·`closeDepRateModal`·`closePolModal`·`closeYieldModal`·`closeSourcesModal`과 `window`/`document` 캡처 scroll 리스너에서 호출.
+- **기존 클릭 액션 유지**: 순위 막대·수신/스택 행·분석 산점도 점·점도표·포지셔닝 버블의 상세 모달 열기, 포지셔닝 툴팁의 '은행 상세 보기' 버튼은 그대로 동작.
+- **포커스 재표시 차단**: 클릭 직후 포커스 타임아웃(`.ts-hot`·`.pol-pt`·`.yl-pt`의 focus/focusin)이 닫은 툴팁을 다시 띄우지 않도록 포인터 시각을 기록해 무시.
+- **검증**: 로컬 **214/214**(PC 1440 + 모바일 390 터치, 콘솔 에러 0) · 실서버 Vercel **214/214**(PC 109 + 모바일 105, playwright `--nosw`·`--single-process`; Vercel Security Checkpoint가 먼저 403 챌린지를 한 번 내고 통과 후 정상 로드) · 오프라인 저장본(4.85MB)에 수정 JS 내장·`file://` 동작 확인. 테스트: `tmp/test_tooltip_toggle.py`, `tmp/verify_offline_v43.py`.
+
 ## 모바일 터치 — 호버·눌림 효과
 
 카드 호버 리프트(`translateY(-2px)`)는 `@media (hover:hover) and (pointer:fine)`(마우스 PC)에서만 적용하고, 카드 전체를 감싸는 큰 컨테이너(`.card`·`.rd-card`·`.cd-card`·`.p2-card`)는 대상에서 제외합니다. 터치 기기에서 탭할 때 카드가 축소(`scale(.995)`)되며 화면이 흔들리던 `@media (hover:none)` 규칙은 없앴습니다. `#sb-anim-engine`은 버튼·셀렉트·세그먼트/칩 줄(`.rd-seg`·`.cd-seg`·`.p2-seg`·`.rd-chips`·`.cd-chips` 등)과 카드 껍데기에는 등장·팝 애니메이션을 걸지 않습니다.

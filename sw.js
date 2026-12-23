@@ -132,8 +132,13 @@
  *      한 줄 배치(좁은 화면은 칩 줄만 가로 스크롤). ② 국채에 한국 국고채 30년(ECOS 817Y002)·미국 국채 30년
  *      (미 재무부 Daily Treasury Par Yield Curve, 일별) 추가, 지표 15종 → 17종. ③ 시장현황 요약의 규칙 기반 시장 브리핑 삭제.
  *      이전 캐시 화면을 정리합니다.
+ * v45: 알림 받기 → '홈 화면에 추가' 안내 모달 — 홈 화면 앱(standalone)으로 열리지 않은 모바일 브라우저에서
+ *      알림 받기를 누르면 '이 브라우저에서는 알림을 지원하지 않습니다' 토스트 대신 기기·브라우저별
+ *      홈 화면에 추가 안내만 띄웁니다(아이폰 Safari: 공유 → 홈 화면에 추가 / 아이폰 Chrome·인앱: Safari로 열기·링크 복사 /
+ *      안드로이드 Chrome·삼성인터넷: beforeinstallprompt 있으면 설치 창, 없으면 ⋮ → 홈 화면에 추가 /
+ *      안드로이드 인앱: Chrome으로 열기 + ⋮ → 홈 화면에 추가). 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v44';
+const VERSION = 'v45';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

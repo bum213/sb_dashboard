@@ -6,6 +6,19 @@
 - 데이터 기준: 2026-09-30 통일경영공시, 저축은행중앙회 소비자포털 분기공시(2026-11-30 게시) 등 공개 자료. 자세한 출처는 페이지 하단 `출처 및 유의사항` 버튼(모달) 참고.
 - 구성: 단일 파일 `index.html` (Vercel 정적 배포용 `vercel.json` 포함). 웹폰트는 페이퍼로지(Paperlogy, OFL) woff2를 jsDelivr CDN(눈누 `projectnoonnu/2408-3@1.0`)에서 `font-display: swap`으로 불러오며, 로드되지 않으면 시스템 산세리프로 폴백합니다.
 
+## 알림 받기 → 홈 화면에 추가 안내 모달 (`sw.js` v45)
+
+2026-12-23 요청("알림받기 누르면 이브라우져에서는 지원하지않습니다. 나와서 포기하는것 같더라고. 홈화면에 추가하는걸 더 쉽게 할수있게 할수없을까")을 반영해 `sw.js` **v44 → v45**로 홈 화면 추가·알림 안내 흐름을 정리했습니다. 목표는 **홈 화면에 추가해서 알림 받기** 하나이고, 다른 선택지·부가 설명은 넣지 않았습니다.
+
+- **공용 모듈 `window.SB_ADD_HOME` + 모달 `#addhome-modal-bg`**: 홈 화면 앱(`display-mode: standalone` / `navigator.standalone === true`)이 아닌 모바일에서 헤더 `알림 받기`(또는 요약 탭 설치 유도 카드의 `🔔 알림 받기`)를 누르면 `이 브라우저에서는 알림을 지원하지 않습니다.` 토스트 대신 기기·브라우저에 맞는 `홈 화면에 추가` 모달이 뜹니다. `beforeinstallprompt` 는 모듈이 단독으로 잡아 `sb:installprompt`·`sb:promptused`·`sb:appinstalled` 이벤트로 유도 카드와 공유합니다.
+- **iOS Safari**: `공유(□↑) → '홈 화면에 추가'` 2단계 + 사파리 아래 공유 버튼 위치 안내(`ios-safari`).
+- **iOS Chrome(CriOS)·인앱(네이버·카톡·인스타 등)**: `Safari로 열기` 안내(주소 표시·`링크 복사` 버튼) + `공유(□↑) → '홈 화면에 추가'`(`ios-other`).
+- **Android Chrome·삼성인터넷**: `beforeinstallprompt` 가 있으면 알림 받기 클릭에서 바로 네이티브 설치 창을 띄우고, 없으면 `브라우저 메뉴(⋮) → '홈 화면에 추가'(또는 '앱 설치')` 2단계 모달(`android-browser`).
+- **Android 인앱(네이버·인스타 등)**: `Chrome으로 열기`(`intent://…package=com.android.chrome`, 실패 시 `browser_fallback_url`) + `Chrome ⋮ → 홈 화면에 추가` 2단계 모달, `링크 복사` 버튼(`android-inapp`). 카톡 인앱의 기존 외부 브라우저 자동 전환은 그대로 둡니다.
+- **홈 화면 앱(standalone)·PC**: 기존처럼 권한 요청·구독을 진행합니다(PushManager 가 없는 standalone 예외만 기존 안내 토스트).
+- 닫기: `✕` · 배경 탭 · `확인했어요` · `Escape`. 헤더 1줄 레이아웃 유지(375·390px 한/일), 가로 넘침 0, `모바일` 내에서 본문 스크롤 잠금, 일본어 번역(`tools/i18n/extra.json`) 및 오프라인 저장본 내장.
+- **검증**: `tmp/test_v45_addhome_local.py` 로컬 **61/61**(iOS Safari/Chrome/인앱·Android Chrome/삼성인터넷/인앱·beforeinstallprompt·standalone·PC·375/390 한/일 헤더·닫기 4종·콘솔 에러 0) · `tmp/test_install_nudge_local.py` **46/46** · `tmp/verify_offline_v45.py` 오프라인 **14/14** · `tmp/test_tooltip_toggle.py --local` 회귀 **214/214** · 실서버 Vercel 검증 **`tmp/verify_v45_addhome_live.py`** (`--single-process`, 390×844·375×812, 한/일 가로 넘침 0, 콘솔 에러 0).
+
 ## 화면 구성 (8개 탭, 2026-12-22 준법감시 1·2단계 반영)
 
 상단 탭은 `요약 · 분석·시계열 · 수신 · 재무·여신 · 건전성 · 준법감시 · 시장현황 · 이슈` 8개입니다.

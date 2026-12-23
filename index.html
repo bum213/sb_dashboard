@@ -1336,6 +1336,44 @@
     .install-nudge .in-title{font-size:13.5px}
     .install-nudge .in-desc{font-size:12.5px}
   }
+
+  /* 📲 홈 화면에 추가 안내 모달 (알림 받기 · 비 standalone 기기별) */
+  .modal.addhome-modal{max-width:420px}
+  .addhome-modal .modal-head{padding:18px 20px 12px}
+  .addhome-modal .modal-head h3{font-size:20px; margin-bottom:2px}
+  .addhome-modal .modal-body{padding:16px 20px 20px}
+  .ah-pane[hidden]{display:none}
+  .ah-lead{margin:0 0 14px; font-size:14px; font-weight:700; line-height:1.55; color:var(--ink-2); letter-spacing:-.01em}
+  html[lang="ko"] .ah-lead, html[lang="ko"] .ah-txt{word-break:keep-all}
+  .ah-steps{display:flex; flex-direction:column; gap:9px}
+  .ah-step{display:flex; align-items:center; gap:11px; padding:11px 12px;
+    background:#f6f9fc; border:1px solid #e1eaf3; border-radius:13px}
+  .ah-num{flex:0 0 auto; width:24px; height:24px; border-radius:999px; background:var(--teal); color:#fff;
+    font-size:12px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center}
+  .ah-ico{flex:0 0 auto; width:34px; height:34px; border-radius:10px; background:#fff; border:1px solid #d8e3ee;
+    color:var(--teal); font-size:18px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center}
+  .ah-ico svg{width:19px; height:19px; display:block}
+  .ah-txt{min-width:0; font-size:13.5px; font-weight:700; line-height:1.5; color:var(--ink); letter-spacing:-.01em}
+  .ah-safari-bar{margin-top:12px; background:#f1f5f9; border:1px solid #dbe4ea; border-radius:12px;
+    padding:8px 12px; display:flex; align-items:center; justify-content:space-around; color:#64748b; font-size:14px}
+  .ah-sb-share{width:34px; height:34px; border-radius:10px; background:var(--teal); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center; box-shadow:0 0 0 4px rgba(11,110,124,.16)}
+  .ah-sb-share svg{width:18px; height:18px; display:block}
+  .ah-hint{margin:6px 0 0; text-align:center; font-size:12px; font-weight:700; color:var(--teal)}
+  .ah-url{margin:0 0 12px; padding:9px 12px; background:#f4f7fb; border:1px solid var(--line); border-radius:11px;
+    font-size:12.5px; font-weight:600; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ah-actions{display:flex; flex-direction:column; gap:8px; margin-top:15px}
+  .ah-btn{appearance:none; cursor:pointer; width:100%; border:1.5px solid var(--line); background:#fff; color:var(--ink-2);
+    border-radius:12px; padding:11px 14px; font-size:14px; font-weight:800; line-height:1.3;
+    -webkit-tap-highlight-color:transparent; transition:background .15s, border-color .15s, color .15s, box-shadow .15s}
+  .ah-btn:hover{border-color:#9fb3cf; color:var(--navy); background:#f8fafc}
+  .ah-btn.primary{background:var(--navy); border-color:var(--navy); color:#fff}
+  .ah-btn.primary:hover{background:var(--navy-2); border-color:var(--navy-2); color:#fff}
+  .ah-btn:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  @media (max-width:640px){
+    .addhome-modal .modal-head{padding:18px 18px 12px}
+    .addhome-modal .modal-body{padding:14px 18px calc(20px + env(safe-area-inset-bottom))}
+  }
   /* ===== push & urgent:end ===== */
 
   /* ===== timeseries:begin ===== */
@@ -3482,6 +3520,110 @@
   </div>
 </div>
 
+<!-- ============ 홈 화면에 추가 안내 모달 (알림 받기 · 비 standalone 기기별) ============ -->
+<div class="modal-bg" id="addhome-modal-bg" role="dialog" aria-modal="true" aria-labelledby="addhome-modal-title">
+  <div class="modal addhome-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="addhome-modal-title">홈 화면에 추가</h3>
+        <div class="sub2">알림 받기 설정</div>
+      </div>
+      <button type="button" class="x" id="addhome-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="addhome-modal-body">
+
+      <!-- iOS Safari -->
+      <div class="ah-pane" data-ah="ios-safari" hidden>
+        <p class="ah-lead">아이폰은 홈 화면에 추가해야 알림을 받을 수 있어요.</p>
+        <div class="ah-steps">
+          <div class="ah-step">
+            <span class="ah-num">1</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg></span>
+            <span class="ah-txt">화면 아래 공유(□↑) 누르기</span>
+          </div>
+          <div class="ah-step">
+            <span class="ah-num">2</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span>
+            <span class="ah-txt">'홈 화면에 추가' 누르기</span>
+          </div>
+        </div>
+        <div class="ah-safari-bar" aria-hidden="true">
+          <span>◀</span><span>▶</span>
+          <span class="ah-sb-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg></span>
+          <span>📖</span><span>❐</span>
+        </div>
+        <p class="ah-hint">사파리 아래 공유 버튼을 찾으세요</p>
+        <div class="ah-actions">
+          <button type="button" class="ah-btn primary" data-ah-close>확인했어요</button>
+        </div>
+      </div>
+
+      <!-- iOS Chrome · 인앱 -->
+      <div class="ah-pane" data-ah="ios-other" hidden>
+        <p class="ah-lead">Safari에서 열어 홈 화면에 추가해 주세요.</p>
+        <div class="ah-url" id="ah-url">https://sbdashboard-black.vercel.app/</div>
+        <div class="ah-steps">
+          <div class="ah-step">
+            <span class="ah-num">1</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+            <span class="ah-txt">링크 복사를 누르고 Safari에 붙여넣어 열기</span>
+          </div>
+          <div class="ah-step">
+            <span class="ah-num">2</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/></svg></span>
+            <span class="ah-txt">Safari에서 공유(□↑) → '홈 화면에 추가' 누르기</span>
+          </div>
+        </div>
+        <div class="ah-actions">
+          <button type="button" class="ah-btn primary" id="ah-copy-ios">링크 복사</button>
+        </div>
+      </div>
+
+      <!-- Android 브라우저 (설치 창을 못 띄운 경우) -->
+      <div class="ah-pane" data-ah="android-browser" hidden>
+        <p class="ah-lead">브라우저 메뉴에서 홈 화면에 추가를 눌러 주세요.</p>
+        <div class="ah-steps">
+          <div class="ah-step">
+            <span class="ah-num">1</span>
+            <span class="ah-ico" aria-hidden="true">⋮</span>
+            <span class="ah-txt">브라우저 메뉴(⋮) 누르기</span>
+          </div>
+          <div class="ah-step">
+            <span class="ah-num">2</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span>
+            <span class="ah-txt">'홈 화면에 추가'(또는 '앱 설치') 누르기</span>
+          </div>
+        </div>
+        <div class="ah-actions">
+          <button type="button" class="ah-btn primary" data-ah-close>확인했어요</button>
+        </div>
+      </div>
+
+      <!-- Android 인앱 브라우저 -->
+      <div class="ah-pane" data-ah="android-inapp" hidden>
+        <p class="ah-lead">Chrome으로 열면 홈 화면에 추가할 수 있어요.</p>
+        <div class="ah-steps">
+          <div class="ah-step">
+            <span class="ah-num">1</span>
+            <span class="ah-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg></span>
+            <span class="ah-txt">Chrome으로 열기 누르기</span>
+          </div>
+          <div class="ah-step">
+            <span class="ah-num">2</span>
+            <span class="ah-ico" aria-hidden="true">⋮</span>
+            <span class="ah-txt">Chrome ⋮ → 홈 화면에 추가 누르기</span>
+          </div>
+        </div>
+        <div class="ah-actions">
+          <button type="button" class="ah-btn primary" id="ah-open-chrome">Chrome으로 열기</button>
+          <button type="button" class="ah-btn" id="ah-copy-android">링크 복사</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <div class="tooltip" id="tooltip" role="tooltip" aria-hidden="true"></div>
 
 <!-- i18n:dict:begin -->
@@ -3516,6 +3658,8 @@ var SB_JA_DICT = {
 "%, 신용": "％、信用",
 "%, 적립식": "％、積立式",
 "'88클럽' 충족 35곳(44.3%)…2022년 말 75곳에서 40곳 감소": "「88クラブ」充足35社（44.3％）…2022年末の75社から40社減",
+"'홈 화면에 추가' 누르기": "「ホーム画面に追加」を押す",
+"'홈 화면에 추가'(또는 '앱 설치') 누르기": "「ホーム画面に追加」(または「アプリをインストール」)を押す",
 "(14,359억원, 총여신 13,799억원),": "（14,359億ウォン、総与信 13,799億ウォン）、",
 "(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라 비중은 대출금 운용표 합계 기준으로 계산했습니다. 중소기업대출 비율은 개인사업자를 제외한 공시값입니다.": "（18,069億ウォン、総与信 18,074億ウォン）は貸出金運用表の合計と四半期開示の総与信が異なるため、比率は貸出金運用表の合計を基準に計算しました。中小企業貸出比率は個人事業主を除く開示値です。",
 "(2021.12 ~ 2026.11 월평균 + 2026-12 최신 종가) · 한국은행 ECOS 「시장금리(월,분기,년)」 월평균, 미 재무부 Daily Treasury Par Yield Curve 월평균": "（2021.12〜2026.11 月平均＋2026-12 最新終値）· 韓国銀行 ECOS「市場金利（月・四半期・年）」月平均、米財務省 Daily Treasury Par Yield Curve 月平均",
@@ -3881,6 +4025,10 @@ var SB_JA_DICT = {
 "BNK저축은행": "BNK貯蓄銀行",
 "C 해임 소식이 긴급속보로 전해졌습니다.": "C解任のニュースが緊急速報で伝えられました。",
 "CK저축은행": "CK貯蓄銀行",
+"Chrome ⋮ → 홈 화면에 추가 누르기": "Chromeの⋮ →「ホーム画面に追加」を押す",
+"Chrome으로 열기": "Chromeで開く",
+"Chrome으로 열기 누르기": "Chromeで開くを押す",
+"Chrome으로 열면 홈 화면에 추가할 수 있어요.": "Chromeで開くとホーム画面に追加できます。",
 "Cross-Law Explorer": "Cross-Law Explorer",
 "DB저축은행": "DB貯蓄銀行",
 "DH저축은행": "DH貯蓄銀行",
@@ -3937,6 +4085,8 @@ var SB_JA_DICT = {
 "SC제일은행 해킹, 계좌정보 236명 유출 뒤 출금 시도까지": "SC第一銀行のハッキング、236人分の口座情報流出後に出金試行まで",
 "SEP 표기 중앙값은 2026년 4.1%, 2027년 4.6%, 2028년 4.1%, 2029년 3.6%, 장기 3.4%입니다(점도표 값의 반올림). 9월 전망(3.9%, 4.1%, 3.9%, 3.6%, 3.2%)보다 2026·2027·2028년과 장기 중립금리가 모두 올라갔습니다.": "SEP記載の中央値は2026年4.1％、2027年4.6％、2028年4.1％、2029年3.6％、長期3.4％です（ドットチャート値の四捨五入）。9月時点の見通し（3.9％、4.1％、3.9％、3.6％、3.2％）より、2026・2027・2028年と長期中立金利がいずれも上昇しました。",
 "SNT저축은행": "SNT貯蓄銀行",
+"Safari에서 공유(□↑) → '홈 화면에 추가' 누르기": "Safariで共有(□↑) →「ホーム画面に追加」を押す",
+"Safari에서 열어 홈 화면에 추가해 주세요.": "Safariで開いてホーム画面に追加してください。",
 "better.fsc.go.kr 금융규제민원 — 비조치의견서 회신": "better.fsc.go.kr 金融規制民願 — 非措置意見書の回答",
 "biz.sbs.co.kr 2026-12-22": "biz.sbs.co.kr 2026-12-22",
 "bp · 상품": "bp · 商品",
@@ -4508,7 +4658,10 @@ var SB_JA_DICT = {
 "리스크 관리체계가 부족한 업권(저축·상호·여전·새마을)은 PF대출 취급 여부를 자기자본비율 기준으로 판단 — 저축은행에 사실상 새로운 자본 규제.": "リスク管理体制が不十分な業界（貯蓄・相互・与信専門・セマウル）は、PF貸出の取扱い有無を自己資本比率基準で判断 — 貯蓄銀行にとって事実上、新たな資本規制。",
 "링크": "リンク",
 "링크 복사": "リンクをコピー",
+"링크 복사를 누르고 Safari에 붙여넣어 열기": "「リンクをコピー」を押してSafariに貼り付けて開く",
 "링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.": "リンクをコピーできませんでした。アドレスバーのURLを直接コピーしてください。",
+"링크를 복사했어요. Chrome에 붙여넣어 열어 주세요.": "リンクをコピーしました。Chromeに貼り付けて開いてください。",
+"링크를 복사했어요. Safari에서 열어 주세요.": "リンクをコピーしました。Safariで開いてください。",
 "마이데일리 — KB저축은행 9월 말 연체율 5.76%": "マイデイリー — KB貯蓄銀行 9月末の延滞率 5.76％",
 "마진": "マージン",
 "막대 =": "バー ＝",
@@ -4644,6 +4797,8 @@ var SB_JA_DICT = {
 "분석·시계열 화면 전환": "分析・時系列画面の切り替え",
 "분포(점 수)": "分布（点の数）",
 "불러오는 중": "読み込み中",
+"브라우저 메뉴(⋮) 누르기": "ブラウザのメニュー(⋮)を押す",
+"브라우저 메뉴에서 홈 화면에 추가를 눌러 주세요.": "ブラウザのメニューからホーム画面に追加を押してください。",
 "블로터": "ブロッター",
 "블로터 2026-10-14": "ブロッター 2026-10-14",
 "블로터 2026-11-24": "ブロッター 2026-11-24",
@@ -4662,6 +4817,7 @@ var SB_JA_DICT = {
 "빈발 위반 조항 TOP": "頻出違反条文 TOP",
 "사분면은 평균을 기준으로 나눈 상대적 위치이며, 지표별로 유리한 방향이 다릅니다(연체율·NPL·부동산 관련 비중은 낮을수록, BIS·유동성·규모·수익성 지표는 높을수록 양호).": "象限は平均を基準に分けた相対的な位置で、指標ごとに有利な方向が異なります（延滞率・NPL・不動産関連比率は低いほど、BIS・流動性・規模・収益性指標は高いほど良好）。",
 "사안": "事案",
+"사파리 아래 공유 버튼을 찾으세요": "Safari下の共有ボタンを見つけてください",
 "삭제": "削除",
 "삭제된 부분": "削除された部分",
 "산점도. 확인된": "散布図。確認された",
@@ -4830,6 +4986,7 @@ var SB_JA_DICT = {
 "아산": "牙山",
 "아산저축은행": "牙山貯蓄銀行",
 "아이폰에서는 공유 → '홈 화면에 추가'로 앱을 연 뒤 알림을 켜 주세요.": "iPhoneでは共有 →「ホーム画面に追加」でアプリを開いてから通知をオンにしてください。",
+"아이폰은 홈 화면에 추가해야 알림을 받을 수 있어요.": "iPhoneはホーム画面に追加すると通知を受け取れます。",
 "아주경제 2026-12-01": "アジュ経済 2026-12-01",
 "아주경제 — 79개사 3분기 경영공시 분석 ‘88클럽’": "アジュ経済 — 79社の第3四半期経営開示分析「88クラブ」",
 "안국": "安国",
@@ -4841,6 +4998,7 @@ var SB_JA_DICT = {
 "알림 권한이 차단되어 있습니다. 브라우저 설정에서 이 사이트의 알림을 허용해 주세요.": "通知がブロックされています。ブラウザの設定でこのサイトの通知を許可してください。",
 "알림 끄기": "通知をオフ",
 "알림 받기": "通知を受け取る",
+"알림 받기 설정": "通知設定",
 "알림 받기를 켜면 업권 중요 내용·뉴스를 놓치지 않고 받아볼 수 있어요": "通知をオンにすると業界の重要内容・ニュースを見逃さず受け取れます",
 "알림 서버 설정이 아직 끝나지 않았습니다. 관리자가 VAPID 키를 등록하면 켤 수 있습니다.": "通知サーバーの設定がまだ完了していません。管理者がVAPIDキーを登録するとオンにできます。",
 "알림 설정 중": "通知を設定中",
@@ -5591,11 +5749,14 @@ var SB_JA_DICT = {
 "형태별 예수금 비중": "形態別の預貯金比率",
 "형태별 예수금: 요구불": "形態別預貯金：要求払",
 "형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중": "形態別（要求払・据置式・積立式）· 預金者別（個人・法人）の比率",
+"홈 화면에 추가": "ホーム画面に追加",
 "홈 화면에 추가되었습니다. 모두의 저축은행 앱에서 알림을 켜 주세요.": "ホーム画面に追加されました。「みんなの貯蓄銀行」アプリで通知をオンにしてください。",
 "홈 화면에 추가되었습니다. 업권현황 앱에서 알림을 켜 주세요.": "ホーム画面に追加されました。「業界現況」アプリで通知をオンにしてください。",
 "홈 화면에 추가하면 앱처럼 열리고,": "ホーム画面に追加するとアプリのように開き、",
 "홈으로 — 요약 탭 맨 위로": "ホームへ — 概要タブの先頭へ",
+"화면 아래 공유(□↑) 누르기": "画面下の共有(□↑)を押す",
 "화면 전환": "画面の切り替え",
+"확인했어요": "確認しました",
 "확정 아님": "確定ではない",
 "회계·결산": "会計・決算",
 "회답": "回答",
@@ -10302,6 +10463,196 @@ setInterval(() => {
 }, 60000);
 
 /* =========================================================================
+   📲 홈 화면에 추가 안내 — 기기·브라우저별 공용 모듈
+   · 홈 화면 앱(standalone)으로 열리지 않았을 때 알림 받기를 누르면
+     기기·브라우저에 맞는 '홈 화면에 추가' 안내만 띄웁니다.
+   · 안드로이드 Chrome·삼성인터넷: beforeinstallprompt 가 있으면 바로 설치 창,
+     없으면 ⋮ → 홈 화면에 추가(또는 앱 설치) 2단계 모달.
+   · 안드로이드 인앱(네이버·카톡·인스타 등): Chrome으로 열기 + ⋮ → 홈 화면에 추가.
+   · 아이폰 Safari: 공유(□↑) → 홈 화면에 추가. 아이폰 Chrome·인앱: Safari로 열기(링크 복사).
+   ========================================================================= */
+(function () {
+  var UA = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(UA) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(UA);
+  var standalone = window.navigator.standalone === true ||
+    !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var IN_APP_RE = /KAKAOTALK|NAVER\(inapp|NAVER inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|Twitter|BAND\/|;\s*wv\)/i;
+  var inApp = IN_APP_RE.test(UA);
+  var iosOther = isIOS && !standalone && (/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA) || inApp);
+  var isSafariIOS = isIOS && !iosOther;
+  var SHARE_URL = 'https://sbdashboard-black.vercel.app/';
+
+  var deferredPrompt = null;
+  var bg = document.getElementById('addhome-modal-bg');
+  var closeBtn = document.getElementById('addhome-modal-close');
+  var lastFocus = null;
+  var ahUrl = document.getElementById('ah-url');
+  if (ahUrl) ahUrl.textContent = SHARE_URL;
+
+  function isOpen() { return !!(bg && bg.classList.contains('open')); }
+
+  function showMode(mode) {
+    if (!bg) return;
+    var panes = bg.querySelectorAll('.ah-pane');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].hidden = panes[i].getAttribute('data-ah') !== mode;
+    }
+    if (!isOpen()) lastFocus = document.activeElement;
+    bg.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    bg.scrollTop = 0;
+    var mb = bg.querySelector('.modal-body');
+    if (mb) mb.scrollTop = 0;
+    if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) { closeBtn.focus(); } }
+  }
+
+  function closeModal() {
+    if (!isOpen()) return;
+    bg.classList.remove('open');
+    if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyLink() {
+    return new Promise(function (resolve) {
+      var fallback = function () { resolve(legacyCopy(SHARE_URL)); };
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(SHARE_URL).then(function () { resolve(true); }, fallback);
+        } else fallback();
+      } catch (e) { fallback(); }
+    });
+  }
+
+  function intentUrl(href) {
+    try {
+      var a = document.createElement('a');
+      a.href = href;
+      return 'intent://' + a.host + a.pathname + a.search + a.hash +
+        '#Intent;scheme=' + (a.protocol || 'https:').replace(':', '') +
+        ';package=com.android.chrome;S.browser_fallback_url=' +
+        encodeURIComponent(href) + ';end';
+    } catch (e) { return href; }
+  }
+
+  function openInChrome() {
+    var url = intentUrl(window.location.href);
+    try { window.location.href = url; } catch (e) {
+      try { window.location.href = SHARE_URL; } catch (e2) {}
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    try { window.dispatchEvent(new CustomEvent('sb:installprompt')); } catch (err) {}
+  });
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    if (typeof sbToast === 'function') sbToast('홈 화면에 추가되었습니다. 모두의 저축은행 앱에서 알림을 켜 주세요.', 5200);
+    try { window.dispatchEvent(new CustomEvent('sb:appinstalled')); } catch (err) {}
+  });
+
+  function promptInstall() {
+    if (!deferredPrompt) return false;
+    var p = deferredPrompt;
+    deferredPrompt = null;
+    var startedMsg = '앱 설치를 시작했어요. 홈 화면의 모두의 저축은행 앱을 열어 알림을 켜 주세요.';
+    try {
+      var result = p.prompt();
+      var choice = (p && p.userChoice) || (result && result.userChoice);
+      if (choice && typeof choice.then === 'function') {
+        choice.then(function (c) {
+          if (c && c.outcome === 'accepted' && typeof sbToast === 'function') sbToast(startedMsg, 5200);
+        }).catch(function () {});
+      } else if (typeof sbToast === 'function') {
+        sbToast(startedMsg, 5200);
+      }
+    } catch (e) { /* prompt 실패 시 무시 */ }
+    try { window.dispatchEvent(new CustomEvent('sb:promptused')); } catch (err) {}
+    return true;
+  }
+
+  /* 알림 받기 클릭 시: 모바일(비 standalone)이면 홈 화면에 추가 안내를 처리하고 true.
+     PC 브라우저는 false 를 돌려 기존 푸시 구독 흐름을 그대로 진행합니다. */
+  function handlePushClick() {
+    if (standalone) return false;
+    if (isIOS) { showMode(isSafariIOS ? 'ios-safari' : 'ios-other'); return true; }
+    if (isAndroid) {
+      if (inApp) { showMode('android-inapp'); return true; }
+      if (promptInstall()) return true;
+      showMode('android-browser'); return true;
+    }
+    return false;
+  }
+
+  function toast(msg, ms) { if (typeof sbToast === 'function') sbToast(msg, ms || 5200); }
+
+  if (bg) {
+    bg.addEventListener('click', function (e) { if (e.target === bg) closeModal(); });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    var closers = bg.querySelectorAll('[data-ah-close]');
+    for (var i = 0; i < closers.length; i++) closers[i].addEventListener('click', closeModal);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen()) closeModal();
+    });
+    var copyIos = document.getElementById('ah-copy-ios');
+    if (copyIos) copyIos.addEventListener('click', function () {
+      window.SB_ADD_HOME.copyLink().then(function (ok) {
+        if (ok) toast('링크를 복사했어요. Safari에서 열어 주세요.', 5200);
+        else toast('링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.', 5600);
+      });
+    });
+    var copyAnd = document.getElementById('ah-copy-android');
+    if (copyAnd) copyAnd.addEventListener('click', function () {
+      window.SB_ADD_HOME.copyLink().then(function (ok) {
+        if (ok) toast('링크를 복사했어요. Chrome에 붙여넣어 열어 주세요.', 5200);
+        else toast('링크를 복사하지 못했습니다. 주소창의 주소를 직접 복사해 주세요.', 5600);
+      });
+    });
+    var openChromeBtn = document.getElementById('ah-open-chrome');
+    if (openChromeBtn) openChromeBtn.addEventListener('click', function () {
+      window.SB_ADD_HOME.openInChrome();
+    });
+  }
+
+  window.SB_ADD_HOME = {
+    isIOS: isIOS, isAndroid: isAndroid, standalone: standalone, inApp: inApp,
+    safariIOS: isSafariIOS,
+    hasPrompt: function () { return !!deferredPrompt; },
+    promptInstall: promptInstall,
+    handlePushClick: handlePushClick,
+    showMode: showMode,
+    close: closeModal,
+    isOpen: isOpen,
+    copyLink: copyLink,
+    intentUrl: intentUrl,
+    openInChrome: openInChrome
+  };
+})();
+
+/* =========================================================================
    🔔 웹 푸시 — 알림 받기 / 끄기
    ========================================================================= */
 (function () {
@@ -10310,11 +10661,8 @@ setInterval(() => {
   const labelEl = btn.querySelector('.pb-label');
   const icoEl = btn.querySelector('.pb-ico');
   const supports = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = window.navigator.standalone === true ||
     !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  const IOS_HINT = "아이폰에서는 공유 → '홈 화면에 추가'로 앱을 연 뒤 알림을 켜 주세요.";
   /* 구독자 그룹('core' = 기존 5인 그룹) — 알림을 껐다 켜도 유지되도록 브라우저에 기억합니다.
      서버의 /api/subscribe·/api/subscribers 가 최종 기준이고, 여기에는 캐시만 둡니다. */
   const LS_GROUP = 'sb_push_group';
@@ -10470,12 +10818,11 @@ setInterval(() => {
 
   btn.addEventListener('click', async () => {
     if (btn.dataset.state === 'busy') return;
+    /* 홈 화면 앱(standalone)으로 열리지 않았으면 기기·브라우저에 맞는 '홈 화면에 추가' 안내만 띄웁니다.
+       PC 브라우저는 handlePushClick() 이 false 를 돌려 아래 푸시 구독 흐름을 그대로 진행합니다. */
+    if (!standalone && window.SB_ADD_HOME && window.SB_ADD_HOME.handlePushClick()) return;
     if (!supports) {
-      sbToast(isIOS ? IOS_HINT : '이 브라우저에서는 알림을 지원하지 않습니다.', 7500);
-      return;
-    }
-    if (isIOS && !standalone) {
-      sbToast(IOS_HINT, 8000);
+      sbToast('이 브라우저에서는 알림을 지원하지 않습니다.', 7500);
       return;
     }
     const sub = await existingSubscription();
@@ -10533,8 +10880,10 @@ setInterval(() => {
   var standalone = window.navigator.standalone === true ||
     !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
-  var deferredPrompt = null;
   var subscribed = false;
+  function hasPrompt() {
+    return !!(window.SB_ADD_HOME && window.SB_ADD_HOME.hasPrompt());
+  }
 
   function readDismissed() {
     try { return localStorage.getItem(LS_DISMISS) === '1'; } catch (e) { return false; }
@@ -10548,7 +10897,7 @@ setInterval(() => {
     var iosSafari = isIOS && !standalone;
     if (addPrefix) addPrefix.hidden = standalone;
     if (iosGuide) iosGuide.hidden = !iosSafari;
-    if (installBtn) installBtn.hidden = !(!isIOS && !standalone && !!deferredPrompt);
+    if (installBtn) installBtn.hidden = !(!isIOS && !standalone && hasPrompt());
     card.hidden = false;
   }
 
@@ -10583,34 +10932,16 @@ setInterval(() => {
     }
   }
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    applyLayout();
-  });
-  window.addEventListener('appinstalled', function () {
-    deferredPrompt = null;
-    if (typeof sbToast === 'function') sbToast('홈 화면에 추가되었습니다. 모두의 저축은행 앱에서 알림을 켜 주세요.', 5200);
-    applyLayout();
-  });
+  /* beforeinstallprompt·appinstalled 이벤트는 SB_ADD_HOME 공용 모듈이 받아
+     'sb:installprompt'·'sb:promptused'·'sb:appinstalled' 로 알려 줍니다. */
+  window.addEventListener('sb:installprompt', function () { applyLayout(); });
+  window.addEventListener('sb:promptused', function () { applyLayout(); });
+  window.addEventListener('sb:appinstalled', function () { applyLayout(); });
 
   if (installBtn) installBtn.addEventListener('click', function () {
-    if (!deferredPrompt) return;
-    var p = deferredPrompt;
-    deferredPrompt = null;
+    if (!hasPrompt()) return;
     installBtn.hidden = true;
-    var startedMsg = '앱 설치를 시작했어요. 홈 화면의 모두의 저축은행 앱을 열어 알림을 켜 주세요.';
-    try {
-      var result = p.prompt();
-      var choice = (p && p.userChoice) || (result && result.userChoice);
-      if (choice && typeof choice.then === 'function') {
-        choice.then(function (c) {
-          if (c && c.outcome === 'accepted' && typeof sbToast === 'function') sbToast(startedMsg, 5200);
-        }).catch(function () {});
-      } else if (typeof sbToast === 'function') {
-        sbToast(startedMsg, 5200);
-      }
-    } catch (e) { /* prompt 실패 시 무시 */ }
+    window.SB_ADD_HOME.promptInstall();
   });
 
   if (pushNudgeBtn) pushNudgeBtn.addEventListener('click', function () {

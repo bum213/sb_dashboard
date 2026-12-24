@@ -2319,9 +2319,8 @@
   <div class="ref-bank-bar" id="ref-bank-bar">
     <label for="ref-bank-overview" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
     <select id="ref-bank-overview" class="ref-bank-sel" aria-label="내 기준 저축은행 선택"></select>
-    <span class="ref-bank-hint">고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다. 비슷한 규모의 피어와 비교도 함께 보여 줍니다.</span>
+    <span class="ref-bank-hint">고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
-  <div class="ref-card-host" id="ref-card-overview" hidden></div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
@@ -4880,6 +4879,7 @@ var SB_JA_DICT = {
 "고객 청약철회·중도상환수수료를 적정하게 처리했는가": "顧客の申込撤回・期限前償還手数料を適切に処理したか",
 "고려": "高麗",
 "고려저축은행": "高麗貯蓄銀行",
+"고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.": "選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。",
 "고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다. 비슷한 규모의 피어와 비교도 함께 보여 줍니다.": "選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。規模の近いピアとの比較も併せて表示します。",
 "고르면 요약·순위·산점도에서 강조하고 비슷한 규모의 피어와 비교합니다.": "選ぶと概要・順位・散布図で強調し、規模が近いピアと比較します。",
 "고정이하여신": "固定以下与信",
@@ -11623,7 +11623,8 @@ if (!window.__sbRefRadarCleanupBound) {
 }
 function renderRefCard(){
   const b = refBankName ? byName.get(refBankName) : null;
-  ['ref-card-overview', 'ref-card-analysis'].forEach(id => {
+  /* v61: 육각형 레이더·피어 4개사 비교 카드는 분석·시계열 탭에만 노출 (요약 탭 제거) */
+  ['ref-card-analysis'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     if (b) {

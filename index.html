@@ -2000,6 +2000,29 @@
   .ref-prow .gap.good .num{color:#166534}
   .ref-prow .gap.bad .num{color:#b42318}
   .ref-peer-note{margin:10px 0 0; font-size:12px; font-weight:600; color:var(--ink-4); line-height:1.55}
+  /* ===== v56: 피어 비교 육각형 레이더 차트 ===== */
+  .ref-peer-body{display:grid; grid-template-columns:minmax(0,1fr); gap:12px 20px; align-items:center}
+  @media (min-width:900px){ .ref-peer-body{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)} }
+  .ref-radar-wrap{min-width:0; background:#fff; border:1px solid var(--line-2); border-radius:12px; padding:10px 8px 8px}
+  .ref-radar-legend{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:5px 14px; margin:0 0 2px; font-size:12.5px; font-weight:800; color:var(--ink-2); line-height:1.45}
+  .ref-radar-legend .lg{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .ref-radar-legend .lg svg{flex:none; display:block}
+  .ref-radar{display:block; width:100%; max-width:430px; height:auto; margin:0 auto; overflow:visible; touch-action:manipulation; -webkit-user-select:none; user-select:none}
+  .ref-radar text{font-family:inherit}
+  .ref-radar .rd-lb{font-size:14px; font-weight:800; fill:#1e293b}
+  .ref-radar .rd-hint{font-size:11px; font-weight:700; fill:#64748b}
+  .ref-radar .rd-axis{cursor:pointer}
+  .ref-radar .rd-hit{stroke:transparent; stroke-width:16; pointer-events:stroke}
+  .ref-radar .rd-disc{fill:transparent; pointer-events:all}
+  .ref-radar .rd-axis:hover .rd-lb, .ref-radar .rd-axis.is-active .rd-lb{fill:var(--navy)}
+  .ref-radar .rd-axis:hover .rd-hint, .ref-radar .rd-axis.is-active .rd-hint{fill:var(--navy-2)}
+  .ref-radar .rd-axis.is-active .rd-v-ring{fill:var(--navy-2); fill-opacity:.16; stroke:var(--navy-2); stroke-opacity:.55}
+  .ref-radar .rd-axis:focus{outline:none}
+  .ref-radar .rd-axis:focus-visible .rd-lb{fill:var(--navy); text-decoration:underline}
+  .ref-radar-cap{margin:2px 0 0; font-size:11.5px; font-weight:600; color:var(--ink-4); text-align:center; line-height:1.5}
+  .ref-radar-cap span{display:inline-block}
+  .ref-radar-cap .cap-2::before{content:"· "}
+  @media (max-width:560px){ .ref-radar-cap .cap-2{display:block} .ref-radar-cap .cap-2::before{content:none} }
   @media (max-width:560px){
     .ref-prow{grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; padding:8px 9px}
     .ref-prow .lb{grid-column:1; grid-row:1}
@@ -4228,6 +4251,7 @@ var SB_JA_DICT = {
 "14개사 · 2026.09.30 3분기 공시 기준 ·": "14社 · 2026.09.30 第3四半期開示基準 ·",
 "14개사 · X·Y 지표 선택": "14社 · X・Y指標の選択",
 "14개사 내 순위": "14社内の順位",
+"14개사 상대점수": "14社の相対スコア",
 "14개사 수신 지표": "14社の受信指標",
 "14개사 순위 보기": "14社の順位を見る",
 "14개사 여신 지표": "14社の与信指標",
@@ -5035,6 +5059,7 @@ var SB_JA_DICT = {
 "낮을수록 안정": "低いほど安定",
 "낮을수록 양호합니다. 14개사 모두 확인됐습니다(KB저축은행 5.76%는 공시 기반 보도).": "低いほど良好です。14社すべて確認済みです（KB貯蓄銀行の5.76％は開示に基づく報道）。",
 "낮을수록 양호합니다. 감독 기준선 8%. 14개사 모두 3분기 말 공시 기준입니다.": "低いほど良好です。監督基準線8％。14社すべて第3四半期末の開示基準です。",
+"낮을수록 우위": "低いほど優位",
 "낮을수록 조달비용 유리": "低いほど調達コストに有利",
 "낮을수록 조달비용 유리(예금자엔 높을수록 유리)": "低いほど調達コストに有利（預金者には高いほど有利）",
 "낮음": "低い",
@@ -5062,6 +5087,7 @@ var SB_JA_DICT = {
 "높을수록 단기 지급여력이 넉넉합니다. 14개사 모두 2026.09.30 공시 기준입니다.": "高いほど短期の支払い余力に余裕があります。14社すべて2026.09.30の開示基準です。",
 "높을수록 생산적 금융 비중 큼": "高いほど生産的金融の比率が大きい",
 "높을수록 양호": "高いほど良好",
+"높을수록 우위": "高いほど優位",
 "높을수록 자본 여력이 큽니다. 주황선은 법정 최소 8%와 감독당국 권고 11%입니다.": "高いほど資本の余力が大きいです。オレンジの線は法定最低8％と監督当局の勧告11％です。",
 "높을수록 조달비용 낮음": "高いほど調達コストが低い",
 "높음": "高い",
@@ -5279,6 +5305,8 @@ var SB_JA_DICT = {
 "미확인": "未確認",
 "민국": "ミンクク",
 "민국저축은행": "ミンクク貯蓄銀行",
+"바깥쪽일수록 우위 · 14개사 상대점수(20~100)": "外側ほど優位 · 14社の相対スコア（20〜100）",
+"바깥쪽일수록 우위 · 14개사 상대점수(20~100) · 축을 눌러 값 보기": "外側ほど優位 · 14社の相対スコア（20〜100）· 軸を押すと値を表示",
 "바로": "バロ",
 "바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.": "すぐに確認が必要な情報です。確認が終わった項目は削除します。",
 "바로저축은행": "バロ貯蓄銀行",
@@ -5372,6 +5400,7 @@ var SB_JA_DICT = {
 "블로터 2026-10-14": "ブロッター 2026-10-14",
 "블로터 2026-11-24": "ブロッター 2026-11-24",
 "비교": "比較",
+"비교 값이 없습니다": "比較値がありません",
 "비교 지표 선택": "比較指標の選択",
 "비교할 은행 A": "比較する銀行A",
 "비교할 은행 B": "比較する銀行B",
@@ -5398,6 +5427,7 @@ var SB_JA_DICT = {
 "상단 기준": "上限ベース",
 "상단 기준 1.00%p": "上限ベース 1.00％p",
 "상단 기준 5년 변동": "上限ベースの5年変動",
+"상대": "相対",
 "상상인": "想像人",
 "상상인저축은행": "想像人貯蓄銀行",
 "상상인저축은행 매각 협상 장기화…처분기일 8차 연기": "想像人貯蓄銀行の売却交渉が長期化…処分期限を8回延期",
@@ -5859,6 +5889,8 @@ var SB_JA_DICT = {
 "유형": "類型",
 "유형별 분포": "類型別分布",
 "유형별 제재 분포": "類型別制裁分布",
+"육각형 레이더": "六角形レーダー",
+"육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.": "六角形レーダーは6指標の14社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。",
 "융창": "ユンチャン",
 "융창저축은행": "ユンチャン貯蓄銀行",
 "은 통일경영공시 누적 손익(−8.2억원)과 금융지주 발표(누적 60억원 흑자)가 회계기준·집계범위 차이로 다르게 나옵니다(상세 창 참고).": "は統一経営開示の累計損益（−8.2億ウォン）と金融持株の発表（累計60億ウォンの黒字）が会計基準・集計範囲の違いで異なって表示されます（詳細画面参照）。",
@@ -6089,6 +6121,7 @@ var SB_JA_DICT = {
 "접기": "折りたたむ",
 "접기 ▴": "閉じる ▴",
 "정기예금": "定期預金",
+"정기예금 금리": "定期預金金利",
 "정기예금 순위": "定期預金 順位",
 "정기예금(1년변동금리)": "定期預金（1年変動金利）",
 "정렬": "並べ替え",
@@ -6258,6 +6291,7 @@ var SB_JA_DICT = {
 "추가·변경된 부분": "追加・変更された部分",
 "추정 판관비 기준 (기본 0.0% · −15.0 ~ +15.0%)": "推定販管費の基準（基本 0.0％ · −15.0〜+15.0％）",
 "추진중": "推進中",
+"축을 누르면 값이 보입니다": "軸を押すと値が表示されます",
 "출처": "出所",
 "출처 및 유의사항": "出所および留意事項",
 "출처:": "出所：",
@@ -6342,7 +6376,9 @@ var SB_JA_DICT = {
 "피디언뉴스 2026-08-31 · 연합뉴스 2025-08-31": "PDニュース 2026-08-31 · 聯合ニュース 2025-08-31",
 "피디언뉴스 2026-08-31 · 한국은행 금융안정 상황(연합뉴스 2025-09-25)": "PDニュース 2026-08-31 · 韓国銀行 金融安定状況（聯合ニュース 2025-09-25）",
 "피어": "ピア",
+"피어 4개사 평균 (자산 유사 4곳)": "ピア4社平均（資産規模が近い4社）",
 "피어 비교 요약": "ピア比較の要約",
+"피어 비교 육각형 레이더 차트": "ピア比較六角形レーダーチャート",
 "피어 평균": "ピア平均",
 "하나": "ハナ",
 "하나저축은행": "ハナ貯蓄銀行",
@@ -7411,7 +7447,7 @@ window.addEventListener('resize', () => { hideAllChartTips(); });
 document.addEventListener('click', function (e) {
   if (!tip.classList.contains('show')) return;
   var t = e.target;
-  if (t && t.closest && t.closest('#ts-chart,.rank-row,.sbar-row,.y-row,.dep-row,.pt,.dp-dot')) return;
+  if (t && t.closest && t.closest('#ts-chart,.rank-row,.sbar-row,.y-row,.dep-row,.pt,.dp-dot,.ref-radar')) return;
   hideAllChartTips();
 }, false);
 let __resizeT = 0;
@@ -11040,24 +11076,81 @@ function refFmtGap(v, m){
   const num = m.dec ? Math.abs(v).toFixed(2) : KRW(Math.round(Math.abs(v)));
   return (v > 0 ? '+' : v < 0 ? '−' : '±') + num + unit;
 }
+/* ===== v56: 피어 비교 육각형 레이더 차트 =====
+   6개 지표(REF_METRICS)를 그대로 6개 꼭짓점으로 쓴다. 지표마다 단위와 우수 방향이 달라
+   14개사 전체의 최소~최대 범위를 20~100 상대점수로 정규화하고, 낮을수록 좋은 지표는 방향을
+   뒤집어 '바깥쪽 = 우수' 하나로 통일한다. */
+var REF_RADAR_LABELS = { assets:'총자산', bis:'BIS비율', delinq:'연체율', npl:'고정이하여신', td:'정기예금 금리', roa:'ROA' };
+var REF_RADAR_AXES = REF_METRICS.map(function(m){
+  var vals = BANKS.map(function(b){ return m.get(b); }).filter(isNum);
+  return { m: m, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
+});
+function refRelativeScore(v, ax){
+  if (!isNum(v) || !ax || ax.max === ax.min) return null;
+  var t = (v - ax.min) / (ax.max - ax.min);
+  if (ax.m.dir === 'low') t = 1 - t;
+  return 20 + 80 * t;
+}
+function refRadarModel(b, peers){
+  return REF_RADAR_AXES.map(function(ax){
+    var m = ax.m;
+    var me = m.get(b);
+    var vals = peers.map(function(p){ return m.get(p); }).filter(isNum);
+    var avg = vals.length ? vals.reduce(function(s, v){ return s + v; }, 0) / vals.length : null;
+    return { m: m, short: REF_RADAR_LABELS[m.key] || m.label, me: me, avg: avg,
+      gap: (isNum(me) && isNum(avg)) ? me - avg : null,
+      meS: refRelativeScore(me, ax), avgS: refRelativeScore(avg, ax) };
+  });
+}
+function refRadarSvg(b, model){
+  const W = 400, H = 360, cx = 200, cy = 180, R = 110;
+  const angles = [-90, -30, 30, 90, 150, 210].map(d => d * Math.PI / 180);
+  const scoreOf = s => isNum(s) ? Math.max(20, Math.min(100, s)) : 20;
+  const xy = (i, score) => { const rr = R * scoreOf(score) / 100; return [cx + rr * Math.cos(angles[i]), cy + rr * Math.sin(angles[i])]; };
+  const fmt = p => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+  const polyPts = key => model.map((it, i) => fmt(xy(i, it[key]))).join(' ');
+  const ringPts = lv => angles.map((a, i) => fmt([cx + R * lv / 100 * Math.cos(a), cy + R * lv / 100 * Math.sin(a)])).join(' ');
+  const rings = [20, 40, 60, 80, 100].map(lv => `<polygon points="${ringPts(lv)}" fill="${lv === 100 ? '#f8fbff' : 'none'}" stroke="${lv === 100 ? '#b9c7de' : '#e4eaf4'}" stroke-width="${lv === 100 ? 1.5 : 1}"/>`).join('');
+  const spokes = angles.map(a => `<line x1="${cx}" y1="${cy}" x2="${(cx + R * Math.cos(a)).toFixed(1)}" y2="${(cy + R * Math.sin(a)).toFixed(1)}" stroke="#d7e0ee" stroke-width="1"/>`).join('');
+  const peerDots = model.map((it, i) => { const p = xy(i, it.avgS); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#fff" stroke="#f97316" stroke-width="1.8"/>`; }).join('');
+  const meDots = model.map((it, i) => { const p = xy(i, it.meS); return `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.2" fill="#1c3d7a" stroke="#fff" stroke-width="2"/>`; }).join('');
+  const axes = model.map((it, i) => {
+    const m = it.m, a = angles[i], ux = Math.cos(a), uy = Math.sin(a);
+    const v = xy(i, it.meS);
+    let tx, ty, anchor;
+    if (i === 0) { tx = cx; ty = cy - R - 22; anchor = 'middle'; }
+    else if (i === 3) { tx = cx; ty = cy + R + 27; anchor = 'middle'; }
+    else if (ux > 0) { tx = cx + R * 0.866 + 10; ty = cy + uy * R * 0.5 + (uy < 0 ? 1 : 7); anchor = 'start'; }
+    else { tx = cx - R * 0.866 - 10; ty = cy + uy * R * 0.5 + (uy < 0 ? 1 : 7); anchor = 'end'; }
+    const hint = m.dir === 'low' ? '낮을수록 우위' : '높을수록 우위';
+    const aria = m.label + ' — ' + b.name + ' ' + refFmtVal(it.me, m) + ', 피어 평균 ' + refFmtVal(it.avg, m) + ', ' + hint;
+    return `<g class="rd-axis" data-rd-axis="${i}" role="button" tabindex="0" aria-label="${escHtml(aria)}">
+      <line class="rd-hit" x1="${cx}" y1="${cy}" x2="${(cx + (R + 4) * ux).toFixed(1)}" y2="${(cy + (R + 4) * uy).toFixed(1)}"/>
+      <circle class="rd-disc" cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="15"/>
+      <circle class="rd-v-ring" cx="${v[0].toFixed(1)}" cy="${v[1].toFixed(1)}" r="11" fill="none" stroke="none"/>
+      <text class="rd-lb" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}">${escHtml(it.short)}</text>
+      <text class="rd-hint" x="${tx.toFixed(1)}" y="${(ty + 14).toFixed(1)}" text-anchor="${anchor}">${hint}</text>
+    </g>`;
+  }).join('');
+  return `<svg class="ref-radar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escHtml(b.name + ' 피어 비교 육각형 레이더 차트')}">${rings}${spokes}<polygon class="rd-peer-poly" points="${polyPts('avgS')}" fill="#f97316" fill-opacity=".10" stroke="#f97316" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/><polygon class="rd-me-poly" points="${polyPts('meS')}" fill="#1c3d7a" fill-opacity=".16" stroke="#1c3d7a" stroke-width="2.6" stroke-linejoin="round"/>${peerDots}${meDots}${axes}</svg>`;
+}
 function refCardHtml(b){
   if (!b) return '';
   const peers = refPeers(b);
   const peerNames = peers.map(p => p.short).join(' · ');
-  const rows = REF_METRICS.map(m => {
-    const me = m.get(b);
-    const vals = peers.map(p => m.get(p)).filter(isNum);
-    if (!isNum(me) || !vals.length) return '';
-    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
-    const gap = me - avg;
+  const model = refRadarModel(b, peers);
+  const rows = model.map(it => {
+    const m = it.m;
+    if (!isNum(it.me) || !isNum(it.avg)) return '';
+    const gap = it.gap;
     const good = m.dir === 'high' ? gap > 0 : gap < 0;
     const tie = Math.abs(gap) < (m.dec ? 0.005 : 0.5);
     const cls = tie ? 'tie' : (good ? 'good' : 'bad');
     const badge = tie ? '동일' : (good ? '우위' : '열위');
     return `<div class="ref-prow">
       <span class="lb">${m.label}</span>
-      <span class="me">${refFmtVal(me, m)}</span>
-      <span class="avg">피어 평균 ${refFmtVal(avg, m)}</span>
+      <span class="me">${refFmtVal(it.me, m)}</span>
+      <span class="avg">피어 평균 ${refFmtVal(it.avg, m)}</span>
       <span class="gap ${cls}"><b>${badge}</b><span class="num">${refFmtGap(gap, m)}</span></span>
     </div>`;
   }).join('');
@@ -11069,18 +11162,111 @@ function refCardHtml(b){
       </div>
       <span class="unit">2026.09.30 공시 기준</span>
     </div>
-    <div class="ref-peer-rows">${rows}</div>
-    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다.</p>
+    <div class="ref-peer-body">
+      <div class="ref-radar-wrap">
+        <div class="ref-radar-legend">
+          <span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#1c3d7a" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="5" r="4" fill="#1c3d7a" stroke="#fff" stroke-width="1.5"/></svg>★ ${escHtml(b.name)}</span>
+          <span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#f97316" stroke-width="2.2" stroke-dasharray="5 3.5" stroke-linecap="round"/><circle cx="13" cy="5" r="3" fill="#fff" stroke="#f97316" stroke-width="1.8"/></svg>피어 4개사 평균 (자산 유사 4곳)</span>
+        </div>
+        ${refRadarSvg(b, model)}
+        <p class="ref-radar-cap"><span>바깥쪽일수록 우위 · 14개사 상대점수(20~100)</span><span class="cap-2">축을 누르면 값이 보입니다</span></p>
+      </div>
+      <div class="ref-peer-rows">${rows}</div>
+    </div>
+    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.</p>
   </div>`;
+}
+/* 레이더 축 호버(마우스)·탭(터치)·키보드 → 실제 값 vs 피어 평균 툴팁 */
+function bindRefRadar(host){
+  host.querySelectorAll('svg.ref-radar').forEach(function(svg){
+    const items = svg._rdItems || [];
+    const bank = svg._rdBank || '';
+    let pinned = null, hovered = null, activeG = null;
+    function clearActive(){ if (activeG) activeG.classList.remove('is-active'); activeG = null; }
+    function showAxis(idx, g){
+      const it = items[idx];
+      if (!it || !g) return;
+      clearActive();
+      activeG = g; g.classList.add('is-active');
+      const m = it.m;
+      let html;
+      if (isNum(it.me) && isNum(it.avg)) {
+        const gap = it.gap;
+        const tie = Math.abs(gap) < (m.dec ? 0.005 : 0.5);
+        const good = m.dir === 'high' ? gap > 0 : gap < 0;
+        const verdict = tie ? '동일' : (good ? '우위' : '열위');
+        const dirTxt = m.dir === 'low' ? '낮을수록 우위' : '높을수록 우위';
+        html = '<div class="tt-name">' + escHtml(m.label) + ' · ' + dirTxt + '</div>' +
+          '<div class="tt-sub"><span style="color:#93c5fd">●</span> ' + escHtml(bank) + ' <b>' + refFmtVal(it.me, m) + '</b> <span style="opacity:.85">(상대 ' + Math.round(it.meS) + '점)</span></div>' +
+          '<div class="tt-sub"><span style="color:#fdba74">●</span> 피어 평균 <b>' + refFmtVal(it.avg, m) + '</b> <span style="opacity:.85">(상대 ' + Math.round(it.avgS) + '점)</span></div>' +
+          '<div class="tt-hint">' + verdict + ' · ' + refFmtGap(gap, m) + '</div>';
+      } else {
+        html = '<div class="tt-name">' + escHtml(m.label) + '</div><div class="tt-sub">비교 값이 없습니다</div>';
+      }
+      const anchor = g.querySelector('.rd-disc') || g;
+      showTip(html, anchor.getBoundingClientRect());
+    }
+    function restore(){
+      if (pinned != null) {
+        const pg = svg.querySelector('[data-rd-axis="' + pinned + '"]');
+        if (pg) { showAxis(pinned, pg); return; }
+        pinned = null;
+      }
+      clearActive();
+      hideTip();
+    }
+    svg._rdReset = function(){ pinned = null; hovered = null; clearActive(); };
+    svg.addEventListener('pointermove', function(e){
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      const g = e.target && e.target.closest ? e.target.closest('[data-rd-axis]') : null;
+      if (g) {
+        if (hovered !== g) { hovered = g; showAxis(+g.getAttribute('data-rd-axis'), g); }
+      } else if (hovered) { hovered = null; restore(); }
+    });
+    svg.addEventListener('pointerleave', function(e){
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      hovered = null; restore();
+    });
+    svg.addEventListener('click', function(e){
+      const g = e.target && e.target.closest ? e.target.closest('[data-rd-axis]') : null;
+      if (!g) return;
+      const idx = +g.getAttribute('data-rd-axis');
+      if (pinned === idx) { pinned = null; hovered = null; clearActive(); hideTip(); }
+      else { pinned = idx; showAxis(idx, g); }
+    });
+    svg.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const g = e.target && e.target.closest ? e.target.closest('[data-rd-axis]') : null;
+      if (!g) return;
+      e.preventDefault();
+      g.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+  });
+}
+if (!window.__sbRefRadarCleanupBound) {
+  window.__sbRefRadarCleanupBound = true;
+  if (typeof window.__sbRegisterTipCleanup === 'function') {
+    window.__sbRegisterTipCleanup(function(){
+      document.querySelectorAll('svg.ref-radar').forEach(function(svg){ if (svg._rdReset) svg._rdReset(); });
+    });
+  }
 }
 function renderRefCard(){
   const b = refBankName ? byName.get(refBankName) : null;
-  const html = b ? refCardHtml(b) : '';
   ['ref-card-overview', 'ref-card-analysis'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (b) { el.innerHTML = html; el.hidden = false; }
-    else { el.innerHTML = ''; el.hidden = true; }
+    if (b) {
+      const html = refCardHtml(b);
+      el.innerHTML = html;
+      el.hidden = false;
+      const svg = el.querySelector('svg.ref-radar');
+      if (svg) {
+        svg._rdItems = refRadarModel(b, refPeers(b));
+        svg._rdBank = b.short || b.name;
+      }
+      bindRefRadar(el);
+    } else { el.innerHTML = ''; el.hidden = true; }
   });
 }
 function renderRefBankSelects(){

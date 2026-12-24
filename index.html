@@ -2088,7 +2088,8 @@
   .y-name.is-my-bank, .stress-row .nm.is-my-bank, .rd-peer-name.is-my-bank, .cmp-bank.is-my-bank, .rcs-bk.is-my-bank,
   .bi-name.is-my-bank, .cd-sn-co.is-my-bank, .cd-sc-co.is-my-bank, .chip.is-my-bank, .mybank-label.is-my-bank{color:var(--navy); font-weight:800}
   .chip.is-my-bank{border-color:var(--navy); box-shadow:0 0 0 2px rgba(28,61,122,.24)}
-  .chip.is-my-bank[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(217,119,6,.6)}
+  /* v62: 선택(aria-pressed=true)된 기준 은행 칩이 배경(var(--navy))과 글자색이 겹쳐 글씨가 사라지던 문제 수정 */
+  .chip.is-my-bank[aria-pressed="true"]{color:#fff; background:var(--navy); border-color:var(--navy); box-shadow:0 0 0 2px rgba(217,119,6,.6)}
   #scatter .sc-lab.is-my-bank, #fd-pos-svg text.is-my-bank, svg text.is-my-bank{fill:var(--navy) !important; font-weight:800}
   #modal-title.is-my-bank, #rate-modal-title.is-my-bank, #cd-modal-title.is-my-bank{color:var(--navy)}
   .tooltip .tt-name.is-my-bank{color:#fde68a}

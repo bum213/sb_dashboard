@@ -227,8 +227,11 @@
  *      중복 노출되던 카드를 분석·시계열 탭(#ref-card-analysis)에만 남기고 요약 탭의 호스트·안내 문구에서
  *      피어 비교 언급을 뺐습니다(내 기준 저축은행 선택 바는 전 화면 동기화·강조를 위해 그대로 유지).
  *      일본어 번역 갱신. 이전 캐시 화면을 정리합니다.
+ * v62: 내 기준 저축은행 칩을 선택(aria-pressed="true")했을 때 배경(var(--navy))과 글자색(var(--navy))이
+ *      같아져 글씨가 보이지 않던 문제를 수정했습니다(.chip.is-my-bank[aria-pressed="true"] 글자색 #fff).
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v61';
+const VERSION = 'v62';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

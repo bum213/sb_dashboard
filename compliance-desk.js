@@ -2347,7 +2347,7 @@
 
 
   /* =========================================================
-     ⑨ 업무별 자가점검 — 체크한 실무 항목과 공개 제재 85건을 즉시 연결
+     ⑨ 업무별 자가점검 — 체크한 실무 항목과 공개 제재 86건을 즉시 연결
      ========================================================= */
   var SELFCHECK_AREAS = [
     { id: 'loan',    icon: '🏦', name: '여신취급·심사', desc: '여신심사위원회, 담보·사후관리, PF대출, 사업자 주택담보대출, 대출모집인 관리' },
@@ -2424,7 +2424,7 @@
     if (!pickedItems.length) {
       preserveScroll(function () {
         host.innerHTML = '<div class="cd-card"><p class="cd-sc-empty">점검 항목을 선택하면 연결된 과거 제재 사례가 여기에 표시됩니다.</p>' +
-          '<p class="cd-sc-hint">금융감독원 검사제재현황 공개 85건(2020~2026년 저축은행) 중 관련 조문·키워드로 바로 연결합니다.</p></div>';
+          '<p class="cd-sc-hint">금융감독원 검사제재현황 공개 86건(2020~2026년 저축은행) 중 관련 조문·키워드로 바로 연결합니다.</p></div>';
       });
       return;
     }
@@ -2466,7 +2466,7 @@
     }).join('');
     preserveScroll(function () {
       host.innerHTML = '<div class="cd-card">' +
-        '<div class="cd-sc-res-head"><h3>연결된 과거 제재 사례</h3><span class="cnt">공개 제재 85건 중 <b>' + order.length + '건</b> 매칭</span></div>' +
+        '<div class="cd-sc-res-head"><h3>연결된 과거 제재 사례</h3><span class="cnt">공개 제재 86건 중 <b>' + order.length + '건</b> 매칭</span></div>' +
         '<p class="cd-sc-res-sub">선택한 점검 항목의 조문·키워드와 연결된 사례입니다. 카드를 누르면 상세 제재내용이 열립니다.</p>' +
         (order.length ? '<div class="cd-sc-list">' + cards + '</div>' : '<p class="cd-sc-empty">선택한 항목에 연결된 제재 사례가 없습니다.</p>') +
       '</div>';
@@ -2496,7 +2496,7 @@
     var pickedCount = SELFCHECK_ITEMS.filter(function (it) { return !!picked[it.id]; }).length;
     var html = '<div class="cd-card">' +
       '<div class="cd-card-h"><div><h3 class="cd-h3">✅ 업무별 자가점검</h3>' +
-      '<p class="cd-sc-lead">저축은행 핵심 실무 영역별 점검 항목을 체크하면, 금융감독원 공개 제재 85건 중 해당 조문·키워드와 연결된 과거 제재 사례를 바로 보여 줍니다. 사례를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
+      '<p class="cd-sc-lead">저축은행 핵심 실무 영역별 점검 항목을 체크하면, 금융감독원 공개 제재 86건 중 해당 조문·키워드와 연결된 과거 제재 사례를 바로 보여 줍니다. 사례를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
       '<div class="cd-sc-areas" role="group" aria-label="업무 영역 선택">' + areaChips + '</div>' +
       '<div class="cd-sc-tools"><span class="cd-sc-picked" id="cd-sc-picked-count">' + pickedCount + '개 항목 선택</span>' +
         '<button type="button" class="cd-btn sm ghost" data-action="sc-reset">선택 모두 해제</button></div>' +

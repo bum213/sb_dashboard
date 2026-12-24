@@ -2021,8 +2021,9 @@
   .ref-radar .rd-axis:focus-visible .rd-lb{fill:var(--navy); text-decoration:underline}
   .ref-radar-cap{margin:2px 0 0; font-size:11.5px; font-weight:600; color:var(--ink-4); text-align:center; line-height:1.5}
   .ref-radar-cap span{display:inline-block}
+  .ref-radar-cap .cap-2{padding-left:4px}
   .ref-radar-cap .cap-2::before{content:"· "}
-  @media (max-width:560px){ .ref-radar-cap .cap-2{display:block} .ref-radar-cap .cap-2::before{content:none} }
+  @media (max-width:560px){ .ref-radar-cap .cap-2{display:block; padding-left:0} .ref-radar-cap .cap-2::before{content:none} }
   @media (max-width:560px){
     .ref-prow{grid-template-columns:minmax(0,1fr) auto; gap:3px 8px; padding:8px 9px}
     .ref-prow .lb{grid-column:1; grid-row:1}

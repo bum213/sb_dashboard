@@ -464,6 +464,32 @@ async function resetVisitStats(date) {
   return { deleted: toInt(deleted), keys: [keys.all, keys.pwa, keys.web, keys.hits] };
 }
 
+/* ---------- 기능·내용 요청 ----------
+ * sb:requests  STRING  JSON 배열 [{ id, author, content, status, reply, createdAt, updatedAt }]
+ * TTL 없음 — 관리자가 정리(DELETE /api/requests)할 때까지 유지합니다.
+ */
+const REQUESTS_KEY = 'sb:requests';
+
+async function loadRequests() {
+  const raw = await redis('GET', REQUESTS_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((r) => r && typeof r === 'object' && r.id && typeof r.content === 'string');
+  } catch (e) {
+    return [];
+  }
+}
+
+async function saveRequests(list) {
+  if (!Array.isArray(list) || !list.length) {
+    await redis('DEL', REQUESTS_KEY);
+    return;
+  }
+  await redis('SET', REQUESTS_KEY, JSON.stringify(list));
+}
+
 module.exports = {
   SUBS_KEY,
   NOTIFS_KEY,
@@ -471,6 +497,9 @@ module.exports = {
   BANNER_KEY,
   loadBanners,
   saveBanners,
+  REQUESTS_KEY,
+  loadRequests,
+  saveRequests,
   hasRedis,
   redis,
   redisPipeline,

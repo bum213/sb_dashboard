@@ -21,7 +21,8 @@
     { id: 'sanctions', label: '⑤ 제재사례 분석' },
     { id: 'cross',     label: '⑥ 업무별 교차 탐색' },
     { id: 'interp',    label: '⑦ 법령해석·비조치' },
-    { id: 'amend',     label: '⑧ 신·구 조문 비교' }
+    { id: 'amend',     label: '⑧ 신·구 조문 비교' },
+    { id: 'selfcheck', label: '⑨ 업무별 자가점검' }
   ];
   var TIER_LABEL = { law: '법률', decree: '시행령', rule: '감독규정', regulation: '감독규정', detail: '시행세칙' };
   var TIER_COLOR = { law: '#1d4ed8', decree: '#0f766e', rule: '#7c3aed', regulation: '#7c3aed', detail: '#b45309' };
@@ -74,6 +75,9 @@
     sanctionFamily: 'all',
     sanctionType: 'all',
     sanctionArticle: null,
+    /* ⑨ 자가점검 */
+    selfcheckArea: 'all',
+    selfcheckPicked: {},
     /* 공통 */
     modalSanction: null,
     bodyScrollY: 0,
@@ -513,6 +517,44 @@
   html[lang="ja"] .cd-kpi .l, html[lang="ja"] .cd-kpi .f, html[lang="ja"] .cd-reg h4, html[lang="ja"] .cd-reg .lead, html[lang="ja"] .cd-res-title,
   html[lang="ja"] .cd-cmp-card .at, html[lang="ja"] .cd-detail h3, html[lang="ja"] .cd-modal-h h3, html[lang="ja"] .cd-zero span{word-break:normal; overflow-wrap:anywhere}
   .cd-card-h > div{min-width:0}
+  /* ===== ⑨ 업무별 자가점검 (v51) ===== */
+  .cd-sc-lead{margin:0 0 12px; font-size:13.5px; line-height:1.65; color:var(--cd-ink-2, #334155); word-break:keep-all}
+  .cd-sc-areas{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px}
+  .cd-sc-areas .cd-chip{white-space:nowrap}
+  .cd-sc-tools{display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin:0 0 12px}
+  .cd-sc-picked{font-size:12.5px; font-weight:800; color:#1c3d7a}
+  .cd-sc-groups{display:flex; flex-direction:column; gap:12px}
+  .cd-sc-group{border:1px solid var(--cd-line, #d5dee9); border-radius:14px; padding:13px 14px; background:#fff}
+  .cd-sc-gh{display:flex; align-items:center; gap:7px; margin:0 0 3px; font-size:15px; font-weight:800; color:#12264e; line-height:1.4}
+  .cd-sc-gh .ic{font-size:16px; line-height:1}
+  .cd-sc-gd{margin:0 0 9px; font-size:12px; font-weight:600; color:#64748b; line-height:1.5; word-break:keep-all}
+  .cd-sc-items{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:7px}
+  @media (max-width:720px){ .cd-sc-items{grid-template-columns:1fr} }
+  .cd-sc-item{display:flex; align-items:flex-start; gap:8px; padding:9px 10px; border:1.5px solid var(--cd-line-2, #e8edf4); border-radius:11px; background:#f8fafc; cursor:pointer; font-size:13px; font-weight:700; color:#1e293b; line-height:1.5; word-break:keep-all; transition:border-color .15s, background .15s}
+  .cd-sc-item:hover{border-color:#9fb3cf; background:#f1f6ff}
+  .cd-sc-item input{flex:0 0 auto; width:17px; height:17px; margin:1px 0 0; accent-color:#1c3d7a}
+  .cd-sc-item:has(input:checked){border-color:#1c3d7a; background:#eef4ff; color:#12264e}
+  .cd-sc-results{margin-top:14px}
+  .cd-sc-res-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin:0 0 4px}
+  .cd-sc-res-head h3{margin:0; font-size:16px; font-weight:800; color:#12264e; line-height:1.4}
+  .cd-sc-res-head .cnt{font-size:12.5px; font-weight:800; color:#b45309}
+  .cd-sc-res-sub{margin:0 0 10px; font-size:12.5px; font-weight:600; color:#64748b; line-height:1.55}
+  .cd-sc-list{display:flex; flex-direction:column; gap:9px}
+  .cd-sc-sanc{display:block; width:100%; text-align:left; background:#fff; border:1px solid var(--cd-line, #d5dee9); border-left:4px solid #d97706; border-radius:12px; padding:11px 13px; cursor:pointer; font:inherit; color:inherit; transition:border-color .15s, box-shadow .15s, background .15s}
+  .cd-sc-sanc:hover{border-color:#9fb3cf; box-shadow:0 3px 12px rgba(18,38,78,.08); background:#fcfdff}
+  .cd-sc-sanc:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .cd-sc-sanc-top{display:flex; align-items:center; gap:5px 8px; flex-wrap:wrap; margin-bottom:5px}
+  .cd-sc-co{font-size:14px; font-weight:800; color:#12264e}
+  .cd-sc-date{font-size:12px; font-weight:700; color:#475569; font-variant-numeric:tabular-nums}
+  .cd-sc-sum{margin:0 0 7px; font-size:13px; font-weight:600; color:#1e293b; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere}
+  .cd-sc-meta{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.8px; font-weight:600; color:#475569; line-height:1.55; word-break:keep-all; overflow-wrap:anywhere}
+  .cd-sc-meta b{color:#12264e; font-weight:800; margin-right:3px}
+  .cd-sc-tags{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-top:7px; font-size:11.5px; font-weight:700; color:#64748b}
+  .cd-sc-more{display:inline-block; margin-top:7px; font-size:12px; font-weight:800; color:#1d4ed8}
+  .cd-sc-empty{margin:0; padding:14px 6px; text-align:center; font-size:13px; font-weight:600; color:#64748b; line-height:1.6}
+  .cd-sc-hint{margin:8px 0 0; font-size:12px; font-weight:600; color:#94a3b8; line-height:1.55; text-align:center}
+  html[lang="ja"] .cd-sc-lead, html[lang="ja"] .cd-sc-item, html[lang="ja"] .cd-sc-sum, html[lang="ja"] .cd-sc-meta,
+  html[lang="ja"] .cd-sc-gh, html[lang="ja"] .cd-sc-gd{word-break:normal; overflow-wrap:anywhere}
   `;
   function injectCSS() {
     if (state.cssInjected) return;
@@ -623,6 +665,7 @@
     else if (seg === 'compare') renderCompare();
     else if (seg === 'sanctions') renderSanctions();
     else if (seg === 'cross' || seg === 'interp' || seg === 'amend') renderP2(seg);
+    else if (seg === 'selfcheck') renderSelfCheck();
     centerSegButton(seg);
     scheduleNav();
     if (opts.scroll) {
@@ -2059,6 +2102,8 @@
     if (act === 'cmp-topic') { e.preventDefault(); state.compareTopic = t.dataset.topic || 'all'; renderCompare(); return; }
     if (act === 'cmp-mtab') { e.preventDefault(); state.compareMobileTier = t.dataset.tier || 'law'; renderCompare(); return; }
     if (act === 'clear-sanc-article') { e.preventDefault(); state.sanctionArticle = null; renderSanctions(); return; }
+    if (act === 'sc-area') { e.preventDefault(); state.selfcheckArea = t.dataset.area || 'all'; renderSelfCheck(); return; }
+    if (act === 'sc-reset') { e.preventDefault(); state.selfcheckPicked = {}; renderSelfCheck(); return; }
     if (act === 'jump-regs') {
       e.preventDefault();
       var acc = qs('#cd-regs');
@@ -2096,6 +2141,12 @@
       if (ref) { state.compareTopic = (ref.topics && ref.topics[0]) || 'all'; renderCompare(); }
       return;
     }
+    if (t && t.matches && t.matches('[data-sc-item]')) {
+      var sid = t.getAttribute('data-sc-item');
+      if (sid) state.selfcheckPicked[sid] = !!t.checked;
+      renderSelfCheckResults();
+      return;
+    }
     if (!t || !t.id) return;
     if (t.id === 'cd-search-tier') { state.searchTier = t.value; updateSearchResults(); }
     else if (t.id === 'cd-sn-company') { state.sanctionCompany = t.value; updateSanctionList(); }
@@ -2121,7 +2172,7 @@
       return;
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest) {
-      var g = e.target.closest('.cd-gnode');
+      var g = e.target.closest('.cd-gnode, .cd-sc-sanc');
       if (g) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
     }
   }
@@ -2263,6 +2314,166 @@
       var b = panel.querySelector('#cd-p2-retry');
       if (b) b.addEventListener('click', function () { panel.dataset.p2State = ''; renderP2(seg); });
     });
+  }
+
+
+  /* =========================================================
+     ⑨ 업무별 자가점검 — 체크한 실무 항목과 공개 제재 85건을 즉시 연결
+     ========================================================= */
+  var SELFCHECK_AREAS = [
+    { id: 'loan',    icon: '🏦', name: '여신취급·심사', desc: '여신심사위원회, 담보·사후관리, PF대출, 사업자 주택담보대출, 대출모집인 관리' },
+    { id: 'limit',   icon: '📏', name: '신용공여한도', desc: '개별·동일차주 한도, 대주주 거래제한, 영업구역·업종별 한도, 명의대여' },
+    { id: 'ad',      icon: '📣', name: '광고심의·표시', desc: '광고 자율심의, 약관·수수료 설명, 광고성 정보 전송, 구속행위 금지' },
+    { id: 'info',    icon: '🔐', name: '정보보호·신용정보', desc: '접근권한 관리, 유출·해킹 대비, 제공 동의, 연체정보 정확성, 보유기간' },
+    { id: 'control', icon: '🛡️', name: '내부통제·임직원', desc: '금융사고 예방, 금품수수·사적금전대차, 준법감시인 겸직, 건전성 분류, AML' }
+  ];
+  var SELFCHECK_ITEMS = [
+    /* 여신취급·심사 */
+    { id: 'loan-1', area: 'loan', label: '여신심사위원회 승인·심사기준을 준수했는가', keywords: ['여신심사위원회', '여신심사', '심사기준', '승인조건'], articles: ['shbsb-law-13', 'shbsb-decree-10', 'shbsb-rule-23-4', 'shbsb-detail-24-4', 'shbsb-rule-40-2'], types: ['여신심사·사후관리'] },
+    { id: 'loan-2', area: 'loan', label: '담보의 실재성·가치 확인과 사후관리를 했는가', keywords: ['담보', '실재성', '가치', '사후관리', '채권'], articles: ['shbsb-rule-40-2', 'shbsb-law-22-2'], types: [] },
+    { id: 'loan-3', area: 'loan', label: 'PF대출 투입자기자본·사업성을 확인했는가', keywords: ['PF대출', 'PF', '투입자기자본', '용도 외', '브릿지'], articles: ['shbsb-rule-40-2'], types: [] },
+    { id: 'loan-4', area: 'loan', label: '사업자 주택담보대출의 차입목적·용도 외 사용을 점검했는가', keywords: ['사업자 주택담보대출', '주택담보대출', '용도 외', '차입목적'], articles: ['shbsb-rule-39-2'], types: [] },
+    { id: 'loan-5', area: 'loan', label: '대출모집인·중개 수수료와 금품수수를 관리했는가', keywords: ['금품', '모집인', '컨설팅', '사적금전대차'], articles: ['shbsb-law-37-5'], types: [] },
+    { id: 'loan-6', area: 'loan', label: '고객 청약철회·중도상환수수료를 적정하게 처리했는가', keywords: ['청약철회', '중도상환수수료', '구속행위', '약정서'], articles: ['fscpa-law-17'], types: [] },
+    /* 신용공여한도 */
+    { id: 'lim-1', area: 'limit', label: '개별차주 신용공여 한도를 준수했는가', keywords: ['개별차주', '신용공여 한도', '한도 초과'], articles: ['shbsb-law-12', 'shbsb-decree-9'], types: [] },
+    { id: 'lim-2', area: 'limit', label: '동일차주·신용위험 공유자 한도를 준수했는가', keywords: ['동일차주', '신용위험을 공유', '신용위험 공유'], articles: ['shbsb-decree-3-3'], types: [] },
+    { id: 'lim-3', area: 'limit', label: '대주주·특수관계인 신용공여 금지와 거래제한을 지켰는가', keywords: ['대주주', '특수관계', '계열사'], articles: ['shbsb-law-37', 'shbsb-decree-29', 'shbsb-rule-23-7'], types: [] },
+    { id: 'lim-4', area: 'limit', label: '영업구역 내·업종별 신용공여 한도를 준수했는가', keywords: ['영업구역', '업종별'], articles: ['shbsb-rule-22-2', 'shbsb-rule-22-3'], types: [] },
+    { id: 'lim-5', area: 'limit', label: '타인 명의를 이용한 신용공여가 없는가', keywords: ['타인의 명의', '타인 명의', '명의를 이용', '명의 신용공여'], articles: ['shbsb-law-12'], types: [] },
+    /* 광고심의·표시 */
+    { id: 'ad-1', area: 'ad', label: '광고 자율심의와 광고 내용 기준을 지켰는가', keywords: ['광고'], articles: ['shbsb-law-18-6', 'fscpa-law-22', 'fscpa-decree-18', 'fscpa-rule-17'], types: ['금융소비자보호'] },
+    { id: 'ad-2', area: 'ad', label: '금리·수수료·약관을 정확히 표시·설명했는가', keywords: ['금리', '수수료', '약정서', '계약서류', '설명'], articles: ['fscpa-law-17'], types: [] },
+    { id: 'ad-3', area: 'ad', label: '동의 없는 광고성 정보를 전송하지 않았는가', keywords: ['광고성 정보'], articles: ['cia-law-33', 'cia-decree-28'], types: [] },
+    { id: 'ad-4', area: 'ad', label: '구속행위·끼워팔기 등 금지행위가 없는가', keywords: ['구속행위', '끼워팔기', '신용부금', '예금 가입'], articles: ['fscpa-law-17'], types: [] },
+    /* 정보보호·신용정보 */
+    { id: 'ci-1', area: 'info', label: '신용정보 처리시스템 접근권한을 적정하게 관리했는가', keywords: ['접근권한', '권한 말소', '접근 권한'], articles: ['cia-law-19', 'cia-law-20', 'cia-decree-17-2', 'cia-rule-22-2'], types: [] },
+    { id: 'ci-2', area: 'info', label: '개인신용정보 유출·해킹에 대비한 보안 조치를 했는가', keywords: ['유출', '해킹', '웹서버', '보안성 심의', '해외IP'], articles: ['cia-law-19'], types: [] },
+    { id: 'ci-3', area: 'info', label: '개인신용정보 제공 시 동의와 이용 목적을 확인했는가', keywords: ['무동의 제공', '동의 없이', '제공사실'], articles: ['cia-law-32', 'cia-decree-28', 'cia-rule-34', 'cia-law-35'], types: [] },
+    { id: 'ci-4', area: 'info', label: '연체정보 등 신용정보의 정확성·최신성을 유지했는가', keywords: ['연체정보', '오류 등록', '조기 등록', '신용정보 등록'], articles: ['cia-law-18', 'cia-decree-15', 'cia-rule-17'], types: [] },
+    { id: 'ci-5', area: 'info', label: '거래 종료 고객 정보의 분리보관·보유기간을 지켰는가', keywords: ['거래 종료', '분리보관', '보유기간', '보유 기간'], articles: ['cia-law-20-2', 'cia-rule-22-3', 'cia-rule-22-4'], types: [] },
+    { id: 'ci-6', area: 'info', label: '신용정보 유출 시 통지·신고 절차를 지켰는가', keywords: ['유출', '누설', '통지'], articles: ['cia-law-39-4', 'cia-rule-43-6', 'cia-decree-34-4'], types: [] },
+    /* 내부통제·임직원 */
+    { id: 'ic-1', area: 'control', label: '횡령·배임·위조 등 금융사고 예방대책을 운영했는가', keywords: ['횡령', '배임', '위조', '사기', '자금을'], articles: ['shbsb-rule-40-3'], types: [] },
+    { id: 'ic-2', area: 'control', label: '임직원 금품수수·사적금전대차를 금지·점검했는가', keywords: ['금품', '사적금전대차', '뇌물', '수뢰'], articles: ['shbsb-law-37-5'], types: [] },
+    { id: 'ic-3', area: 'control', label: '준법감시인·위험관리책임자의 겸직·보수 적정성을 지켰는가', keywords: ['준법감시인', '위험관리책임자', '겸직', '보수'], articles: [], types: [] },
+    { id: 'ic-4', area: 'control', label: '대주주 등에 대한 부당한 재산상 이익 제공이 없는가', keywords: ['재산상 이익', '법인카드', '대주주'], articles: ['shbsb-law-12-3'], types: [] },
+    { id: 'ic-5', area: 'control', label: '자산건전성 분류와 대손충당금 적립이 적정한가', keywords: ['자산건전성', '대손충당금', '과소 적립', 'BIS'], articles: ['shbsb-rule-38', 'shbsb-detail-20', 'shbsb-law-22-2'], types: [] },
+    { id: 'ic-6', area: 'control', label: '내부통제기준과 금융사고 보고 절차를 지켰는가', keywords: ['내부통제', '금융사고', '보고', '지연 보고'], articles: ['fscpa-decree-10', 'shbsb-rule-40-3'], types: [] },
+    { id: 'ic-7', area: 'control', label: '자금세탁방지(AML)·고객확인(CDD) 의무를 이행했는가', keywords: ['자금세탁', '고객확인', '고액현금거래', '의심스러운 거래'], articles: [], types: ['자금세탁방지(AML)', '금융실명·고객확인'] },
+    { id: 'ic-8', area: 'control', label: '지점 설치·임원 선임 등 인가·공시 의무를 지켰는가', keywords: ['지점', '공시하지', '업무공간', '이사회 의장'], articles: ['shbsb-law-7', 'shbsb-law-23-2', 'shbsb-decree-13'], types: [] }
+  ];
+
+  function sanctionMatchesItem(s, item) {
+    var arts = s.violatedArticleIds || [];
+    var i;
+    for (i = 0; i < (item.articles || []).length; i++) {
+      if (arts.indexOf(item.articles[i]) >= 0) return true;
+    }
+    var text = (s.summary || '') + ' ';
+    var vs = s.violations || [];
+    for (i = 0; i < vs.length; i++) text += (vs[i].title || '') + ' ' + (vs[i].detail || '') + ' ';
+    var kws = item.keywords || [];
+    for (i = 0; i < kws.length; i++) {
+      if (kws[i] && text.indexOf(kws[i]) >= 0) return true;
+    }
+    var tys = item.types || [];
+    var sts = s.types || [];
+    for (i = 0; i < tys.length; i++) {
+      if (sts.indexOf(tys[i]) >= 0) return true;
+    }
+    return false;
+  }
+
+  function renderSelfCheckResults() {
+    var host = qs('#cd-sc-results');
+    if (!host || !DATA) return;
+    var picked = state.selfcheckPicked || {};
+    var pickedItems = SELFCHECK_ITEMS.filter(function (it) { return !!picked[it.id]; });
+    var pc = qs('#cd-sc-picked-count');
+    if (pc) pc.textContent = pickedItems.length + '개 항목 선택';
+    if (!pickedItems.length) {
+      preserveScroll(function () {
+        host.innerHTML = '<div class="cd-card"><p class="cd-sc-empty">점검 항목을 선택하면 연결된 과거 제재 사례가 여기에 표시됩니다.</p>' +
+          '<p class="cd-sc-hint">금융감독원 검사제재현황 공개 85건(2020~2026년 저축은행) 중 관련 조문·키워드로 바로 연결합니다.</p></div>';
+      });
+      return;
+    }
+    var map = {};
+    var order = [];
+    DATA.sanctions.forEach(function (s) {
+      var hit = null;
+      pickedItems.forEach(function (it) {
+        if (sanctionMatchesItem(s, it)) {
+          if (!hit) hit = { s: s, items: [] };
+          hit.items.push(it.label);
+        }
+      });
+      if (hit) { map[s.id] = hit; order.push(hit); }
+    });
+    order.sort(function (a, b) { return String(b.s.sanctionDate || '').localeCompare(String(a.s.sanctionDate || '')); });
+    var cards = order.map(function (x) {
+      var s = x.s;
+      var sn = s.sanctions || {};
+      var actParts = [];
+      if (sn.institution && sn.institution !== '해당사항 없음') actParts.push('기관 ' + sn.institution);
+      if (sn.executives && sn.executives !== '해당사항 없음') actParts.push('임원 ' + sn.executives);
+      if (sn.employees && sn.employees !== '해당사항 없음') actParts.push('직원 ' + sn.employees);
+      var actTxt = actParts.length ? actParts.join(' · ') : '해당사항 없음';
+      var tags = x.items.slice(0, 4).map(function (lb) { return '<span class="cd-tag blue">' + esc(lb) + '</span>'; }).join('');
+      var more = x.items.length > 4 ? ' +' + (x.items.length - 4) : '';
+      return '<article class="cd-sc-sanc" role="button" tabindex="0" data-action="open-sanction" data-id="' + esc(s.id) + '" aria-label="' + esc(s.company + ' 제재 사례 상세 보기') + '">' +
+        '<div class="cd-sc-sanc-top"><span class="cd-sc-co">' + esc(s.company) + '</span>' +
+          '<span class="cd-sc-date">' + esc(fmtDate(s.sanctionDate)) + '</span>' +
+          (s.types || []).slice(0, 2).map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<p class="cd-sc-sum">' + esc(s.summary || '') + '</p>' +
+        '<div class="cd-sc-meta"><span><b>제재일</b>' + esc(fmtDate(s.sanctionDate)) + '</span>' +
+          '<span><b>조치</b>' + esc(actTxt) + '</span>' +
+          '<span><b>과태료</b>' + esc(sn.fine || '미확인') + '</span>' +
+          '<span><b>과징금</b>' + esc(sn.penalty || '미확인') + '</span></div>' +
+        '<div class="cd-sc-tags">연결 항목 ' + tags + more + '</div>' +
+        '<span class="cd-sc-more">상세 제재내용 보기 ›</span>' +
+      '</article>';
+    }).join('');
+    preserveScroll(function () {
+      host.innerHTML = '<div class="cd-card">' +
+        '<div class="cd-sc-res-head"><h3>연결된 과거 제재 사례</h3><span class="cnt">공개 제재 85건 중 <b>' + order.length + '건</b> 매칭</span></div>' +
+        '<p class="cd-sc-res-sub">선택한 점검 항목의 조문·키워드와 연결된 사례입니다. 카드를 누르면 상세 제재내용이 열립니다.</p>' +
+        (order.length ? '<div class="cd-sc-list">' + cards + '</div>' : '<p class="cd-sc-empty">선택한 항목에 연결된 제재 사례가 없습니다.</p>') +
+      '</div>';
+    });
+  }
+
+  function renderSelfCheck() {
+    var panel = qs('.cd-panel[data-panel="selfcheck"]');
+    if (!panel || !DATA) return;
+    var picked = state.selfcheckPicked || {};
+    var area = state.selfcheckArea || 'all';
+    var areaChips = '<button type="button" class="cd-chip" data-action="sc-area" data-area="all" aria-pressed="' + (area === 'all' ? 'true' : 'false') + '">전체 영역</button>' +
+      SELFCHECK_AREAS.map(function (a) {
+        return '<button type="button" class="cd-chip" data-action="sc-area" data-area="' + a.id + '" aria-pressed="' + (area === a.id ? 'true' : 'false') + '">' + a.icon + ' ' + esc(a.name) + '</button>';
+      }).join('');
+    var groups = SELFCHECK_AREAS.filter(function (a) { return area === 'all' || a.id === area; }).map(function (a) {
+      var items = SELFCHECK_ITEMS.filter(function (it) { return it.area === a.id; });
+      return '<section class="cd-sc-group">' +
+        '<h3 class="cd-sc-gh"><span class="ic" aria-hidden="true">' + a.icon + '</span>' + esc(a.name) + '</h3>' +
+        '<p class="cd-sc-gd">' + esc(a.desc) + '</p>' +
+        '<div class="cd-sc-items">' + items.map(function (it) {
+          return '<label class="cd-sc-item"><input type="checkbox" data-sc-item="' + esc(it.id) + '"' + (picked[it.id] ? ' checked' : '') + '><span>' + esc(it.label) + '</span></label>';
+        }).join('') + '</div>' +
+      '</section>';
+    }).join('');
+    var pickedCount = SELFCHECK_ITEMS.filter(function (it) { return !!picked[it.id]; }).length;
+    var html = '<div class="cd-card">' +
+      '<div class="cd-card-h"><div><h3 class="cd-h3">✅ 업무별 자가점검</h3>' +
+      '<p class="cd-sc-lead">저축은행 핵심 실무 영역별 점검 항목을 체크하면, 금융감독원 공개 제재 85건 중 해당 조문·키워드와 연결된 과거 제재 사례를 바로 보여 줍니다. 사례를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
+      '<div class="cd-sc-areas" role="group" aria-label="업무 영역 선택">' + areaChips + '</div>' +
+      '<div class="cd-sc-tools"><span class="cd-sc-picked" id="cd-sc-picked-count">' + pickedCount + '개 항목 선택</span>' +
+        '<button type="button" class="cd-btn sm ghost" data-action="sc-reset">선택 모두 해제</button></div>' +
+      '<div class="cd-sc-groups">' + groups + '</div>' +
+    '</div><div id="cd-sc-results" class="cd-sc-results"></div>';
+    setPanelHtml(panel, html);
+    renderSelfCheckResults();
   }
 
   window.ComplianceDesk = {

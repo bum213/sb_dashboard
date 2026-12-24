@@ -216,6 +216,12 @@
     .card-head h2, .subs-title{font-size:16px}
     input[type="text"], input[type="password"], textarea, select{font-size:16px}
   }
+
+  /* 기능·내용 요청 관리 */
+  .req-admin-item{flex-wrap:wrap}
+  .req-admin-ctl{display:flex; flex-direction:column; gap:7px; flex:1 1 100%; min-width:0; margin-top:8px; padding-top:9px; border-top:1px dashed var(--line-2)}
+  .req-admin-ctl select, .req-admin-ctl input{min-height:40px; font-size:14px}
+  .req-admin-btns{display:flex; gap:7px; justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -419,6 +425,19 @@
     <p class="help">익명 방문자 ID(브라우저마다 랜덤 1개 · IP·기기 정보 저장 없음)로 하루 한 번 중복을 제거해 셉니다. 홈 화면 앱(PWA)과 웹 링크 접속을 나눠 보여 줍니다.</p>
   </section>
 
+  <!-- 기능·내용 요청 -->
+  <section class="card" id="requests-card">
+    <div class="card-head">
+      <h2>📝 기능·내용 요청</h2>
+      <div class="head-tools">
+        <span class="pill" id="req-admin-summary">전체 –건</span>
+        <button class="btn btn-soft btn-small" id="refresh-requests" type="button">새로고침</button>
+      </div>
+    </div>
+    <p class="help">대시보드 ‘요청’ 탭에서 들어온 요청입니다. 상태와 안내 메모를 바꾸면 대시보드 목록에 바로 표시됩니다. 상태 변경 · 삭제에는 관리자 비밀번호가 필요합니다.</p>
+    <div id="req-admin-list" class="list" style="margin-top:11px"><p class="empty">요청을 불러오는 중…</p></div>
+  </section>
+
   <p class="footnote">이 페이지는 검색 엔진에 노출되지 않도록 설정되어 있습니다(noindex, nofollow). 입력한 비밀번호는 이 브라우저에서 서버 API로만 전송됩니다.</p>
 </main>
 
@@ -492,6 +511,12 @@
     if (code === 'invalid_group') return '그룹 값이 올바르지 않습니다.';
     if (code === 'invalid_subscriber_id') return '구독자 ID가 올바르지 않습니다.';
     if (code === 'subscriber_not_found') return '해당 구독자를 찾을 수 없습니다. 목록을 새로고침해 주세요.';
+    if (code === 'content_required' || code === 'content_too_short') return '요청 내용은 5자 이상이어야 합니다.';
+    if (code === 'content_too_long') return '요청 내용은 1000자 이하로 입력하세요.';
+    if (code === 'invalid_request_id') return '요청 ID가 올바르지 않습니다.';
+    if (code === 'request_not_found') return '해당 요청을 찾을 수 없습니다. 목록을 새로고침해 주세요.';
+    if (code === 'invalid_status') return '요청 상태 값이 올바르지 않습니다.';
+    if (code === 'nothing_to_update') return '변경할 상태나 메모를 입력하세요.';
     return '요청에 실패했습니다 (' + status + (code ? ' · ' + code : '') + ')';
   }
 
@@ -833,6 +858,117 @@
     }
   }
 
+  /* ---------- 기능·내용 요청 (/api/requests) ---------- */
+  var reqItems = [];
+  var REQ_STATUSES = [['pending', '대기중'], ['reviewing', '검토중'], ['completed', '반영 완료'], ['rejected', '반영 불가']];
+  function reqStatusLabel(st) {
+    for (var i = 0; i < REQ_STATUSES.length; i++) if (REQ_STATUSES[i][0] === st) return REQ_STATUSES[i][1];
+    return '대기중';
+  }
+  function reqStatusBadge(st) {
+    if (st === 'completed') return 'badge-ok';
+    if (st === 'rejected') return 'badge-high';
+    if (st === 'reviewing') return 'badge-notice';
+    return 'badge-test';
+  }
+  function renderRequests() {
+    var host = $('req-admin-list');
+    var sum = $('req-admin-summary');
+    if (sum) {
+      var pending = reqItems.filter(function (r) { return r.status === 'pending'; }).length;
+      sum.textContent = '전체 ' + reqItems.length + '건 · 대기 ' + pending + '건';
+    }
+    if (!reqItems.length) {
+      host.innerHTML = '<p class="empty">등록된 요청이 없습니다.</p>';
+      return;
+    }
+    host.innerHTML = reqItems.map(function (r) {
+      var st = r.status || 'pending';
+      var opts = REQ_STATUSES.map(function (s) {
+        return '<option value="' + s[0] + '"' + (st === s[0] ? ' selected' : '') + '>' + s[1] + '</option>';
+      }).join('');
+      return '<article class="item req-admin-item" data-req-id="' + esc(r.id) + '">' +
+        '<div class="item-main">' +
+          '<div class="item-title"><span class="badge ' + reqStatusBadge(st) + '">' + esc(reqStatusLabel(st)) + '</span>' +
+            '<span>' + esc(r.author || '익명') + '</span></div>' +
+          '<p class="item-body" style="white-space:pre-wrap; overflow-wrap:anywhere">' + esc(r.content || '') + '</p>' +
+          '<p class="item-meta">등록 ' + esc(fmtKst(r.createdAt)) +
+            (r.updatedAt && r.updatedAt !== r.createdAt ? ' · 수정 ' + esc(fmtKst(r.updatedAt)) : '') +
+            ' · ID ' + esc(String(r.id || '').slice(0, 12)) + '…</p>' +
+        '</div>' +
+        '<div class="req-admin-ctl">' +
+          '<select data-req-status aria-label="요청 상태">' + opts + '</select>' +
+          '<input type="text" data-req-reply maxlength="500" placeholder="관리자 안내 메모 (최대 500자)" value="' + esc(r.reply || '') + '">' +
+          '<div class="req-admin-btns">' +
+            '<button class="btn btn-primary btn-small" type="button" data-req-save>저장</button>' +
+            '<button class="btn btn-danger-soft btn-small" type="button" data-req-del>삭제</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+  async function loadRequestsAdmin(options) {
+    options = options || {};
+    var btn = options.button || null;
+    if (options.interactive && btn) setBusy(btn, true, '새로고침 중…');
+    try {
+      var res = await fetch('/api/requests?_t=' + Date.now(), { cache: 'no-store' });
+      var d = await readJson(res);
+      if (!res.ok || !d.ok) throw new Error((d && d.error) || 'requests_failed');
+      reqItems = Array.isArray(d.requests) ? d.requests : [];
+      renderRequests();
+      if (options.interactive) toast('요청 목록을 새로고침했습니다. (' + reqItems.length + '건)', 'ok');
+      return true;
+    } catch (e) {
+      $('req-admin-list').innerHTML = '<p class="empty">요청 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      if (options.interactive) toast('요청 목록을 불러오지 못했습니다. 네트워크를 확인해 주세요.', 'err');
+      return false;
+    } finally {
+      if (options.interactive && btn) setBusy(btn, false);
+    }
+  }
+  async function onReqSave(id, btn) {
+    if (!requireSecret(true)) return;
+    var item = btn.closest ? btn.closest('.req-admin-item') : null;
+    if (!item) return;
+    var status = item.querySelector('[data-req-status]').value;
+    var reply = item.querySelector('[data-req-reply]').value.trim();
+    setBusy(btn, true, '저장 중…');
+    try {
+      var res = await authFetch('/api/requests', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id, status: status, reply: reply })
+      });
+      var d = await readJson(res);
+      if (!res.ok || !d.ok) { handleAuthError(res.status, d); throw new Error(errMessage(res.status, d)); }
+      persistSecret();
+      setAuthState('ok');
+      toast('요청 상태를 저장했습니다.', 'ok');
+      await loadRequestsAdmin();
+    } catch (e) {
+      toast(e.message, 'err');
+      setBusy(btn, false);
+    }
+  }
+  async function onReqDelete(id, btn) {
+    if (!requireSecret(true)) return;
+    if (!window.confirm('이 요청을 삭제할까요?\n\nID: ' + id)) return;
+    setBusy(btn, true, '삭제 중…');
+    try {
+      var res = await authFetch('/api/requests?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      var d = await readJson(res);
+      if (!res.ok || !d.ok) { handleAuthError(res.status, d); throw new Error(errMessage(res.status, d)); }
+      persistSecret();
+      setAuthState('ok');
+      toast('요청을 삭제했습니다.', 'ok');
+      await loadRequestsAdmin();
+    } catch (e) {
+      toast(e.message, 'err');
+      setBusy(btn, false);
+    }
+  }
+
   /* ---------- 인증 확인 ---------- */
   async function validateSecret(silent) {
     if (!requireSecret(!silent)) return;
@@ -853,6 +989,7 @@
       await loadStats();
       await loadSubscribers();
       await loadVisits();
+      await loadRequestsAdmin();
     } catch (e) {
       setAuthState('none');
       if (!silent) toast('연결 확인에 실패했습니다. 네트워크를 확인해 주세요.', 'err');
@@ -1149,7 +1286,7 @@
     var btn = this;
     setBusy(btn, true, '새로고침 중…');
     try {
-      var jobs = [loadStatus(), loadBanners()];
+      var jobs = [loadStatus(), loadBanners(), loadRequestsAdmin()];
       if (secret || $('secret-input').value.trim()) { syncSecretFromInput(); jobs.push(loadStats()); jobs.push(loadSubscribers()); jobs.push(loadVisits()); }
       await Promise.all(jobs);
       toast('상태를 새로고침했습니다.', 'ok');
@@ -1174,6 +1311,16 @@
   $('btn-both').addEventListener('click', onBoth);
   $('refresh-stats').addEventListener('click', function () { loadStats({ interactive: true, button: this }); loadVisits(); });
   $('refresh-visits').addEventListener('click', function () { loadVisits({ interactive: true, button: this }); });
+  $('refresh-requests').addEventListener('click', function () { loadRequestsAdmin({ interactive: true, button: this }); });
+  $('req-admin-list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-req-save], [data-req-del]') : null;
+    if (!btn) return;
+    var item = btn.closest('.req-admin-item');
+    if (!item) return;
+    var id = item.getAttribute('data-req-id');
+    if (btn.hasAttribute('data-req-save')) onReqSave(id, btn);
+    else onReqDelete(id, btn);
+  });
   $('stats-include-test').addEventListener('change', function () { loadStats(); });
   $('banner-list').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-del-banner]') : null;
@@ -1189,6 +1336,7 @@
     if (document.visibilityState !== 'visible') return;
     loadStatus();
     loadBanners();
+    loadRequestsAdmin();
     if (secret) { loadStats(); loadSubscribers(); loadVisits(); }
   });
 
@@ -1197,6 +1345,7 @@
   updateTargetLabels();
   loadStatus();
   loadBanners();
+  loadRequestsAdmin();
   (function initSavedSecret() {
     var saved = '';
     try { saved = localStorage.getItem(LS_KEY) || ''; } catch (e) {}

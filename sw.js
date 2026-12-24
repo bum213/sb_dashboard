@@ -191,8 +191,12 @@
  *      .is-my-bank 하이라이트(배경·테두리·굵은 글씨)와 '기준' 배지 적용. 은행 이름 정규화 헬퍼(normBankName)로
  *      저축은행 접미사·공백·대소문자·한글 별칭(에스비아이→교보SBI, 오케이→OK, 케이비→KB, 제이티→JT 등)을 정확 일치 비교.
  *      이전 캐시 화면을 정리합니다.
+ * v55: 수신 탭 '오늘 금리 바뀐 곳' 접기·펼치기 — 헤더 전체를 토글 버튼(role=button·aria-expanded·엔터/스페이스)으로
+ *      바꿔 기본은 접힌 상태로 두고, 누르면 덤벨 차트·행 목록(또는 0건 안내)이 펼쳐집니다. 오른쪽 끝 chevron 이
+ *      상태를 표시하고, 오늘 바뀐 곳이 있으면 제목 옆에 빨간 NEW 배지를 붙입니다. 기준 은행 변경·탭 재진입처럼
+ *      다시 렌더해도 사용자가 펼쳐 둔 상태를 유지합니다. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v54';
+const VERSION = 'v55';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

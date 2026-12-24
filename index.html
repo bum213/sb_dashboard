@@ -2034,11 +2034,22 @@
   #scatter .pt.pt-ref .ref-ring{pointer-events:none}
   #scatter .sc-lab.ref-lab{fill:#92400e; font-weight:800}
   .rcs-strip{--rcs-pad:64px; background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy-2); border-radius:14px; padding:11px 16px 4px; margin:0 0 18px; box-shadow:var(--shadow)}
+  .rcs-strip.collapsed{padding-bottom:11px}
   .rcs-strip[hidden]{display:none !important}
-  .rcs-head{display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; margin-bottom:2px}
+  .rcs-head{position:relative; display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; margin-bottom:2px; padding:2px 26px 2px 0; border-radius:8px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; transition:color .15s}
+  .rcs-strip.collapsed .rcs-head{margin-bottom:0}
+  .rcs-head:hover b{color:var(--navy-2)}
+  .rcs-head:focus-visible{outline:2px solid #2563eb; outline-offset:2px}
+  .rcs-ttl{display:inline-flex; align-items:center; gap:6px; min-width:0}
   .rcs-head b{font-size:14px; font-weight:800; color:var(--navy); letter-spacing:-.01em}
-  .rcs-head .rcs-date{font-size:12px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums}
+  .rcs-new{display:inline-flex; align-items:center; flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:10.5px; font-weight:900; letter-spacing:.04em; line-height:1.55; box-shadow:0 1px 3px rgba(220,38,38,.32)}
+  .rcs-head .rcs-date{font-size:12px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums; white-space:nowrap}
   .rcs-head .rcs-cnt{margin-left:auto; font-size:12px; font-weight:800; color:var(--ink-3); background:#eef2f7; border-radius:999px; padding:2px 9px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rcs-chev{position:absolute; right:2px; top:50%; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; color:var(--ink-3); transform:translateY(-50%); transition:transform .2s, color .2s}
+  .rcs-chev svg{display:block}
+  .rcs-strip.collapsed .rcs-chev{transform:translateY(-50%) rotate(-90deg)}
+  .rcs-head:hover .rcs-chev, .rcs-head:focus-visible .rcs-chev{color:var(--navy-2)}
+  .rcs-body[hidden]{display:none !important}
   .rcs-list{display:flex; flex-direction:column; margin:0; padding:0; list-style:none}
   .rcs-axis,.rcs-row{display:grid; grid-template-columns:minmax(112px, 190px) minmax(96px, 1fr) auto; align-items:center; column-gap:12px}
   .rcs-axis{padding:4px 0 1px}
@@ -2084,6 +2095,13 @@
   .rcs-none{margin:0 0 6px; font-size:13.5px; font-weight:700; color:var(--ink-2); line-height:1.5}
   @media (max-width:640px){
     .rcs-strip{padding:10px 12px 4px}
+    .rcs-strip.collapsed{padding-bottom:10px}
+    .rcs-head{gap:3px 5px; padding-right:24px}
+    .rcs-head b{font-size:13.5px}
+    .rcs-new{font-size:10px; padding:1px 5px}
+    .rcs-head .rcs-date{font-size:11.5px}
+    .rcs-head .rcs-cnt{padding:2px 7px; font-size:11.5px}
+    .rcs-chev{width:18px; height:18px}
     .rcs-axis,.rcs-row{grid-template-columns:minmax(0,1fr) auto; column-gap:8px}
     .rcs-axis{padding:2px 0 1px}
     .rcs-axis-track{grid-column:1 / -1; grid-row:2; margin-top:3px}
@@ -2458,7 +2476,7 @@
     </div>
   </div>
   <div class="subpanel" id="view-deposits-rank" data-subpanel="rank" role="tabpanel" aria-label="정기예금 순위">
-  <div class="rcs-strip" id="rate-change-strip" hidden></div>
+  <div class="rcs-strip collapsed" id="rate-change-strip" hidden></div>
   <h2 class="sec">수신 구조와 정기예금 금리 <span class="tag">2026.09.30 통일경영공시 · 금리 2026-12-24</span></h2>
 
   <div class="card mb34">
@@ -5744,6 +5762,8 @@ var SB_JA_DICT = {
 "예수금 평균잔액 가중(2026 1~3분기) · 단순평균": "預貯金平均残高で加重（2026 1〜3月期）· 単純平均",
 "예수금 형태별": "預貯金の形態別",
 "오늘 금리 바뀐 곳": "本日の金利変動",
+"오늘 금리 바뀐 곳 접기": "本日の金利変動を閉じる",
+"오늘 금리 바뀐 곳 펼치기": "本日の金利変動を開く",
 "오성": "オソン",
 "오성저축은행": "オソン貯蓄銀行",
 "오전 7시(KST)": "午前7時（KST）",
@@ -11274,6 +11294,29 @@ window.SBMyBank = {
 
 /* ---------- 2) 수신 탭 — 오늘 금리 바뀐 곳 스트립 ---------- */
 var rateStripCache = null;
+var rateStripOpen = false; /* '오늘 금리 바뀐 곳' 접기/펼치기 상태 — 기본 접힘, 다시 렌더해도 유지 */
+var RCS_CHEV = '<span class="rcs-chev" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>';
+function syncRateStripOpen(host){
+  var open = !!rateStripOpen;
+  host.classList.toggle('collapsed', !open);
+  var head = host.querySelector('.rcs-head');
+  if (head) {
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    head.setAttribute('aria-label', open ? '오늘 금리 바뀐 곳 접기' : '오늘 금리 바뀐 곳 펼치기');
+  }
+  var body = host.querySelector('.rcs-body');
+  if (body) body.hidden = !open;
+}
+function bindRateStripHead(host){
+  var head = host.querySelector('.rcs-head');
+  if (!head) return;
+  var toggle = function () { rateStripOpen = !rateStripOpen; syncRateStripOpen(host); };
+  head.addEventListener('click', toggle);
+  head.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
+  });
+  syncRateStripOpen(host);
+}
 function paintRateStrip(host, data){
   const days = (data && data.snapshots && Array.isArray(data.snapshots.days)) ? data.snapshots.days.slice() : [];
   days.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
@@ -11291,10 +11334,13 @@ function paintRateStrip(host, data){
   const shortDate = d => { const s = String(d || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5).replace('-', '.') : s; };
   const dateTxt = (String(prev.date || '').slice(0, 4) === String(cur.date || '').slice(0, 4))
     ? `${shortDate(prev.date)} → ${shortDate(cur.date)}` : `${prev.date} → ${cur.date}`;
-  const head = `<div class="rcs-head"><b>오늘 금리 바뀐 곳</b><span class="rcs-date">${escHtml(dateTxt)}</span><span class="rcs-cnt">${changes.length}개사 변동</span></div>`;
+  const head = `<div class="rcs-head" role="button" tabindex="0" aria-expanded="false" aria-controls="rcs-body">` +
+    `<span class="rcs-ttl"><b>오늘 금리 바뀐 곳</b>${changes.length ? '<span class="rcs-new">NEW</span>' : ''}</span>` +
+    `<span class="rcs-date">${escHtml(dateTxt)}</span><span class="rcs-cnt">${changes.length}개사 변동</span>${RCS_CHEV}</div>`;
   if (!changes.length) {
-    host.innerHTML = head + '<p class="rcs-none">직전 영업일 대비 금리 변동 없음</p>';
+    host.innerHTML = head + '<div class="rcs-body" id="rcs-body" hidden><p class="rcs-none">직전 영업일 대비 금리 변동 없음</p></div>';
     host.hidden = false;
+    bindRateStripHead(host);
     return;
   }
   const fmt = v => isNum(v) ? v.toFixed(2) : '–';
@@ -11350,8 +11396,9 @@ function paintRateStrip(host, data){
       `<span class="rcs-track" aria-hidden="true"><i class="rcs-rail"></i><span class="rcs-plot">${seg}${dots}${oldLab}${newLab}</span></span>` +
       `<span class="rcs-val">${deltaHtml(d)}<span class="rcs-go" aria-hidden="true">›</span></span>${sub}</li>`;
   }).join('');
-  host.innerHTML = head + `<div class="rcs-axis" aria-hidden="true"><span></span><div class="rcs-axis-track"><div class="rcs-axis-in">${tickHtml}</div></div><span></span></div>` + `<ul class="rcs-list">${rows}</ul>`;
+  host.innerHTML = head + `<div class="rcs-body" id="rcs-body" hidden>` + `<div class="rcs-axis" aria-hidden="true"><span></span><div class="rcs-axis-track"><div class="rcs-axis-in">${tickHtml}</div></div><span></span></div>` + `<ul class="rcs-list">${rows}</ul></div>`;
   host.hidden = false;
+  bindRateStripHead(host);
   /* 행 클릭·엔터·스페이스 → 해당 은행 1년 금리 추이 모달 */
   host.querySelectorAll('.rcs-row').forEach(row => {
     const idx = parseInt(row.dataset.bank, 10);

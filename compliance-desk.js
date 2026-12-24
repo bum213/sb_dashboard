@@ -93,6 +93,11 @@
     });
   }
   function stripTags(s) { return String(s == null ? '' : s).replace(/<[^>]+>/g, ''); }
+
+  /* v54: 내 기준 저축은행 — index.html 의 window.SBMyBank 와 sb:mybank 이벤트 */
+  function myBankName() { return (window.SBMyBank && window.SBMyBank.name) ? window.SBMyBank.name : ''; }
+  function isMyBank(n) { try { return !!(window.SBMyBank && window.SBMyBank.is && window.SBMyBank.is(n)); } catch (e) { return false; } }
+  function applyMyBank(root) { try { if (window.SBMyBank && window.SBMyBank.apply) window.SBMyBank.apply(root || state.root || document); } catch (e) {} }
   function compact(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
   function normText(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
   function isJa() {
@@ -196,6 +201,7 @@
   function setPanelHtml(panel, html) {
     if (!panel) return;
     preserveScroll(function () { panel.innerHTML = html; }, panel);
+    applyMyBank(panel);
   }
 
   /* =========================================================
@@ -774,7 +780,7 @@
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">①</span>최근 제재 공개</h3><p class="cd-sub">금융감독원 검사제재현황 최신 3건 · 카드를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (recent.length ? recent.map(function (s) {
           return '<button type="button" class="cd-mini" data-action="open-sanction" data-id="' + esc(s.id) + '">' +
-            '<div class="top"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span>' + esc(s.company) + '</span>' +
+            '<div class="top"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="mybank-label" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span>' +
             (s.sanctions.fine && s.sanctions.fine !== '미확인' ? '<span class="cd-tag orange">과태료 ' + esc(s.sanctions.fine) + '</span>' : '') + '</div>' +
             '<div class="tt">' + esc(s.summary) + '</div>' +
             '<div class="ds">' + esc((s.violations || []).map(function (v) { return v.title; }).join(' · ')) + '</div></button>';
@@ -936,7 +942,7 @@
     if (!list.length) return '<span class="cd-count">연결된 공개 제재사례가 없습니다.</span>';
     return list.map(function (s) {
       return '<button type="button" class="cd-linkchip orange" data-action="open-sanction" data-id="' + esc(s.id) + '">' +
-        '<b>' + esc(s.sanctionDate) + '</b> ' + esc(s.company) + ' · ' + esc((s.violations && s.violations[0] ? s.violations[0].title : '').slice(0, 24)) + '</button>';
+        '<b>' + esc(s.sanctionDate) + '</b> <span class="mybank-label" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span> · ' + esc((s.violations && s.violations[0] ? s.violations[0].title : '').slice(0, 24)) + '</button>';
     }).join('');
   }
 
@@ -1241,10 +1247,12 @@
       if (n.kind === 'sanction') {
         var s = sanctionsById[n.id.slice(2)];
         var label = '제재·' + shorten(s ? s.company : '', 6);
-        out += '<g class="cd-gnode" tabindex="0" role="button" data-action="map-node" data-id="' + esc(n.id) + '" aria-label="제재사례 ' + esc(s ? s.company : '') + '">' +
+        var mbHit = isMyBank(s ? s.company : '');
+        out += '<g class="cd-gnode' + (mbHit ? ' is-my-bank' : '') + '" tabindex="0" role="button" data-action="map-node" data-id="' + esc(n.id) + '" aria-label="제재사례 ' + esc(s ? s.company : '') + '">' +
+          (mbHit ? '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="19" fill="none" stroke="#1c3d7a" stroke-width="3"/>' : '') +
           '<rect x="' + (p.x - 12).toFixed(1) + '" y="' + (p.y - 12).toFixed(1) + '" width="24" height="24" rx="7" fill="#d97706" stroke="#fff" stroke-width="2"/>' +
           '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle" style="font-size:12px;fill:#fff;font-weight:800">§</text>' +
-          '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 27).toFixed(1) + '" text-anchor="middle" style="font-size:12px;fill:#92400e;font-weight:800">' + escapeSvg(label) + '</text>' +
+          '<text class="cd-glabel' + (mbHit ? ' is-my-bank' : '') + '" x="' + p.x.toFixed(1) + '" y="' + (p.y + 27).toFixed(1) + '" text-anchor="middle" style="font-size:' + (mbHit ? '13px' : '12px') + ';fill:' + (mbHit ? '#1c3d7a' : '#92400e') + ';font-weight:800">' + escapeSvg(label) + '</text>' +
         '</g>';
         return;
       }
@@ -1691,8 +1699,8 @@
     var moreTypes = types.length - shownTypes.length;
     var tags = shownTypes.map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') +
       (moreTypes > 0 ? '<span class="cd-tag gray" title="' + esc(types.slice(2).join(', ')) + '">+' + moreTypes + '</span>' : '');
-    return '<article class="cd-sn" data-sanction-id="' + esc(s.id) + '">' +
-      '<div class="cd-sn-head"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="cd-sn-co">' + esc(s.company) + '</span></div>' +
+    return '<article class="cd-sn" data-sanction-id="' + esc(s.id) + '" data-mybank="' + esc(s.company) + '">' +
+      '<div class="cd-sn-head"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="cd-sn-co" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span></div>' +
       '<p class="cd-sn-sum cd-clamp3" data-i18n-skip>' + esc(s.summary) + '</p>' +
       (tags ? '<div class="cd-sn-tags">' + tags + '</div>' : '') +
       (arts ? '<div class="cd-linkchips cd-sn-arts">' + arts + '</div>' : '') +
@@ -1715,6 +1723,7 @@
     var html = list.length ? list.map(sanctionCardHtml).join('') :
       '<div class="cd-card"><p class="cd-empty" id="cd-sn-zero">' + (zeroBank ? '선택한 은행은 2020~2026년 금감원 검사제재현황 공개 제재가 0건입니다.' : '조건에 맞는 제재사례가 없습니다. 필터를 넓혀 보세요.') + '</p></div>';
     preserveScroll(function () { host.innerHTML = html; });
+    applyMyBank(host);
   }
   function renderSanctions() {
     var panel = qs('.cd-panel[data-panel="sanctions"]');
@@ -1866,7 +1875,7 @@
     }).join('');
     host.innerHTML = '<div class="cd-modal-bg" data-action="modal-bg">' +
       '<div class="cd-modal" role="dialog" aria-modal="true" aria-labelledby="cd-modal-title">' +
-        '<div class="cd-modal-h"><div><h3 id="cd-modal-title">' + esc(s.company) + ' <span style="font-size:13px;font-weight:700;color:#64748b">' + esc(s.companyRaw !== s.company ? s.companyRaw : '') + '</span></h3>' +
+        '<div class="cd-modal-h"><div><h3 id="cd-modal-title" data-mybank-name="' + esc(s.company) + '" data-mybank-badge="1">' + esc(s.company) + ' <span style="font-size:13px;font-weight:700;color:#64748b">' + esc(s.companyRaw !== s.company ? s.companyRaw : '') + '</span></h3>' +
           '<div class="sub">제재조치일 ' + esc(s.sanctionDate) + ' · 업권 ' + esc(s.sector) + ' · 공개일 ' + esc(s.disclosureDate) + '</div></div>' +
           '<button type="button" class="cd-modal-x" data-action="modal-close" aria-label="닫기">✕</button></div>' +
         '<div class="cd-modal-body">' +
@@ -1893,6 +1902,7 @@
     '</div>';
     host.classList.add('open');
     lockBodyForModal();
+    applyMyBank(host);
     var mb = host.querySelector('.cd-modal-body');
     if (mb) mb.scrollTop = 0;
   }
@@ -2190,6 +2200,24 @@
   /* =========================================================
      마운트 · 공개 API
      ========================================================= */
+  /* v54: 기준 저축은행 → 제재사례 분석의 회사 필터(cd-sn-company)를 기준 은행으로 맞춘다. */
+  document.addEventListener('sb:mybank', function (e) {
+    var nm = (e && e.detail && e.detail.name) || '';
+    state.sanctionCompany = nm || 'all';
+    if (!DATA || !state.root || !state.mounted) return;
+    var sel = document.getElementById('cd-sn-company');
+    if (sel) {
+      var ok = false;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === state.sanctionCompany) { ok = true; break; }
+      if (!ok) state.sanctionCompany = 'all';
+      sel.value = state.sanctionCompany;
+      updateSanctionList();
+    }
+    applyMyBank(state.root);
+    var mh = document.getElementById('cd-modal-host');
+    if (mh) applyMyBank(mh);
+  });
+
   function mount(root) {
     if (!root) root = document.getElementById('compliance-root');
     if (!root) return;
@@ -2204,6 +2232,7 @@
     }).then(function (d) {
       state.loading = false;
       indexData(d);
+      if (myBankName()) state.sanctionCompany = myBankName();
       buildSkeleton();
     }).catch(function (err) {
       state.loading = false;
@@ -2422,8 +2451,8 @@
       var actTxt = actParts.length ? actParts.join(' · ') : '해당사항 없음';
       var tags = x.items.slice(0, 4).map(function (lb) { return '<span class="cd-tag blue">' + esc(lb) + '</span>'; }).join('');
       var more = x.items.length > 4 ? ' +' + (x.items.length - 4) : '';
-      return '<article class="cd-sc-sanc" role="button" tabindex="0" data-action="open-sanction" data-id="' + esc(s.id) + '" aria-label="' + esc(s.company + ' 제재 사례 상세 보기') + '">' +
-        '<div class="cd-sc-sanc-top"><span class="cd-sc-co">' + esc(s.company) + '</span>' +
+      return '<article class="cd-sc-sanc" role="button" tabindex="0" data-action="open-sanction" data-id="' + esc(s.id) + '" data-mybank="' + esc(s.company) + '" aria-label="' + esc(s.company + ' 제재 사례 상세 보기') + '">' +
+        '<div class="cd-sc-sanc-top"><span class="cd-sc-co" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span>' +
           '<span class="cd-sc-date">' + esc(fmtDate(s.sanctionDate)) + '</span>' +
           (s.types || []).slice(0, 2).map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<p class="cd-sc-sum">' + esc(s.summary || '') + '</p>' +
@@ -2442,6 +2471,7 @@
         (order.length ? '<div class="cd-sc-list">' + cards + '</div>' : '<p class="cd-sc-empty">선택한 항목에 연결된 제재 사례가 없습니다.</p>') +
       '</div>';
     });
+    applyMyBank(host);
   }
 
   function renderSelfCheck() {

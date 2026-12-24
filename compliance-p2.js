@@ -327,7 +327,7 @@
       (shownSn.length ? '<div class="p2-mini-list">' + shownSn.map(function (sid) {
         var s = C.sById[sid]; if (!s) return '';
         return '<button type="button" class="p2-mini" data-p2="open-sanction" data-id="' + esc(sid) + '">' +
-          '<div class="mt"><span class="cd-tag orange">' + esc(s.sanctionDate) + '</span><span>' + esc(s.company) + '</span></div>' +
+          '<div class="mt"><span class="cd-tag orange">' + esc(s.sanctionDate) + '</span><span class="mybank-label" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span></div>' +
           '<div class="mm p2-clamp2">' + esc(oneLine(s.summary)) + '</div>' +
           '<div class="md p2-clamp2">' + esc((s.types || []).join(' · ')) + '</div>' +
         '</button>';

@@ -30,6 +30,28 @@
   function langKey() { return isJa() ? 'ja' : 'ko'; }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
+
+  /* v54: 내 기준 저축은행 — index.html 의 window.SBMyBank 와 sb:mybank 이벤트 */
+  function myBankName() { return (window.SBMyBank && window.SBMyBank.name) ? window.SBMyBank.name : ''; }
+  function syncTargetToMyBank(name) {
+    var want = name || '__agg__';
+    var t = byId('fr-target');
+    if (t) {
+      var ok = false;
+      for (var i = 0; i < t.options.length; i++) if (t.options[i].value === want) { ok = true; break; }
+      if (!ok) want = '__agg__';
+      t.value = want;
+    }
+    state.target = want;
+    if (mounted && D && byId('fr-kpis')) {
+      try { syncControls(); } catch (e) {}
+      try { renderAll(); } catch (e) {}
+    }
+    try { if (window.SBMyBank && window.SBMyBank.apply) window.SBMyBank.apply(document.getElementById('fr-root')); } catch (e) {}
+  }
+  document.addEventListener('sb:mybank', function (e) {
+    syncTargetToMyBank((e && e.detail && e.detail.name) || '');
+  });
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
   function byId(id) { return document.getElementById(id); }
   function fNum(v, d) { return isNum(v) ? Number(v).toFixed(d == null ? 2 : d) : '–'; }
@@ -1154,6 +1176,7 @@
       prepare();
       mounted = true;
       bindGlobal();
+      if (myBankName()) state.target = myBankName();
       ensureSimUI();
       show(activeSub);
       callRenderSim();

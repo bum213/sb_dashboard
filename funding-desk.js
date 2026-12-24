@@ -67,6 +67,11 @@
   function pad2(n) { return n < 10 ? '0' + n : '' + n; }
   function escAttr(s) { return esc(s).replace(/'/g, '&#39;'); }
 
+  /* v54: 내 기준 저축은행 — index.html 이 노출한 window.SBMyBank(읽기 전용)와 sb:mybank 이벤트 사용 */
+  function myBankName() { return (window.SBMyBank && window.SBMyBank.name) ? window.SBMyBank.name : ''; }
+  function isMyBank(n) { try { return !!(window.SBMyBank && window.SBMyBank.is && window.SBMyBank.is(n)); } catch (e) { return false; } }
+  function applyMyBank(root) { try { if (window.SBMyBank && window.SBMyBank.apply) window.SBMyBank.apply(root || document); } catch (e) {} }
+
   function niceStep(range, count) {
     if (!(range > 0)) return 1;
     var raw = range / Math.max(1, count - 1);
@@ -235,7 +240,7 @@
     if (host && D.sb79.length) {
       host.innerHTML = D.sb79.slice().sort(function (a, b) { return a.n.localeCompare(b.n, 'ko'); }).map(function (b) {
         var on = cState.pick.indexOf(b.n) >= 0;
-        return '<button type="button" class="chip" data-n="' + escAttr(b.n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(b.n.replace(/저축은행$/, '')) + '</button>';
+        return '<button type="button" class="chip" data-n="' + escAttr(b.n) + '" data-mybank-name="' + escAttr(b.n) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(b.n.replace(/저축은행$/, '')) + '</button>';
       }).join('');
       host.querySelectorAll('.chip').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -256,6 +261,7 @@
     }
     bindGapPointer(root);
     bindHistPointer(root);
+    applyMyBank(root);
     builtLang.compare = langKey();
   }
 
@@ -465,7 +471,7 @@
       + '<th>' + T('최고−공시평균', '最高−開示平均') + '</th><th>' + T('대표 상품', '代表商品') + '</th></tr></thead><tbody>';
     rows.forEach(function (d) {
       var gap = (d.td - d.rate) * 100;
-      h += '<tr><td><b>' + esc(d.s) + '</b> <button type="button" class="rm-act" data-bank="' + escAttr(d.n) + '" style="padding:1px 7px;font-size:11px;margin-left:4px">' + T('상세', '詳細') + '</button></td>'
+      h += '<tr data-mybank="' + escAttr(d.n) + '"><td><b data-mybank-name="' + escAttr(d.n) + '">' + esc(d.s) + '</b> <button type="button" class="rm-act" data-bank="' + escAttr(d.n) + '" style="padding:1px 7px;font-size:11px;margin-left:4px">' + T('상세', '詳細') + '</button></td>'
         + '<td>' + fmt(d.rate, 2) + '</td><td>' + fmt(d.tdBase, 2) + '</td><td><b>' + fmt(d.td, 2) + '</b></td>'
         + '<td>' + chgSpan(gap, function (v) { return fSigned(v, 0) + 'bp'; }) + '</td>'
         + '<td style="text-align:left; white-space:normal; max-width:220px">' + esc(jaProd(d.tdProd)) + '</td></tr>';
@@ -474,6 +480,7 @@
     tbl.querySelectorAll('button[data-bank]').forEach(function (b) {
       b.addEventListener('click', function () { openBankByName(b.getAttribute('data-bank')); });
     });
+    applyMyBank(tbl);
     var avg = function (fn) { return rows.reduce(function (s, x) { return s + fn(x); }, 0) / rows.length; };
     var note = document.getElementById('fd-disc-note');
     if (note) note.textContent = T(
@@ -670,13 +677,14 @@
     var list = latest.up.concat(latest.down).sort(function (a, b) { return Math.abs(b.pp) - Math.abs(a.pp); }).slice(0, 10);
     if (!list.length) h += row('–', '', T('이 달 변동 없음', 'この月の変動なし'));
     list.forEach(function (x) {
-      h += row(latest.d + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2), '', esc(x.n) + ' ' + fmt(x.from, 2) + '% → ' + fmt(x.to, 2) + '%');
+      h += row(latest.d + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2), '', '<span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.from, 2) + '% → ' + fmt(x.to, 2) + '%');
     });
     h += '<div class="mr-ctl-label mt10">' + T('최근 1년 최대 단월 변동 (상위 12건)', '直近1年の最大単月変動（上位12件）') + '</div>';
     top.forEach(function (x) {
-      h += row(x.d + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2), '', esc(x.n) + ' ' + fmt(x.from, 2) + '% → ' + fmt(x.to, 2) + '%');
+      h += row(x.d + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2), '', '<span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.from, 2) + '% → ' + fmt(x.to, 2) + '%');
     });
     host.innerHTML = h;
+    applyMyBank(host);
   }
 
   function pickRow(name) {
@@ -699,7 +707,7 @@
     } else {
       cState.pick.slice().sort(function (a, b) { return (pickRow(b).sb ? pickRow(b).sb.max : 0) - (pickRow(a).sb ? pickRow(a).sb.max : 0); }).forEach(function (name) {
         var r = pickRow(name);
-        h += '<tr><td><b>' + esc(name) + '</b>' + (r.d14 ? ' <button type="button" class="rm-act" data-bank="' + escAttr(name) + '" style="padding:1px 7px;font-size:11px;margin-left:4px">' + T('상세', '詳細') + '</button>' : '') + '</td>'
+        h += '<tr data-mybank="' + escAttr(name) + '"><td><b data-mybank-name="' + escAttr(name) + '">' + esc(name) + '</b>' + (r.d14 ? ' <button type="button" class="rm-act" data-bank="' + escAttr(name) + '" style="padding:1px 7px;font-size:11px;margin-left:4px">' + T('상세', '詳細') + '</button>' : '') + '</td>'
           + '<td>' + r.cell(r.f6) + '</td><td>' + r.cell(r.f12) + '</td><td>' + r.cell(r.f24) + '</td><td>' + r.cell(r.f36) + '</td>'
           + '<td>' + (r.sb ? '<b>' + fmt(r.sb.max, 2) + '%</b><small>' + T('기본 ', '基本 ') + fmt(r.sb.base, 2) + '%</small>' : '–') + '</td>'
           + '<td>' + (r.d14 ? fmt(r.d14.rate, 2) + '%' : '–') + '</td></tr>';
@@ -709,6 +717,7 @@
     tbl.querySelectorAll('button[data-bank]').forEach(function (b) {
       b.addEventListener('click', function () { openBankByName(b.getAttribute('data-bank')); });
     });
+    applyMyBank(tbl);
     var note = document.getElementById('fd-pick-note');
     if (note) note.textContent = T(
       '※ 12개월 ‘한눈에’는 금융상품 한눈에(2026-12-23)에 12개월 상품을 공시한 67개사만 값이 있어 나머지 12개사는 ‘–’입니다. ‘중앙회’는 저축은행중앙회 79개사 공시(2026-12-24)라 79개사 전원 값이 있습니다. 공시 평균 수신금리는 14개 비교대상사만 공개(2026 1~3분기 누적)합니다. 최고 우대금리는 우대조건 충족 시 적용됩니다.',
@@ -1199,8 +1208,9 @@
     var top = arr.filter(function (x) { return Math.abs(x.pp) > 1e-9; }).slice(0, 12);
     if (!top.length) { host.innerHTML = '<div class="mr-event-row">' + T('기준 스냅샷 이후 변동이 없습니다.', '基準スナップショット以降の変動はありません。') + '</div>'; return; }
     host.innerHTML = top.map(function (x) {
-      return '<div class="mr-event-row"><span class="mr-ev-tag">' + last.date + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2) + '</span>' + esc(x.n) + ' ' + fmt(x.a, 2) + '% → ' + fmt(x.b, 2) + '%</div>';
+      return '<div class="mr-event-row"><span class="mr-ev-tag">' + last.date + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2) + '</span><span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.a, 2) + '% → ' + fmt(x.b, 2) + '%</div>';
     }).join('');
+    applyMyBank(host);
   }
   function dName(n) { return n; }
   function drawSnapChart() {
@@ -1391,6 +1401,7 @@
       drawPos();
     });
     bindPosPointer(root);
+    applyMyBank(root);
     builtLang.pos = langKey();
   }
   function onPosIndicatorChange(root) {
@@ -1471,12 +1482,13 @@
     var ordered = pts.slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); });
     posGeo = { W: g.W, H: g.H, MG: MG, plotW: plotW, plotH: plotH, X0: X0, X1: X1, Y0: Y0, Y1: Y1, pts: [] };
     var drawList = ordered.map(function (p) {
-      return { p: p, cx: xOf(p.x), cy: yOf(p.y), r: rad(p.size), col: posColor(p.b), focus: !!(pState.focus && p.b.name === pState.focus) };
+      return { p: p, cx: xOf(p.x), cy: yOf(p.y), r: rad(p.size), col: posColor(p.b), focus: !!(pState.focus && p.b.name === pState.focus), mine: isMyBank(p.b.name) };
     });
     var bubBoxes = drawList.map(function (d) { return { x1: d.cx - d.r, x2: d.cx + d.r, y1: d.cy - d.r, y2: d.cy + d.r, short: d.p.short }; });
     drawList.forEach(function (d) {
       var p = d.p, cx = d.cx, cy = d.cy, r = d.r, col = d.col, focus = d.focus;
-      if (focus) s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (r + 4).toFixed(1) + '" fill="none" stroke="#0b1528" stroke-width="2.2"/>';
+      if (d.mine) s += '<circle class="fd-pos-mine-ring" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (r + 4.5).toFixed(1) + '" fill="none" stroke="#1c3d7a" stroke-width="2.6"/>';
+      if (focus && !d.mine) s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (r + 4).toFixed(1) + '" fill="none" stroke="#0b1528" stroke-width="2.2"/>';
       s += '<circle class="fd-pos-dot" data-short="' + escAttr(p.short) + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" fill-opacity="' + (pState.focus && !focus ? '.55' : '.82') + '" stroke="#fff" stroke-width="1.4"><title>' + esc(p.b.name + ' · ' + T(POS_IND[pState.x].label, POS_IND[pState.x].ja) + ' ' + fmt(p.x, POS_IND[pState.x].dec) + posUnit(pState.x) + ' · ' + T(POS_IND[pState.y].label, POS_IND[pState.y].ja) + ' ' + fmt(p.y, POS_IND[pState.y].dec) + posUnit(pState.y)) + '</title></circle>';
       posGeo.pts.push({ x: cx, y: cy, r: r, p: p });
     });
@@ -1510,7 +1522,7 @@
       }
       if (!chosen) { if (!d.focus) return; chosen = cands[0]; }
       labelPlaced.push(chosen.box);
-      s += '<text class="mr-tick" x="' + chosen.x.toFixed(1) + '" y="' + chosen.y.toFixed(1) + '" text-anchor="' + chosen.anchor + '" style="font-size:' + fs + 'px; font-weight:' + (d.focus ? 800 : 700) + '; fill:' + (d.focus ? '#0b1528' : '#475569') + '">' + esc(d.p.short) + '</text>';
+      s += '<text class="mr-tick' + (d.mine ? ' is-my-bank' : '') + '" x="' + chosen.x.toFixed(1) + '" y="' + chosen.y.toFixed(1) + '" text-anchor="' + chosen.anchor + '" style="font-size:' + (d.mine ? fs + 1 : fs) + 'px; font-weight:' + (d.focus || d.mine ? 800 : 700) + '; fill:' + (d.mine ? '#1c3d7a' : (d.focus ? '#0b1528' : '#475569')) + '">' + esc(d.p.short) + '</text>';
     });
     /* history paths */
     if (pState.path && posAllHist()) {
@@ -1565,8 +1577,8 @@
         + '<th>' + T('12M 기본 / 최고', '12M 基本 / 最高') + '</th><th>' + T('공시 평균 수신금리', '開示平均受信金利') + '</th><th>' + T('총예수금', '総預貯金') + '</th><th>BIS</th><th>' + T('연체율', '延滞率') + '</th><th>' + T('유동성비율', '流動性比率') + '</th></tr></thead><tbody>';
       rows.forEach(function (p) {
         var b = p.b, f = b.fund, foc = pState.focus && b.name === pState.focus;
-        h += '<tr data-bank="' + escAttr(b.name) + '" tabindex="0" role="button"' + (foc ? ' style="background:#eff6ff"' : '') + '>'
-          + '<td><b>' + esc(b.short) + '</b> <small style="display:inline">' + esc(b.group) + ' · ' + esc(b.family) + '</small></td>'
+        h += '<tr data-bank="' + escAttr(b.name) + '" data-mybank="' + escAttr(b.name) + '" tabindex="0" role="button"' + (foc ? ' style="background:#eff6ff"' : '') + '>'
+          + '<td><b data-mybank-name="' + escAttr(b.name) + '">' + esc(b.short) + '</b> <small style="display:inline">' + esc(b.group) + ' · ' + esc(b.family) + '</small></td>'
           + '<td>' + posFmt(p.x, pState.x) + '</td>'
           + '<td>' + posFmt(p.y, pState.y) + '</td>'
           + '<td>' + posFmt(p.size, pState.size) + '</td>'
@@ -1574,6 +1586,7 @@
           + '<td>' + fmt(b.bis, 2) + '</td><td>' + fmt(b.delinq, 2) + '</td><td>' + fmt(b.liq, 2) + '</td></tr>';
       });
       tbl.innerHTML = h + '</tbody>';
+      applyMyBank(tbl);
       tbl.querySelectorAll('tr[data-bank]').forEach(function (tr) { tr.addEventListener('click', function () { openBankByName(tr.getAttribute('data-bank')); }); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBankByName(tr.getAttribute('data-bank')); } }); });
     }
   }
@@ -1695,12 +1708,36 @@
     });
   }
 
+  /* v54: 기준 저축은행이 바뀌면 수신 탭의 은행 선택(비교 칩·포지셔닝 관심 은행)을 기준 은행으로 맞춘다. */
+  function applyMyBankSelection(name) {
+    if (!D) return;
+    cState.pick = name ? [name] : ['JT저축은행', 'OK저축은행', '애큐온저축은행'];
+    var host = document.querySelector('#fd-pick-banks');
+    if (host) host.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', cState.pick.indexOf(x.getAttribute('data-n')) >= 0 ? 'true' : 'false'); });
+    pState.focus = name || '';
+    try { if (name) localStorage.setItem('sb_fd_pos_focus', name); else localStorage.removeItem('sb_fd_pos_focus'); } catch (e) {}
+    var sel = document.getElementById('fd-pos-focus');
+    if (sel) sel.value = name || '';
+  }
+  function onMyBankEvent(e) {
+    var nm = (e && e.detail && e.detail.name) || '';
+    if (!D) return;
+    applyMyBankSelection(nm);
+    if (document.getElementById('fd-pick-table')) renderPicker();
+    if (document.getElementById('fd-pos-svg')) drawPos();
+    applyMyBank(document.getElementById('fd-compare'));
+    applyMyBank(document.getElementById('fd-lag'));
+    applyMyBank(document.getElementById('fd-pos'));
+  }
+  document.addEventListener('sb:mybank', onMyBankEvent);
+
   function mount() {
     if (mounted && D) return Promise.resolve();
     return loadData().then(function () {
       prepare();
       mounted = true;
       bindGlobal();
+      if (myBankName()) applyMyBankSelection(myBankName());
       if (state.sub && state.sub !== 'compare') show(state.sub);
       return window.FundingDesk;
     }).catch(function (e) {

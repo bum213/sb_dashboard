@@ -2013,6 +2013,23 @@
   #bank-table tr.ref-hl td{background:#eef4ff !important; box-shadow:inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
   .bank-card.ref-hl{border-color:var(--navy-2); box-shadow:0 0 0 2px rgba(28,61,122,.28), var(--shadow)}
   .ref-badge{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; vertical-align:middle; white-space:nowrap}
+  /* ===== v54: 내 기준 저축은행 전 화면 강조 ===== */
+  .mybank-badge{display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; background:var(--navy); color:#fff; font-size:11px; font-weight:800; vertical-align:middle; white-space:nowrap}
+  .rank-row.is-my-bank, .dep-row.is-my-bank, .rcs-row.is-my-bank, .y-row.is-my-bank, .sbar-row.is-my-bank,
+  .cmp-row.is-my-bank, .stress-row.is-my-bank, .rd-peer-row.is-my-bank, .cd-gnode.is-my-bank{background:linear-gradient(90deg,#e8f0ff,#f8fbff); box-shadow:inset 0 0 0 2px var(--navy-2); border-radius:10px}
+  .dep-row.is-my-bank:hover, .sbar-row.is-my-bank:hover, .cmp-row.is-my-bank:hover, .rcs-row.is-my-bank:hover{background:linear-gradient(90deg,#e1ebff,#f4f9ff)}
+  table tr.is-my-bank>td{background:#eef4ff !important; box-shadow:inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
+  .ts-table tr.is-my-bank>th.l{background:#eef4ff !important; color:var(--navy)}
+  .bank-card.is-my-bank, .bi.is-my-bank, .cd-sn.is-my-bank, .cd-sc-sanc.is-my-bank{border-color:var(--navy-2); box-shadow:0 0 0 2px rgba(28,61,122,.26), 0 2px 10px rgba(18,38,78,.08); background:#f7faff}
+  .bname.is-my-bank, .bc-name.is-my-bank, .dep-name.is-my-bank, .sbar-name.is-my-bank, .rank-name.is-my-bank,
+  .y-name.is-my-bank, .stress-row .nm.is-my-bank, .rd-peer-name.is-my-bank, .cmp-bank.is-my-bank, .rcs-bk.is-my-bank,
+  .bi-name.is-my-bank, .cd-sn-co.is-my-bank, .cd-sc-co.is-my-bank, .chip.is-my-bank, .mybank-label.is-my-bank{color:var(--navy); font-weight:800}
+  .chip.is-my-bank{border-color:var(--navy); box-shadow:0 0 0 2px rgba(28,61,122,.24)}
+  .chip.is-my-bank[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(217,119,6,.6)}
+  #scatter .sc-lab.is-my-bank, #fd-pos-svg text.is-my-bank, svg text.is-my-bank{fill:var(--navy) !important; font-weight:800}
+  #modal-title.is-my-bank, #rate-modal-title.is-my-bank, #cd-modal-title.is-my-bank{color:var(--navy)}
+  .tooltip .tt-name.is-my-bank{color:#fde68a}
+  .ts-fact.is-my-bank, .legend .lg.is-my-bank{color:var(--navy); font-weight:800}
   #scatter .pt.pt-ref .pt-dot{stroke:#f59e0b; stroke-width:3.5}
   #scatter .pt.pt-ref .ref-ring{pointer-events:none}
   #scatter .sc-lab.ref-lab{fill:#92400e; font-weight:800}
@@ -2221,7 +2238,7 @@
   <div class="ref-bank-bar" id="ref-bank-bar">
     <label for="ref-bank-overview" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
     <select id="ref-bank-overview" class="ref-bank-sel" aria-label="내 기준 저축은행 선택"></select>
-    <span class="ref-bank-hint">고르면 요약·순위·산점도에서 강조하고 비슷한 규모의 피어와 비교합니다.</span>
+    <span class="ref-bank-hint">고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다. 비슷한 규모의 피어와 비교도 함께 보여 줍니다.</span>
   </div>
   <div class="ref-card-host" id="ref-card-overview" hidden></div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
@@ -2273,7 +2290,7 @@
   <div class="ref-bank-bar ref-bank-bar-top" id="ref-bank-bar-analysis">
     <label for="ref-bank-analysis" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
     <select id="ref-bank-analysis" class="ref-bank-sel" aria-label="내 기준 저축은행 선택 (분석)"></select>
-    <span class="ref-bank-hint">기준 은행을 고르면 순위표·산점도·은행 카드에서 강조합니다.</span>
+    <span class="ref-bank-hint">기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
   <div class="ref-card-host" id="ref-card-analysis" hidden></div>
   <div class="view-subnav">
@@ -4728,6 +4745,7 @@ var SB_JA_DICT = {
 "고객 청약철회·중도상환수수료를 적정하게 처리했는가": "顧客の申込撤回・期限前償還手数料を適切に処理したか",
 "고려": "高麗",
 "고려저축은행": "高麗貯蓄銀行",
+"고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다. 비슷한 규모의 피어와 비교도 함께 보여 줍니다.": "選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。規模の近いピアとの比較も併せて表示します。",
 "고르면 요약·순위·산점도에서 강조하고 비슷한 규모의 피어와 비교합니다.": "選ぶと概要・順位・散布図で強調し、規模が近いピアと比較します。",
 "고정이하여신": "固定以下与信",
 "고정이하여신비율": "固定以下与信比率",
@@ -4960,6 +4978,7 @@ var SB_JA_DICT = {
 "기준 대비": "基準との差",
 "기준 순이익": "基準の純利益",
 "기준 은행": "基準銀行",
+"기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.": "基準銀行を選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。",
 "기준 은행을 고르면 순위표·산점도·은행 카드에서 강조합니다.": "基準銀行を選ぶと順位表・散布図・銀行カードで強調します。",
 "기준 조문": "基準条文",
 "기준금리 5년 추이": "政策金利5年推移",
@@ -7320,6 +7339,7 @@ function clearTaps(){
 }
 function showTip(html, r){
   tip.innerHTML = html;
+  try { if (typeof applyMyBankMarks === 'function') applyMyBankMarks(tip); } catch (e) {}
   tip.classList.add('show');
   tip.setAttribute('aria-hidden', 'false');
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -7452,7 +7472,7 @@ function rankTipHTML(m, b){
   } else if (!isNum(v)) {
     sub = '공시·보도에서 확인되지 않았습니다.';
   }
-  return `<div class="tt-name">${b.name}</div>
+  return `<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
     <div class="tt-val">${isNum(v) ? fmtSigned(v, m.dec) + unitFull : '미공시 (–)'}</div>
     ${sub ? `<div class="tt-sub">${sub}</div>` : ''}
     <div class="tt-hint">${isTouchNow() ? '한 번 더 누르면 상세 보기' : '클릭하면 상세 보기'}</div>`;
@@ -7498,7 +7518,7 @@ function renderRanking(key, animate){
     const width = has ? Math.abs(r.v) / span * 100 : 0;
     const marks = m.lines.map(l => `<span class="rank-mark ${l.kind}" style="left:${pct(l.v)}%"></span>`).join('');
     const ariaVal = has ? txt + (m.unit === '%' ? '%' : '억원') : '미공시';
-    return `<div class="rank-row${has ? '' : ' na'}${isRef ? ' ref-hl' : ''}" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${r.b.name} ${m.label} ${ariaVal}. 누르면 상세 보기">
+    return `<div class="rank-row${has ? '' : ' na'}${isRef ? ' ref-hl is-my-bank' : ''}" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${r.b.name} ${m.label} ${ariaVal}. 누르면 상세 보기">
       <span class="rank-no">${n}</span>
       <span class="rank-name">${isRef ? '<em class="ref-star" aria-hidden="true">★</em>' : ''}${r.b.short}</span>
       <span class="rank-track">
@@ -7639,9 +7659,10 @@ function renderRankModal(key){
     const width = Math.abs(r.v) / span * 100;
     const left = signed ? pct(Math.min(r.v, 0)) : 0;
     const marks = refs.map(x => `<span class="rank-mark ${x.kind}" style="left:${pct(x.v)}%"></span>`).join('');
-    return `<div class="rank-row" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${n}위 ${r.b.name} ${m.label} ${rmTxt(r.v, m.dec)}${unitTxt}. 누르면 은행 상세 보기">
+    const isRef = !!refBankName && r.b.name === refBankName;
+    return `<div class="rank-row${isRef ? ' is-my-bank' : ''}" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${n}위 ${r.b.name} ${m.label} ${rmTxt(r.v, m.dec)}${unitTxt}. 누르면 은행 상세 보기">
       <span class="rank-no">${n}</span>
-      <span class="rank-name">${r.b.short}</span>
+      <span class="rank-name${isRef ? ' is-my-bank' : ''}">${isRef ? '<em class="ref-star" aria-hidden="true">★</em>' : ''}${r.b.short}</span>
       <span class="rank-track">
         ${signed ? `<span class="rank-zero" style="left:${pct(0)}%"></span>` : ''}
         <span class="rank-fill f-${key}${r.v < 0 ? ' neg' : ''}" data-w="${width}" style="left:${left}%;width:0%"></span>
@@ -7845,7 +7866,7 @@ function scatterTipHTML(b){
   const vx = scVal(b, scatterX), vy = scVal(b, scatterY);
   const ax = scAvg(scatterX), ay = scAvg(scatterY);
   const d = (v, a, m) => isNum(v) ? `${v >= a ? '+' : '−'}${Math.abs(v - a).toFixed(m.big ? 0 : 2)}${m.big ? '억원' : '%p'}` : '–';
-  return `<div class="tt-name">${b.name}</div>
+  return `<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
     <div class="tt-sub" style="margin-bottom:2px;font-weight:700;color:#93c5fd">가로 ${mx.short} · 세로 ${my.short}</div>
     <div class="tt-val">${scFmt(b, scatterY)}</div>
     <div class="tt-sub">세로 ${my.label} ${scFmt(b, scatterY)} (평균 대비 ${d(vy, ay, my)})</div>
@@ -7902,7 +7923,9 @@ function renderScatter(){
   const svg = document.getElementById('scatter');
   if (!wrap || !svg) return;
   const W = Math.round(wrap.clientWidth);
-  if (!W) return;
+  /* 숨김(접힘) 상태에서는 너비를 잴 수 없어 다시 그리지 못한다. 이전 기준 은행 표시가 남지 않게 비워 두고,
+     화면에 보일 때(탭·아코디언 열기) 다시 그린다. */
+  if (!W) { svg.innerHTML = ''; return; }
   lastScatterW = W;
   const narrow = W < 520;
   const H = narrow ? 380 : 470;
@@ -7984,7 +8007,7 @@ function renderScatter(){
   // 점
   pts.forEach(p => {
     const isRef = !!refBankName && p.b.name === refBankName;
-    s += `<g class="pt${isRef ? ' pt-ref' : ''}" data-bank="${p.b.name}" tabindex="0" role="button" aria-label="${p.b.name}: ${mx.label} ${scFmt(p.b, scatterX)}, ${my.label} ${scFmt(p.b, scatterY)}. 누르면 상세 보기">
+    s += `<g class="pt${isRef ? ' pt-ref is-my-bank' : ''}" data-bank="${p.b.name}" tabindex="0" role="button" aria-label="${p.b.name}: ${mx.label} ${scFmt(p.b, scatterX)}, ${my.label} ${scFmt(p.b, scatterY)}. 누르면 상세 보기">
       ${isRef ? `<circle class="ref-ring" cx="${p.px}" cy="${p.py}" r="16" fill="none" stroke="#f59e0b" stroke-width="2.5"/>` : ''}
       <circle cx="${p.px}" cy="${p.py}" r="20" fill="transparent"/>
       <circle class="pt-dot" cx="${p.px}" cy="${p.py}" r="9" fill="${p.color}" stroke="#fff" stroke-width="2.5"/>
@@ -7993,7 +8016,7 @@ function renderScatter(){
   const labeled = placeLabels(pts, mg, pw, ph);
   labeled.forEach(p => {
     const isRef = !!refBankName && p.b.name === refBankName;
-    s += `<text class="sc-lab${isRef ? ' ref-lab' : ''}" x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${p.b.short}</text>`;
+    s += `<text class="sc-lab${isRef ? ' ref-lab is-my-bank' : ''}" x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${p.b.short}</text>`;
   });
 
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -8141,8 +8164,9 @@ function renderCompare(){
       const vtxt = has ? fmtSigned(v, mt.dec) + (mt.unit === '%' ? '%' : '') : '–';
       const left = has && signed ? pct(Math.min(v, 0)) : 0;
       const width = has ? Math.abs(v) / span * 100 : 0;
-      return `<div class="cmp-row c${p.i}" data-bank="${p.b.name}" tabindex="0" role="button" aria-label="${p.b.name} ${mt.label} ${has ? vtxt : '미공시'}. 누르면 상세 보기">
-        <span class="cmp-bank"><i></i>${p.b.short}</span>
+      const isRef = !!refBankName && p.b.name === refBankName;
+      return `<div class="cmp-row c${p.i}${isRef ? ' is-my-bank' : ''}" data-bank="${p.b.name}" tabindex="0" role="button" aria-label="${p.b.name} ${mt.label} ${has ? vtxt : '미공시'}. 누르면 상세 보기">
+        <span class="cmp-bank${isRef ? ' is-my-bank' : ''}"><i></i>${p.b.short}</span>
         <span class="cmp-track">
           ${signed ? `<span class="cmp-zero" style="left:${pct(0)}%"></span>` : ''}
           ${has ? `<span class="cmp-fill${v < 0 ? ' neg' : ''}" data-w="${width}" style="left:${left}%;width:0%"></span>` : ''}
@@ -8195,7 +8219,7 @@ const resultCount = document.getElementById('result-count');
 
 function rowHtml(b){
   const isRef = !!refBankName && b.name === refBankName;
-  const name = `<td class="l"><span class="bname">${b.name}</span>${isRef ? '<span class="ref-badge">내 기준</span>' : ''}
+  const name = `<td class="l"><span class="bname${isRef ? ' is-my-bank' : ''}">${b.name}</span>${isRef ? '<span class="ref-badge">내 기준</span>' : ''}
     <span class="bsub">${b.group === '대형' ? '<span class="pill big">대형</span>' : '<span class="pill mid">중형</span>'} ${b.family}</span></td>`;
   const assets = b.assets !== null ? b.assets.toLocaleString('ko-KR') : dash;
   const q3 = b.q3 !== null ? `<span class="${b.q3 < 0 ? 'neg' : ''}">${b.q3 < 0 ? '−' : ''}${Math.abs(b.q3).toLocaleString('ko-KR')}</span>` : dash;
@@ -8204,7 +8228,7 @@ function rowHtml(b){
   const dq = b.delinq !== null ? b.delinq.toFixed(2) : dash;
   const npl = b.npl !== null ? b.npl.toFixed(2) + (b.npl > 8 ? '<span class="flag r">8%↑</span>' : '') : dash;
   const liq = b.liq !== null ? b.liq.toFixed(2) : dash;
-  return `<tr tabindex="0" data-name="${b.name}"${isRef ? ' class="ref-hl"' : ''}>${name}<td>${assets}</td><td>${q3}</td><td>${ytd}</td>
+  return `<tr tabindex="0" data-name="${b.name}"${isRef ? ' class="ref-hl is-my-bank"' : ''}>${name}<td>${assets}</td><td>${q3}</td><td>${ytd}</td>
     <td>${bis}${b.bisDate ? '<span class="flag a">6월말</span>' : ''}</td><td>${dq}</td><td>${npl}</td><td>${liq}</td></tr>`;
 }
 function cardHtml(b){
@@ -8215,10 +8239,10 @@ function cardHtml(b){
   const bis = b.bis !== null ? b.bis.toFixed(2) : '–';
   const dq = b.delinq !== null ? b.delinq.toFixed(2) : '–';
   const npl = b.npl !== null ? b.npl.toFixed(2) : '–';
-  return `<article class="bank-card${isRef ? ' ref-hl' : ''}" data-name="${b.name}" tabindex="0" role="button" aria-label="${b.name} 상세 보기">
+  return `<article class="bank-card${isRef ? ' ref-hl is-my-bank' : ''}" data-name="${b.name}" tabindex="0" role="button" aria-label="${b.name} 상세 보기">
     <div class="bc-head">
       <div>
-        <div class="bc-name">${b.name}${isRef ? '<span class="ref-badge">내 기준</span>' : ''}</div>
+        <div class="bc-name${isRef ? ' is-my-bank' : ''}">${b.name}${isRef ? '<span class="ref-badge">내 기준</span>' : ''}</div>
         <div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div>
       </div>
       <span class="bc-arrow" aria-hidden="true">›</span>
@@ -8349,6 +8373,7 @@ function openModal(b, fromRank){
   hideTip();
   lastFocus = document.activeElement;
   document.getElementById('modal-title').textContent = b.name;
+  if (typeof setModalBankTitle === 'function') setModalBankTitle('modal-title', b.name, true);
   document.getElementById('modal-sub').textContent = `${b.group} · ${b.family} · 기준일 2026.09.30 (3분기 통일경영공시)`;
   const row = (label, val, why) => `<tr><th>${label}</th><td>${val}${why ? `<span class="why">${why}</span>` : ''}</td></tr>`;
   const back = fromRank && RANK_METRICS[rankKey]
@@ -8481,8 +8506,8 @@ document.getElementById('issue-filter').addEventListener('click', e => {
 });
 
 document.getElementById('bank-issues').innerHTML = BANKS.map(b => `
-  <details class="bi">
-    <summary><span class="bi-name">${b.name}</span><span class="meta2">${b.group} · ${b.family}</span><span class="chev">▾</span></summary>
+  <details class="bi" data-mybank="${b.name}">
+    <summary><span class="bi-name" data-mybank-name="${b.name}" data-mybank-badge="1">${b.name}</span><span class="meta2">${b.group} · ${b.family}</span><span class="chev">▾</span></summary>
     <div class="body2">
       <ul class="mpoints">${b.points.map(p => `<li>${p}</li>`).join('')}</ul>
       <p class="msrc">출처: ${b.src}</p>
@@ -8580,7 +8605,7 @@ function loanColDetail(b){
   return rows.map(r => ({ label:r.label, amt:r.amt, share:fPct(r.amt, c.tot) }));
 }
 function stackTipHtml(b, title, total, parts, extra){
-  return `<div class="tt-name">${b.name}</div>
+  return `<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
     <div class="tt-sub" style="margin-bottom:2px;font-weight:700;color:#93c5fd">${title}</div>
     <div class="tt-val">${fEok(total)}억원</div>
     ${parts.map(p => `<div class="tt-sub">${p.label} ${fEok(p.amt)}억원 · ${p.share.toFixed(2)}%</div>`).join('')}
@@ -8590,7 +8615,7 @@ function stackTipHtml(b, title, total, parts, extra){
 function reTipHtml(b){
   const r = b.fund.re, rr = b.fund.rr, share = fPct(r.tot, b.fund.use.tot);
   const rt = v => (v === null || v === undefined) ? '연체 없음' : v.toFixed(2) + '%';
-  return `<div class="tt-name">${b.name}</div>
+  return `<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
     <div class="tt-sub" style="margin-bottom:2px;font-weight:700;color:#93c5fd">부동산 관련 신용공여 · 2026.09.30</div>
     <div class="tt-val">${fEok(r.tot)}억원 <span style="font-size:15px">(대출금의 ${share.toFixed(1)}%)</span></div>
     <div class="tt-sub">부동산PF ${fEok(r.pf)}억원 · 연체율 ${rt(rr.pf)}</div>
@@ -8609,8 +8634,8 @@ function renderStack(cfg){
   host.innerHTML = list.map(({ b }) => {
     const segs = cfg.chartParts(b).filter(p => p.amt > 0).map(p =>
       `<span class="sbar-seg" style="width:${Math.max(0, Math.min(100, p.share)).toFixed(2)}%;background:${p.color}"></span>`).join('');
-    return `<div class="sbar-row" data-bank="${b.name}" tabindex="0" role="button" aria-label="${b.name} ${cfg.aria(b)}. 누르면 상세 보기">
-      <span class="sbar-name">${b.short}</span>
+    return `<div class="sbar-row" data-bank="${b.name}" data-mybank="${escHtml(b.name)}" tabindex="0" role="button" aria-label="${b.name} ${cfg.aria(b)}. 누르면 상세 보기">
+      <span class="sbar-name" data-mybank-name="${escHtml(b.name)}">${b.short}</span>
       <span class="sbar-track">${segs}</span>
       <span class="sbar-val">${cfg.valText(b)}</span>
     </div>`;
@@ -8625,6 +8650,7 @@ function renderStack(cfg){
     row.addEventListener('click', () => handleTap(row, b, tipFn));
     row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hideTip(); openModal(b); } });
   });
+  try { applyMyBankMarks(host); } catch (e) {}
 }
 
 const DEP_STACK_CFGS = [
@@ -8719,7 +8745,7 @@ function renderDepRankChips(){
   if (!host) return;
   const sl = host.scrollLeft;   /* 다시 그려도 한 줄 가로 스크롤 위치를 유지 */
   const order = DEP79.banks.slice().sort((x, y) => x.n.localeCompare(y.n, 'ko'));
-  host.innerHTML = order.map(b => `<button type="button" class="chip" data-a="${b.a}" aria-pressed="${depRankSel.has(b.a) ? 'true' : 'false'}">${b.n.replace(/저축은행$/, '')}</button>`).join('');
+  host.innerHTML = order.map(b => `<button type="button" class="chip" data-a="${b.a}" data-mybank-name="${escHtml(b.n)}" aria-pressed="${depRankSel.has(b.a) ? 'true' : 'false'}">${b.n.replace(/저축은행$/, '')}</button>`).join('');
   host.scrollLeft = sl;
   const allBtn = document.getElementById('dr-all');
   if (allBtn) allBtn.setAttribute('aria-pressed', depRankIsAll() ? 'true' : 'false');
@@ -8728,6 +8754,7 @@ function renderDepRankChips(){
   const hint = document.getElementById('dep-rank-hint');
   if (hint) hint.textContent = depRankIsAll() ? '79개사 전체' : (depRankSel.size ? depRankSel.size + '개사 선택' : '선택 없음');
   if (typeof tsUpdateRowEdges === 'function') tsUpdateRowEdges(host);
+  try { applyMyBankMarks(host); } catch (e) {}
 }
 
 function renderDepRank(){
@@ -8757,9 +8784,9 @@ function renderDepRank(){
     const top = b.t[12], base = b.b[12];
     const hasBase = base != null;
     const baseTxt = hasBase ? base.toFixed(2) : '–';
-    return `<div class="dep-row${rank <= 3 ? ' top3' : ''}" data-a="${b.a}" tabindex="0" role="button" aria-label="${b.n} 12개월 정기예금 최고 ${top.toFixed(2)}%, 기본 ${hasBase ? baseTxt + '%' : '미공시'}, ${rank}위. 누르면 1년 금리 추이 보기">
+    return `<div class="dep-row${rank <= 3 ? ' top3' : ''}" data-a="${b.a}" data-mybank="${escHtml(b.n)}" tabindex="0" role="button" aria-label="${b.n} 12개월 정기예금 최고 ${top.toFixed(2)}%, 기본 ${hasBase ? baseTxt + '%' : '미공시'}, ${rank}위. 누르면 1년 금리 추이 보기">
       <span class="dep-no">${rank}</span>
-      <span class="dep-main"><span class="dep-name">${b.n}</span><span class="dep-prod">${b.p}</span></span>
+      <span class="dep-main"><span class="dep-name" data-mybank-name="${escHtml(b.n)}">${b.n}</span><span class="dep-prod">${b.p}</span></span>
       <span class="dep-track"><span class="dep-fill" style="width:${pos(top).toFixed(1)}%"></span><span class="dep-base" style="left:${pos(hasBase ? base : top).toFixed(1)}%"></span></span>
       <span class="dep-rate">${top.toFixed(2)}%<small>기본 ${hasBase ? baseTxt + '%' : '–'}</small></span>
     </div>`;
@@ -8776,7 +8803,7 @@ function renderDepRank(){
   host.querySelectorAll('.dep-row').forEach(row => {
     const b = dep79ByA.get(row.dataset.a);
     if (!b) return;
-    const tipFn = () => showTip(`<div class="tt-name">${b.n}</div>
+    const tipFn = () => showTip(`<div class="tt-name" data-mybank-name="${b.n}">${b.n}</div>
       <div class="tt-sub" style="font-weight:700;color:#93c5fd">12개월 정기예금 · 기준일 ${DEP79.asOf}</div>
       <div class="tt-val">최고 ${b.t[12].toFixed(2)}%</div>
       <div class="tt-sub">기본 ${b.b[12] != null ? b.b[12].toFixed(2) + '%' : '–'} · ${b.p}</div>
@@ -8793,6 +8820,7 @@ function renderDepRank(){
     });
     row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hideTip(); openDepRateModal(b); } });
   });
+  try { applyMyBankMarks(host); } catch (e) {}
 }
 
 /* 은행 칩·전체·상위 10개사·초기화 */
@@ -8915,6 +8943,7 @@ function openDepRateModal(b){
   const chgTxt = (chg > 0 ? '+' : chg < 0 ? '−' : '') + Math.abs(chg) + 'bp';
   const chgCls = chg > 0 ? ' up' : chg < 0 ? ' down' : '';
   document.getElementById('rate-modal-title').textContent = b.n;
+  if (typeof setModalBankTitle === 'function') setModalBankTitle('rate-modal-title', b.n, true);
   document.getElementById('rate-modal-sub').textContent = `12개월 정기예금 · 1년 금리 추이 · 기준일 ${DEP79.asOf}`;
   const chart = depRateChartSvg(b);
   rateBodyEl.innerHTML = `
@@ -9035,8 +9064,9 @@ function renderRateCmp(){
     `<span class="lg">${bs.length}개사 평균 ${avgPub.toFixed(2)}% → ${avgTd.toFixed(2)}%</span>`;
   host.innerHTML = bs.map(b => {
     const gap = (b.fund.td - b.fund.rate) * 100;
-    return `<div class="y-row" data-bank="${b.name}" tabindex="0" role="button" aria-label="${b.name} 공시 평균 수신금리 ${b.fund.rate.toFixed(2)}%, 12개월 정기예금 최고 ${b.fund.td.toFixed(2)}%. 누르면 상세 보기">
-      <span class="y-name">${b.short}</span>
+    const isRef = isMyBankName(b.name);
+    return `<div class="y-row${isRef ? ' is-my-bank' : ''}" data-bank="${b.name}" tabindex="0" role="button" aria-label="${b.name} 공시 평균 수신금리 ${b.fund.rate.toFixed(2)}%, 12개월 정기예금 최고 ${b.fund.td.toFixed(2)}%. 누르면 상세 보기">
+      <span class="y-name${isRef ? ' is-my-bank' : ''}">${b.short}</span>
       <span class="cmp-track"><span class="cmp-bar a" style="width:${pos(b.fund.rate).toFixed(1)}%"></span><span class="cmp-bar b" style="width:${pos(b.fund.td).toFixed(1)}%"></span></span>
       <span class="y-val">${b.fund.rate.toFixed(2)}%</span>
       <span class="y-val">${b.fund.td.toFixed(2)}%</span>
@@ -9045,7 +9075,7 @@ function renderRateCmp(){
   host.querySelectorAll('.y-row').forEach(row => {
     const b = byName.get(row.dataset.bank);
     const gap = (b.fund.td - b.fund.rate) * 100;
-    const tipFn = () => showTip(`<div class="tt-name">${b.name}</div>
+    const tipFn = () => showTip(`<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
       <div class="tt-sub" style="font-weight:700;color:#93c5fd">공시 평균 수신금리 vs 12M 정기예금 최고</div>
       <div class="tt-val">${b.fund.rate.toFixed(2)}% → ${b.fund.td.toFixed(2)}%</div>
       <div class="tt-sub">차이 ${gap >= 0 ? '+' : '−'}${Math.abs(gap).toFixed(1)}bp · 상품 ${b.fund.tdProd}</div>
@@ -9083,8 +9113,8 @@ function depMatch(b){
 }
 function depRowHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
-  return `<tr tabindex="0" data-name="${b.name}">
-    <td class="l"><span class="bname">${b.name}</span></td>
+  return `<tr tabindex="0" data-name="${b.name}" data-mybank="${escHtml(b.name)}">
+    <td class="l"><span class="bname" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</span></td>
     <td class="num-hl">${fEok(f.dep.tot)}</td>
     <td>${p(f.dep.d, f.dep.tot)}</td>
     <td>${p(f.dep.t, f.dep.tot)}</td>
@@ -9098,9 +9128,9 @@ function depRowHtml(b){
 }
 function depCardHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
-  return `<article class="bank-card" data-name="${b.name}" tabindex="0" role="button" aria-label="${b.name} 수신 상세 보기">
+  return `<article class="bank-card" data-name="${b.name}" data-mybank="${escHtml(b.name)}" tabindex="0" role="button" aria-label="${b.name} 수신 상세 보기">
     <div class="bc-head">
-      <div><div class="bc-name">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
+      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
       <span class="bc-arrow" aria-hidden="true">›</span>
     </div>
     <div class="bc-grid">
@@ -9131,6 +9161,7 @@ function renderDepTable(){
     card.addEventListener('click', () => openModal(b));
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(b); } });
   });
+  try { applyMyBankMarks(body); applyMyBankMarks(cards); } catch (e) {}
 }
 
 /* ---------------- 여신 표·카드 ---------------- */
@@ -9153,8 +9184,8 @@ function loanMatch(b){
 }
 function loanRowHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
-  return `<tr tabindex="0" data-name="${b.name}">
-    <td class="l"><span class="bname">${b.name}</span></td>
+  return `<tr tabindex="0" data-name="${b.name}" data-mybank="${escHtml(b.name)}">
+    <td class="l"><span class="bname" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</span></td>
     <td class="num-hl">${fEok(f.use.tot)}</td>
     <td>${p(f.use.corp, f.use.tot)}</td>
     <td>${p(f.use.hh, f.use.tot)}</td>
@@ -9168,9 +9199,9 @@ function loanRowHtml(b){
 }
 function loanCardHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
-  return `<article class="bank-card" data-name="${b.name}" tabindex="0" role="button" aria-label="${b.name} 여신 상세 보기">
+  return `<article class="bank-card" data-name="${b.name}" data-mybank="${escHtml(b.name)}" tabindex="0" role="button" aria-label="${b.name} 여신 상세 보기">
     <div class="bc-head">
-      <div><div class="bc-name">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
+      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
       <span class="bc-arrow" aria-hidden="true">›</span>
     </div>
     <div class="bc-grid">
@@ -9201,6 +9232,7 @@ function renderLoanTable(){
     card.addEventListener('click', () => openModal(b));
     card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(b); } });
   });
+  try { applyMyBankMarks(body); applyMyBankMarks(cards); } catch (e) {}
 }
 
 const depSortSel = document.getElementById('dep-sort');
@@ -10636,7 +10668,7 @@ function tsFactsHTML(list){
     const v = se.values ? se.values[i] : null;
     const q = tsDiffShort(metric, v, se.values ? se.values[i - 1] : null);
     const cls = q && q.charAt(0) === '▲' ? 'up' : q && q.charAt(0) === '▼' ? 'down' : '';
-    return '<span class="ts-fact"><i style="background:' + se.color + '"></i>' + se.name +
+    return '<span class="ts-fact"' + (se.full ? ' data-mybank-name="' + escHtml(se.full) + '"' : '') + '><i style="background:' + se.color + '"></i>' + se.name +
            ' <b>' + tsWithUnit(metric, v) + '</b>' +
            (q ? ' <span class="q ' + cls + '">' + q + '</span>' : '') + '</span>';
   }).join('');
@@ -10649,7 +10681,7 @@ function tsLegendHTML(list){
       return '<span class="lg"><i style="display:inline-block;width:18px;height:0;border-top:3px solid ' +
              se.color + '"></i>' + se.name + '</span>';
     }
-    return '<span class="lg"><i class="dot" style="background:' + se.color + '"></i>' + se.name + '</span>';
+    return '<span class="lg"' + (se.full ? ' data-mybank-name="' + escHtml(se.full) + '"' : '') + '><i class="dot" style="background:' + se.color + '"></i>' + se.name + '</span>';
   }).join('');
 }
 function tsTable(list){
@@ -10681,7 +10713,8 @@ function tsTable(list){
     const qc = q && q.charAt(0) === '▲' ? 'up' : q && q.charAt(0) === '▼' ? 'down' : '';
     const yc = y2 && y2.charAt(0) === '▲' ? 'up' : y2 && y2.charAt(0) === '▼' ? 'down' : '';
     const tot = se.key === 'avg' || se.key === 'agg' ? ' class="ts-total"' : '';
-    return '<tr' + tot + '><th class="l"><span class="sw" style="background:' + se.color + '"></span>' + se.name + '</th>' +
+    const mbAttr = se.full ? ' data-mybank="' + escHtml(se.full) + '"' : '';
+    return '<tr' + tot + mbAttr + '><th class="l"' + (se.full ? ' data-mybank-name="' + escHtml(se.full) + '"' : '') + '><span class="sw" style="background:' + se.color + '"></span>' + se.name + '</th>' +
       cells + '<td class="chg ' + qc + '">' + (q || '–') + '</td>' +
       '<td class="chg ' + yc + '">' + (y2 || '–') + '</td></tr>';
   }).join('');
@@ -10713,13 +10746,14 @@ function renderTsPickers(){
   const order = TS.banks.filter(b => tsPicked.has(b.name)).concat(TS.banks.filter(b => !tsPicked.has(b.name)));
   host.innerHTML = order.map(b => {
     const i = TS.banks.indexOf(b);
-    return '<button type="button" class="chip" data-ts="' + b.name + '" aria-pressed="' +
+    return '<button type="button" class="chip" data-ts="' + b.name + '" data-mybank-name="' + escHtml(b.name) + '" aria-pressed="' +
       (tsPicked.has(b.name) ? 'true' : 'false') + '"><i class="sw" style="background:' +
       TS_COLORS[i % TS_COLORS.length] + '"></i>' + tsShort(b.name) + '</button>';
   }).join('');
   host.scrollLeft = sl;
   const allBtn = document.getElementById('ts-all');
   if (allBtn) allBtn.setAttribute('aria-pressed', tsPicked.size >= TS.banks.length ? 'true' : 'false');
+  try { applyMyBankMarks(host); } catch (e) {}
   tsUpdateRowEdges(host);
 }
 /* 처음 탭을 볼 때 기본 선택(JT저축은행·JT친애) 칩이 한 줄 스크롤 안에 들어오도록 그 줄만 옮깁니다.
@@ -10826,6 +10860,7 @@ function renderTimeseries(){
   const note = document.getElementById('ts-note');
   if (note) note.innerHTML = tsNoteHTML();
   if (!tsHintKeep) tsSetHint('');
+  try { applyMyBankMarks(document.getElementById('view-timeseries')); } catch (e) {}
   if (window.requestAnimationFrame) requestAnimationFrame(tsRevealPicked); else tsRevealPicked();
 }
 function tsRefresh(){
@@ -11037,6 +11072,166 @@ function renderRefBankSelects(){
     el.value = refBankName;
   });
 }
+/* ===== v54: 내 기준 저축은행 — 전 화면 선택 동기화 · 이름 강조 =====
+   · normBankName(): '저축은행'·'상호저축은행'·'은행' 접미사와 공백·대소문자를 무시하고
+     한글 표기 별칭(에스비아이→교보SBI, 오케이→OK, 케이비→KB, 제이티→JT 등)을 같은 이름으로 묶는다.
+     부분 문자열이 아니라 정규화한 전체 이름이 정확히 같을 때만 같은 은행으로 본다
+     (상상인 vs 상상인플러스, 한국투자 vs 한국투자금융, JT vs JT친애 오매칭 방지). */
+var BANK_NORM_ALIAS = {
+  '에스비아이': '교보SBI', 'SBI': '교보SBI',
+  '오케이': 'OK',
+  '디비': 'DB',
+  '케이비': 'KB',
+  '제이티친애': 'JT친애',
+  '제이티': 'JT'
+};
+function normBankName(name){
+  var t = String(name == null ? '' : name).trim();
+  if (!t) return '';
+  t = t.replace(/\s+/g, '').replace(/주식회사/g, '').replace(/\(주\)/g, '');
+  t = t.replace(/상호저축은행$/, '').replace(/저축은행$/, '').replace(/은행$/, '');
+  t = t.toUpperCase();
+  if (Object.prototype.hasOwnProperty.call(BANK_NORM_ALIAS, t)) t = BANK_NORM_ALIAS[t].toUpperCase();
+  return t;
+}
+function isMyBankName(name){
+  if (!refBankName || name == null || name === '') return false;
+  var a = normBankName(name);
+  return !!a && a === normBankName(refBankName);
+}
+/* [data-mybank] 를 가진 행/컨테이너와 [data-mybank-name] 을 가진 이름 요소에
+   .is-my-bank 를 붙이고, data-mybank-badge="1" 이면 작은 '기준' 배지를 붙인다. */
+function applyMyBankMarks(root){
+  var host = (root && root.querySelectorAll) ? root : document;
+  if (!host || !host.querySelectorAll) return;
+  var base = refBankName ? normBankName(refBankName) : '';
+  var i, el, hit, list;
+  list = [];
+  if (host.matches && host.matches('[data-mybank]')) list.push(host);
+  list = list.concat(Array.prototype.slice.call(host.querySelectorAll('[data-mybank]')));
+  for (i = 0; i < list.length; i++) {
+    el = list[i];
+    hit = !!base && normBankName(el.getAttribute('data-mybank')) === base;
+    el.classList.toggle('is-my-bank', hit);
+  }
+  list = [];
+  if (host.matches && host.matches('[data-mybank-name]')) list.push(host);
+  list = list.concat(Array.prototype.slice.call(host.querySelectorAll('[data-mybank-name]')));
+  for (i = 0; i < list.length; i++) {
+    el = list[i];
+    hit = !!base && normBankName(el.getAttribute('data-mybank-name')) === base;
+    el.classList.toggle('is-my-bank', hit);
+    var badge = null;
+    for (var c = 0; c < el.children.length; c++) {
+      if (el.children[c].classList && el.children[c].classList.contains('mybank-badge')) { badge = el.children[c]; break; }
+    }
+    if (hit && el.getAttribute('data-mybank-badge') === '1') {
+      if (!badge) {
+        var sp = document.createElement('span');
+        sp.className = 'mybank-badge';
+        sp.textContent = '기준';
+        el.appendChild(sp);
+      }
+    } else if (badge && badge.parentNode) {
+      badge.parentNode.removeChild(badge);
+    }
+  }
+}
+/* 은행 모달·금리 모달 제목에 기준 은행이면 강조 + 배지 */
+function setModalBankTitle(id, name, badge){
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (name) el.setAttribute('data-mybank-name', name); else el.removeAttribute('data-mybank-name');
+  if (badge) el.setAttribute('data-mybank-badge', '1'); else el.removeAttribute('data-mybank-badge');
+  applyMyBankMarks(el);
+}
+function refreshOpenModalMyBank(){
+  var mt = document.getElementById('modal-title');
+  if (mt && mt.getAttribute('data-mybank-name') != null) applyMyBankMarks(mt);
+  var rt = document.getElementById('rate-modal-title');
+  if (rt && rt.getAttribute('data-mybank-name') != null) applyMyBankMarks(rt);
+  var ct = document.getElementById('cd-modal-title');
+  if (ct) applyMyBankMarks(ct);
+}
+
+/* ---------- 선택기 동기화 (14개사·79개사 은행 선택) ---------- */
+function syncCompareForBase(name){
+  if (typeof cmpSel === 'undefined' || !cmpSel.length || !cmpSel[0]) return;
+  if (name) {
+    var cur = cmpSel.map(function (s) { return s.value; });
+    var pos = cur.indexOf(name);
+    if (pos !== 0) {
+      if (pos > 0) cmpSel[pos].value = cur[0] || '';
+      cmpSel[0].value = name;
+    }
+  } else {
+    cmpSel.forEach(function (s, i) { s.value = CMP_DEFAULT[i] || ''; });
+  }
+  syncCompareSelects();
+  renderCompare();
+}
+function setPickedForBase(name){
+  if (typeof picked === 'undefined') return;
+  picked.clear();
+  if (name) picked.add(name);
+  renderPickers();
+}
+function setSimBankForBase(name){
+  if (typeof simBankName === 'undefined') return;
+  var target = (name && byName.has(name)) ? name : BANKS[0].name;
+  simBankName = target;
+  var sel = document.getElementById('sim-bank');
+  if (sel) sel.value = target;
+}
+function setTimeseriesForBase(name){
+  if (typeof tsPicked === 'undefined') return;
+  if (name) { tsPicked = new Set([name]); tsBanksRevealed = false; }
+  else tsDefaultPicked();
+}
+function dep79CodeForBank(name){
+  if (!name) return null;
+  for (var k in DEP79_BANK14) if (DEP79_BANK14[k] === name) return k;
+  var target = normBankName(name);
+  for (var i = 0; i < DEP79.banks.length; i++) if (normBankName(DEP79.banks[i].n) === target) return DEP79.banks[i].a;
+  return null;
+}
+function setDepRankForBase(name){
+  if (typeof depRankSel === 'undefined') return;
+  if (name) { var a = dep79CodeForBank(name); depRankSel = new Set(a ? [a] : []); }
+  else depRankSel = new Set(DEP79.banks.map(function (b) { return b.a; }));
+}
+function dispatchMyBankChange(name){
+  try {
+    document.dispatchEvent(new CustomEvent('sb:mybank', { detail: { name: name || '', norm: name ? normBankName(name) : '' } }));
+  } catch (e) {}
+}
+/* 모든 탭의 은행 선택 UI(14개사 select·칩, 79개사 칩)와 선택 상태를 기준 은행에 맞춘다.
+   지연 로딩 탭(funding-desk·fin-rates·compliance-desk)은 sb:mybank 이벤트로 같은 값을 받는다. */
+function syncAllBankSelectionsForBase(name){
+  renderRefBankSelects();
+  try { syncCompareForBase(name); } catch (e) {}
+  try { setPickedForBase(name); } catch (e) {}
+  try { setSimBankForBase(name); } catch (e) {}
+  try { setTimeseriesForBase(name); } catch (e) {}
+  try { setDepRankForBase(name); } catch (e) {}
+  dispatchMyBankChange(name);
+}
+function rerenderAllForBase(){
+  try { renderRefCard(); } catch (e) {}
+  try { renderRanking(currentMetric, false); } catch (e) {}
+  try { renderScatter(); } catch (e) {}
+  try { renderBanks(); } catch (e) {}
+  try { renderDeposits(); } catch (e) {}
+  try { renderLoans(); } catch (e) {}
+  try { renderSim(); } catch (e) {}
+  try { renderTimeseries(); } catch (e) {}
+  try { renderStress(); } catch (e) {}
+  try { renderRateCmp(); } catch (e) {}
+  try { renderDepRank(); } catch (e) {}
+  try { applyMyBankMarks(document); } catch (e) {}
+  try { if (rankModalBg && typeof rankBody !== 'undefined' && rankBody && rankBody.innerHTML) renderRankModal(rankKey); } catch (e) {}
+  try { refreshOpenModalMyBank(); } catch (e) {}
+}
 function setRefBank(name){
   if (name && !byName.has(name)) name = '';
   refBankName = name || '';
@@ -11044,12 +11239,9 @@ function setRefBank(name){
     if (refBankName) localStorage.setItem('sb_ref_bank', refBankName);
     else localStorage.removeItem('sb_ref_bank');
   } catch (e) {}
-  renderRefBankSelects();
-  renderRefCard();
   hideTip();
-  try { renderRanking(currentMetric, false); } catch (e) {}
-  try { renderScatter(); } catch (e) {}
-  try { renderBanks(); } catch (e) {}
+  syncAllBankSelectionsForBase(refBankName);
+  rerenderAllForBase();
 }
 function initRefBank(){
   renderRefBankSelects();
@@ -11062,11 +11254,23 @@ function initRefBank(){
   });
   renderRefCard();
   if (refBankName) {
-    try { renderRanking(currentMetric, false); } catch (e) {}
-    try { renderScatter(); } catch (e) {}
-    try { renderBanks(); } catch (e) {}
+    syncAllBankSelectionsForBase(refBankName);
+    rerenderAllForBase();
+  } else {
+    applyMyBankMarks(document);
   }
 }
+/* 다른 스크립트(funding-desk·fin-rates·compliance-desk)와 공유하는 읽기 전용 문 */
+window.normBankName = normBankName;
+window.isMyBankName = isMyBankName;
+window.SBMyBank = {
+  get name() { return refBankName; },
+  get norm() { return refBankName ? normBankName(refBankName) : ''; },
+  normName: normBankName,
+  is: isMyBankName,
+  apply: applyMyBankMarks,
+  set: setRefBank
+};
 
 /* ---------- 2) 수신 탭 — 오늘 금리 바뀐 곳 스트립 ---------- */
 var rateStripCache = null;
@@ -11141,8 +11345,8 @@ function paintRateStrip(host, data){
     const aria = hasT
       ? `${c.name} ${pct(va)} → ${pct(vb)} ${dtxt(d)} · 1년 금리 추이 보기`
       : `${c.name} 기본금리 ${pct(va)} → ${pct(vb)} ${dtxt(d)} · 1년 금리 추이 보기`;
-    return `<li class="rcs-row" role="button" tabindex="0" data-bank="${c.idx}" aria-label="${escHtml(aria)}" title="1년 금리 추이 보기">` +
-      `<span class="rcs-bk" title="${escHtml(c.name)}">${escHtml(c.name)}</span>` +
+    return `<li class="rcs-row" role="button" tabindex="0" data-bank="${c.idx}" data-mybank="${escHtml(c.name)}" aria-label="${escHtml(aria)}" title="1년 금리 추이 보기">` +
+      `<span class="rcs-bk" data-mybank-name="${escHtml(c.name)}" title="${escHtml(c.name)}">${escHtml(c.name)}</span>` +
       `<span class="rcs-track" aria-hidden="true"><i class="rcs-rail"></i><span class="rcs-plot">${seg}${dots}${oldLab}${newLab}</span></span>` +
       `<span class="rcs-val">${deltaHtml(d)}<span class="rcs-go" aria-hidden="true">›</span></span>${sub}</li>`;
   }).join('');
@@ -11159,6 +11363,7 @@ function paintRateStrip(host, data){
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); open(); }
     });
   });
+  try { applyMyBankMarks(host); } catch (e) {}
 }
 function renderRateChangeStrip(){
   const host = document.getElementById('rate-change-strip');
@@ -11218,14 +11423,14 @@ function renderStress(){
   if (kpis) kpis.innerHTML = `
     <div class="stress-kpi"><div class="k">총 추가 충당금 소요액 (14개사 합계)</div><div class="v">+${fEok(totalAdd)}<small>억원</small></div></div>
     <div class="stress-kpi${below ? ' alert' : ''}"><div class="k">규제 기준 미달 은행 (자산 1조 이상 8% · 미만 7%)</div><div class="v">${below}<small>개사</small></div></div>
-    <div class="stress-kpi"><div class="k">최저 충격 후 BIS비율</div><div class="v">${worst.c.bisAfter.toFixed(2)}<small>%</small></div><div class="k">${escHtml(worst.b.name)} · 여력 ${worst.c.buf >= 0 ? '+' : '−'}${Math.abs(worst.c.buf).toFixed(2)}%p</div></div>`;
+    <div class="stress-kpi"><div class="k">최저 충격 후 BIS비율</div><div class="v">${worst.c.bisAfter.toFixed(2)}<small>%</small></div><div class="k"><span class="mybank-label" data-mybank-name="${escHtml(worst.b.name)}">${escHtml(worst.b.name)}</span> · 여력 ${worst.c.buf >= 0 ? '+' : '−'}${Math.abs(worst.c.buf).toFixed(2)}%p</div></div>`;
   host.innerHTML = res.map(({ b, c }) => {
     const w = Math.max(0, Math.min(100, c.bisAfter / 20 * 100));
     const thr = Math.max(0, Math.min(100, c.req / 20 * 100));
     const barCls = c.buf < 0 ? ' bad' : (c.buf < 1 ? ' warn' : '');
     const addTxt = c.add < 0.5 ? '0' : '+' + KRW(Math.round(c.add));
-    return `<div class="stress-row">
-      <span class="nm">${escHtml(b.name)}</span>
+    return `<div class="stress-row" data-mybank="${escHtml(b.name)}">
+      <span class="nm" data-mybank-name="${escHtml(b.name)}">${escHtml(b.name)}</span>
       <span class="st-pill ${c.ok ? 'ok' : 'ng'}">${c.ok ? '충족' : '미달'}</span>
       <span class="add${c.add < 0.5 ? ' zero' : ''}">추가 충당금 ${addTxt}억원</span>
       <span class="bis">
@@ -11235,6 +11440,7 @@ function renderStress(){
       <span class="buf ${c.buf >= 0 ? 'good' : 'bad'}">여력 ${c.buf >= 0 ? '+' : '−'}${Math.abs(c.buf).toFixed(2)}%p</span>
     </div>`;
   }).join('');
+  try { applyMyBankMarks(kpis); applyMyBankMarks(host); } catch (e) {}
   const foot = $('stress-foot');
   if (foot) foot.innerHTML = `<b>단순 추정 산식</b> — ① 위험가중자산(RWA)은 공시 총자산의 60%로 추정하고, 자기자본은 RWA × BIS비율로 역산했습니다. ② PF·부동산 노출은 공시 ‘PF + 건설업 + 부동산업’ 신용공여 합계입니다. ③ PF·부동산 추가 충당금 = 노출 × 부실률 충격 × (20% + 회수율 하락폭) — 부실 시 기본 회수율 80%를 가정했습니다. ④ 일반여신 = 총여신 − PF·부동산 노출, 추가 충당금 = 일반여신 × 연체 전이율 × 60%(최저적립률 가정)입니다. ⑤ 충격 후 BIS = (자기자본 − 추가 충당금) ÷ RWA. 법인세 효과·담보 재평가·RWA 변동·기존 충당금 환입은 반영하지 않은 단순 민감도이며 실제 건전성과 다를 수 있습니다. 규제 기준은 자산 1조원 이상 8%, 미만 7%로 두었습니다.`;
 }

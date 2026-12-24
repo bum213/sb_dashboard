@@ -2016,20 +2016,54 @@
   #scatter .pt.pt-ref .pt-dot{stroke:#f59e0b; stroke-width:3.5}
   #scatter .pt.pt-ref .ref-ring{pointer-events:none}
   #scatter .sc-lab.ref-lab{fill:#92400e; font-weight:800}
-  .rcs-strip{background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy-2); border-radius:14px; padding:11px 14px; margin:0 0 18px; box-shadow:var(--shadow)}
+  .rcs-strip{background:#fff; border:1px solid var(--line); border-left:4px solid var(--navy-2); border-radius:14px; padding:11px 16px 4px; margin:0 0 18px; box-shadow:var(--shadow)}
   .rcs-strip[hidden]{display:none !important}
-  .rcs-head{display:flex; align-items:baseline; gap:4px 10px; flex-wrap:wrap; margin-bottom:8px}
-  .rcs-head b{font-size:14px; font-weight:800; color:var(--navy)}
-  .rcs-head span{font-size:12px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums}
-  .rcs-head .rcs-cnt{font-size:12px; font-weight:800; color:var(--ink-3); background:#eef2f7; border-radius:999px; padding:2px 8px}
-  .rcs-chips{display:flex; flex-wrap:wrap; gap:6px}
-  .rcs-chip{display:inline-flex; align-items:center; gap:4px 6px; flex-wrap:wrap; max-width:100%; background:#f7f9fc; border:1px solid var(--line-2); border-radius:10px; padding:6px 9px; font-size:12.5px; font-weight:700; color:var(--ink-2); line-height:1.4; font-variant-numeric:tabular-nums}
-  .rcs-chip b{font-size:13px; font-weight:800; color:var(--ink)}
-  .rcs-chip em{font-style:normal; font-weight:800}
-  .rcs-chip em.up{color:#b42318}
-  .rcs-chip em.down{color:#1d4ed8}
-  .rcs-chip .rcs-mk{color:var(--ink-4); font-weight:600; font-size:11.5px}
-  .rcs-none{margin:0; font-size:13.5px; font-weight:700; color:var(--ink-2); line-height:1.5}
+  .rcs-head{display:flex; align-items:center; gap:4px 8px; flex-wrap:wrap; margin-bottom:2px}
+  .rcs-head b{font-size:14px; font-weight:800; color:var(--navy); letter-spacing:-.01em}
+  .rcs-head .rcs-date{font-size:12px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums}
+  .rcs-head .rcs-cnt{margin-left:auto; font-size:12px; font-weight:800; color:var(--ink-3); background:#eef2f7; border-radius:999px; padding:2px 9px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rcs-list{display:flex; flex-direction:column; margin:0; padding:0; list-style:none}
+  .rcs-axis,.rcs-row{display:grid; grid-template-columns:minmax(112px, 190px) minmax(96px, 1fr) auto; align-items:center; column-gap:12px}
+  .rcs-axis{padding:4px 0 2px}
+  .rcs-axis-track{grid-column:2; grid-row:1; position:relative; height:14px}
+  .rcs-tick{position:absolute; top:0; transform:translateX(-50%); font-size:10.5px; font-weight:700; color:var(--ink-4); line-height:14px; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .rcs-row{padding:7px 0; border-top:1px solid var(--line-2); min-width:0}
+  .rcs-bk{grid-column:1; grid-row:1; font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.4}
+  .rcs-track{grid-column:2; grid-row:1; position:relative; height:28px; min-width:0}
+  .rcs-gl{position:absolute; top:3px; bottom:3px; width:0; border-left:1px dashed #dde4ee; pointer-events:none}
+  .rcs-seg{position:absolute; top:50%; height:2px; margin-top:-1px; border-radius:2px; z-index:1}
+  .rcs-seg.down{background:#2563eb}
+  .rcs-seg.up{background:#dc2626}
+  .rcs-seg::after{content:''; position:absolute; top:50%; width:0; height:0; transform:translateY(-50%)}
+  .rcs-seg.down::after{left:0; border-right:7px solid #2563eb; border-top:4.5px solid transparent; border-bottom:4.5px solid transparent}
+  .rcs-seg.up::after{right:0; border-left:7px solid #dc2626; border-top:4.5px solid transparent; border-bottom:4.5px solid transparent}
+  .rcs-dot{position:absolute; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; box-sizing:border-box; z-index:2}
+  .rcs-dot.old{background:#fff; border:2px solid #94a3b8}
+  .rcs-dot.new.down{background:#2563eb; border:2px solid #2563eb; box-shadow:0 0 0 2px rgba(37,99,235,.16)}
+  .rcs-dot.new.up{background:#dc2626; border:2px solid #dc2626; box-shadow:0 0 0 2px rgba(220,38,38,.16)}
+  .rcs-val{grid-column:3; grid-row:1; display:flex; align-items:center; justify-content:flex-end; gap:6px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .rcs-rate{font-size:12.5px; font-weight:600; color:var(--ink-3); line-height:1.45}
+  .rcs-rate .rcs-arr{color:var(--ink-4); font-weight:600; margin:0 3px}
+  .rcs-rate .rcs-to{font-size:13.5px; font-weight:800; color:var(--ink)}
+  .rcs-delta{display:inline-block; min-width:46px; text-align:right; font-size:12px; font-weight:800; border-radius:6px; padding:1px 6px; line-height:1.4}
+  .rcs-delta.down{color:#1d4ed8; background:#e8f0fe}
+  .rcs-delta.up{color:#b42318; background:#fdeceb}
+  .rcs-sub{grid-column:3; grid-row:2; justify-self:end; text-align:right; font-size:11px; font-weight:600; color:var(--ink-4); line-height:1.4; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .rcs-sub b{font-weight:800}
+  .rcs-sub b.down{color:#1d4ed8}
+  .rcs-sub b.up{color:#b42318}
+  .rcs-none{margin:0 0 6px; font-size:13.5px; font-weight:700; color:var(--ink-2); line-height:1.5}
+  @media (max-width:640px){
+    .rcs-strip{padding:10px 12px 4px}
+    .rcs-axis,.rcs-row{grid-template-columns:minmax(0,1fr) auto; column-gap:8px}
+    .rcs-axis{padding:2px 0 1px}
+    .rcs-axis-track{grid-column:1 / -1; grid-row:2; margin-top:3px}
+    .rcs-row{row-gap:2px; padding:8px 0}
+    .rcs-bk{grid-column:1; grid-row:1}
+    .rcs-val{grid-column:2; grid-row:1}
+    .rcs-track{grid-column:1 / -1; grid-row:2}
+    .rcs-sub{grid-column:2; grid-row:3}
+  }
   .stress-ctl{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 18px; margin:4px 0 10px}
   @media (max-width:860px){ .stress-ctl{grid-template-columns:1fr; gap:12px} }
   .stress-ctl .sim-ctrl{margin:0}
@@ -11037,20 +11071,63 @@ function paintRateStrip(host, data){
     const db = (isNum(pb) && isNum(cb)) ? +(cb - pb) : 0;
     if (Math.abs(dt) >= 0.005 || Math.abs(db) >= 0.005) changes.push({ name: bk.n, pt, ct, pb, cb, dt, db });
   });
-  const head = `<div class="rcs-head"><b>오늘 금리 바뀐 곳</b><span>${escHtml(prev.date)} → ${escHtml(cur.date)}</span><span class="rcs-cnt">${changes.length}개사 변동</span></div>`;
+  const shortDate = d => { const s = String(d || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5).replace('-', '.') : s; };
+  const dateTxt = (String(prev.date || '').slice(0, 4) === String(cur.date || '').slice(0, 4))
+    ? `${shortDate(prev.date)} → ${shortDate(cur.date)}` : `${prev.date} → ${cur.date}`;
+  const head = `<div class="rcs-head"><b>오늘 금리 바뀐 곳</b><span class="rcs-date">${escHtml(dateTxt)}</span><span class="rcs-cnt">${changes.length}개사 변동</span></div>`;
   if (!changes.length) {
     host.innerHTML = head + '<p class="rcs-none">직전 영업일 대비 금리 변동 없음</p>';
     host.hidden = false;
     return;
   }
   const fmt = v => isNum(v) ? v.toFixed(2) : '–';
-  const dtxt = d => (d > 0 ? '▲' : d < 0 ? '▼' : '') + Math.abs(d).toFixed(2);
-  const chips = changes.map(c => {
-    const parts = [`<span class="rcs-mk">최고금리</span>${fmt(c.pt)}→${fmt(c.ct)} <em class="${c.dt > 0 ? 'up' : c.dt < 0 ? 'down' : ''}">${dtxt(c.dt)}</em>`];
-    if (Math.abs(c.db) >= 0.005) parts.push(`<span class="rcs-mk">기본금리</span>${fmt(c.pb)}→${fmt(c.cb)} <em class="${c.db > 0 ? 'up' : c.db < 0 ? 'down' : ''}">${dtxt(c.db)}</em>`);
-    return `<span class="rcs-chip"><b>${escHtml(c.name)}</b> ${parts.join(' ')}</span>`;
+  const pct = v => isNum(v) ? v.toFixed(2) + '%' : '–';
+  const dcls = d => d > 0 ? 'up' : 'down';
+  const dtxt = d => (d > 0 ? '▲' : '▼') + Math.abs(d).toFixed(2);
+  const rateHtml = (a, b) => `<span class="rcs-rate">${fmt(a)}<span class="rcs-arr">→</span><span class="rcs-to">${pct(b)}</span></span>`;
+  const deltaHtml = d => `<span class="rcs-delta ${dcls(d)}">${dtxt(d)}</span>`;
+  const magOf = c => Math.abs(c.dt) >= 0.005 ? Math.abs(c.dt) : Math.abs(c.db);
+  changes.sort((a, b) => magOf(b) - magOf(a));
+  const items = changes.map(c => {
+    const hasT = Math.abs(c.dt) >= 0.005, hasB = Math.abs(c.db) >= 0.005;
+    const a = hasT ? c.pt : c.pb, b = hasT ? c.ct : c.cb;
+    return { c, hasT, hasB, a, b };
+  });
+  const vals = [];
+  items.forEach(o => { if (isNum(o.a)) vals.push(o.a); if (isNum(o.b)) vals.push(o.b); });
+  let lo = vals.length ? Math.min.apply(null, vals) : 0, hi = vals.length ? Math.max.apply(null, vals) : 1;
+  const span = Math.max(hi - lo, 0.05);
+  const pad = Math.max(0.03, span * 0.16);
+  const minR = Math.floor((lo - pad) * 100) / 100;
+  const maxR = Math.ceil((hi + pad) * 100) / 100;
+  const X = v => Math.max(0, Math.min(100, (v - minR) / (maxR - minR) * 100));
+  let tickStep = 0.5;
+  for (const st of [0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1.0, 2.0]) {
+    const n = Math.floor((maxR + 1e-9) / st) - Math.ceil((minR - 1e-9) / st) + 1;
+    if (n >= 2 && n <= 4) { tickStep = st; break; }
+  }
+  const tickDec = tickStep < 0.1 ? 2 : 1;
+  const ticks = [];
+  for (let v = Math.ceil((minR - 1e-9) / tickStep) * tickStep; v <= maxR + 1e-9; v += tickStep) ticks.push(+v.toFixed(4));
+  const tickHtml = ticks.map(v => `<span class="rcs-tick" style="left:${X(v).toFixed(2)}%">${v.toFixed(tickDec)}%</span>`).join('');
+  const guides = ticks.map(v => `<i class="rcs-gl" style="left:${X(v).toFixed(2)}%"></i>`).join('');
+  const rows = items.map(({ c, hasT, hasB, a, b }) => {
+    const d = hasT ? c.dt : c.db;
+    const dir = d > 0 ? 'up' : 'down';
+    const x1 = X(isNum(a) ? a : c.pt), x2 = X(isNum(b) ? b : c.ct);
+    const xl = Math.min(x1, x2), xh = Math.max(x1, x2);
+    const seg = `<span class="rcs-seg ${dir}" style="left:calc(${xl.toFixed(2)}% + 4px);width:max(0px, calc(${(xh - xl).toFixed(2)}% - 9px))"></span>`;
+    const dots = `<i class="rcs-dot old" style="left:${x1.toFixed(2)}%"></i><i class="rcs-dot new ${dir}" style="left:${x2.toFixed(2)}%"></i>`;
+    let main = '', sub = '';
+    if (hasT) {
+      main = rateHtml(c.pt, c.ct) + deltaHtml(c.dt);
+      if (hasB && Math.abs(c.db - c.dt) >= 0.005) sub = `<span class="rcs-sub">기본금리 ${fmt(c.pb)}<span class="rcs-arr">→</span>${pct(c.cb)} <b class="${dcls(c.db)}">${dtxt(c.db)}</b></span>`;
+    } else {
+      main = `<span class="rcs-rate">기본금리 ${fmt(c.pb)}<span class="rcs-arr">→</span><span class="rcs-to">${pct(c.cb)}</span></span>` + deltaHtml(c.db);
+    }
+    return `<li class="rcs-row"><span class="rcs-bk" title="${escHtml(c.name)}">${escHtml(c.name)}</span><span class="rcs-track" aria-hidden="true">${guides}${seg}${dots}</span><span class="rcs-val">${main}</span>${sub}</li>`;
   }).join('');
-  host.innerHTML = head + `<div class="rcs-chips">${chips}</div>`;
+  host.innerHTML = head + `<div class="rcs-axis" aria-hidden="true"><span></span><div class="rcs-axis-track">${tickHtml}</div><span></span></div>` + `<ul class="rcs-list">${rows}</ul>`;
   host.hidden = false;
 }
 function renderRateChangeStrip(){

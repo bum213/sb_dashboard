@@ -4884,7 +4884,7 @@ var SB_JA_DICT = {
 "고르면 요약·순위·산점도에서 강조하고 비슷한 규모의 피어와 비교합니다.": "選ぶと概要・順位・散布図で強調し、規模が近いピアと比較します。",
 "고정이하여신": "固定以下与信",
 "고정이하여신 12.05%": "固定以下与信12.05％",
-"고정이하여신 12.05%, 상위 10개사 중 최고": "固定以下与信12.05％、上位10社中最高",
+"고정이하여신 12.05%, 상위 10개사 중 최하위": "固定以下与信12.05％、上位10社中最下位",
 "고정이하여신 14.44%": "固定以下与信14.44％",
 "고정이하여신 14.44%, 4.07%p 하락": "固定以下与信14.44％、4.07％p低下",
 "고정이하여신 6.12%": "固定以下与信6.12％",
@@ -5886,7 +5886,7 @@ var SB_JA_DICT = {
 "연체율 · NPL": "延滞率 · NPL",
 "연체율 — 14개사 순위 보기": "延滞率 — 14社の順位を見る",
 "연체율(%)": "延滞率（％）",
-"연체율·고정이하여신, 상위 10개사 중 최고": "延滞率・固定以下与信、上位10社中最高",
+"연체율·고정이하여신, 상위 10개사 중 최하위": "延滞率・固定以下与信、上位10社中最下位",
 "연체율은 2025년 말 16.90%에서 12.05%로 하락.": "延滞率は2025年末16.90％から12.05％へ低下。",
 "연체율은 보도·집계 주체에 따라 소수점 차이가 있습니다(예: 웰컴저축은행 3분기 연체율 — 중앙회 재구성 표 6.83%, 공시 기반 보도 6.62%). 본 표는 공시 기반 보도값을 우선했습니다.": "延滞率は報道・集計主体によって小数第2位が異なります（例：ウェルカム貯蓄銀行の第3四半期延滞率 —中央会の再構成表 6.83％、開示に基づく報道 6.62％）。本表は開示に基づく報道値を優先しました。",
 "연체정보 등 신용정보의 정확성·최신성을 유지했는가": "延滞情報など信用情報の正確性・最新性を維持したか",
@@ -7182,13 +7182,13 @@ const BANK_ISSUE_META = {
   "한국투자저축은행": [
     { kw: ["누적 순이익 1,573억원", "3분기 92.4%↓"], title: "누적 1,573억원 흑자, 3분기 단독은 92.4% 감소" },
     { kw: ["총여신 11.4%↓", "가계대출"], title: "총여신 11.4% 감소, 가계자금대출 34.0% 줄어" },
-    { kw: ["연체율 9.07%", "건전성 최하위"], title: "연체율·고정이하여신, 상위 10개사 중 최고" },
+    { kw: ["연체율 9.07%", "건전성 최하위"], title: "연체율·고정이하여신, 상위 10개사 중 최하위" },
     { kw: ["BIS비율 19.06%", "현금배당 1,800억원"], title: "BIS비율 19.06%, 지주에 1,800억원 배당" },
     { kw: ["개인정보 유출", "8만6,611명"], title: "개인정보 유출, 두 차례 걸쳐 8만6,611명" },
   ],
   "웰컴저축은행": [
     { kw: ["3분기 순이익 1위", "대손상각비 감소"], title: "3분기 순이익 306억원, 대형사 중 1위" },
-    { kw: ["고정이하여신 12.05%", "건전성 최하위"], title: "고정이하여신 12.05%, 상위 10개사 중 최고" },
+    { kw: ["고정이하여신 12.05%", "건전성 최하위"], title: "고정이하여신 12.05%, 상위 10개사 중 최하위" },
     { kw: ["부동산업 연체율", "42.28%"], title: "부동산업 대출 연체율 42.28%" },
     { kw: ["BIS비율 하락", "중간배당 300억원"], title: "BIS비율 16.31%, 모회사에 300억원 중간배당" },
   ],
@@ -10618,10 +10618,29 @@ const homeBtnEl = document.getElementById('home-btn');
 if (homeBtnEl) homeBtnEl.addEventListener('click', goHome);
 const heroTitleEl = document.querySelector('.hero h1');
 if (heroTitleEl) heroTitleEl.addEventListener('click', goHome);
+/* 서브탭 전환 — 분석·시계열 탭 안의 서브탭(순위·포지셔닝·3사 비교 ↔ 2년 분기 추이)은
+   눌렀을 때 페이지를 맨 위로 올리지 않고, 누른 자리의 스크롤 위치를 그대로 지킵니다(v60).
+   패널을 갈아 끼우는 순간 문서 높이가 달라져도 스크롤이 튀지 않도록 전환 직후와 다음 프레임에
+   같은 위치로 되돌립니다. 상단 8개 메인 탭과 다른 탭의 서브탭 전환은 기존처럼 맨 위로 이동합니다. */
 document.querySelectorAll('[data-subtab]').forEach(btn => btn.addEventListener('click', () => {
   const sec = btn.closest('section.view');
   if (!sec) return;
-  applySubTab(sec.id.replace('view-', ''), btn.dataset.subtab);
+  const view = sec.id.replace('view-', '');
+  if (view === 'analysis') {
+    const keepY = window.scrollY;
+    const restoreScroll = () => {
+      if (Math.abs(window.scrollY - keepY) < 0.5) return;
+      const root = document.documentElement;
+      const prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';   /* html{scroll-behavior:smooth} 때문에 애니메이션 없이 즉시 복원 */
+      try { window.scrollTo(0, keepY); } finally { root.style.scrollBehavior = prevBehavior; }
+    };
+    applySubTab(view, btn.dataset.subtab);
+    restoreScroll();
+    requestAnimationFrame(() => { restoreScroll(); requestAnimationFrame(restoreScroll); });
+    return;
+  }
+  applySubTab(view, btn.dataset.subtab);
   try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
 }));
 

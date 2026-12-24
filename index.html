@@ -4551,6 +4551,7 @@ var SB_JA_DICT = {
 "ROA(연환산)": "ROA（年換算）",
 "ROA(연환산·계산값)": "ROA（年換算・計算値）",
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。12か月定期預金の最高金利は2026-12-24基準の最高優待金利で、総資産・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。",
+"ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。総資産・純利益・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。六角形レーダーは6指標の14社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。",
 "SBS Biz 2026-12-22 · 금융감독원": "SBS Biz 2026-12-22 · 金融監督院",
 "SBS Biz — 은행 대손충당금 적립률 170.5%→139.8%…금감원 연말 계획 점검": "SBS Biz — 銀行の貸倒引当金積立率170.5％→139.8％…金監院が年末計画を点検",
 "SC제일은행 해킹 해커가 미리 얻은 주민등록번호로 본인인증 없는 부가서비스를 호출해 고객 236명의 계좌정보를 빼내고 출금을 시도했다. 실제 이체는 차단됐고, 금융위는 12월 22일 5대 금융지주·은행 보안 점검 회의를 열었다.": "SC第一銀行のハッキングでは、攻撃者が事前に得た住民登録番号で本人認証のない付加サービスを呼び出し、顧客236人の口座情報を取得して出金まで試みた。実際の送金は遮断され、金融委は12月22日に5大金融持株・銀行のセキュリティ点検会議を開いた。",
@@ -5097,6 +5098,7 @@ var SB_JA_DICT = {
 "누적 기준": "累計基準",
 "누적 당기순이익": "累計当期純利益",
 "누적 당기순이익은 회계연도 누계라 해마다 1분기(3월)에 0에서 다시 시작합니다.": "累計当期純利益は会計年度の累計のため、毎年第1四半期（3月）に0から始まります。",
+"누적 순이익": "累計純利益",
 "누적 순익": "累計当期純利益",
 "누적순익": "累計純利益",
 "뉴데일리 2026-12-02 · 탑데일리 2026-12-08": "ニューデイリー 2026-12-02 · トップデイリー 2026-12-08",
@@ -11043,24 +11045,12 @@ var refBankName = '';
 try { refBankName = localStorage.getItem('sb_ref_bank') || ''; } catch (e) {}
 if (refBankName && !byName.has(refBankName)) refBankName = '';
 
-function refBestDepositRate(b){
-  if (!b) return null;
-  for (const short in DEP79_BANK14) {
-    if (DEP79_BANK14[short] === b.name) {
-      const d = dep79ByA.get(short);
-      if (d && Array.isArray(d.t)) {
-        for (let i = d.t.length - 1; i >= 0; i--) { if (isNum(d.t[i])) return d.t[i]; }
-      }
-    }
-  }
-  return (b.fund && isNum(b.fund.td)) ? b.fund.td : null;
-}
 var REF_METRICS = [
   { key:'assets', label:'총자산', dir:'high', dec:0, get:b => b.assets },
   { key:'bis', label:'BIS비율', dir:'high', dec:2, get:b => b.bis },
   { key:'delinq', label:'연체율', dir:'low', dec:2, get:b => b.delinq },
   { key:'npl', label:'고정이하여신비율', dir:'low', dec:2, get:b => b.npl },
-  { key:'td', label:'12개월 정기예금 최고금리', dir:'high', dec:2, get:b => refBestDepositRate(b) },
+  { key:'ytd', label:'3분기 누적 당기순이익', dir:'high', dec:0, get:b => b.ytd },
   { key:'roa', label:'ROA(연환산)', dir:'high', dec:2, get:b => (isNum(b.assets) && b.assets) ? (b.ytd * 4 / 3) / b.assets * 100 : null }
 ];
 function refPeers(b){
@@ -11070,18 +11060,21 @@ function refPeers(b){
 }
 function refFmtVal(v, m){
   if (!isNum(v)) return '–';
-  return m.dec ? v.toFixed(2) + '%' : KRW(Math.round(v)) + '억원';
+  if (m.dec) return (v < 0 ? '−' : '') + Math.abs(v).toFixed(2) + '%';
+  var r = Math.round(v);
+  return (r < 0 ? '−' : '') + KRW(Math.abs(r)) + '억원';
 }
 function refFmtGap(v, m){
-  const unit = m.key === 'assets' ? '억원' : '%p';
+  const unit = (m.key === 'assets' || m.key === 'ytd') ? '억원' : '%p';
   const num = m.dec ? Math.abs(v).toFixed(2) : KRW(Math.round(Math.abs(v)));
   return (v > 0 ? '+' : v < 0 ? '−' : '±') + num + unit;
 }
 /* ===== v56: 피어 비교 육각형 레이더 차트 =====
    6개 지표(REF_METRICS)를 그대로 6개 꼭짓점으로 쓴다. 지표마다 단위와 우수 방향이 달라
    14개사 전체의 최소~최대 범위를 20~100 상대점수로 정규화하고, 낮을수록 좋은 지표는 방향을
-   뒤집어 '바깥쪽 = 우수' 하나로 통일한다. */
-var REF_RADAR_LABELS = { assets:'총자산', bis:'BIS비율', delinq:'연체율', npl:'고정이하여신', td:'정기예금 금리', roa:'ROA' };
+   뒤집어 '바깥쪽 = 우수' 하나로 통일한다.
+   v57: 6번째 축을 12개월 정기예금 최고금리(기준일이 달라 분기공시와 섞임)에서 3분기 누적 당기순이익(적자 포함)으로 교체. */
+var REF_RADAR_LABELS = { assets:'총자산', bis:'BIS비율', delinq:'연체율', npl:'고정이하여신', ytd:'누적 순이익', roa:'ROA' };
 var REF_RADAR_AXES = REF_METRICS.map(function(m){
   var vals = BANKS.map(function(b){ return m.get(b); }).filter(isNum);
   return { m: m, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) };
@@ -11174,7 +11167,7 @@ function refCardHtml(b){
       </div>
       <div class="ref-peer-rows">${rows}</div>
     </div>
-    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.</p>
+    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.</p>
   </div>`;
 }
 /* 레이더 축 호버(마우스)·탭(터치)·키보드 → 실제 값 vs 피어 평균 툴팁 */

@@ -585,30 +585,19 @@
   .mpoints{margin:0 0 10px; padding:0; list-style:none; display:grid; gap:9px}
   .mpoints li{position:relative; padding-left:16px; font-size:15.5px; line-height:1.75; color:var(--ink-2)}
   .mpoints li:before{content:""; position:absolute; left:0; top:.68em; width:6px; height:6px; border-radius:50%; background:#8aa2c4}
-  /* ---------- 은행 상세 「최근 동향·이슈」 카드 (v58) ---------- */
+  /* ---------- 은행 상세 「최근 동향·이슈」 카드 (v58, v59에서 상세 원문 바로 표시) ---------- */
   .missue-list{margin:0 0 10px; display:grid; gap:9px}
-  .missue-card{border:1px solid #d9e3ef; border-radius:14px; background:#f8fbff; padding:11px 13px 12px; transition:border-color .18s, background .18s, box-shadow .18s}
-  .missue-card.is-open{border-color:#b8d3ea; background:#fff; box-shadow:0 4px 14px rgba(15,42,74,.08)}
-  .missue-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px}
-  .missue-kws{display:flex; flex-wrap:wrap; gap:5px; flex:1 1 auto; min-width:0}
+  .missue-card{border:1px solid #d9e3ef; border-radius:14px; background:#f8fbff; padding:11px 13px 12px}
+  .missue-kws{display:flex; flex-wrap:wrap; gap:5px; min-width:0}
   .missue-kw{display:inline-block; max-width:100%; padding:2.5px 8px; border-radius:999px; background:#e8f1fb; color:#245e8f; font-size:12px; font-weight:800; line-height:1.45; letter-spacing:.01em; word-break:keep-all; overflow-wrap:anywhere}
-  .missue-card.is-open .missue-kw{background:#e4f4f1; color:#0f6b62}
-  .missue-toggle{appearance:none; flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; border:1px solid #c6d7ea; background:#fff; color:var(--navy); border-radius:999px; padding:3px 10px; font-size:12.5px; font-weight:800; line-height:1.5; font-family:inherit; cursor:pointer; white-space:nowrap; transition:background .18s, border-color .18s, color .18s}
-  .missue-toggle:hover{background:#eef5fd; border-color:#a8c5e2}
-  .missue-toggle:focus-visible{outline:2px solid var(--teal); outline-offset:2px}
-  .missue-toggle[aria-expanded="true"]{background:#f0f6fc; border-color:#a8c5e2}
-  .missue-chev{display:inline-block; font-size:11px; line-height:1; transition:transform .2s}
-  .missue-toggle[aria-expanded="true"] .missue-chev{transform:rotate(180deg)}
   .missue-title{margin:7px 0 0; font-size:15px; font-weight:800; line-height:1.5; letter-spacing:-.01em; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
   .missue-detail{margin-top:9px; padding-top:9px; border-top:1px dashed var(--line)}
-  .missue-detail[hidden]{display:none}
   .missue-detail p{margin:0; font-size:15px; line-height:1.78; color:var(--ink-2); word-break:keep-all; overflow-wrap:anywhere}
   @media (max-width:640px){
     .missue-card{padding:10px 11px 11px; border-radius:13px}
     .missue-title{font-size:14.5px; line-height:1.48}
     .missue-detail p{font-size:14.5px; line-height:1.75}
     .missue-kw{font-size:11.5px; padding:2px 7px}
-    .missue-toggle{font-size:12px; padding:3px 9px}
   }
   .msrc{font-size:13.5px; color:var(--ink-3); line-height:1.7; margin:12px 0 0}
 
@@ -689,6 +678,31 @@
   .rank-modal .rank-row:hover .rank-name{color:var(--navy)}
   .rank-modal .rm-hint{margin:0 0 6px; line-height:1.5}
   .rank-modal .rank-note{margin:10px 0 0; font-size:13px}
+  /* ---------- 순위 모달 인라인 핵심 키워드 요약 카드 (v59) ---------- */
+  .rank-row.is-open{background:#eef5ff; box-shadow:inset 0 0 0 1.5px #b9d0ea}
+  .rank-row.is-open .rank-name{color:var(--navy)}
+  .rk-card{margin:2px 0 8px; padding:11px 13px 10px; border:1px solid #c3d6ea; border-left:4px solid #14b8a6; border-radius:12px;
+    background:linear-gradient(180deg,#f9fcff,#f1f7fd); box-shadow:0 4px 14px rgba(15,42,74,.07); animation:rkDrop .2s ease both}
+  @keyframes rkDrop{from{opacity:0; transform:translateY(-5px)} to{opacity:1; transform:none}}
+  .rk-head{display:flex; align-items:center; gap:5px; margin:0 0 7px; font-size:11.5px; font-weight:800; color:var(--teal); letter-spacing:.03em; line-height:1.4}
+  .rk-list{list-style:none; margin:0; padding:0; display:grid; gap:7px}
+  .rk-item{display:grid; gap:3px; min-width:0}
+  .rk-kws{display:flex; flex-wrap:wrap; gap:4px; min-width:0}
+  .rk-kw{display:inline-block; max-width:100%; padding:2px 7px; border-radius:999px; background:#e4f4f1; color:#0f6b62; font-size:11.5px; font-weight:800; line-height:1.45; letter-spacing:.01em; word-break:keep-all; overflow-wrap:anywhere}
+  .rk-title{margin:0; font-size:14px; font-weight:700; line-height:1.48; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
+  .rk-foot{display:flex; justify-content:flex-end; margin-top:9px; padding-top:8px; border-top:1px dashed var(--line)}
+  .rk-more{appearance:none; cursor:pointer; border:1px solid var(--navy); background:var(--navy); color:#fff; border-radius:999px; padding:6px 14px;
+    font-size:13px; font-weight:800; line-height:1.4; font-family:inherit; white-space:nowrap; transition:background .15s, border-color .15s}
+  .rk-more:hover{background:var(--navy-2); border-color:var(--navy-2)}
+  .rk-more:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  @media (max-width:480px){
+    .rk-card{padding:10px 11px 9px; margin:2px 0 6px}
+    .rk-head{font-size:11px; margin-bottom:6px}
+    .rk-list{gap:6px}
+    .rk-title{font-size:13px; line-height:1.46}
+    .rk-kw{font-size:11px; padding:2px 6px}
+    .rk-more{font-size:12.5px; padding:6px 12px}
+  }
   .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff; border-radius:0 0 20px 20px; box-shadow:0 -10px 18px rgba(15,23,42,.05)}
   @media (max-width:640px){
     .rank-modal .metric-switch button{flex:1 1 calc(25% - 4px); padding:8px 2px; font-size:13px}
@@ -5189,6 +5203,7 @@ var SB_JA_DICT = {
 "높음": "高い",
 "높음 ·": "高い ·",
 "누르면 5년 추이 보기": "押すと5年推移を表示",
+"누르면 핵심 키워드 요약": "押すと核心キーワード要約",
 "누적 1,573억원 흑자, 3분기 단독은 92.4% 감소": "累計1,573億ウォン黒字、第3四半期単独は92.4％減",
 "누적 130억원": "累計130億ウォン",
 "누적 170억원": "累計170億ウォン",
@@ -5565,6 +5580,7 @@ var SB_JA_DICT = {
 "상세 제재내용 보기 ›": "制裁内容の詳細を見る ›",
 "상세 지표·이슈 보기": "詳細指標・イシューを見る",
 "상세보기": "詳細を見る",
+"상세보기 →": "詳細を見る →",
 "상승 폭 최대": "上昇幅最大",
 "상위 10개사": "上位10社",
 "상품": "商品",
@@ -6645,7 +6661,10 @@ var SB_JA_DICT = {
 "해당 상태의 요청이 없습니다.": "該当する状態の要望はありません。",
 "해당 카테고리의 항목이 없습니다.": "該当カテゴリーの項目がありません。",
 "해당사항 없음": "該当事項なし",
+"핵심 키워드": "核心キーワード",
+"핵심 키워드 요약": "核心キーワード要約",
 "행을 누르면 그 은행의 상세로 이어집니다.": "行を押すとその銀行の詳細に移動します。",
+"행을 누르면 핵심 키워드 요약이 먼저 펼쳐지고, 상세보기에서 은행 상세로 이어집니다.": "行を押すと核心キーワード要約が先に開き、詳細を見るから銀行の詳細に進みます。",
 "현 금리(3.25%) 유지 6점": "現行金利（3.25％）維持 6点",
 "현 금리보다 높은 전망 15점 (71.4%)": "現在金利より高い見通し 15点（71.4％）",
 "현금배당 1,800억원": "現金配当1,800億ウォン",
@@ -7232,22 +7251,36 @@ const BANK_ISSUE_META = {
 
 };
 
+/* 은행 상세 모달 「최근 동향·이슈」 — v59: 상세보기로 들어온 상세 화면이므로 카드에
+   키워드·헤드라인과 원문(points)을 접지 않고 바로 표시합니다. */
 function bankIssueCardsHtml(b){
   const meta = (typeof BANK_ISSUE_META === 'object' && BANK_ISSUE_META && BANK_ISSUE_META[b.name]) || [];
   return `<div class="missue-list">${b.points.map((p, i) => {
     const m = meta[i] || {};
     const kws = (m.kw || []).map(k => `<span class="missue-kw">${k}</span>`).join('');
     const title = m.title || String(p).split(/(?<=[.!?])\s/)[0];
-    const id = 'missue-detail-' + i;
     return `<article class="missue-card">
-      <div class="missue-top">
-        <div class="missue-kws">${kws}</div>
-        <button type="button" class="missue-toggle" aria-expanded="false" aria-controls="${id}"><span class="missue-toggle-t">상세보기</span><span class="missue-chev" aria-hidden="true">▾</span></button>
-      </div>
+      <div class="missue-kws">${kws}</div>
       <h4 class="missue-title">${title}</h4>
-      <div class="missue-detail" id="${id}" hidden><p>${p}</p></div>
+      <div class="missue-detail"><p>${p}</p></div>
     </article>`;
   }).join('')}</div>`;
+}
+
+/* 순위 모달에서 은행 행을 누르면 그 행 아래에 펼쳐지는 핵심 키워드 요약 카드 (v59) */
+function rankBankCardHtml(b){
+  const meta = (typeof BANK_ISSUE_META === 'object' && BANK_ISSUE_META && BANK_ISSUE_META[b.name]) || [];
+  const items = b.points.slice(0, 4).map((p, i) => {
+    const m = meta[i] || {};
+    const kws = (m.kw || []).map(k => `<span class="rk-kw">${k}</span>`).join('');
+    const title = m.title || String(p).split(/(?<=[.!?])\s/)[0];
+    return `<li class="rk-item">${kws ? `<div class="rk-kws">${kws}</div>` : ''}<div class="rk-title">${title}</div></li>`;
+  }).join('');
+  return `<div class="rk-card" role="region" aria-label="${b.name} 핵심 키워드 요약">
+    <div class="rk-head">핵심 키워드</div>
+    <ul class="rk-list">${items}</ul>
+    <div class="rk-foot"><button type="button" class="rk-more" data-rk-detail="${b.name}">상세보기 →</button></div>
+  </div>`;
 }
 
 /* 업권·은행별 이슈 */
@@ -7927,7 +7960,20 @@ const rankBody = document.getElementById('rank-modal-body');
 const rankFoot = document.getElementById('rank-modal-foot');
 let rankKey = 'assets';
 let rankDir = null;
+let rankOpenBank = null;
 let rankOpenFocus = null;
+
+function closeRankBankCard(){
+  rankOpenBank = null;
+  if (!rankBody) return;
+  const card = rankBody.querySelector('.rk-card');
+  if (card) card.remove();
+  rankBody.querySelectorAll('.rank-row.is-open').forEach(r => {
+    r.classList.remove('is-open');
+    r.setAttribute('aria-expanded', 'false');
+    r.removeAttribute('aria-controls');
+  });
+}
 
 const rmUnitTxt = u => u === '%' ? '%' : '억원';
 const rmTxt = (v, dec) => !isNum(v) ? '–' : (dec
@@ -7954,7 +8000,7 @@ function openRankModal(key){
   const m = RANK_METRICS[key];
   if (!m) return;
   if (!rankModalBg.classList.contains('open')) rankOpenFocus = document.activeElement;
-  if (key !== rankKey || !rankModalBg.classList.contains('open')) rankDir = m.dir;
+  if (key !== rankKey || !rankModalBg.classList.contains('open')) { rankDir = m.dir; rankOpenBank = null; }
   rankKey = key;
   renderRankModal(key);
   rankModalBg.classList.add('open');
@@ -7975,6 +8021,7 @@ function closeRankModal(){
 function renderRankModal(key){
   const m = RANK_METRICS[key];
   const dir = rankDir || m.dir;
+  const keepBank = rankOpenBank;
   const refs = rankRefs(key);
   const rows = rankSorted(key, dir);
   const unitTxt = rmUnitTxt(m.unit);
@@ -7998,7 +8045,7 @@ function renderRankModal(key){
     const left = signed ? pct(Math.min(r.v, 0)) : 0;
     const marks = refs.map(x => `<span class="rank-mark ${x.kind}" style="left:${pct(x.v)}%"></span>`).join('');
     const isRef = !!refBankName && r.b.name === refBankName;
-    return `<div class="rank-row${isRef ? ' is-my-bank' : ''}" data-bank="${r.b.name}" tabindex="0" role="button" aria-label="${n}위 ${r.b.name} ${m.label} ${rmTxt(r.v, m.dec)}${unitTxt}. 누르면 은행 상세 보기">
+    return `<div class="rank-row${isRef ? ' is-my-bank' : ''}" data-bank="${r.b.name}" tabindex="0" role="button" aria-expanded="false" aria-label="${n}위 ${r.b.name} ${m.label} ${rmTxt(r.v, m.dec)}${unitTxt}. 누르면 핵심 키워드 요약">
       <span class="rank-no">${n}</span>
       <span class="rank-name${isRef ? ' is-my-bank' : ''}">${isRef ? '<em class="ref-star" aria-hidden="true">★</em>' : ''}${r.b.short}</span>
       <span class="rank-track">
@@ -8027,7 +8074,7 @@ function renderRankModal(key){
         <button type="button" data-dir="low" aria-pressed="${dir === 'low' ? 'true' : 'false'}">낮은 순 ↑</button>
       </div>
     </div>
-    <p class="rm-hint">${m.note} 행을 누르면 그 은행의 상세로 이어집니다.</p>
+    <p class="rm-hint">${m.note} 행을 누르면 핵심 키워드 요약이 먼저 펼쳐지고, 상세보기에서 은행 상세로 이어집니다.</p>
     <div class="rank-list" id="rm-list">${rowsHtml}</div>
     <p class="rank-note">순위는 3분기 통일경영공시(2026.09.30, 잠정)를 확인한 14개사 기준입니다. 요약 탭 위쪽 숫자는 업권(79개사) 전체 기준이라 같은 지표라도 값이 다를 수 있습니다.</p>`;
   rankFoot.innerHTML = `
@@ -8056,14 +8103,45 @@ function renderRankModal(key){
     rankDir = btn.dataset.dir;
     renderRankModal(rankKey);
   });
+  const openCardFor = (row, name, opts) => {
+    const b = byName.get(name);
+    if (!b) return;
+    closeRankBankCard();
+    rankOpenBank = name;
+    row.classList.add('is-open');
+    row.setAttribute('aria-expanded', 'true');
+    row.setAttribute('aria-controls', 'rk-card');
+    row.insertAdjacentHTML('afterend', rankBankCardHtml(b));
+    const card = row.nextElementSibling;
+    if (!card || !card.classList.contains('rk-card')) return;
+    const btn = card.querySelector('.rk-more');
+    if (btn) btn.addEventListener('click', () => { hideTip(); openModal(b, true); });
+    if (!opts || !opts.noScroll) {
+      try {
+        const cr = card.getBoundingClientRect(), br = rankBody.getBoundingClientRect();
+        if (cr.bottom > br.bottom - 4) card.scrollIntoView({ block:'nearest', behavior:'smooth' });
+      } catch (e) {}
+    }
+  };
   rankBody.querySelectorAll('.rank-row').forEach(row => {
     const name = row.dataset.bank;
-    const act = () => { const b = byName.get(name); if (b) { hideTip(); openModal(b, true); } };
+    const act = () => {
+      if (!byName.get(name)) return;
+      hideTip();
+      const wasOpen = row.classList.contains('is-open');
+      closeRankBankCard();
+      if (wasOpen) return;
+      openCardFor(row, name);
+    };
     row.addEventListener('click', act);
     row.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); }
     });
   });
+  if (keepBank) {
+    const keepRow = rankBody.querySelector(`.rank-row[data-bank="${keepBank}"]`);
+    if (keepRow) openCardFor(keepRow, keepBank, { noScroll: true });
+  }
   const gotoBtn = rankFoot.querySelector('#rm-goto');
   if (gotoBtn) gotoBtn.addEventListener('click', goFromRank);
   const closeBtn = rankFoot.querySelector('#rm-close');
@@ -8757,20 +8835,6 @@ function closeModal(){
   if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
 }
 document.getElementById('modal-close').addEventListener('click', closeModal);
-/* 최근 동향·이슈 카드 [상세보기/접기] 토글 — 카드마다 독립적으로 열고 닫음 (v58) */
-document.getElementById('modal-body').addEventListener('click', e => {
-  const btn = e.target.closest ? e.target.closest('.missue-toggle') : null;
-  if (!btn) return;
-  const card = btn.closest('.missue-card');
-  const detail = card && card.querySelector('.missue-detail');
-  if (!detail) return;
-  const open = btn.getAttribute('aria-expanded') === 'true';
-  btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-  detail.hidden = open;
-  card.classList.toggle('is-open', !open);
-  const lbl = btn.querySelector('.missue-toggle-t');
-  if (lbl) lbl.textContent = open ? '상세보기' : '접기';
-});
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;

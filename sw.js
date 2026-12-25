@@ -248,8 +248,13 @@
  *      공식 문서 인용이 있는 11건(한신평 PF 리포트, 한은 금융안정보고서·PF 보고서·소비자동향조사,
  *      금융위 고시·비조치의견서, 금감원 보도자료·FISIS 통계, 저축은행중앙회 금융통계)에 reportUrl·
  *      reportLabel 연결, .issue-report-link 알약 스타일, 일본어 번역 반영. 이전 캐시 화면을 정리합니다.
+ * v68: 스크롤 통합 검색 — 평소(맨 위)에는 숨겨져 있다가 .hero 를 지나 탭바(.tabbar)가 상단에 고정되면
+ *      탭바 바로 아래 컴팩트 검색 박스가 나타납니다. 14개 저축은행(BANKS)·이슈(ISSUES)·금융당국 제재
+ *      (compliance-data.json sanctions)·금융 용어(risk-phase2.json academy.terms)를 실시간 드롭다운(최대 12건,
+ *      카테고리 뱃지)으로 찾고, 은행은 상세 모달, 이슈는 이슈 탭 카드 강조·스크롤, 제재는 준법감시 탭 제재
+ *      상세 모달, 용어는 용어 모달로 연결합니다. 일본어 번역 반영, 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v67';
+const VERSION = 'v68';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

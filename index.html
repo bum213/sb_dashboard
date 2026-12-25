@@ -2274,6 +2274,62 @@
   .req-item-reply b{font-weight:800; color:var(--navy)}
   .req-empty{margin:0; padding:22px 10px; text-align:center; font-size:13.5px; font-weight:600; color:var(--ink-4); line-height:1.6}
   @media (max-width:380px){ .req-item{padding:12px 12px} .req-item-content{font-size:14px} }
+
+  /* ---------- 스크롤 통합 검색 (v68) — 탭바가 상단에 고정될 때만 나타남 ---------- */
+  .sbsearch{position:fixed; left:0; right:0; top:var(--tabbar-h, 46px); z-index:39; display:none;
+    background:rgba(255,255,255,.98); border-bottom:1px solid var(--line); box-shadow:0 6px 18px rgba(15,23,42,.08);
+    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
+  .sbsearch.show{display:block; animation:ssDrop .2s ease both}
+  @keyframes ssDrop{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
+  .sbsearch-in{display:flex; align-items:center; gap:8px; padding-top:8px; padding-bottom:8px}
+  .sbsearch-box{position:relative; flex:1 1 auto; min-width:0; max-width:760px}
+  .sbsearch-ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:#64748b; pointer-events:none; display:inline-flex}
+  .sbsearch-input{width:100%; height:42px; padding:0 40px 0 38px; border:1.5px solid #cbd5e1; border-radius:12px;
+    background:#f8fafc; color:var(--ink); font-size:16px; font-weight:700; -webkit-appearance:none; appearance:none}
+  .sbsearch-input::placeholder{color:#94a3b8; font-weight:600}
+  .sbsearch-input:focus{outline:none; border-color:#3b82f6; background:#fff; box-shadow:0 0 0 3px rgba(59,130,246,.16)}
+  .sbsearch-input::-webkit-search-cancel-button{-webkit-appearance:none; display:none}
+  .sbsearch-clear{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; border:0; border-radius:999px;
+    background:#e2e8f0; color:#475569; font-size:14px; font-weight:800; line-height:1; cursor:pointer; display:none}
+  .sbsearch-clear.show{display:inline-flex; align-items:center; justify-content:center}
+  .sbsearch-clear:hover{background:#cbd5e1}
+  .sbsearch-panel{position:absolute; left:0; right:0; top:calc(100% + 6px); background:#fff; border:1px solid var(--line);
+    border-radius:14px; box-shadow:0 18px 50px rgba(15,23,42,.22); max-height:min(66vh, 480px); overflow-y:auto;
+    -webkit-overflow-scrolling:touch; display:none}
+  .sbsearch-panel.show{display:block}
+  .sbsearch-list{list-style:none; margin:0; padding:6px}
+  .ss-item{display:flex; align-items:flex-start; gap:9px; width:100%; text-align:left; appearance:none; -webkit-appearance:none; background:none; border:0;
+    border-radius:10px; padding:9px 10px; cursor:pointer; color:var(--ink); font:inherit; min-width:0}
+  .ss-item:hover, .ss-item.is-active{background:#eef5ff}
+  .ss-item:focus-visible{outline:2px solid #93c5fd; outline-offset:-2px}
+  .ss-badge{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:38px; padding:2px 8px; border-radius:999px;
+    font-size:11.5px; font-weight:800; line-height:1.5; letter-spacing:-.01em; white-space:nowrap; margin-top:2px}
+  .ss-badge.bank{background:#e4edff; color:#1d4ed8}
+  .ss-badge.issue{background:#fdf0d2; color:#92400e}
+  .ss-badge.sanction{background:#fde8e6; color:#b42318}
+  .ss-badge.term{background:#ede9fe; color:#5b21b6}
+  .ss-main{min-width:0; flex:1 1 auto; display:block}
+  .ss-title{display:block; font-size:14.5px; font-weight:800; line-height:1.42; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ss-sub{display:block; margin-top:1px; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ss-more{flex:0 0 auto; align-self:center; font-size:12px; font-weight:800; color:var(--blue); white-space:nowrap}
+  .ss-empty{margin:0; padding:16px 12px; text-align:center; font-size:13.5px; font-weight:600; color:var(--ink-3); line-height:1.5}
+  .ss-count{margin:0; padding:8px 14px 2px; font-size:11.5px; font-weight:800; color:var(--ink-4)}
+  .ss-loading{margin:0; padding:6px 12px 8px; text-align:center; font-size:12px; font-weight:600; color:var(--ink-4)}
+  .ss-loading[hidden], .ss-count[hidden]{display:none}
+  @media (max-width:640px){
+    .sbsearch-in{padding-top:6px; padding-bottom:6px}
+    .sbsearch-input{height:40px; font-size:16px}
+    .ss-item{padding:8px 8px; gap:8px}
+    .ss-title{font-size:14px}
+    .ss-badge{min-width:34px; padding:2px 7px}
+  }
+  /* 이슈 카드 강조 — 통합 검색 결과에서 이동했을 때 */
+  .issue.ss-hit{animation:ssHit 2.6s ease both}
+  @keyframes ssHit{0%{box-shadow:0 0 0 0 rgba(37,99,235,0)} 12%{box-shadow:0 0 0 4px rgba(37,99,235,.55); background:#eef5ff} 70%{box-shadow:0 0 0 4px rgba(37,99,235,.22); background:#eef5ff} 100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+  /* 용어 상세 모달 */
+  .ss-term-def{margin:0 0 12px; font-size:15.5px; line-height:1.75; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
+  .ss-term-basis{display:inline-block; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:var(--ink-2); font-size:12.5px; font-weight:700}
+  .ss-term-ja{margin:12px 0 0; font-size:13.5px; font-weight:700; color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -2311,6 +2367,24 @@
     <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈</button>
   </div>
 </nav>
+
+<!-- ============ 스크롤 통합 검색 (v68) — (.hero 를 지나 탭바가 상단에 고정될 때만 나타남) ============ -->
+<div class="sbsearch" id="sbsearch" role="search" aria-label="통합 검색">
+  <div class="wrap sbsearch-in">
+    <div class="sbsearch-box">
+      <span class="sbsearch-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
+      <input id="sbsearch-input" class="sbsearch-input" type="search" autocomplete="off" spellcheck="false"
+        placeholder="저축은행·이슈·제재·용어 검색" aria-label="저축은행·이슈·제재·용어 통합 검색"
+        role="combobox" aria-expanded="false" aria-controls="sbsearch-panel" aria-autocomplete="list" aria-haspopup="listbox">
+      <button type="button" class="sbsearch-clear" id="sbsearch-clear" aria-label="검색어 지우기" title="검색어 지우기">✕</button>
+      <div class="sbsearch-panel" id="sbsearch-panel" aria-label="검색 결과">
+        <div class="ss-count" id="sbsearch-count" hidden></div>
+        <ul class="sbsearch-list" id="sbsearch-list" role="listbox" aria-label="검색 결과 목록"></ul>
+        <p class="ss-loading" id="sbsearch-loading" hidden>제재·용어 자료를 불러오는 중…</p>
+      </div>
+    </div>
+  </div>
+</div>
 
 <main class="wrap">
 
@@ -3778,6 +3852,20 @@
   </div>
 </div>
 
+<!-- ============ 용어 상세 모달 (v68 스크롤 통합 검색) ============ -->
+<div class="modal-bg" id="ss-term-bg" role="dialog" aria-modal="true" aria-labelledby="ss-term-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="ss-term-title">—</h3>
+        <div class="sub2" id="ss-term-sub">—</div>
+      </div>
+      <button class="x" id="ss-term-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="ss-term-body"></div>
+  </div>
+</div>
+
 <!-- ============ 지표 순위 모달 ============ -->
 <div class="modal-bg" id="rank-modal-bg" role="dialog" aria-modal="true" aria-labelledby="rank-modal-title">
   <div class="modal rank-modal">
@@ -4933,10 +5021,14 @@ var SB_JA_DICT = {
 "건전성·유동성 규제는 강화": "健全性・流動性規制は強化",
 "건전성·유동성은 강화": "健全性・流動性は強化",
 "검색": "検索",
+"검색 결과": "検索結果",
+"검색 결과 목록": "検索結果一覧",
 "검색 결과가 없습니다.": "検索結果がありません。",
 "검색 결과가 없습니다. 검색어나 필터를 바꿔 보세요.": "検索結果がありません。検索語やフィルターを変えてみてください。",
 "검색 조건에 맞는 회신사례가 없습니다. 검색어나 필터를 바꿔 보세요.": "検索条件に合う回答事例はありません。検索語やフィルタを変えてみてください。",
+"검색 중…": "検索中…",
 "검색어": "検索語",
+"검색어 지우기": "検索語を消去",
 "검토중": "検討中",
 "결정 발표 2027-01-28 04:00 KST": "決定発表 2027-01-28 04:00 KST",
 "경영건전성 기준, 자산건전성 분류(정상·요주의·고정·회수의문·추정손실), 회수예상가액, 대손충당금 적립기준과 결산·회계 처리까지 모읍니다.": "経営健全性基準、資産健全性分類（正常・要注意・固定・回収疑義・推定損失）、回収見込額、貸倒引当金の積立基準と決算・会計処理までをまとめます。",
@@ -5083,6 +5175,7 @@ var SB_JA_DICT = {
 "그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 최저·최고는 보고 있는 구간 기준이고, 연준은 목표 범위 하단·상단 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。点を押すかマウスを合わせると日付・金利・変動幅を表示します。最低・最高は表示中の期間基準で、FRBは目標レンジの下限・上限基準です。",
 "그래프의 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 연준의 5년 최저·최고는 목표 범위 하단·상단 기준입니다.": "グラフの点を押すかマウスを重ねると、日付・金利・変動幅を表示します。FRBの5年最低・最高は目標レンジの下限・上限基準です。",
 "그러나 3분기 단독 순이익은 39억원으로 전분기 1,471억원 대비 97.4% 급감. 유가증권 관련 수익이 41억원(-93.7%)으로 줄고 평가·처분 과정에서 318억원 손실 발생.": "しかし第3四半期単独純利益は39億ウォンで前四半期1,471億ウォン比97.4％急減。有価証券関連収益が41億ウォン（-93.7％）に減り、評価・売却の過程で318億ウォンの損失が発生した。",
+"근거": "根拠",
 "금감원 검사제재현황 · 2020~2026년 저축은행": "金融監督院 検査制裁現況・2020〜2026年 貯蓄銀行",
 "금감원 검사제재현황 · 2024~2026년 저축은행": "金融監督院 検査制裁現況・2024〜2026年 貯蓄銀行",
 "금감원 원문": "金融監督院 原文",
@@ -6101,6 +6194,8 @@ var SB_JA_DICT = {
 "용도별 대출금 비중": "用途別の貸出金比率",
 "용도별 대출금: 기업": "用途別貸出金：企業",
 "용도별·담보별 대출금 비중 · 14개사": "用途別・担保別の貸出金比率 · 14社",
+"용어": "用語",
+"용어 사전": "用語辞典",
 "우리": "ウリ",
 "우리금융": "ウリ金融",
 "우리금융저축은행": "ウリ金融貯蓄銀行",
@@ -6160,6 +6255,7 @@ var SB_JA_DICT = {
 "융창저축은행": "ユンチャン貯蓄銀行",
 "은 통일경영공시 누적 손익(−8.2억원)과 금융지주 발표(누적 60억원 흑자)가 회계기준·집계범위 차이로 다르게 나옵니다(상세 창 참고).": "は統一経営開示の累計損益（−8.2億ウォン）と金融持株の発表（累計60億ウォンの黒字）が会計基準・集計範囲の違いで異なって表示されます（詳細画面参照）。",
 "은 통일경영공시(3분기 순손실 39억원·누적 101억원)와 KB금융그룹 발표(3분기 순손실 177억원·누적 198억원)가,": "は統一経営開示（第3四半期純損失39億ウォン・累計101億ウォン）とKB金融グループの発表（第3四半期純損失177億ウォン・累計198億ウォン）が、",
+"은행": "銀行",
 "은행 14곳을 누르면 최근 동향·출처가 펼쳐집니다": "銀行14社を押すと最近の動向・出典が開きます",
 "은행 A": "銀行A",
 "은행 B": "銀行B",
@@ -6332,6 +6428,8 @@ var SB_JA_DICT = {
 "저축은행 핵심 실무 영역별 점검 항목을 체크하면, 금융감독원 공개 제재 85건 중 해당 조문·키워드와 연결된 과거 제재 사례를 바로 보여 줍니다. 사례를 누르면 상세 제재내용이 열립니다.": "貯蓄銀行の核心実務分野ごとのチェック項目に印を付けると、金融監督院の公開制裁85件のうち該当条文・キーワードに関連する過去の制裁事例をすぐに表示します。事例を押すと制裁内容の詳細が開きます。",
 "저축은행 핵심 실무 영역별 점검 항목을 체크하면, 금융감독원 공개 제재 86건 중 해당 조문·키워드와 연결된 과거 제재 사례를 바로 보여 줍니다. 사례를 누르면 상세 제재내용이 열립니다.": "貯蓄銀行の核心実務分野ごとのチェック項目に印を付けると、金融監督院の公開制裁86件のうち該当条文・キーワードに関連する過去の制裁事例をすぐに表示します。事例を押すと制裁内容の詳細が開きます。",
 "저축은행 현황 대시보드 | 2026년 3분기": "貯蓄銀行状況ダッシュボード | 2026年第3四半期",
+"저축은행·이슈·제재·용어 검색": "貯蓄銀行・イシュー・制裁・用語で検索",
+"저축은행·이슈·제재·용어 통합 검색": "貯蓄銀行・イシュー・制裁・用語の統合検索",
 "저축은행·캐피탈 등 2금융권의 대부업체 대출 취급이 위축되며 정상 대부업체까지 자금 조달이 막히고, 저신용자 대출 공급 축소·불법사금융 유입 우려로 이어질 수 있습니다. 담보권의 효력·우선순위는 법원 판단이 필요해 금융사 손실 규모는 아직 확정되지 않았습니다.": "貯蓄銀行・キャピタルなど第2金融圏の貸付業者向け貸出が縮小し、正常な貸付業者まで資金調達が詰まり、低信用者への貸出生産の縮小・違法私金融の流入懸念につながり得ます。担保権の効力・優先順位は裁判所の判断が必要で、金融会社の損失規模はまだ確定していません。",
 "저축은행권 부실채권이 7.7조원 남은 가운데 저축은행·중앙회 공동 출자 자산관리회사(AMC) 설립을 서두르고 있다. 여야 발의 상호저축은행법 일부개정법률안 2건이 국회에 계류 중이다.": "貯蓄銀行圏の不良債権が7.7兆ウォン残るなか、貯蓄銀行・中央会の共同出資による資産管理会社（AMC）の設立を急いでいる。与野党発議の相互貯蓄銀行法一部改正法律案2件が国会に係留中だ。",
 "저축은행권 부실채권이 7.7조원 남은 가운데 중앙회·저축은행 공동 자산관리회사(AMC) 설립을 서두르고 있다. 상호저축은행법 개정안 2건이 국회에 계류 중으로, 통과되면 매입 한도 제약이 사라진다.": "貯蓄銀行圏の不良債権が7.7兆ウォン残るなか、中央会・貯蓄銀行の共同出資による資産管理会社（AMC）の設立を急いでいる。相互貯蓄銀行法改正案2件が国会に係留中で、可決されれば買取限度の制約がなくなる。",
@@ -6423,6 +6521,7 @@ var SB_JA_DICT = {
 "제재 위반근거": "制裁違反根拠",
 "제재 통계 요약 보기": "制裁統計の要約を表示",
 "제재·벌칙": "制裁・罰則",
+"제재·용어 자료를 불러오는 중…": "制裁・用語データを読み込み中…",
 "제재대상사실": "制裁対象事実",
 "제재대상사실 · 위반행위": "制裁対象事実・違反行為",
 "제재사례": "制裁事例",
@@ -6462,7 +6561,9 @@ var SB_JA_DICT = {
 "주주총회가 무사히 끝났습니다. 새 행동강령 [비밀발설 의무]에 대해 다시한번 인지 하시기 바랍니다. 본 긴급알림을 수신하셨다면 단톡방에 확인이라고 남겨주십시오.": "株主総会が無事に終了しました。新行動規範［守秘義務］について、今一度ご認識いただきますようお願いいたします。本緊急通知を受け取られた方は、グループトークに「確認」とご記入ください。",
 "주택구입금지 약정(1년 또는 전액 상환 시까지) 필수, 위반 시 즉시 상환 및 3년간 주택 관련 대출 제 제한.": "住宅購入禁止の約定（1年間または全額返済時まで）が必須で、違反時は即時返済および3年間の住宅関連貸出の制限。",
 "준법감시": "コンプライアンス",
+"준법감시 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "コンプライアンスデータを読み込めませんでした。しばらくしてから再度お試しください。",
 "준법감시 탭 — 현행 법령 조문(법령 11개·229조문) 및 공개 제재사례(86건, 2020~2026년)": "コンプライアンス監視タブ — 現行法令条文（法令11個・229条文）および公開制裁事例（86件、2020〜2026年）",
+"준법감시 탭에서 제재 상세를 확인해 주세요.": "コンプライアンスタブで制裁の詳細を確認してください。",
 "준법감시 화면 전환": "コンプライアンス画面切替",
 "준법감시인·위험관리책임자의 겸직·보수 적정성을 지켰는가": "コンプライアンス監視人・リスク管理責任者の兼職・報酬の適正性を守ったか",
 "중·저신용자 공급 확대": "中・低信用者への供給拡大",
@@ -6654,6 +6755,7 @@ var SB_JA_DICT = {
 "통계": "統計",
 "통일경영공시(일반기업회계기준) 기준 3분기 순손실 39억원, 누적 순손실 101억원. KB금융그룹 발표(연결, K-IFRS) 기준으로는 3분기 순손실 177억원·누적 198억원(전년 동기 −25억원에서 적자 확대) — 부실채권 매각손실과 기업여신 충당금 246억원이 반영된 결과.": "統一経営開示（一般企業会計基準）基準では第3四半期純損失39億ウォン、累計純損失101億ウォン。KB金融グループ発表（連結、K-IFRS）基準では第3四半期純損失177億ウォン・累計198億ウォン（前年同期 −25億ウォンから赤字拡大）— 不良債権の売却損と企業与信の引当金246億ウォンが反映された結果。",
 "통일경영공시는": "統一経営開示は",
+"통합 검색": "統合検索",
 "통합 검색 · 핵심 3법 바로가기": "統合検索・主要3法ショートカット",
 "파일 저장 준비됨 (한 번 더 탭)": "保存準備完了（もう一度タップ）",
 "판관비": "販管費",
@@ -9114,7 +9216,7 @@ function issueReportLabel(l){
 function renderIssues(){
   const list = ISSUES.map((it, idx) => ({ it, idx })).filter(x => issueCat === 'all' || x.it.cat === issueCat);
   document.getElementById('issue-grid').innerHTML = list.length ? list.map(({ it, idx }) => `
-    <article class="issue">
+    <article class="issue" data-issue-idx="${idx}">
       <div class="issue-top">
         <span class="cat ${it.cat}">${it.cat}</span>
         <span class="date">${it.date}</span>
@@ -12480,6 +12582,434 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       if (res.view === 'banks') { if (res.sub === 'loans') renderLoans(); else if (res.sub === 'stress') renderStress(); else renderSim(); }
     });
   }
+})();
+/* =========================================================
+   스크롤 통합 검색 (v68) — 기능 요청 rmy29iltu917fc551 "찾기기능 추가"
+   · 평소(맨 위)에는 숨겨져 있다가 .hero 를 지나 탭바(.tabbar)가 상단에 고정되면
+     탭바 바로 아래에 컴팩트한 통합 검색 박스가 나타납니다.
+   · 검색 대상: 14개 저축은행(BANKS) · 이슈(ISSUES) · 금융당국 제재(compliance-data.json sanctions)
+     · 금융·저축은행 용어(risk-phase2.json academy.terms)
+   ========================================================= */
+(function initScrollSearch(){
+  const bar = document.getElementById('sbsearch');
+  const input = document.getElementById('sbsearch-input');
+  const clearBtn = document.getElementById('sbsearch-clear');
+  const panel = document.getElementById('sbsearch-panel');
+  const listEl = document.getElementById('sbsearch-list');
+  const countEl = document.getElementById('sbsearch-count');
+  const loadingEl = document.getElementById('sbsearch-loading');
+  const tabbarEl = document.querySelector('.tabbar');
+  if (!bar || !input || !panel || !listEl) return;
+
+  const MAX_RESULTS = 12;
+  const CAT_ORDER = ['bank', 'issue', 'sanction', 'term'];
+  const S = {
+    open: false, results: [], active: -1, pinned: false, auxScheduled: false,
+    loadingC: false, loadingT: false, doneC: false, doneT: false,
+    sanctions: null, terms: null, termCats: null, barH: 0
+  };
+
+  /* ---------- 탭바 높이 → CSS 변수 --tabbar-h ---------- */
+  function syncTabbarH(){
+    const h = tabbarEl ? Math.round(tabbarEl.getBoundingClientRect().height) : 0;
+    if (h > 0) document.documentElement.style.setProperty('--tabbar-h', h + 'px');
+  }
+  syncTabbarH();
+  window.addEventListener('resize', syncTabbarH);
+  window.addEventListener('orientationchange', function(){ setTimeout(syncTabbarH, 120); });
+  if (window.ResizeObserver && tabbarEl) {
+    try { new ResizeObserver(syncTabbarH).observe(tabbarEl); } catch (e) {}
+  }
+  if (document.fonts && document.fonts.ready) {
+    try { document.fonts.ready.then(syncTabbarH); } catch (e) {}
+  }
+  if (window.MutationObserver) {
+    try {
+      new MutationObserver(function(){ syncTabbarH(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch (e) {}
+  }
+
+  function currentLang(){
+    try { return (window.SB_I18N && typeof window.SB_I18N.current === 'function' && window.SB_I18N.current()) || 'ko'; } catch (e) { return 'ko'; }
+  }
+  function normalize(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+  /* ---------- 보조 자료(제재·용어) 지연 로딩 ---------- */
+  function scheduleAuxLoad(){
+    if (S.auxScheduled) return;
+    S.auxScheduled = true;
+    const run = function(){ loadAux(); };
+    if (typeof window.requestIdleCallback === 'function') {
+      try { window.requestIdleCallback(run, { timeout: 900 }); return; } catch (e) {}
+    }
+    setTimeout(run, 180);
+  }
+  function loadAux(){
+    /* 금융당국 제재 내역 — compliance-data.json (탭 진입 전에 미리 받아 두고, 실패해도 은행·이슈 검색은 그대로) */
+    if (!S.doneC) {
+      S.loadingC = true;
+      fetch('/compliance-data.json')
+        .then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function(d){
+          const list = Array.isArray(d && d.sanctions) ? d.sanctions : [];
+          const allBanks = Array.isArray(d && d.allBanks) ? d.allBanks : [];
+          S.sanctions = list.map(function(x){
+            const violTitles = (x.violations || []).map(function(v){ return v.title || ''; }).join(' ');
+            const violDetail = (x.violations || []).map(function(v){ return v.detail || ''; }).join(' ');
+            const types = Array.isArray(x.types) ? x.types.join(' ') : '';
+            const alias = [];
+            allBanks.forEach(function(ab){
+              const names = [ab.name].concat(ab.aliases || []);
+              if (names.indexOf(x.company) >= 0 || names.indexOf(x.companyRaw) >= 0) {
+                names.forEach(function(n){ if (n && alias.indexOf(n) < 0) alias.push(n); });
+              }
+            });
+            const violated = Array.isArray(x.violatedLaws) ? x.violatedLaws.join(' ') : '';
+            return {
+              id: String(x.id || ''), company: x.company || x.companyRaw || '저축은행', summary: x.summary || '',
+              date: x.sanctionDate || '', disclosureDate: x.disclosureDate || '', types: types,
+              _title: normalize([x.company, x.companyRaw, alias.join(' ')].join(' ')),
+              _sub: normalize([x.summary, types, x.sanctionDate, x.disclosureDate].join(' ')),
+              _body: normalize([violTitles, violDetail, violated].join(' '))
+            };
+          }).filter(function(x){ return !!x.id; });
+        })
+        .catch(function(){ S.sanctions = S.sanctions || []; })
+        .then(function(){ S.loadingC = false; S.doneC = true; refreshOpenResults(); });
+    }
+    /* 금융·저축은행 용어 사전 — risk-phase2.json academy.terms */
+    if (!S.doneT) {
+      S.loadingT = true;
+      fetch('/risk-phase2.json')
+        .then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function(d){
+          const acad = (d && d.academy) || {};
+          const cats = {};
+          (acad.termCats || []).forEach(function(c){ cats[c.id] = c; });
+          S.termCats = cats;
+          S.terms = (acad.terms || []).map(function(t){
+            const c = cats[t.cat] || {};
+            return {
+              id: String(t.id || ''), term: t.term || '', term_ja: t.term_ja || '', def: t.def || '', basis: t.basis || '', cat: t.cat || '',
+              _title: normalize([t.term, t.term_ja].join(' ')),
+              _sub: normalize([c.ko, c.ja, t.cat].join(' ')),
+              _body: normalize([t.def, t.basis].join(' '))
+            };
+          }).filter(function(t){ return !!t.id; });
+        })
+        .catch(function(){ S.terms = S.terms || []; })
+        .then(function(){ S.loadingT = false; S.doneT = true; refreshOpenResults(); });
+    }
+  }
+
+  /* ---------- 검색 인덱스 ---------- */
+  function scoreTokens(tokens, a, b, c){
+    let score = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const tk = tokens[i];
+      if (a.indexOf(tk) >= 0) score += (a.indexOf(tk) === 0 ? 14 : 10);
+      else if (b.indexOf(tk) >= 0) score += 5;
+      else if (c.indexOf(tk) >= 0) score += 2;
+      else return -1;
+    }
+    return score;
+  }
+  function collect(query){
+    const q = normalize(query);
+    if (!q) return [];
+    const toks = q.split(' ').filter(Boolean);
+    const out = [];
+
+    /* 1) 14개 저축은행 */
+    if (typeof BANKS !== 'undefined' && Array.isArray(BANKS)) {
+      for (const b of BANKS) {
+        const pts = (b.points || []).join(' ');
+        const a = normalize([b.name, b.short].join(' '));
+        const bb = normalize([b.group, b.family].join(' '));
+        const c = normalize([pts, b.src, b.fund && b.fund.tdProd].join(' '));
+        let sc = scoreTokens(toks, a, bb, c);
+        if (sc < 0) continue;
+        if (normalize(b.name) === q || normalize(b.short) === q) sc += 20;
+        out.push({ type: 'bank', id: b.name, score: sc + 1.5, badge: '은행', title: b.name, sub: b.group + ' · ' + b.family, ref: b });
+      }
+    }
+
+    /* 2) 업권·은행별 이슈 */
+    if (typeof ISSUES !== 'undefined' && Array.isArray(ISSUES)) {
+      ISSUES.forEach(function(it, idx){
+        const a = normalize(it.title);
+        const bb = normalize([it.cat, it.date, it.src].join(' '));
+        const c = normalize(it.body);
+        const sc = scoreTokens(toks, a, bb, c);
+        if (sc < 0) return;
+        out.push({ type: 'issue', id: String(idx), score: sc + 1, badge: '이슈', date: it.date || '', title: it.title || '', sub: (it.date || '') + ' · ' + (it.cat || ''), ref: it });
+      });
+    }
+
+    /* 3) 금융당국 제재 내역 */
+    if (Array.isArray(S.sanctions)) {
+      for (const s of S.sanctions) {
+        const sc = scoreTokens(toks, s._title, s._sub, s._body);
+        if (sc < 0) continue;
+        out.push({ type: 'sanction', id: s.id, score: sc, badge: '제재', date: s.date || '', title: s.company, sub: (s.date || '') + (s.summary ? ' · ' + s.summary : ''), ref: s });
+      }
+    }
+
+    /* 4) 금융·저축은행 용어 */
+    if (Array.isArray(S.terms)) {
+      const ja = currentLang() === 'ja';
+      for (const t of S.terms) {
+        const sc = scoreTokens(toks, t._title, t._sub, t._body);
+        if (sc < 0) continue;
+        out.push({ type: 'term', id: t.id, score: sc, badge: '용어', title: (ja && t.term_ja) ? t.term_ja : t.term, sub: t.def || '', ref: t });
+      }
+    }
+
+    out.sort(function(x, y){
+      return (y.score - x.score) || String(y.date || '').localeCompare(String(x.date || '')) || (CAT_ORDER.indexOf(x.type) - CAT_ORDER.indexOf(y.type));
+    });
+    return out.slice(0, MAX_RESULTS);
+  }
+
+  /* ---------- 결과 렌더링 ---------- */
+  function openPanel(){
+    panel.classList.add('show');
+    input.setAttribute('aria-expanded', 'true');
+    S.open = true;
+  }
+  function closePanel(){
+    panel.classList.remove('show');
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    S.open = false; S.active = -1;
+  }
+  function emitCount(n){
+    const still = (S.loadingC || S.loadingT);
+    if (!n) {
+      countEl.hidden = true; countEl.textContent = '';
+      listEl.innerHTML = '<li role="presentation"><p class="ss-empty">' + (still ? '검색 중…' : '검색 결과가 없습니다.') + '</p></li>';
+    } else {
+      countEl.hidden = false;
+      countEl.textContent = '검색 결과 ' + n + '건';
+      listEl.innerHTML = S.results.map(function(r, i){
+        return '<li role="presentation"><button type="button" class="ss-item" role="option" id="ss-opt-' + i + '" data-ss-idx="' + i + '" data-ss-id="' + escHtml(String(r.id)) + '" aria-selected="false">' +
+          '<span class="ss-badge ' + r.type + '">' + r.badge + '</span>' +
+          '<span class="ss-main"><span class="ss-title">' + escHtml(r.title) + '</span><span class="ss-sub">' + escHtml(r.sub) + '</span></span>' +
+          '<span class="ss-more" aria-hidden="true">→</span></button></li>';
+      }).join('');
+    }
+    loadingEl.hidden = !still;
+  }
+  function renderResults(){
+    const raw = input.value.trim();
+    if (!raw) { S.results = []; emitCount(0); closePanel(); return; }
+    S.results = collect(raw);
+    S.active = -1;
+    emitCount(S.results.length);
+    openPanel();
+  }
+  function refreshOpenResults(){
+    if (!input.value.trim()) return;
+    if (document.activeElement === input || S.open) renderResults();
+  }
+  function setActive(i){
+    const items = listEl.querySelectorAll('.ss-item');
+    if (!items.length) return;
+    if (i < 0) i = items.length - 1;
+    if (i >= items.length) i = 0;
+    S.active = i;
+    items.forEach(function(el, n){
+      el.classList.toggle('is-active', n === i);
+      el.setAttribute('aria-selected', n === i ? 'true' : 'false');
+    });
+    const cur = items[i];
+    input.setAttribute('aria-activedescendant', cur.id);
+    try { cur.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+
+  /* ---------- 결과 클릭 → 각 화면으로 이동 ---------- */
+  function scrollToCard(card, extraTop){
+    const tabH = tabbarEl ? tabbarEl.getBoundingClientRect().height : 0;
+    /* 이슈 탭으로 이동해 카드까지 스크롤하면 탭바가 고정되어 검색박스가 함께 나타나므로,
+       지금 숨겨져 있더라도 직전에 잰 검색박스 높이를 오프셋에 넣습니다. */
+    const barH = bar.classList.contains('show') ? bar.getBoundingClientRect().height : (S.barH || 0);
+    const top = card.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - tabH - barH - (extraTop || 14);
+    try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+    catch (e) { window.scrollTo(0, Math.max(0, top)); }
+  }
+  function goIssue(idx){
+    if (typeof ISSUES === 'undefined' || !ISSUES[idx]) return;
+    if (typeof issueCat !== 'undefined' && issueCat !== 'all') {
+      issueCat = 'all';
+      document.querySelectorAll('#issue-filter .chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.cat === 'all' ? 'true' : 'false'); });
+      renderIssues();
+    }
+    switchTab('issues', false);
+    /* 이슈 탭의 목록 아코디언을 펼칩니다(이슈 탭은 기본 접힘 상태). */
+    try { if (typeof accOpen === 'function') accOpen('issues-list', { silent: true }); } catch (e) {}
+    requestAnimationFrame(function(){
+      setTimeout(function(){
+        const card = document.querySelector('#issue-grid .issue[data-issue-idx="' + idx + '"]');
+        if (!card) return;
+        scrollToCard(card, 14);
+        card.classList.remove('ss-hit');
+        void card.offsetWidth;
+        card.classList.add('ss-hit');
+        setTimeout(function(){ card.classList.remove('ss-hit'); }, 3000);
+      }, 70);
+    });
+  }
+  function goSanction(id){
+    switchTab('compliance', false);
+    try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
+    let tries = 0;
+    function tryOpen(){
+      const api = window.ComplianceDesk;
+      const d = api && api.getData ? api.getData() : null;
+      if (d && api && typeof api.openSanction === 'function') {
+        try { api.openSanction(id); } catch (e) {}
+        return;
+      }
+      if (tries++ > 120) {
+        if (typeof sbToast === 'function') sbToast('준법감시 탭에서 제재 상세를 확인해 주세요.', 4200);
+        return;
+      }
+      setTimeout(tryOpen, 100);
+    }
+    if (typeof ensureComplianceDesk === 'function') {
+      Promise.resolve(ensureComplianceDesk()).then(tryOpen, function(){
+        if (typeof sbToast === 'function') sbToast('준법감시 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', 4200);
+      });
+    } else { tryOpen(); }
+  }
+  const termBg = document.getElementById('ss-term-bg');
+  function openTermModal(t){
+    if (!termBg || !t) return;
+    const ja = currentLang() === 'ja';
+    const cat = S.termCats && S.termCats[t.cat];
+    const catLabel = cat ? (ja ? (cat.ja || cat.ko) : cat.ko) : '';
+    document.getElementById('ss-term-title').textContent = (ja && t.term_ja) ? t.term_ja : (t.term || '');
+    document.getElementById('ss-term-sub').textContent = (catLabel ? catLabel + ' · ' : '') + '용어 사전';
+    document.getElementById('ss-term-body').innerHTML =
+      '<p class="ss-term-def">' + escHtml(t.def || '') + '</p>' +
+      (t.basis ? '<span class="ss-term-basis">근거 · ' + escHtml(t.basis) + '</span>' : '') +
+      ((t.term_ja && !ja) ? '<p class="ss-term-ja" lang="ja">' + escHtml(t.term_ja) + '</p>' : '');
+    termBg.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const c = document.getElementById('ss-term-close');
+    if (c) c.focus();
+  }
+  function closeTermModal(){
+    if (!termBg || !termBg.classList.contains('open')) return;
+    termBg.classList.remove('open');
+    if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
+  }
+  if (termBg) {
+    const tc = document.getElementById('ss-term-close');
+    if (tc) tc.addEventListener('click', closeTermModal);
+    termBg.addEventListener('click', function(e){ if (e.target === termBg) closeTermModal(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && termBg.classList.contains('open')) closeTermModal(); });
+  }
+
+  function choose(idx){
+    const r = S.results[idx];
+    if (!r) return;
+    input.value = '';
+    clearBtn.classList.remove('show');
+    closePanel();
+    if (document.activeElement === input) { try { input.blur(); } catch (e) {} }
+    applyVisibility();
+    if (r.type === 'bank') {
+      try { openModal(r.ref); } catch (e) {}
+    } else if (r.type === 'issue') {
+      goIssue(parseInt(r.id, 10));
+    } else if (r.type === 'sanction') {
+      goSanction(r.id);
+    } else if (r.type === 'term') {
+      openTermModal(r.ref);
+    }
+  }
+
+  /* ---------- 표시·숨김 (스크롤 연동) ---------- */
+  function isStuck(){
+    if (!tabbarEl) return (window.scrollY || window.pageYOffset || 0) > 120;
+    return tabbarEl.getBoundingClientRect().top <= 0.5;
+  }
+  function shouldShow(){ return isStuck() || S.pinned; }
+  let rafPending = false;
+  function applyVisibility(){
+    rafPending = false;
+    const show = shouldShow();
+    if (show) {
+      if (!bar.classList.contains('show')) {
+        syncTabbarH();
+        bar.classList.add('show');
+        S.barH = Math.round(bar.getBoundingClientRect().height);
+        scheduleAuxLoad();
+      }
+    } else {
+      if (bar.classList.contains('show')) {
+        bar.classList.remove('show');
+        closePanel();
+      }
+    }
+  }
+  function onScroll(){
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(applyVisibility);
+  }
+
+  /* ---------- 입력·이벤트 ---------- */
+  input.addEventListener('focus', function(){
+    S.pinned = true;
+    applyVisibility();
+    clearBtn.classList.toggle('show', !!input.value.trim());
+    if (input.value.trim()) renderResults();
+  });
+  input.addEventListener('blur', function(){
+    S.pinned = false;
+    setTimeout(applyVisibility, 0);
+  });
+  input.addEventListener('input', function(){
+    clearBtn.classList.toggle('show', !!input.value.trim());
+    scheduleAuxLoad();
+    if (!input.value.trim()) {
+      S.results = []; emitCount(0); closePanel();
+      return;
+    }
+    renderResults();
+  });
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (S.open) { closePanel(); }
+      else { try { input.blur(); } catch (err) {} }
+      return;
+    }
+    if (!S.open || !S.results.length) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(S.active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(S.active - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(S.active >= 0 ? S.active : 0); }
+  });
+  clearBtn.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  clearBtn.addEventListener('click', function(){
+    input.value = '';
+    clearBtn.classList.remove('show');
+    S.results = []; emitCount(0); closePanel();
+    try { input.focus(); } catch (e) {}
+  });
+  listEl.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  listEl.addEventListener('click', function(e){
+    const btn = e.target.closest ? e.target.closest('.ss-item') : null;
+    if (!btn) return;
+    const idx = parseInt(btn.dataset.ssIdx, 10);
+    if (!isNaN(idx)) choose(idx);
+  });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  applyVisibility();
 })();
 </script>
 <script>

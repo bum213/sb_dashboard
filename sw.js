@@ -244,8 +244,12 @@
  *      /api/market-quotes 에 usdkrw(네이버 금융 FX_USDKRW 하나은행 고시, 폴백 Yahoo KRW=X) 추가,
  *      새로고침 시 환율도 함께 갱신, 초기·폴백 값 1,333.90원(−4.60, −0.34%), 일본어 번역 반영.
  *      이전 캐시 화면을 정리합니다.
+ * v67: 이슈 카드 세부 내용의 출처 옆 '인용 리포트 ↗' 링크 추가 — ISSUES 46건 중 외부 리포트·보고서·
+ *      공식 문서 인용이 있는 11건(한신평 PF 리포트, 한은 금융안정보고서·PF 보고서·소비자동향조사,
+ *      금융위 고시·비조치의견서, 금감원 보도자료·FISIS 통계, 저축은행중앙회 금융통계)에 reportUrl·
+ *      reportLabel 연결, .issue-report-link 알약 스타일, 일본어 번역 반영. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v66';
+const VERSION = 'v67';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

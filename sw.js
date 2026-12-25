@@ -238,8 +238,10 @@
  * v64: 상단 탭의 '요청' 버튼을 빼고(상단 탭 8개) 푸터 [다운로드] 옆 [기능 요청] 버튼으로
  *      요청 화면(#view-requests)을 옮겼습니다. ?tab=requests·#requests 직접 진입 유지, 일본어 번역 갱신.
  *      이전 캐시 화면을 정리합니다.
+ * v65: 이슈 카드 세부 내용의 출처 옆에 '원문 보기 ↗' 링크 — ISSUES 46건에 원문 URL 추가,
+ *      .src-line flex/wrap 정돈, 일본어 '원문 보기' 번역 반영. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v64';
+const VERSION = 'v65';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

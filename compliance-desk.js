@@ -2514,6 +2514,8 @@
     openMap: openMap,
     openCompare: openCompare,
     openSanction: openSanctionModal,
-    getData: function () { return DATA; }
+    getData: function () { return DATA; },
+    /* v69: 통합 검색 인덱스가 ⑨ 업무별 자가점검 항목을 읽어 갈 수 있게 공개합니다. */
+    getSelfCheck: function () { return { areas: SELFCHECK_AREAS, items: SELFCHECK_ITEMS }; }
   };
 })();

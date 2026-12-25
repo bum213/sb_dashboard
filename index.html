@@ -2275,12 +2275,13 @@
   .req-empty{margin:0; padding:22px 10px; text-align:center; font-size:13.5px; font-weight:600; color:var(--ink-4); line-height:1.6}
   @media (max-width:380px){ .req-item{padding:12px 12px} .req-item-content{font-size:14px} }
 
-  /* ---------- 스크롤 통합 검색 (v68) — 탭바가 상단에 고정될 때만 나타남 ---------- */
+  /* ---------- 스크롤 통합 검색 (v68 → v69) — 탭바가 상단에 고정된 뒤 위로 스크롤할 때만 나타남 ---------- */
+  /* v69 커서 튐 수정: position:fixed 컨테이너에는 transform 애니메이션·backdrop-filter 를 쓰지 않습니다.
+     (iOS Safari 는 fixed 조상에 transform/합성 레이어가 걸리면 내부 <input> 커서가 튄다) */
   .sbsearch{position:fixed; left:0; right:0; top:var(--tabbar-h, 46px); z-index:39; display:none;
-    background:rgba(255,255,255,.98); border-bottom:1px solid var(--line); box-shadow:0 6px 18px rgba(15,23,42,.08);
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px)}
-  .sbsearch.show{display:block; animation:ssDrop .2s ease both}
-  @keyframes ssDrop{from{opacity:0; transform:translateY(-10px)} to{opacity:1; transform:none}}
+    background:rgba(255,255,255,.98); border-bottom:1px solid var(--line); box-shadow:0 6px 18px rgba(15,23,42,.08)}
+  .sbsearch.show{display:block; animation:ssFade .16s ease both}
+  @keyframes ssFade{from{opacity:0} to{opacity:1}}
   .sbsearch-in{display:flex; align-items:center; gap:8px; padding-top:8px; padding-bottom:8px}
   .sbsearch-box{position:relative; flex:1 1 auto; min-width:0; max-width:760px}
   .sbsearch-ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:#64748b; pointer-events:none; display:inline-flex}
@@ -2302,12 +2303,22 @@
     border-radius:10px; padding:9px 10px; cursor:pointer; color:var(--ink); font:inherit; min-width:0}
   .ss-item:hover, .ss-item.is-active{background:#eef5ff}
   .ss-item:focus-visible{outline:2px solid #93c5fd; outline-offset:-2px}
-  .ss-badge{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:38px; padding:2px 8px; border-radius:999px;
+  .ss-badge{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; min-width:62px; padding:2px 7px; border-radius:999px;
     font-size:11.5px; font-weight:800; line-height:1.5; letter-spacing:-.01em; white-space:nowrap; margin-top:2px}
   .ss-badge.bank{background:#e4edff; color:#1d4ed8}
+  .ss-badge.deposit{background:#e0f2fe; color:#075985}
+  .ss-badge.finance{background:#e0e7ff; color:#3730a3}
+  .ss-badge.market{background:#dcfce7; color:#166534}
+  .ss-badge.risk{background:#fef3c7; color:#92400e}
   .ss-badge.issue{background:#fdf0d2; color:#92400e}
   .ss-badge.sanction{background:#fde8e6; color:#b42318}
+  .ss-badge.compliance{background:#f3e8ff; color:#6b21a8}
   .ss-badge.term{background:#ede9fe; color:#5b21b6}
+  .ss-badge.news{background:#ffe4e6; color:#9f1239}
+  .ss-badge.menu{background:#e2e8f0; color:#334155}
+  /* 통합 검색 결과에서 이동한 위치 강조 */
+  .ss-flash{animation:ssFlash 2.4s ease both}
+  @keyframes ssFlash{0%{box-shadow:0 0 0 0 rgba(37,99,235,0)}15%{box-shadow:0 0 0 4px rgba(37,99,235,.55)}70%{box-shadow:0 0 0 4px rgba(37,99,235,.22)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
   .ss-main{min-width:0; flex:1 1 auto; display:block}
   .ss-title{display:block; font-size:14.5px; font-weight:800; line-height:1.42; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .ss-sub{display:block; margin-top:1px; font-size:12.5px; font-weight:600; line-height:1.45; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -2321,7 +2332,7 @@
     .sbsearch-input{height:40px; font-size:16px}
     .ss-item{padding:8px 8px; gap:8px}
     .ss-title{font-size:14px}
-    .ss-badge{min-width:34px; padding:2px 7px}
+    .ss-badge{min-width:58px; padding:2px 6px}
   }
   /* 이슈 카드 강조 — 통합 검색 결과에서 이동했을 때 */
   .issue.ss-hit{animation:ssHit 2.6s ease both}
@@ -2373,14 +2384,15 @@
   <div class="wrap sbsearch-in">
     <div class="sbsearch-box">
       <span class="sbsearch-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
-      <input id="sbsearch-input" class="sbsearch-input" type="search" autocomplete="off" spellcheck="false"
-        placeholder="저축은행·이슈·제재·용어 검색" aria-label="저축은행·이슈·제재·용어 통합 검색"
+      <input id="sbsearch-input" class="sbsearch-input" type="text" inputmode="search" enterkeyhint="search"
+        autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+        placeholder="은행·금리·시장·이슈·용어 검색" aria-label="은행·금리·시장·이슈·용어 통합 검색"
         role="combobox" aria-expanded="false" aria-controls="sbsearch-panel" aria-autocomplete="list" aria-haspopup="listbox">
       <button type="button" class="sbsearch-clear" id="sbsearch-clear" aria-label="검색어 지우기" title="검색어 지우기">✕</button>
       <div class="sbsearch-panel" id="sbsearch-panel" aria-label="검색 결과">
         <div class="ss-count" id="sbsearch-count" hidden></div>
         <ul class="sbsearch-list" id="sbsearch-list" role="listbox" aria-label="검색 결과 목록"></ul>
-        <p class="ss-loading" id="sbsearch-loading" hidden>제재·용어 자료를 불러오는 중…</p>
+        <p class="ss-loading" id="sbsearch-loading" hidden>대시보드 자료를 불러오는 중…</p>
       </div>
     </div>
   </div>
@@ -3684,6 +3696,7 @@
 
   function animateScope(root) {
     if (!root || root.nodeType !== 1) root = document.body;
+    if (root.closest && root.closest('#sbsearch')) return;
     if (!root || !isVisible(root)) return;
     root.__sbScopedAt = now();
 
@@ -3755,7 +3768,7 @@
     items.forEach(function (it) {
       var el = it.el;
       if (!el || !el.isConnected) return;
-      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
       if (coveredByAncestor(el, it.t)) return;
       if (!isVisible(el)) return;
       for (var i = list.length - 1; i >= 0; i--) {
@@ -3769,7 +3782,8 @@
 
   function queueScope(el, t) {
     if (!el || el.nodeType !== 1) return;
-    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast'))) return;
+    /* v69: 통합 검색 영역(#sbsearch)의 변경은 다시 그리지 않습니다 — 입력 중 커서 튐 방지 */
+    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
     /* 세그먼트·칩 같은 선택 컨트롤 줄 자체가 다시 그려져도 등장·팝 효과를 재생하지 않습니다. */
     if (el.matches) { try { if (el.matches(CTRL_BAR_SEL) || el.matches('button, select, input, textarea')) return; } catch (e) {} }
     var ae = document.activeElement;
@@ -5140,6 +5154,7 @@ var SB_JA_DICT = {
 "국고 3년 3.528% · 10년 3.671% · 미 10년 4.98%": "国債3年 3.528％ · 10年 3.671％ · 米10年 4.98％",
 "국고 3년 3.543% · 10년 3.677% · 미 10년 4.99%": "国債3年 3.543％ · 10年 3.677％ · 米10年 4.99％",
 "국고 5년": "国債5年",
+"국고채": "国債",
 "국고채 30년": "国債30年",
 "국고채 3년물은 3.475%로 2026-04-27(3.492%) 이후 약 8개월 만에 3.5%를 밑돌았습니다.": "国債3年物は3.475％と、2026-04-27（3.492％）以来約8か月ぶりに3.5％を下回りました。",
 "국고채 금리는 미국 장기금리 반등과 유가 상승 영향으로 전 구간 상승했고, 10년물은 7.2bp 올라 3.6%대에 다시 들어섰습니다.": "国債金利は米国の長期金利反発と原油高の影響で全区分で上昇し、10年物は7.2bp上昇して3.6％台に戻しました。",
@@ -5314,6 +5329,7 @@ var SB_JA_DICT = {
 "기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.": "基準銀行を選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。",
 "기준 은행을 고르면 순위표·산점도·은행 카드에서 강조합니다.": "基準銀行を選ぶと順位表・散布図・銀行カードで強調します。",
 "기준 조문": "基準条文",
+"기준금리": "基準金利",
 "기준금리 5년 추이": "政策金利5年推移",
 "기준금리와 다음 결정일": "政策金利と次回決定日",
 "기준선": "基準線",
@@ -5415,6 +5431,7 @@ var SB_JA_DICT = {
 "뉴스1 2026-12-17 · 금융위원회 비조치의견서 2026-12-02 · 머니투데이 2026-12-14 · 딜사이트 2026-12-04·12-11 · 브릿지경제 2026-12-08 · 서울경제 2026-12-13 · 아시아투데이 2026-12-02 · 조선비즈 2026-12-10 · 연합뉴스 2026-12-21": "ニュース1 2026-12-17 · 金融委員会 非措置意見書 2026-12-02 · マネートゥデイ 2026-12-14 · ディールサイト 2026-12-04・12-11 · ブリッジ経済 2026-12-08 · ソウル経済 2026-12-13 · アジアトゥデイ 2026-12-02 · 朝鮮ビズ 2026-12-10 · 聯合ニュース 2026-12-21",
 "뉴스1·비즈워치 — SC제일은행 해킹 고객 계좌정보 유출 뒤 출금 시도": "ニュース1・ビズウォッチ — SC第一銀行のハッキングで顧客の口座情報流出後に出金試行",
 "뉴스1·파이낸셜뉴스 2026-12-22 · 비즈워치 2026-12-22 · 동아일보 2026-12-21 · 전자신문 2026-12-22": "ニュース1・ファイナンシャルニュース 2026-12-22 · ビズウォッチ 2026-12-22 · 東亜日報 2026-12-21 · 電子新聞 2026-12-22",
+"뉴스·메뉴": "ニュース・メニュー",
 "뉴스웍스 2026-12-22 · 저축은행중앙회 공시 분석": "ニュースワークス 2026-12-22 · 貯蓄銀行中央会 開示分析",
 "뉴스웍스 — 중금리 생활안정대출 반년 '반쪽' 포용": "ニュースワークス — 中金利生活安定貸出半年は「半分の包容」",
 "뉴스토마토 2026-12-23": "ニューストマト 2026-12-23",
@@ -5487,6 +5504,7 @@ var SB_JA_DICT = {
 "대시보드": "ダッシュボード",
 "대시보드 링크 복사": "ダッシュボードのリンクをコピー",
 "대시보드 링크를 복사했어요!": "ダッシュボードのリンクをコピーしました！",
+"대시보드 자료를 불러오는 중…": "ダッシュボード資料を読み込み中…",
 "대시보드에 추가했으면 하는 금리·지표·화면·기능을 자유롭게 적어 주세요. 등록한 요청은 아래 목록에 바로 표시되고, 관리자가 확인해 상태와 메모를 남깁니다.": "ダッシュボードに追加してほしい金利・指標・画面・機能を自由に書いてください。登録した要望は下の一覧にすぐ表示され、管理者が確認して状態とメモを残します。",
 "대신": "大信",
 "대신저축은행": "大信貯蓄銀行",
@@ -5630,6 +5648,7 @@ var SB_JA_DICT = {
 "바깥쪽일수록 우위 · 14개사 상대점수(20~100) · 축을 눌러 값 보기": "外側ほど優位 · 14社の相対スコア（20〜100）· 軸を押すと値を表示",
 "바로": "バロ",
 "바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.": "すぐに確認が必要な情報です。確認が終わった項目は削除します。",
+"바로가기": "ショートカット",
 "바로저축은행": "バロ貯蓄銀行",
 "반영 불가": "反映不可",
 "반영 완료": "反映完了",
@@ -5877,6 +5896,7 @@ var SB_JA_DICT = {
 "시뮬레이션 기준 은행": "シミュレーションの基準銀行",
 "시뮬레이터": "シミュレーター",
 "시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "相場を読み込めませんでした。しばらくしてからもう一度お試しください。",
+"시장": "市場",
 "시장 금리 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "市場金利データを読み込めませんでした。少し後でもう一度お試しください。",
 "시장 금리 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "市場金利モジュールを読み込めませんでした。少し後でもう一度お試しください。",
 "시장안정": "市場安定",
@@ -6267,6 +6287,8 @@ var SB_JA_DICT = {
 "은행 선택": "銀行の選択",
 "은행 선택은": "銀行選択は",
 "은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.": "銀行カードを押すと詳細指標と最近のイシュー、出所が表示されます。",
+"은행·금리·시장·이슈·용어 검색": "銀行・金利・市場・イシュー・用語で検索",
+"은행·금리·시장·이슈·용어 통합 검색": "銀行・金利・市場・イシュー・用語の統合検索",
 "은행·저축은행 비교": "銀行・貯蓄銀行 比較",
 "은행·저축은행 비교를 불러오는 중…": "銀行・貯蓄銀行比較を読み込み中…",
 "은행·저축은행·보험·금융투자·종합금융회사와 농협·수협·신협·새마을금고·산림조합 모두 1억원으로 상향. 원금과 이자를 합쳐 금융회사별 1인당 1억원.": "銀行・貯蓄銀行・保険・金融投資・総合金融会社と農協・水協・信協・セマウル金庫・山林組合すべて1億ウォンに引き上げ。元本と利息を合わせて金融会社ごとに1人当たり1億ウォン。",
@@ -6560,6 +6582,7 @@ var SB_JA_DICT = {
 "주주총회 종료 · 새 행동강령 [비밀발설 의무] 안내": "株主総会終了 · 新行動規範［守秘義務］のお知らせ",
 "주주총회가 무사히 끝났습니다. 새 행동강령 [비밀발설 의무]에 대해 다시한번 인지 하시기 바랍니다. 본 긴급알림을 수신하셨다면 단톡방에 확인이라고 남겨주십시오.": "株主総会が無事に終了しました。新行動規範［守秘義務］について、今一度ご認識いただきますようお願いいたします。本緊急通知を受け取られた方は、グループトークに「確認」とご記入ください。",
 "주택구입금지 약정(1년 또는 전액 상환 시까지) 필수, 위반 시 즉시 상환 및 3년간 주택 관련 대출 제 제한.": "住宅購入禁止の約定（1年間または全額返済時まで）が必須で、違反時は即時返済および3年間の住宅関連貸出の制限。",
+"준법": "コンプライアンス",
 "준법감시": "コンプライアンス",
 "준법감시 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "コンプライアンスデータを読み込めませんでした。しばらくしてから再度お試しください。",
 "준법감시 탭 — 현행 법령 조문(법령 11개·229조문) 및 공개 제재사례(86건, 2020~2026년)": "コンプライアンス監視タブ — 現行法令条文（法令11個・229条文）および公開制裁事例（86件、2020〜2026年）",
@@ -6913,6 +6936,7 @@ var SB_JA_DICT = {
 "화면 전환": "画面の切り替え",
 "확인했어요": "確認しました",
 "확정 아님": "確定ではない",
+"환율": "為替レート",
 "회계·결산": "会計・決算",
 "회계기준 차이": "会計基準の違い",
 "회답": "回答",
@@ -12584,11 +12608,15 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   }
 })();
 /* =========================================================
-   스크롤 통합 검색 (v68) — 기능 요청 rmy29iltu917fc551 "찾기기능 추가"
+   스크롤 통합 검색 (v69) — 기능 요청 rmy29iltu917fc551 "찾기기능 추가"
    · 평소(맨 위)에는 숨겨져 있다가 .hero 를 지나 탭바(.tabbar)가 상단에 고정되면
      탭바 바로 아래에 컴팩트한 통합 검색 박스가 나타납니다.
-   · 검색 대상: 14개 저축은행(BANKS) · 이슈(ISSUES) · 금융당국 제재(compliance-data.json sanctions)
-     · 금융·저축은행 용어(risk-phase2.json academy.terms)
+   · v69: 검색 범위를 대시보드 전체 콘텐츠로 확장 —
+     은행(14개사) · 수신금리(79개사 정기예금 상품·금리) · 재무·여신(지표·표·시계열·스트레스)
+     · 시장(지수·환율·기준금리·국채·스프레드) · 건전성(가이드·K-IFRS·리스크 레이더·사례·체크리스트)
+     · 이슈 · 제재(86건) · 준법(법령·조문·규제·해석·개정·자가점검) · 용어 · 뉴스·메뉴(배너·탭·섹션 바로가기)
+   · v69 커서 안정화: #sbsearch 는 transform 애니메이션을 쓰지 않고(opacity만), 입력 중에는
+     결과 목록만 갱신합니다. 한글 IME 조합 중에는 목록 DOM 을 다시 그리지 않습니다.
    ========================================================= */
 (function initScrollSearch(){
   const bar = document.getElementById('sbsearch');
@@ -12601,31 +12629,45 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   const tabbarEl = document.querySelector('.tabbar');
   if (!bar || !input || !panel || !listEl) return;
 
-  const MAX_RESULTS = 12;
-  const CAT_ORDER = ['bank', 'issue', 'sanction', 'term'];
+  const MAX_RESULTS = 15;
+  const CAT_ORDER = ['bank', 'deposit', 'finance', 'market', 'risk', 'issue', 'sanction', 'compliance', 'term', 'news', 'menu'];
+  const BADGE = {
+    bank: '은행', deposit: '수신금리', finance: '재무·여신', market: '시장', risk: '건전성',
+    issue: '이슈', sanction: '제재', compliance: '준법', term: '용어', news: '뉴스·메뉴', menu: '뉴스·메뉴'
+  };
   const S = {
     open: false, results: [], active: -1, pinned: false, auxScheduled: false,
-    loadingC: false, loadingT: false, doneC: false, doneT: false,
-    sanctions: null, terms: null, termCats: null, barH: 0
+    composing: false, renderTimer: 0, pendingRender: false,
+    pending: 0, index: [], barH: 0,
+    /* 스마트 스크롤(Headroom) — 탭바 고정 후에는 아래로 스크롤하면 숨고, 위로 살짝 올리면 나타남 */
+    lastY: null, upAcc: 0, downAcc: 0, scrollShow: false,
+    lastListHtml: null, lastCountText: null, lastCountHidden: null, lastLoadingHidden: null,
+    data: {}, selfcheck: null
   };
 
   /* ---------- 탭바 높이 → CSS 변수 --tabbar-h ---------- */
-  function syncTabbarH(){
+  let lastTabH = -1;
+  function syncTabbarH(force){
+    /* 입력창에 포커스가 있는 동안에는 레이아웃 변수를 건드리지 않습니다(커서 튐 방지). */
+    if (!force && document.activeElement === input) return;
     const h = tabbarEl ? Math.round(tabbarEl.getBoundingClientRect().height) : 0;
-    if (h > 0) document.documentElement.style.setProperty('--tabbar-h', h + 'px');
+    if (h > 0 && h !== lastTabH) {
+      lastTabH = h;
+      document.documentElement.style.setProperty('--tabbar-h', h + 'px');
+    }
   }
-  syncTabbarH();
-  window.addEventListener('resize', syncTabbarH);
-  window.addEventListener('orientationchange', function(){ setTimeout(syncTabbarH, 120); });
+  syncTabbarH(true);
+  window.addEventListener('resize', function(){ syncTabbarH(false); });
+  window.addEventListener('orientationchange', function(){ setTimeout(function(){ syncTabbarH(false); }, 120); });
   if (window.ResizeObserver && tabbarEl) {
-    try { new ResizeObserver(syncTabbarH).observe(tabbarEl); } catch (e) {}
+    try { new ResizeObserver(function(){ syncTabbarH(false); }).observe(tabbarEl); } catch (e) {}
   }
   if (document.fonts && document.fonts.ready) {
-    try { document.fonts.ready.then(syncTabbarH); } catch (e) {}
+    try { document.fonts.ready.then(function(){ syncTabbarH(false); }); } catch (e) {}
   }
   if (window.MutationObserver) {
     try {
-      new MutationObserver(function(){ syncTabbarH(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      new MutationObserver(function(){ syncTabbarH(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     } catch (e) {}
   }
 
@@ -12633,8 +12675,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     try { return (window.SB_I18N && typeof window.SB_I18N.current === 'function' && window.SB_I18N.current()) || 'ko'; } catch (e) { return 'ko'; }
   }
   function normalize(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function stripTags(s){ return String(s == null ? '' : s).replace(/<[^>]+>/g, ' '); }
+  function pendingCount(){ return S.pending; }
 
-  /* ---------- 보조 자료(제재·용어) 지연 로딩 ---------- */
+  /* ---------- 보조 자료 지연 로딩 ---------- */
   function scheduleAuxLoad(){
     if (S.auxScheduled) return;
     S.auxScheduled = true;
@@ -12644,65 +12688,755 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     }
     setTimeout(run, 180);
   }
+  function fetchedJsonSource(key, url, after){
+    if (S.data['_f_' + key]) return;
+    S.data['_f_' + key] = true;
+    S.pending++;
+    fetch(url).then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+      .then(function(d){ S.data[key] = d; if (after) after(d); })
+      .catch(function(){ S.data[key] = S.data[key] || null; })
+      .then(function(){ S.pending = Math.max(0, S.pending - 1); rebuildIndex(); refreshOpenResults(); });
+  }
   function loadAux(){
-    /* 금융당국 제재 내역 — compliance-data.json (탭 진입 전에 미리 받아 두고, 실패해도 은행·이슈 검색은 그대로) */
-    if (!S.doneC) {
-      S.loadingC = true;
-      fetch('/compliance-data.json')
-        .then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-        .then(function(d){
-          const list = Array.isArray(d && d.sanctions) ? d.sanctions : [];
-          const allBanks = Array.isArray(d && d.allBanks) ? d.allBanks : [];
-          S.sanctions = list.map(function(x){
-            const violTitles = (x.violations || []).map(function(v){ return v.title || ''; }).join(' ');
-            const violDetail = (x.violations || []).map(function(v){ return v.detail || ''; }).join(' ');
-            const types = Array.isArray(x.types) ? x.types.join(' ') : '';
-            const alias = [];
-            allBanks.forEach(function(ab){
-              const names = [ab.name].concat(ab.aliases || []);
-              if (names.indexOf(x.company) >= 0 || names.indexOf(x.companyRaw) >= 0) {
-                names.forEach(function(n){ if (n && alias.indexOf(n) < 0) alias.push(n); });
-              }
-            });
-            const violated = Array.isArray(x.violatedLaws) ? x.violatedLaws.join(' ') : '';
-            return {
-              id: String(x.id || ''), company: x.company || x.companyRaw || '저축은행', summary: x.summary || '',
-              date: x.sanctionDate || '', disclosureDate: x.disclosureDate || '', types: types,
-              _title: normalize([x.company, x.companyRaw, alias.join(' ')].join(' ')),
-              _sub: normalize([x.summary, types, x.sanctionDate, x.disclosureDate].join(' ')),
-              _body: normalize([violTitles, violDetail, violated].join(' '))
-            };
-          }).filter(function(x){ return !!x.id; });
-        })
-        .catch(function(){ S.sanctions = S.sanctions || []; })
-        .then(function(){ S.loadingC = false; S.doneC = true; refreshOpenResults(); });
+    /* 1) 준법감시 — compliance-desk.js 마운트(지연) + compliance-data.json.
+       실패하면 제재 검색을 위해 compliance-data.json 만이라도 직접 받아 둡니다. */
+    if (!S.data['_f_compliance']) {
+      S.data['_f_compliance'] = true;
+      S.pending++;
+      let finished = false;
+      const finish = function(data, sc){
+        if (finished) return; finished = true;
+        S.data.compliance = data || null;
+        if (sc) S.selfcheck = sc;
+        S.pending = Math.max(0, S.pending - 1);
+        rebuildIndex(); refreshOpenResults();
+      };
+      const fallback = function(){
+        fetch('/compliance-data.json').then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+          .then(function(d){ finish(d, null); })
+          .catch(function(){ finish(null, null); });
+      };
+      if (typeof ensureComplianceDesk === 'function') {
+        Promise.resolve(ensureComplianceDesk()).then(function(api){
+          let tries = 0;
+          (function wait(){
+            if (finished) return;
+            let d = null;
+            try { d = api && api.getData ? api.getData() : null; } catch (e) {}
+            if (d) {
+              let sc = null;
+              try { sc = api.getSelfCheck ? api.getSelfCheck() : null; } catch (e) {}
+              finish(d, sc);
+              return;
+            }
+            if (tries++ < 120) setTimeout(wait, 100); else fallback();
+          })();
+        }, fallback);
+      } else fallback();
     }
-    /* 금융·저축은행 용어 사전 — risk-phase2.json academy.terms */
-    if (!S.doneT) {
-      S.loadingT = true;
-      fetch('/risk-phase2.json')
-        .then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
-        .then(function(d){
-          const acad = (d && d.academy) || {};
-          const cats = {};
-          (acad.termCats || []).forEach(function(c){ cats[c.id] = c; });
-          S.termCats = cats;
-          S.terms = (acad.terms || []).map(function(t){
-            const c = cats[t.cat] || {};
-            return {
-              id: String(t.id || ''), term: t.term || '', term_ja: t.term_ja || '', def: t.def || '', basis: t.basis || '', cat: t.cat || '',
-              _title: normalize([t.term, t.term_ja].join(' ')),
-              _sub: normalize([c.ko, c.ja, t.cat].join(' ')),
-              _body: normalize([t.def, t.basis].join(' '))
-            };
-          }).filter(function(t){ return !!t.id; });
-        })
-        .catch(function(){ S.terms = S.terms || []; })
-        .then(function(){ S.loadingT = false; S.doneT = true; refreshOpenResults(); });
+    /* 2) 나머지 자료 — 한 번만, 병렬로 */
+    fetchedJsonSource('phase2', '/risk-phase2.json');
+    fetchedJsonSource('market', '/market-rates.json');
+    fetchedJsonSource('fin', '/fin-rates.json');
+    fetchedJsonSource('funding', '/funding-data.json');
+    fetchedJsonSource('riskGuide', '/risk-guide.json');
+    fetchedJsonSource('riskIfrs', '/risk-ifrs.json');
+    fetchedJsonSource('riskRadar', '/risk-radar.json');
+    fetchedJsonSource('phase2c', '/compliance-phase2.json');
+    /* 3) 오늘 핵심 뉴스 배너 */
+    if (!S.data['_f_banner']) {
+      S.data['_f_banner'] = true;
+      S.pending++;
+      fetch('/api/banner', { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
+        .then(function(d){ S.data.banners = Array.isArray(d && d.banners) ? d.banners : []; })
+        .catch(function(){ S.data.banners = []; })
+        .then(function(){ S.pending = Math.max(0, S.pending - 1); rebuildIndex(); refreshOpenResults(); });
     }
   }
+  window.addEventListener('load', scheduleAuxLoad);
 
-  /* ---------- 검색 인덱스 ---------- */
+  /* ---------- 검색 항목 만들기 ---------- */
+  function mk(o){
+    return {
+      type: o.type, id: o.id, title: o.title || '', sub: o.sub || '',
+      titleJa: o.titleJa || '', subJa: o.subJa || '',
+      date: o.date || '', boost: o.boost || 0, go: o.go || null, ref: o.ref || null,
+      _title: normalize([o.title || '', o.alias || ''].join(' ')),
+      _sub: normalize(o.sub || ''),
+      _body: normalize(o.body || '')
+    };
+  }
+  function dispTitle(it){ return (currentLang() === 'ja' && it.titleJa) ? it.titleJa : it.title; }
+  function dispSub(it){ return (currentLang() === 'ja' && it.subJa) ? it.subJa : it.sub; }
+
+  /* ---------- 메뉴·섹션 바로가기 ---------- */
+  const MENU_DEFS = [
+    { v: 'overview', sub: null, label: '요약 — 업권 핵심 요약', alias: '홈 KPI 총자산 당기순이익 BIS 연체율 핵심지표', sel: '.kpi-grid', body: '요약 탭 맨 위 업권 핵심 KPI 카드' },
+    { v: 'analysis', sub: 'main', label: '분석·시계열 — 업권 실적·건전성 추이', alias: '분기별 당기순이익 건전성 지표 추이', sel: '#view-analysis-main', body: '업권 실적과 건전성 지표 추이' },
+    { v: 'analysis', sub: 'main', label: '저축은행 순위 비교', alias: '순위 비교 순위 모달 14개사 지표', sel: '#rank-card', body: '7개 지표 14개사 순위 비교 카드' },
+    { v: 'analysis', sub: 'main', label: '지표 포지셔닝 맵 (산점도)', alias: '산점도 포지셔닝 scatter 두 지표 위치', sel: '#scatter-wrap', body: '두 지표로 본 14개사 위치 포지셔닝 맵' },
+    { v: 'analysis', sub: 'main', label: '관심 은행 나란히 비교 (3사 비교)', alias: '3사 비교 은행 비교', sel: '#compare-body', body: '최대 3개사 나란히 비교' },
+    { v: 'analysis', sub: 'ts', label: '2년 분기 추이 (시계열)', alias: '시계열 9개 분기 추이 TS', sel: '#ts-chart-wrap', body: '저축은행별 2년 분기 추이 시계열 차트' },
+    { v: 'analysis', sub: 'ts', label: '분기별 수치 표', alias: '시계열 표 분기 수치', sel: '#ts-table', body: '9개 분기 수치 표' },
+    { v: 'deposits', sub: 'rank', label: '12개월 정기예금 금리 순위', alias: '정기예금 순위 79개사 금리', sel: '#dep-rank', body: '저축은행 79개사 12개월 정기예금 금리 순위' },
+    { v: 'deposits', sub: 'rank', label: '오늘 금리 바뀐 곳', alias: '금리 변동 덤벨 차트', sel: '#rate-change-strip', body: '오늘 금리 바뀐 곳 스트립' },
+    { v: 'deposits', sub: 'rank', label: '수신 구조 — 형태별·예금자별', alias: '요구불 거치식 적립식 개인 법인 예수금 비중', sel: '#chart-dep-form', body: '형태별 예수금 비중, 예금자별 예수금 비중' },
+    { v: 'deposits', sub: 'rank', label: '공시 평균 수신금리 vs 12개월 정기예금 최고금리', alias: '평균 수신금리 최고금리 비교', sel: '#rate-cmp', body: '공시 평균 수신금리와 12개월 최고금리 비교' },
+    { v: 'deposits', sub: 'rank', label: '14개사 수신 지표 (표·카드)', alias: '수신 지표 표 요구불 비중 평균수신금리', sel: '#dep-table', body: '14개사 수신 지표 표' },
+    { v: 'deposits', sub: 'compare', label: '은행·저축은행 비교 (수신)', alias: '은행 저축은행 비교 수신금리 비교', sel: '#view-deposits-compare', body: '은행·저축은행 수신 비교' },
+    { v: 'deposits', sub: 'lag', label: '선행·후행 분석', alias: '금리 시차 선행 후행', sel: '#view-deposits-lag', body: '수신금리 선행·후행 분석' },
+    { v: 'deposits', sub: 'pos', label: '수신 경쟁 포지셔닝', alias: '수신 경쟁 포지셔닝 수신 점유', sel: '#view-deposits-pos', body: '수신 경쟁 포지셔닝' },
+    { v: 'banks', sub: 'main', label: '저축은행별 재무 현황 (재무·여신)', alias: '재무현황 14개사 재무 표', sel: '#bank-table', body: '14개사 재무 현황 표와 카드' },
+    { v: 'banks', sub: 'main', label: '다음 결산 당기순이익 시뮬레이터', alias: '결산 시뮬레이터 당기순이익 시뮬레이션 민감도', sel: '#sim', body: '3Q 연환산 단순 민감도 모형 시뮬레이터' },
+    { v: 'banks', sub: 'loans', label: '여신 구조·건전성 지표', alias: '여신 구조 건전성 지표 대출', sel: '#loan-kpis', body: '여신 구조와 건전성 지표' },
+    { v: 'banks', sub: 'loans', label: '여신 구조 — 용도별·담보별 대출금 비중', alias: '용도별 대출금 담보별 대출금 가계자금 기업자금 부동산 담보 신용대출', sel: '#chart-loan-use', body: '용도별·담보별 대출금 비중' },
+    { v: 'banks', sub: 'loans', label: '부동산 관련 신용공여 비중', alias: '부동산 PF 건설업 부동산업 신용공여', sel: '#chart-re', body: '부동산 관련 신용공여 비중' },
+    { v: 'banks', sub: 'loans', label: '14개사 여신 지표 (표·카드)', alias: '여신 지표 표 PF대출 연체율', sel: '#loan-table', body: '14개사 여신 지표 표' },
+    { v: 'banks', sub: 'corr', label: '금리·경영지표 상관관계 분석', alias: '상관관계 금리 경영지표 상관 패스스루', sel: '#view-banks-corr', body: '금리와 경영지표 상관관계 분석' },
+    { v: 'banks', sub: 'stress', label: 'PF·연체 스트레스 테스트', alias: '스트레스 테스트 PF 부실률 충격 담보 회수율 전이율', sel: '#stress-card', body: '14개사 PF·연체 스트레스 테스트' },
+    { v: 'market', sub: 'summary', label: '주요 시장 현황 (시장현황 요약)', alias: '코스피 코스닥 나스닥 S&P500 다우 비트코인 환율 증시', sel: '#view-market-summary', body: '주요 증시·환율·기준금리·국채금리 요약' },
+    { v: 'market', sub: 'summary', label: '기준금리와 다음 결정일', alias: '기준금리 연준 Fed 한국은행 BOK FOMC 금통위', sel: '.rate-cards', body: '미국 연준·한국은행 기준금리와 다음 결정일' },
+    { v: 'market', sub: 'summary', label: '미국 연준 점도표', alias: '연준 점도표 FOMC SEP 금리 전망', sel: '#dotplot-wrap', body: '미국 연준 점도표 2026년 12월 FOMC' },
+    { v: 'market', sub: 'summary', label: '한국은행 K점도표', alias: '한은 점도표 기준금리 전망', sel: '#view-market-summary .kdot', body: '한국은행 K점도표 6개월 후 기준금리 전망' },
+    { v: 'market', sub: 'summary', label: '주요 국채금리 (한국·미국)', alias: '국고채 국채 금리 한국 미국 2년 10년 30년', sel: '#yield-list', body: '한국·미국 국채금리' },
+    { v: 'market', sub: 'rates', label: '금리 통합 추이', alias: '금리 추이 국고채 은행채 CD CP KOFR 회사채', sel: '#view-market-rates', body: '주요 금리 17종 통합 추이 차트' },
+    { v: 'market', sub: 'curve', label: '국고채 수익률 곡선', alias: '수익률 곡선 yield curve 장단기', sel: '#view-market-curve', body: '국고채 수익률 곡선' },
+    { v: 'market', sub: 'spread', label: '금리 스프레드', alias: '스프레드 장단기 금리차 신용 스프레드', sel: '#view-market-spread', body: '금리 스프레드 분석' },
+    { v: 'risk', sub: 'radar', rsub: 'radar', label: '건전성 — 리스크 레이더', alias: '리스크 레이더 규제 동향 시장지표', sel: '#view-risk', body: '건전성 탭 ① 리스크 레이더' },
+    { v: 'risk', sub: 'calc', rsub: 'calc', label: '건전성 — 실무 계산기', alias: '실무 계산기 대손충당금 계산', sel: '#view-risk', body: '건전성 탭 ② 실무 계산기' },
+    { v: 'risk', sub: 'guide', rsub: 'guide', label: '건전성 — 규정·가이드', alias: '규정 가이드 감독규정 FSS', sel: '#view-risk', body: '건전성 탭 ③ 규정·가이드' },
+    { v: 'risk', sub: 'calendar', rsub: 'calendar', label: '건전성 — 업무 캘린더', alias: '업무 캘린더 체크리스트 일정', sel: '#view-risk', body: '건전성 탭 ④ 업무 캘린더' },
+    { v: 'risk', sub: 'academy', rsub: 'academy', label: '건전성 — 실무 아카데미 (용어·사례·퀴즈)', alias: '실무 아카데미 용어 사전 실무 사례 판단 퀴즈 검사 대응 체크리스트', sel: '#view-risk', body: '건전성 탭 ⑤ 실무 아카데미' },
+    { v: 'risk', sub: 'ifrs', label: 'K-IFRS 9호 계산기 (손실충당금 ECL)', alias: 'K-IFRS IFRS9 ECL 기대신용손실 Stage PD LGD', sel: '#view-risk', body: '건전성 K-IFRS 제1109호 계산기' },
+    { v: 'compliance', sub: null, cseg: 'dashboard', label: '준법감시 — 종합 대시보드', alias: '준법감시 컴플라이언스 Compliance', sel: '#view-compliance', body: '준법감시 탭 ① 종합 대시보드' },
+    { v: 'compliance', sub: null, cseg: 'search', label: '준법감시 — 법령 통합 검색', alias: '법령 통합 검색 조문 검색', sel: '#view-compliance', body: '준법감시 탭 ② 법령 통합 검색' },
+    { v: 'compliance', sub: null, cseg: 'map', label: '준법감시 — 법령 관계도', alias: '법령 관계도 인용 위임 연결', sel: '#view-compliance', body: '준법감시 탭 ③ 법령 관계도' },
+    { v: 'compliance', sub: null, cseg: 'compare', label: '준법감시 — 조문 다단 비교', alias: '조문 다단 비교 법령 비교', sel: '#view-compliance', body: '준법감시 탭 ④ 조문 다단 비교' },
+    { v: 'compliance', sub: null, cseg: 'sanctions', label: '준법감시 — 제재사례 분석', alias: '제재사례 분석 금감원 제재', sel: '#view-compliance', body: '준법감시 탭 ⑤ 제재사례 분석' },
+    { v: 'compliance', sub: null, cseg: 'cross', label: '준법감시 — 업무별 교차 탐색', alias: '업무별 교차 탐색 업무 영역', sel: '#view-compliance', body: '준법감시 탭 ⑥ 업무별 교차 탐색' },
+    { v: 'compliance', sub: null, cseg: 'interp', label: '준법감시 — 법령해석·비조치 의견서', alias: '법령해석 비조치 의견서 금융위 해석', sel: '#view-compliance', body: '준법감시 탭 ⑦ 법령해석·비조치' },
+    { v: 'compliance', sub: null, cseg: 'amend', label: '준법감시 — 신·구 조문 비교', alias: '신구 조문 비교 개정 대비표', sel: '#view-compliance', body: '준법감시 탭 ⑧ 신·구 조문 비교' },
+    { v: 'compliance', sub: null, cseg: 'selfcheck', label: '준법감시 — 업무별 자가점검 체크리스트', alias: '업무별 자가점검 체크리스트 셀프체크 점검 항목', sel: '#view-compliance', body: '준법감시 탭 ⑨ 업무별 자가점검' },
+    { v: 'issues', sub: null, label: '이슈 — 긴급 이슈', alias: '긴급 이슈 배너 속보', sel: '#urgent-issues', body: '이슈 탭 최상단 긴급 이슈' },
+    { v: 'issues', sub: null, label: '업권·은행별 주요 이슈', alias: '이슈 카드 업권 은행별 이슈', sel: '#issue-grid', body: '업권·은행별 주요 이슈 카드' },
+    { v: 'issues', sub: null, label: '은행별 최근 이슈 요약', alias: '은행별 이슈 요약', sel: '#bank-issues', body: '은행별 최근 이슈 요약' },
+    { v: 'requests', sub: null, label: '기능 요청 (요청 게시판)', alias: '기능 요청 요청 게시판', sel: '#view-requests', body: '기능·내용 요청 화면' }
+  ];
+
+  /* ---------- 재무·여신 지표 정의 ---------- */
+  const FIN_METRICS = [
+    { key: 'assets', title: '총자산', alias: '자산 규모 총자산 순위', body: '14개사 총자산 표 정렬 순위' },
+    { key: 'q3', title: '3분기 당기순이익 (3Q 순익)', alias: '3Q 순익 분기 순이익', body: '3분기 단독 당기순이익 14개사 표 정렬' },
+    { key: 'ytd', title: '3분기 누적 당기순이익', alias: '누적 순익 1~3분기 누적 순이익', body: '1~3분기 누적 당기순이익 14개사 표 정렬' },
+    { key: 'bis', title: 'BIS비율 (BIS 자기자본비율)', alias: 'BIS 자기자본비율 국제결제은행 기준 자기자본', body: 'BIS비율 14개사 표·순위 법정 최소 8% 권고 11%' },
+    { key: 'delinq', title: '연체율', alias: '연체율 순위', body: '연체율 14개사 표·순위 낮을수록 양호' },
+    { key: 'npl', title: '고정이하여신비율 (NPL비율)', alias: 'NPL 고정이하여신 비율 부실채권', body: '고정이하여신비율 NPL 14개사 표·순위 감독 기준선 8%' },
+    { key: 'liq', title: '유동성비율', alias: '유동성 비율 단기 지급여력', body: '유동성비율 14개사 표·순위' }
+  ];
+  const FIN_METRICS_EXTRA = [
+    { key: 'roa', title: 'ROA (연환산·계산값)', alias: '자산이익률 ROA', sel: '#scatter-wrap', goSub: 'main', body: '포지셔닝 맵·순위 비교 지표 ROA 연환산' },
+    { key: 'rate', title: '공시 평균 수신금리', alias: '평균 수신금리 조달비용', sel: '#rate-cmp', goSub: 'rank', goView: 'deposits', body: '공시 평균 수신금리(예수금 평균 이자율)' },
+    { key: 'td', title: '12개월 정기예금 최고금리', alias: '정기예금 최고금리 최고 우대금리', sel: '#dep-rank', goSub: 'rank', goView: 'deposits', body: '12개월 정기예금 최고 우대금리' },
+    { key: 'credit', title: '신용대출 비중', alias: '신용대출 담보별 대출금', sel: '#chart-loan-col', goSub: 'loans', goView: 'banks', body: '담보별 대출금 비중 신용대출' },
+    { key: 're', title: '부동산 관련 신용공여 비중', alias: '부동산 PF 건설업 부동산업 신용공여', sel: '#chart-re', goSub: 'loans', goView: 'banks', body: '부동산 관련 신용공여 비중 부동산PF 건설업 부동산업' },
+    { key: 'sme', title: '중소기업대출 비율 (SME)', alias: '중소기업 대출 중기대출 SME', sel: '#chart-loan-use', goSub: 'loans', goView: 'banks', body: '중소기업대출 비율 SME 여신 구조' },
+    { key: 'demand', title: '요구불예금 비중', alias: '요구불 예금 비중 파킹통장', sel: '#chart-dep-form', goSub: 'rank', goView: 'deposits', body: '형태별 예수금 비중 요구불예금' }
+  ];
+  const TS_ALIAS = {
+    assets: '총자산 추이', loans: '총여신 추이', deposits: '총수신 추이', equity: '자기자본 추이 자본총계',
+    netIncomeYtd: '누적 당기순이익 추이 누적 순익', netIncomeQ: '분기 당기순이익 추이 분기 순익',
+    bis: 'BIS비율 추이', delinqRate: '연체율 추이', nplRate: '고정이하여신비율 추이 NPL',
+    liquidityRatio: '유동성비율 추이'
+  };
+  const MARKET_IND_LABELS = {
+    ktb1: '국고채 1년', ktb2: '국고채 2년', ktb3: '국고채 3년', ktb5: '국고채 5년', ktb10: '국고채 10년',
+    ktb20: '국고채 20년', ktb30: '국고채 30년', ktb50: '국고채 50년', cd91: 'CD 91일물', cp91: 'CP 91일물',
+    kofr: 'KOFR', corp_aa3: '회사채 AA- 3년', corp_bbb3: '회사채 BBB- 3년',
+    bank_aaa1: '은행채 AAA 1년', bank_aaa3: '은행채 AAA 3년', us30: '미국 국채 30년',
+    bank_dep12m: '은행 12개월 정기예금 평균금리', sb_dep12m: '저축은행 12개월 정기예금 평균금리'
+  };
+  const MARKET_CARD_DEFS = [
+    { q: 'kospi', label: '코스피', alias: 'KOSPI' },
+    { q: 'kosdaq', label: '코스닥', alias: 'KOSDAQ' },
+    { q: 'sp500', label: 'S&P 500', alias: 'S&P500 미국 증시' },
+    { q: 'nasdaq', label: '나스닥 종합', alias: 'NASDAQ 나스닥' },
+    { q: 'dow', label: '다우존스', alias: 'DOW 다우' },
+    { q: 'btc', label: '비트코인', alias: 'BTC 업비트 비트코인 원화' },
+    { q: 'usdkrw', label: '원/달러 환율', alias: '환율 USD/KRW 달러 원달러' }
+  ];
+  const MARKET_CARD_HOST = {
+    kospi: '.mkt[data-q="kospi"]', kosdaq: '.mkt[data-q="kosdaq"]', sp500: '.mkt[data-q="sp500"]',
+    nasdaq: '.mkt[data-q="nasdaq"]', dow: '.mkt[data-q="dow"]', btc: '.mkt[data-q="btc"]', usdkrw: '.mkt[data-q="usdkrw"]'
+  };
+
+  /* ---------- 인덱스 구성 ---------- */
+  function rebuildIndex(){
+    const out = [];
+
+    /* 1) 14개 저축은행 */
+    if (typeof BANKS !== 'undefined' && Array.isArray(BANKS)) {
+      for (const b of BANKS) {
+        const f = b.fund || {};
+        const pts = (b.points || []).join(' ');
+        const nums = [
+          '총자산 ' + (b.assets != null ? Math.round(b.assets) : '') + '억원',
+          '총여신 ' + (b.loans != null ? Math.round(b.loans) : '') + '억원',
+          '총수신 ' + (b.deposits != null ? Math.round(b.deposits) : '') + '억원',
+          'BIS ' + (b.bis != null ? b.bis : '') + '%',
+          '연체율 ' + (b.delinq != null ? b.delinq : '') + '%',
+          '고정이하여신 NPL ' + (b.npl != null ? b.npl : '') + '%',
+          '유동성비율 ' + (b.liq != null ? b.liq : '') + '%',
+          '분기순이익 ' + (b.q3 != null ? b.q3 : '') + ' 누적순이익 ' + (b.ytd != null ? b.ytd : '') + ' ROA',
+          '12개월 정기예금 ' + (f.td != null ? f.td : '') + '% ' + (f.tdProd || ''),
+          '평균 수신금리 ' + (f.rate != null ? f.rate : '') + '%',
+          'PF대출 ' + (f.re && f.re.pf != null ? f.re.pf : '') + '억원',
+          '부동산 관련 신용공여 ' + (f.re && f.re.tot != null ? f.re.tot : '') + '억원',
+          '중소기업대출 ' + (f.sme != null ? f.sme : '') + '%'
+        ].join(' ');
+        out.push(mk({
+          type: 'bank', id: b.name, title: b.name,
+          alias: [b.short, b.group, b.family].join(' '),
+          sub: b.group + ' · ' + b.family,
+          body: [pts, b.src || '', f.tdProd || '', nums].join(' '),
+          ref: b, go: { kind: 'modal' }, boost: 1.6
+        }));
+      }
+    }
+
+    /* 2) 업권·은행별 이슈 */
+    if (typeof ISSUES !== 'undefined' && Array.isArray(ISSUES)) {
+      ISSUES.forEach(function(it, idx){
+        out.push(mk({
+          type: 'issue', id: String(idx), title: it.title || '',
+          alias: it.cat || '',
+          sub: (it.date || '') + ' · ' + (it.cat || '') + (it.src ? ' · ' + it.src : ''),
+          body: [it.body || '', it.lead || '', it.cat || ''].join(' '),
+          date: it.date || '', go: { kind: 'issue' }, boost: 1.2
+        }));
+      });
+    }
+
+    /* 3) 수신 금리 — 79개사 12개월 정기예금 (+ 6/12/24/36개월 상품 금리) */
+    if (typeof DEP79 !== 'undefined' && DEP79 && Array.isArray(DEP79.banks)) {
+      const fundP = S.data.funding && S.data.funding.product && S.data.funding.product.companies;
+      DEP79.banks.forEach(function(b){
+        const top = b.t ? b.t[12] : null, base = b.b ? b.b[12] : null;
+        const sub = '12개월 정기예금 · ' + (b.p || '') + ' · 최고 ' + (top != null ? Number(top).toFixed(2) + '%' : '–') + ' / 기본 ' + (base != null ? Number(base).toFixed(2) + '%' : '–');
+        let extra = '';
+        if (fundP) {
+          [6, 12, 24, 36].forEach(function(m){
+            const arr = fundP[String(m)] && fundP[String(m)].sb;
+            if (!Array.isArray(arr)) return;
+            for (let i = 0; i < arr.length; i++) {
+              if (arr[i].n === b.n) {
+                extra += ' ' + m + '개월 정기예금 최고 ' + arr[i].max + '% 기본 ' + arr[i].base + '% 상품 ' + (arr[i].prod || '') + (arr[i].nprod > 1 ? ' 외 ' + arr[i].nprod + '개' : '');
+                break;
+              }
+            }
+          });
+        }
+        out.push(mk({
+          type: 'deposit', id: 'dep-' + b.a, title: b.n, alias: b.a,
+          sub: sub,
+          body: '정기예금 예금 적금 수신 금리 상품 ' + (b.p || '') + extra,
+          date: DEP79.asOf || '', go: { kind: 'deposit', a: b.a }, boost: 1.0
+        }));
+      });
+    }
+    if (S.data.funding && S.data.funding.product) {
+      const pr = S.data.funding.product;
+      const d14 = Array.isArray(S.data.funding.disclosure14) ? S.data.funding.disclosure14 : [];
+      d14.forEach(function(x){
+        out.push(mk({
+          type: 'deposit', id: 'fund14-' + x.s, title: x.n + ' 정기예금 금리·수신 구조',
+          alias: x.s, sub: '평균 수신금리 ' + x.rate + '% · 12개월 최고 ' + x.td + '% · 공시 평균잔액 ' + x.avgBal + '억원',
+          body: '공시 평균 수신금리 12개월 정기예금 최고 기본금리 상품 ' + (x.tdProd || '') + ' 조달비용 금리차 ' + (x.gapMaxRate != null ? x.gapMaxRate : ''),
+          date: pr.productAsOf || '', go: { kind: 'deposit', a: null, name: x.n }, boost: 0.2
+        }));
+      });
+      const secs = [
+        ['6개월 정기예금 금리 비교', '6M 단기 정기예금 금리', '6'],
+        ['12개월 정기예금 금리 비교 (은행·저축은행)', '12M 정기예금 상품 금리', '12'],
+        ['24개월 정기예금 금리 비교', '24M 2년 정기예금 금리', '24'],
+        ['36개월 정기예금 금리 비교', '36M 3년 정기예금 금리', '36']
+      ];
+      secs.forEach(function(x){
+        const st = pr.stats && pr.stats[x[2]] && pr.stats[x[2]].sb && pr.stats[x[2]].sb.company;
+        out.push(mk({
+          type: 'deposit', id: 'depmat-' + x[2], title: x[0], alias: x[1],
+          sub: '수신 · 은행·저축은행 비교' + (st ? ' · 저축은행 평균 ' + st.meanMax + '% (최고 ' + st.maxMax + '%)' : ''),
+          body: '정기예금 금리 비교 상품 만기 ' + x[2] + '개월 수신',
+          date: pr.productAsOf || '', go: { kind: 'depositSub', sub: 'compare', sel: '#fd-compare' }, boost: -0.2
+        }));
+      });
+    }
+
+    /* 4) 재무·여신 지표 */
+    FIN_METRICS.forEach(function(m){
+      out.push(mk({
+        type: 'finance', id: 'fin-' + m.key, title: m.title, alias: m.alias,
+        sub: '재무·여신 · 14개사 표 정렬·순위',
+        body: m.body + ' 재무 현황 지표 순위',
+        go: { kind: 'banksMetric', key: m.key }, boost: 0.6
+      }));
+    });
+    FIN_METRICS_EXTRA.forEach(function(m){
+      out.push(mk({
+        type: 'finance', id: 'fin-' + m.key, title: m.title, alias: m.alias,
+        sub: '지표 · 포지셔닝 맵·비교',
+        body: m.body,
+        go: { kind: 'view', v: m.goView || 'banks', sub: m.goSub || 'main', sel: m.sel }, boost: 0.4
+      }));
+    });
+    /* 여신 구조 항목 */
+    const LOAN_SECS = [
+      { title: '여신 구조 — 용도별 대출금 비중', alias: '가계자금대출 기업자금대출 공공자금대출 용도별', sel: '#chart-loan-use', body: '가계자금 기업자금 공공자금 대출금 비중 14개사' },
+      { title: '여신 구조 — 담보별 대출금 비중', alias: '부동산담보 신용대출 유가증권 담보 대출', sel: '#chart-loan-col', body: '부동산 담보 신용대출 유가증권 예수금 담보 비중' },
+      { title: '부동산 관련 신용공여 비중', alias: '부동산 PF 건설업 부동산업 신용공여 PF대출', sel: '#chart-re', body: '부동산PF 건설업 부동산업 신용공여액 비중 연체율' },
+      { title: '14개사 여신 지표 (표·카드)', alias: '여신 지표 표 PF대출 부동산 신용공여 SME', sel: '#loan-table', body: 'PF대출 건설업 부동산업 가계 기업 중소기업 여신 지표' }
+    ];
+    LOAN_SECS.forEach(function(x, i){
+      out.push(mk({
+        type: 'finance', id: 'loansec-' + i, title: x.title, alias: x.alias,
+        sub: '재무·여신 · 여신 구조·건전성 지표',
+        body: x.body, go: { kind: 'view', v: 'banks', sub: 'loans', sel: x.sel }, boost: 0.3
+      }));
+    });
+    /* 재무·여신 섹션 */
+    [
+      { id: 'sec-sim', title: '다음 결산 당기순이익 시뮬레이터', alias: '결산 시뮬레이터 당기순이익 시뮬레이션 민감도 여신 잔액 순이자마진 대손비용률 판관비', sel: '#sim', sub: 'main' },
+      { id: 'sec-corr', title: '금리·경영지표 상관관계 분석', alias: '상관관계 금리 경영지표 상관 패스스루 전가', sel: '#view-banks-corr', sub: 'corr' },
+      { id: 'sec-stress', title: 'PF·연체 스트레스 테스트', alias: '스트레스 테스트 PF 부실률 충격 담보 회수율 연체 전이율', sel: '#stress-card', sub: 'stress' },
+      { id: 'sec-fin', title: '저축은행별 재무 현황', alias: '재무현황 재무 현황 결산', sel: '#bank-table', sub: 'main' }
+    ].forEach(function(x){
+      out.push(mk({
+        type: 'finance', id: x.id, title: x.title, alias: x.alias,
+        sub: '재무·여신 · ' + (x.sub === 'main' ? '재무현황·결산 시뮬레이터' : x.sub === 'corr' ? '금리·경영지표 상관' : 'PF·연체 스트레스 테스트'),
+        body: x.alias + ' 계산 시뮬레이션', go: { kind: 'view', v: 'banks', sub: x.sub, sel: x.sel }, boost: 0.3
+      }));
+    });
+    /* 시계열 지표 (TS) */
+    if (typeof TS_METRICS !== 'undefined') {
+      Object.keys(TS_METRICS).forEach(function(k){
+        const m = TS_METRICS[k];
+        out.push(mk({
+          type: 'finance', id: 'ts-' + k, title: m.label + ' 2년 분기 추이', alias: (TS_ALIAS[k] || '') + ' 시계열 9개 분기',
+          sub: '분석·시계열 · 2년 분기 추이(2024.09~2026.09)',
+          body: '시계열 분기별 추이 14개사 ' + (TS_ALIAS[k] || ''),
+          go: { kind: 'ts', metric: k }, boost: 0.2
+        }));
+      });
+    }
+
+    /* 5) 시장현황 */
+    MARKET_CARD_DEFS.forEach(function(c){
+      let val = '', as = '';
+      try {
+        const host = document.querySelector('.mkt[data-q="' + c.q + '"]');
+        if (host) {
+          const v = host.querySelector('.v'); if (v) val = v.textContent.trim();
+          const a = host.querySelector('.as-t'); if (a) as = a.textContent.trim();
+        }
+      } catch (e) {}
+      out.push(mk({
+        type: 'market', id: 'mkt-' + c.q, title: c.label, alias: c.alias,
+        sub: '시장현황 · 주요 증시' + (val ? ' · ' + val : '') + (as ? ' (' + as + ')' : ''),
+        body: '시장현황 주요 증시 환율 지수 ' + c.alias + ' ' + val,
+        go: { kind: 'view', v: 'market', sub: 'summary', sel: MARKET_CARD_HOST[c.q] }, boost: 0.8
+      }));
+    });
+    [
+      { id: 'pol-fed', title: '미국 연준(Fed) 기준금리', alias: '연준 연방기금금리 FOMC Fed', sel: '.rc-card[data-pol-card="fed"]', body: '미국 연준 기준금리 연방기금금리 목표 범위 FOMC 다음 결정일' },
+      { id: 'pol-bok', title: '한국은행(BOK) 기준금리', alias: '한국은행 기준금리 금통위 BOK', sel: '.rc-card[data-pol-card="bok"]', body: '한국은행 기준금리 금통위 통화정책방향 다음 결정일' }
+    ].forEach(function(x){
+      let val = '';
+      try { const host = document.querySelector(x.sel); if (host) { const b = host.querySelector('.rc-big'); if (b) val = b.textContent.trim(); } } catch (e) {}
+      out.push(mk({
+        type: 'market', id: x.id, title: x.title, alias: x.alias,
+        sub: '시장현황 · 기준금리' + (val ? ' · ' + val : ''),
+        body: x.body, go: { kind: 'view', v: 'market', sub: 'summary', sel: x.sel }, boost: 0.8
+      }));
+    });
+    [
+      { id: 'mk-dot', title: '미국 연준 점도표', alias: '연준 점도표 FOMC SEP 금리 전망', sel: '#dotplot-wrap', sub: 'summary' },
+      { id: 'mk-kdot', title: '한국은행 K점도표', alias: '한은 점도표 기준금리 전망', sel: '#view-market-summary .kdot', sub: 'summary' },
+      { id: 'mk-yield', title: '주요 국채금리 (한국·미국 국채)', alias: '국고채 국채 금리 한국 미국 2년 3년 5년 10년 30년', sel: '#yield-list', sub: 'summary' },
+      { id: 'mk-rates', title: '금리 통합 추이', alias: '금리 추이 통합 차트 국고채 은행채 CD CP KOFR 회사채', sel: '#view-market-rates', sub: 'rates' },
+      { id: 'mk-curve', title: '국고채 수익률 곡선', alias: '수익률 곡선 yield curve 장단기 차이', sel: '#view-market-curve', sub: 'curve' },
+      { id: 'mk-spread', title: '금리 스프레드', alias: '스프레드 장단기 금리차 신용 스프레드', sel: '#view-market-spread', sub: 'spread' }
+    ].forEach(function(x){
+      out.push(mk({
+        type: 'market', id: x.id, title: x.title, alias: x.alias,
+        sub: '시장현황 · ' + (x.sub === 'summary' ? '시장현황 요약' : x.sub === 'rates' ? '금리 통합 추이' : x.sub === 'curve' ? '국고채 수익률 곡선' : '금리 스프레드'),
+        body: x.alias, go: { kind: 'view', v: 'market', sub: x.sub, sel: x.sel }, boost: 0.5
+      }));
+    });
+    if (S.data.market && S.data.market.daily && Array.isArray(S.data.market.dates)) {
+      const md = S.data.market;
+      const dates = md.dates;
+      Object.keys(MARKET_IND_LABELS).forEach(function(k){
+        let arr = null, last = null, d = '';
+        if (md.daily && Array.isArray(md.daily[k])) {
+          arr = md.daily[k];
+          for (let i = arr.length - 1; i >= 0; i--) { if (arr[i] != null) { last = arr[i]; d = dates[i] || ''; break; } }
+        } else if (md.monthly && md.monthly[k]) {
+          const m = md.monthly[k];
+          const vals = m.values || m.data || m.rate || [];
+          arr = Array.isArray(vals) ? vals : [];
+          for (let i = arr.length - 1; i >= 0; i--) { if (arr[i] != null) { last = arr[i]; d = (m.dates && m.dates[i]) || ''; break; } }
+        }
+        const label = MARKET_IND_LABELS[k];
+        const isCurve = /국고채/.test(label);
+        out.push(mk({
+          type: 'market', id: 'mktind-' + k, title: label,
+          alias: (isCurve ? '국채 국고채 수익률 ' : '') + label.replace(/\s/g, ''),
+          sub: '시장 금리 · 기준일 ' + (d || md.meta && md.meta.asOf || '') + (last != null ? ' · ' + Number(last).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + '%' : ''),
+          body: '금리 통합 추이 국고채 회사채 은행채 CD CP KOFR 수신금리 ' + label + ' ' + k,
+          date: d || '', go: { kind: 'marketRate', id: k }, boost: 0.3
+        }));
+      });
+    }
+
+    /* 6) 건전성 — 규정·가이드 (risk-guide.json) */
+    if (S.data.riskGuide && Array.isArray(S.data.riskGuide.cards)) {
+      const cats = {};
+      (S.data.riskGuide.categories || []).forEach(function(c){ cats[c.id] = c; });
+      S.data.riskGuide.cards.forEach(function(c){
+        const cat = cats[c.cat] || {};
+        const body = [c.keywords || '', c.summary || '', c.tag || '', c.standard || ''].concat((c.body || []).map(function(x){ return x && (x.text || x.items || x.rows ? (x.text || '') + ' ' + (Array.isArray(x.items) ? x.items.join(' ') : '') : ''); })).join(' ');
+        out.push(mk({
+          type: 'risk', id: 'rg-' + c.id, title: c.title, titleJa: c.title_ja || '', alias: c.tag || '',
+          sub: '건전성 · 규정·가이드 · ' + (cat.ko || ''),
+          subJa: '健全性 · 規程・ガイド · ' + (cat.ja || cat.ko || ''),
+          body: body, go: { kind: 'riskGuide', id: c.id }, boost: 0.5
+        }));
+      });
+    }
+
+    /* 7) 건전성 — K-IFRS 9호 (risk-ifrs.json) */
+    if (S.data.riskIfrs) {
+      const ri = S.data.riskIfrs;
+      (ri.stage && ri.stage.cards || []).forEach(function(c){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-st-' + c.id, title: c.title, titleJa: c.title_ja || '', alias: c.tag || '',
+          sub: '건전성 · K-IFRS 9호 · Stage 단계 분류',
+          subJa: '健全性 · K-IFRS 9号 · Stage 段階分類',
+          body: [c.tag || '', c.summary || ''].join(' ') + ' Stage SICR 신용위험 유의적 증가 신용손상 12개월 전체기간 ECL',
+          date: ri.meta && ri.meta.asOf || '', go: { kind: 'riskIfrs', seg: 'stage' }, boost: 0.4
+        }));
+      });
+      (ri.bridge && ri.bridge.steps || []).forEach(function(s){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-br-' + s.key, title: s.name + ' — ECL 브릿지', titleJa: (s.name_ja ? s.name_ja + ' — ECLブリッジ' : ''),
+          sub: '건전성 · K-IFRS 9호 · 충당금 브릿지',
+          subJa: '健全性 · K-IFRS 9号 · 引当金ブリッジ',
+          body: (s.desc || '') + ' 충당금 브릿지 ECL 변동 단계 분류', go: { kind: 'riskIfrs', seg: 'bridge' }, boost: 0.1
+        }));
+      });
+      (ri.fli && ri.fli.cards || []).forEach(function(c){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-fli-' + c.id, title: c.title, titleJa: c.title_ja || '', alias: c.tag || '',
+          sub: '건전성 · K-IFRS 9호 · FLI 미래전망정보',
+          subJa: '健全性 · K-IFRS 9号 · FLI 将来予測情報',
+          body: c.summary || '', go: { kind: 'riskIfrs', seg: 'fli' }, boost: 0.3
+        }));
+      });
+      (ri.overlay && ri.overlay.cards || []).forEach(function(c){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-ov-' + c.id, title: c.title, titleJa: c.title_ja || '', alias: c.tag || '',
+          sub: '건전성 · K-IFRS 9호 · 경영진 추가조정(Overlay)',
+          subJa: '健全性 · K-IFRS 9号 · Management Overlay',
+          body: c.summary || '', go: { kind: 'riskIfrs', seg: 'overlay' }, boost: 0.3
+        }));
+      });
+      (ri.checklist && ri.checklist.groups || []).forEach(function(g){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-chk-' + g.id, title: g.title + ' — K-IFRS 9 체크리스트', titleJa: (g.title_ja ? g.title_ja + ' — K-IFRS 9チェックリスト' : ''),
+          alias: '체크리스트 월말 결산',
+          sub: '건전성 · K-IFRS 9호 · 체크리스트 · ' + (g.freq || ''),
+          subJa: '健全性 · K-IFRS 9号 · チェックリスト' + (g.freq_ja ? ' · ' + g.freq_ja : ''),
+          body: (g.items || []).join(' ') + ' 체크리스트 월말 결산', go: { kind: 'riskIfrs', seg: 'overlay' }, boost: 0.2
+        }));
+      });
+      (ri.peer && ri.peer.companies || []).forEach(function(p){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-peer-' + p.id, title: p.name + ' K-IFRS 9 동종사 비교', titleJa: (p.name_ja ? p.name_ja + ' K-IFRS 9 同種社比較' : ''),
+          sub: '건전성 · K-IFRS 9호 · 동종사 비교 · ' + (p.period || ''),
+          subJa: '健全性 · K-IFRS 9号 · 同種社比較',
+          body: [p.scope || '', p.basis || ''].join(' ') + ' K-IFRS 동종사 비교', go: { kind: 'riskIfrs', seg: 'peer' }, boost: 0.1
+        }));
+      });
+      /* 개별 절 이름 */
+      [
+        ['stage', 'Stage 1·2·3 단계 분류 (K-IFRS 9)'],
+        ['ecl', 'ECL 기대신용손실 계산기 (K-IFRS 9)'],
+        ['bridge', '손실충당금 브릿지 (K-IFRS 9)'],
+        ['dcf', 'DCF 회수예상가액 (K-IFRS 9)'],
+        ['fli', 'FLI 미래전망정보 (K-IFRS 9)'],
+        ['overlay', 'Management Overlay 경영진 추가조정 (K-IFRS 9)'],
+        ['peer', 'K-IFRS 9 동종사 비교']
+      ].forEach(function(x){
+        out.push(mk({
+          type: 'risk', id: 'ifrs-sec-' + x[0], title: x[1], alias: 'K-IFRS IFRS9 ECL 기대신용손실',
+          sub: '건전성 · K-IFRS 9호 계산기', subJa: '健全性 · K-IFRS 9号 計算機',
+          body: 'K-IFRS 제1109호 손실충당금 ' + x[1], go: { kind: 'riskIfrs', seg: x[0] }, boost: 0.2
+        }));
+      });
+    }
+
+    /* 8) 건전성 — 리스크 레이더 (risk-radar.json) */
+    if (S.data.riskRadar) {
+      const rr = S.data.riskRadar;
+      const br = rr.dailyBriefing || {};
+      if (br.headline) {
+        out.push(mk({
+          type: 'risk', id: 'radar-brief', title: br.headline, titleJa: br.headline_ja || '',
+          sub: '건전성 · 리스크 레이더 · 오늘의 브리핑 ' + (br.date || ''),
+          subJa: '健全性 · リスクレーダー · 今日のブリーフィング ' + (br.date || ''),
+          body: [].concat(br.summary || [], br.points || []).join(' '),
+          date: br.date || '', go: { kind: 'riskSub', sub: 'radar', sel: '#rd-radar-brief-h' }, boost: 0.6
+        }));
+      }
+      (rr.regulators || []).forEach(function(r){
+        out.push(mk({
+          type: 'risk', id: 'radar-reg-' + r.id, title: r.title, titleJa: r.title_ja || '',
+          sub: '건전성 · 리스크 레이더 · ' + (r.org || '') + ' ' + (r.date || ''),
+          subJa: '健全性 · リスクレーダー · ' + (r.org_ja || r.org || '') + ' ' + (r.date || ''),
+          body: [r.summary || '', r.impact || '', r.tag || ''].join(' '),
+          date: r.date || '', go: { kind: 'riskSub', sub: 'radar', sel: '#rd-radar-reg-h' }, boost: 0.4
+        }));
+      });
+      (rr.marketIndicators || []).forEach(function(m){
+        out.push(mk({
+          type: 'risk', id: 'radar-ind-' + m.id, title: m.label + ' (리스크 레이더 지표)', titleJa: (m.label_ja ? m.label_ja + '（リスクレーダー指標）' : ''),
+          sub: '건전성 · 리스크 레이더 · 시장지표 · ' + (m.value != null ? m.value : '') + (m.unit || '') + ' ' + (m.asOf || ''),
+          subJa: '健全性 · リスクレーダー · 市場指標 · ' + (m.value != null ? m.value : '') + (m.unit || ''),
+          body: [m.note || '', m.source || ''].join(' '),
+          date: m.asOf || '', go: { kind: 'riskSub', sub: 'radar', sel: '#rd-radar-ind-h' }, boost: 0.3
+        }));
+      });
+      (rr.sectorWatch || []).forEach(function(s){
+        out.push(mk({
+          type: 'risk', id: 'radar-sec-' + s.id, title: s.title, titleJa: s.title_ja || '',
+          sub: '건전성 · 리스크 레이더 · ' + (s.tag || '') + ' ' + (s.asOf || ''),
+          subJa: '健全性 · リスクレーダー · ' + (s.tag_ja || s.tag || '') + ' ' + (s.asOf || ''),
+          body: [s.summary || '', s.impact || '', s.risk || ''].join(' '),
+          date: s.asOf || '', go: { kind: 'riskSub', sub: 'radar', sel: '#rd-radar-sec-h' }, boost: 0.3
+        }));
+      });
+    }
+
+    /* 9) 건전성 — 업무 아카데미 응용 (risk-phase2.json: 용어·사례·점검 체크리스트·캘린더) */
+    if (S.data.phase2) {
+      const p2 = S.data.phase2;
+      const acad = p2.academy || {};
+      const cats = {};
+      (acad.termCats || []).forEach(function(c){ cats[c.id] = c; });
+      (acad.terms || []).forEach(function(t){
+        const c = cats[t.cat] || {};
+        out.push(mk({
+          type: 'term', id: t.id, title: t.term || '', titleJa: t.term_ja || '',
+          alias: t.term_ja || '', sub: [c.ko, '용어 사전'].filter(Boolean).join(' · '),
+          subJa: [c.ja || c.ko, '用語辞典'].filter(Boolean).join(' · '),
+          body: [t.def || '', t.basis || ''].join(' '),
+          ref: t, go: { kind: 'term' }, boost: 0.6
+        }));
+      });
+      const caseCats = {};
+      (acad.caseCats || []).forEach(function(c){ caseCats[c.id] = c; });
+      (acad.cases || []).forEach(function(c){
+        const cc = caseCats[c.cat] || {};
+        out.push(mk({
+          type: 'risk', id: 'case-' + c.id, title: c.title, alias: c.tag || '',
+          sub: '건전성 · 실무 아카데미 · 실무 사례' + (cc.ko ? ' · ' + cc.ko : ''),
+          subJa: '健全性 · 実務アカデミー · 実務事例' + (cc.ja ? ' · ' + cc.ja : ''),
+          body: [[c.summary || '', c.situation || '', (c.judgment || []).join(' '), c.basis || '', c.tag || ''].join(' ')],
+          go: { kind: 'riskCase', id: c.id }, boost: 0.3
+        }));
+      });
+      (acad.inspect || []).forEach(function(g){
+        const items = (g.items || []).map(function(x){ return x && (x.text || ''); }).join(' ');
+        out.push(mk({
+          type: 'risk', id: 'insp-' + g.id, title: g.title + ' — 검사·감사 대응 체크리스트',
+          sub: '건전성 · 실무 아카데미 · 검사 대응 체크리스트',
+          subJa: '健全性 · 実務アカデミー · 検査対応チェックリスト',
+          body: items + ' 체크리스트 검사 감사 대응', go: { kind: 'riskInspect', id: g.id }, boost: 0.2
+        }));
+      });
+      const cal = p2.calendar || {};
+      (cal.checklist || []).forEach(function(g){
+        const items = (g.items || []).map(function(x){ return x && (x.text || ''); }).join(' ');
+        out.push(mk({
+          type: 'risk', id: 'cal-' + g.id, title: g.title + ' — 업무 캘린더 체크리스트',
+          sub: '건전성 · 업무 캘린더 · ' + (g.freq || ''),
+          subJa: '健全性 · 業務カレンダー' + (g.freq_ja ? ' · ' + g.freq_ja : ''),
+          body: items + ' 체크리스트 건전성 점검', go: { kind: 'riskSub', sub: 'calendar', sel: '#view-risk .rd-panel[data-panel="calendar"]' }, boost: 0.2
+        }));
+      });
+      (cal.schedule || []).forEach(function(s){
+        out.push(mk({
+          type: 'risk', id: 'sched-' + (s.id || s.title), title: s.title || '', alias: s.kind || '',
+          sub: '건전성 · 업무 캘린더 · 일정 ' + (s.date || s.due || ''),
+          subJa: '健全性 · 業務カレンダー · 日程',
+          body: [s.note || s.desc || '', s.kind || '', s.org || ''].join(' '),
+          date: s.date || s.due || '', go: { kind: 'riskSub', sub: 'calendar', sel: '#view-risk .rd-panel[data-panel="calendar"]' }, boost: 0.1
+        }));
+      });
+    }
+
+    /* 10) 금융당국 제재 내역 (compliance-data.json sanctions) */
+    if (S.data.compliance && Array.isArray(S.data.compliance.sanctions)) {
+      const allBanks = Array.isArray(S.data.compliance.allBanks) ? S.data.compliance.allBanks : [];
+      S.data.compliance.sanctions.forEach(function(x){
+        const violTitles = (x.violations || []).map(function(v){ return v.title || ''; }).join(' ');
+        const violDetail = (x.violations || []).map(function(v){ return v.detail || ''; }).join(' ');
+        const types = Array.isArray(x.types) ? x.types.join(' ') : '';
+        const alias = [];
+        allBanks.forEach(function(ab){
+          const names = [ab.name].concat(ab.aliases || []);
+          if (names.indexOf(x.company) >= 0 || names.indexOf(x.companyRaw) >= 0) {
+            names.forEach(function(n){ if (n && alias.indexOf(n) < 0) alias.push(n); });
+          }
+        });
+        const violated = Array.isArray(x.violatedLaws) ? x.violatedLaws.join(' ') : '';
+        out.push(mk({
+          type: 'sanction', id: String(x.id || ''), title: x.company || x.companyRaw || '저축은행',
+          alias: alias.join(' '),
+          sub: (x.sanctionDate || '') + (x.summary ? ' · ' + x.summary : ''),
+          body: [violTitles, violDetail, types, violated].join(' '),
+          date: x.sanctionDate || x.disclosureDate || '', go: { kind: 'sanction' }, boost: 0.6
+        }));
+      });
+    }
+
+    /* 11) 준법감시 — 법령·조문·규제·2단계(해석·개정·교차탐색) + 자가점검 */
+    if (S.data.compliance) {
+      const cd = S.data.compliance;
+      const lawBy = {};
+      (cd.laws || []).forEach(function(l){ lawBy[l.id] = l; });
+      const topics = cd.topics || {};
+      (cd.laws || []).forEach(function(l){
+        out.push(mk({
+          type: 'compliance', id: 'law-' + l.id, title: l.name, alias: [l.shortName || '', '법령'].join(' '),
+          sub: '준법감시 · 법령 · ' + (l.authority || '') + ' · 시행 ' + (l.effectiveDate || ''),
+          subJa: 'コンプライアンス · 法令 · ' + (l.authority || '') + ' · 施行 ' + (l.effectiveDate || ''),
+          body: [l.shortName || '', l.promulgation || '', l.family || ''].join(' ') + ' 법령 조문 다단 비교',
+          date: l.effectiveDate || '', go: { kind: 'cdLaw', family: l.family }, boost: 0.6
+        }));
+      });
+      (cd.articles || []).forEach(function(a){
+        const law = lawBy[a.lawId] || {};
+        const tp = (a.topics || []).map(function(t){ return topics[t] || t; }).join(' ');
+        out.push(mk({
+          type: 'compliance', id: 'art-' + a.id, title: (a.articleNo || '') + ' ' + (a.title || ''),
+          alias: (law.shortName || '') + ' ' + (law.name || ''),
+          sub: '준법감시 · ' + (law.shortName || law.name || '법령') + ' · ' + (a.articleNo || '') + (tp ? ' · ' + tp : ''),
+          subJa: 'コンプライアンス · ' + (law.shortName || law.name || '法令') + ' · ' + (a.articleNo || ''),
+          body: [a.text || '', tp, law.shortName || ''].join(' '),
+          date: a.effectiveDate || '', go: { kind: 'cdArticle', id: a.id }, boost: 0.2
+        }));
+      });
+      (cd.regs || []).forEach(function(r){
+        out.push(mk({
+          type: 'compliance', id: 'reg-' + r.id, title: r.title || '',
+          alias: [r.status || '', r.org || ''].join(' '),
+          sub: '준법감시 · 규제·정책 동향 · ' + (r.status || '') + ' · ' + (r.org || '') + ' · ' + (r.date || ''),
+          subJa: 'コンプライアンス · 規制・政策動向 · ' + (r.status || '') + ' · ' + (r.org || ''),
+          body: [stripTags(r.lead || ''), stripTags((r.points || []).join(' ')), stripTags(r.impact || ''), r.meta || ''].join(' '),
+          date: r.date || '', go: { kind: 'cdReg' }, boost: 0.4
+        }));
+      });
+      /* ⑨ 업무별 자가점검 (compliance-desk.js SELFCHECK_ITEMS — getSelfCheck 로 전달) */
+      if (S.selfcheck && Array.isArray(S.selfcheck.items)) {
+        const areas = {};
+        (S.selfcheck.areas || []).forEach(function(a){ areas[a.id] = a; });
+        S.selfcheck.items.forEach(function(it){
+          const ar = areas[it.area] || {};
+          out.push(mk({
+            type: 'compliance', id: 'self-' + it.id, title: it.label,
+            alias: [it.id, (it.keywords || []).join(' '), '자가점검'].join(' '),
+            sub: '준법감시 · 업무별 자가점검 · ' + (ar.name || ''),
+            subJa: 'コンプライアンス · 業務別セルフチェック' + (ar.name ? ' · ' + ar.name : ''),
+            body: (it.keywords || []).join(' ') + ' 자가점검 체크리스트 업무별 점검 항목',
+            go: { kind: 'cdSelfcheck', id: it.id }, boost: 0.3
+          }));
+        });
+      }
+    }
+    if (S.data.phase2c) {
+      const c2 = S.data.phase2c;
+      (c2.workAreas || []).forEach(function(w){
+        out.push(mk({
+          type: 'compliance', id: 'area-' + w.id, title: w.name, alias: [w.short || '', '업무별 교차 탐색'].join(' '),
+          sub: '준법감시 · 업무별 교차 탐색' + (w.short ? ' · ' + w.short : ''),
+          subJa: 'コンプライアンス · 業務別クロス探索',
+          body: [w.desc || '', w.name || ''].join(' ') + ' 업무별 교차 탐색',
+          go: { kind: 'cdCross', id: w.id }, boost: 0.3
+        }));
+      });
+      (c2.interpretations || []).forEach(function(x){
+        out.push(mk({
+          type: 'compliance', id: 'interp-' + x.id, title: x.title || '',
+          alias: [x.kind || '', x.number || '', x.category || ''].join(' '),
+          sub: '준법감시 · ' + (x.kind || '법령해석') + ' · ' + (x.replyDate || '') + (x.category ? ' · ' + x.category : ''),
+          subJa: 'コンプライアンス · ' + (x.kind || '法令解釈') + ' · ' + (x.replyDate || ''),
+          body: [x.title || '', x.summary || '', x.question || '', x.answer || ''].join(' '),
+          date: x.replyDate || '', go: { kind: 'cdInterp', id: x.id }, boost: 0.4
+        }));
+      });
+      (c2.amendments || []).forEach(function(x){
+        out.push(mk({
+          type: 'compliance', id: 'amend-' + x.id,
+          title: (x.shortName || x.lawName || '') + ' ' + (x.amendType || '개정') + ' (시행 ' + (x.effectiveDate || '') + ')',
+          alias: ['신·구 조문 비교', x.lawName || '', x.instrument || ''].join(' '),
+          sub: '준법감시 · 신·구 조문 비교 · ' + (x.instrument || ''),
+          subJa: 'コンプライアンス · 新旧条文比較 · ' + (x.instrument || ''),
+          body: [x.summary || '', x.reasonNote || '', x.oldVersion || '', x.newVersion || ''].join(' '),
+          date: x.effectiveDate || '', go: { kind: 'cdAmend', id: x.id }, boost: 0.2
+        }));
+      });
+    }
+
+    /* 12) 오늘 핵심 뉴스 배너 */
+    let ulist = [];
+    try { if (typeof urgentList === 'function') ulist = urgentList(); } catch (e) {}
+    if (!ulist.length) {
+      if (Array.isArray(S.data.banners)) ulist = S.data.banners;
+      else if (typeof DYNAMIC_BANNERS !== 'undefined' && Array.isArray(DYNAMIC_BANNERS)) ulist = DYNAMIC_BANNERS;
+    }
+    (ulist || []).forEach(function(u, i){
+      if (!u || !u.title) return;
+      out.push(mk({
+        type: 'news', id: 'news-' + (u.id || i), title: u.title, titleJa: u.title_ja || '',
+        alias: '긴급 이슈 오늘 핵심 뉴스 배너',
+        sub: '긴급 이슈 · ' + (u.date || '오늘'), subJa: '緊急イシュー · ' + (u.date || ''),
+        body: [u.lead || '', u.body || '', (u.points || []).join(' '), (u.points_ja || []).join(' '), u.src || ''].join(' '),
+        date: u.date || '', go: { kind: 'news' }, boost: 1.4
+      }));
+    });
+
+    /* 13) 뉴스·메뉴 (탭·섹션 바로가기) */
+    MENU_DEFS.forEach(function(m, i){
+      out.push(mk({
+        type: 'menu', id: 'menu-' + i, title: m.label, alias: m.alias || '',
+        sub: '바로가기 · ' + (m.v === 'overview' ? '요약' : m.v === 'analysis' ? '분석·시계열' : m.v === 'deposits' ? '수신' : m.v === 'banks' ? '재무·여신' : m.v === 'risk' ? '건전성' : m.v === 'compliance' ? '준법감시' : m.v === 'market' ? '시장현황' : m.v === 'issues' ? '이슈' : '기능 요청'),
+        body: m.body || '',
+        go: { kind: 'menu', def: m }, boost: -1.2
+      }));
+    });
+
+    /* 같은 id 는 나중 것 하나만 남깁니다 */
+    const seen = new Set();
+    S.index = out.filter(function(it){
+      if (!it.id) return true;
+      const k = it.type + '|' + it.id + '|' + it.title;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  /* ---------- 점수 계산 ---------- */
   function scoreTokens(tokens, a, b, c){
     let score = 0;
     for (let i = 0; i < tokens.length; i++) {
@@ -12718,87 +13452,56 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     const q = normalize(query);
     if (!q) return [];
     const toks = q.split(' ').filter(Boolean);
-    const out = [];
-
-    /* 1) 14개 저축은행 */
-    if (typeof BANKS !== 'undefined' && Array.isArray(BANKS)) {
-      for (const b of BANKS) {
-        const pts = (b.points || []).join(' ');
-        const a = normalize([b.name, b.short].join(' '));
-        const bb = normalize([b.group, b.family].join(' '));
-        const c = normalize([pts, b.src, b.fund && b.fund.tdProd].join(' '));
-        let sc = scoreTokens(toks, a, bb, c);
-        if (sc < 0) continue;
-        if (normalize(b.name) === q || normalize(b.short) === q) sc += 20;
-        out.push({ type: 'bank', id: b.name, score: sc + 1.5, badge: '은행', title: b.name, sub: b.group + ' · ' + b.family, ref: b });
-      }
+    const arr = [];
+    for (let i = 0; i < S.index.length; i++) {
+      const it = S.index[i];
+      let sc = scoreTokens(toks, it._title, it._sub, it._body);
+      if (sc < 0) continue;
+      if (it._title === q) sc += 20;
+      else if (it._title.indexOf(q) === 0) sc += 8;
+      arr.push({ it: it, score: sc + it.boost });
     }
-
-    /* 2) 업권·은행별 이슈 */
-    if (typeof ISSUES !== 'undefined' && Array.isArray(ISSUES)) {
-      ISSUES.forEach(function(it, idx){
-        const a = normalize(it.title);
-        const bb = normalize([it.cat, it.date, it.src].join(' '));
-        const c = normalize(it.body);
-        const sc = scoreTokens(toks, a, bb, c);
-        if (sc < 0) return;
-        out.push({ type: 'issue', id: String(idx), score: sc + 1, badge: '이슈', date: it.date || '', title: it.title || '', sub: (it.date || '') + ' · ' + (it.cat || ''), ref: it });
-      });
-    }
-
-    /* 3) 금융당국 제재 내역 */
-    if (Array.isArray(S.sanctions)) {
-      for (const s of S.sanctions) {
-        const sc = scoreTokens(toks, s._title, s._sub, s._body);
-        if (sc < 0) continue;
-        out.push({ type: 'sanction', id: s.id, score: sc, badge: '제재', date: s.date || '', title: s.company, sub: (s.date || '') + (s.summary ? ' · ' + s.summary : ''), ref: s });
-      }
-    }
-
-    /* 4) 금융·저축은행 용어 */
-    if (Array.isArray(S.terms)) {
-      const ja = currentLang() === 'ja';
-      for (const t of S.terms) {
-        const sc = scoreTokens(toks, t._title, t._sub, t._body);
-        if (sc < 0) continue;
-        out.push({ type: 'term', id: t.id, score: sc, badge: '용어', title: (ja && t.term_ja) ? t.term_ja : t.term, sub: t.def || '', ref: t });
-      }
-    }
-
-    out.sort(function(x, y){
-      return (y.score - x.score) || String(y.date || '').localeCompare(String(x.date || '')) || (CAT_ORDER.indexOf(x.type) - CAT_ORDER.indexOf(y.type));
+    arr.sort(function(x, y){
+      return (y.score - x.score) || String(y.it.date || '').localeCompare(String(x.it.date || '')) || (CAT_ORDER.indexOf(x.it.type) - CAT_ORDER.indexOf(y.it.type));
     });
-    return out.slice(0, MAX_RESULTS);
+    return arr.slice(0, MAX_RESULTS).map(function(x){ return x.it; });
   }
 
   /* ---------- 결과 렌더링 ---------- */
   function openPanel(){
+    if (S.open && panel.classList.contains('show')) return;
     panel.classList.add('show');
     input.setAttribute('aria-expanded', 'true');
     S.open = true;
   }
   function closePanel(){
+    if (!S.open && !panel.classList.contains('show')) return;
     panel.classList.remove('show');
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
     S.open = false; S.active = -1;
   }
   function emitCount(n){
-    const still = (S.loadingC || S.loadingT);
+    const still = pendingCount() > 0;
     if (!n) {
-      countEl.hidden = true; countEl.textContent = '';
-      listEl.innerHTML = '<li role="presentation"><p class="ss-empty">' + (still ? '검색 중…' : '검색 결과가 없습니다.') + '</p></li>';
+      const txt = still ? '검색 중…' : '검색 결과가 없습니다.';
+      if (S.lastCountHidden !== true) { countEl.hidden = true; S.lastCountHidden = true; }
+      if (S.lastCountText !== '') { countEl.textContent = ''; S.lastCountText = ''; }
+      const html = '<li role="presentation"><p class="ss-empty">' + txt + '</p></li>';
+      if (html !== S.lastListHtml) { listEl.innerHTML = html; S.lastListHtml = html; }
     } else {
-      countEl.hidden = false;
-      countEl.textContent = '검색 결과 ' + n + '건';
-      listEl.innerHTML = S.results.map(function(r, i){
+      if (S.lastCountHidden !== false) { countEl.hidden = false; S.lastCountHidden = false; }
+      const ct = '검색 결과 ' + n + '건';
+      if (S.lastCountText !== ct) { countEl.textContent = ct; S.lastCountText = ct; }
+      const html = S.results.map(function(r, i){
         return '<li role="presentation"><button type="button" class="ss-item" role="option" id="ss-opt-' + i + '" data-ss-idx="' + i + '" data-ss-id="' + escHtml(String(r.id)) + '" aria-selected="false">' +
-          '<span class="ss-badge ' + r.type + '">' + r.badge + '</span>' +
-          '<span class="ss-main"><span class="ss-title">' + escHtml(r.title) + '</span><span class="ss-sub">' + escHtml(r.sub) + '</span></span>' +
+          '<span class="ss-badge ' + r.type + '">' + BADGE[r.type] + '</span>' +
+          '<span class="ss-main"><span class="ss-title">' + escHtml(dispTitle(r)) + '</span><span class="ss-sub">' + escHtml(dispSub(r)) + '</span></span>' +
           '<span class="ss-more" aria-hidden="true">→</span></button></li>';
       }).join('');
+      if (html !== S.lastListHtml) { listEl.innerHTML = html; S.lastListHtml = html; }
     }
-    loadingEl.hidden = !still;
+    if (S.lastLoadingHidden !== !still) { loadingEl.hidden = !still; S.lastLoadingHidden = !still; }
   }
   function renderResults(){
     const raw = input.value.trim();
@@ -12808,9 +13511,21 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     emitCount(S.results.length);
     openPanel();
   }
+  function scheduleRender(delay){
+    if (S.renderTimer) clearTimeout(S.renderTimer);
+    S.renderTimer = setTimeout(function(){
+      S.renderTimer = 0;
+      if (S.composing) { S.pendingRender = true; return; }
+      S.pendingRender = false;
+      renderResults();
+    }, delay == null ? 45 : delay);
+  }
   function refreshOpenResults(){
     if (!input.value.trim()) return;
-    if (document.activeElement === input || S.open) renderResults();
+    if (document.activeElement === input || S.open) {
+      if (S.composing) { S.pendingRender = true; return; }
+      scheduleRender(0);
+    }
   }
   function setActive(i){
     const items = listEl.querySelectorAll('.ss-item');
@@ -12828,15 +13543,63 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   }
 
   /* ---------- 결과 클릭 → 각 화면으로 이동 ---------- */
-  function scrollToCard(card, extraTop){
+  const cssEsc = function(s){ return String(s).replace(/["\\]/g, '\\$&'); };
+  function headerH(){
     const tabH = tabbarEl ? tabbarEl.getBoundingClientRect().height : 0;
-    /* 이슈 탭으로 이동해 카드까지 스크롤하면 탭바가 고정되어 검색박스가 함께 나타나므로,
-       지금 숨겨져 있더라도 직전에 잰 검색박스 높이를 오프셋에 넣습니다. */
-    const barH = bar.classList.contains('show') ? bar.getBoundingClientRect().height : (S.barH || 0);
-    const top = card.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - tabH - barH - (extraTop || 14);
+    const barH = S.barH || (bar.classList.contains('show') ? Math.round(bar.getBoundingClientRect().height) : 0);
+    return tabH + barH;
+  }
+  function flash(el){
+    if (!el || !el.classList || !el.classList.add) return;
+    try {
+      el.classList.remove('ss-flash');
+      void el.offsetWidth;
+      el.classList.add('ss-flash');
+      setTimeout(function(){ try { el.classList.remove('ss-flash'); } catch (e) {} }, 2600);
+    } catch (e) {}
+  }
+  function openAccFor(el){
+    try {
+      const acc = el && el.closest ? el.closest('section.acc') : null;
+      if (acc && !acc.classList.contains('open')) {
+        const key = acc.dataset.accKey;
+        if (key && typeof accOpen === 'function') accOpen(key, { silent: true });
+        else { const h = acc.querySelector('.acc-head'); if (h) h.click(); }
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function scrollToSel(sel, extraTop){
+    const el = (typeof sel === 'string') ? document.querySelector(sel) : sel;
+    if (!el) return false;
+    const opened = openAccFor(el);
+    const doScroll = function(){
+      const top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerH() - (extraTop || 12);
+      try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, Math.max(0, top)); }
+      flash(el);
+    };
+    if (opened) setTimeout(doScroll, 40); else doScroll();
+    return true;
+  }
+  function scrollToCard(card, extraTop){
+    const top = card.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerH() - (extraTop || 14);
     try { window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
     catch (e) { window.scrollTo(0, Math.max(0, top)); }
   }
+  function waitFor(fn, cb, timeoutMs){
+    const limit = timeoutMs || 8000;
+    const started = Date.now();
+    (function tick(){
+      let v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) { cb(v); return; }
+      if (Date.now() - started > limit) { cb(null); return; }
+      setTimeout(tick, 100);
+    })();
+  }
+
   function goIssue(idx){
     if (typeof ISSUES === 'undefined' || !ISSUES[idx]) return;
     if (typeof issueCat !== 'undefined' && issueCat !== 'all') {
@@ -12845,7 +13608,6 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       renderIssues();
     }
     switchTab('issues', false);
-    /* 이슈 탭의 목록 아코디언을 펼칩니다(이슈 탭은 기본 접힘 상태). */
     try { if (typeof accOpen === 'function') accOpen('issues-list', { silent: true }); } catch (e) {}
     requestAnimationFrame(function(){
       setTimeout(function(){
@@ -12882,17 +13644,19 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       });
     } else { tryOpen(); }
   }
+
+  /* 용어 모달 */
   const termBg = document.getElementById('ss-term-bg');
   function openTermModal(t){
     if (!termBg || !t) return;
     const ja = currentLang() === 'ja';
-    const cat = S.termCats && S.termCats[t.cat];
+    const cat = (S.data.phase2 && S.data.phase2.academy && S.data.phase2.academy.termCats || []).filter(function(c){ return c.id === t.cat; })[0];
     const catLabel = cat ? (ja ? (cat.ja || cat.ko) : cat.ko) : '';
     document.getElementById('ss-term-title').textContent = (ja && t.term_ja) ? t.term_ja : (t.term || '');
-    document.getElementById('ss-term-sub').textContent = (catLabel ? catLabel + ' · ' : '') + '용어 사전';
+    document.getElementById('ss-term-sub').textContent = (catLabel ? catLabel + ' · ' : '') + (ja ? '用語辞典' : '용어 사전');
     document.getElementById('ss-term-body').innerHTML =
       '<p class="ss-term-def">' + escHtml(t.def || '') + '</p>' +
-      (t.basis ? '<span class="ss-term-basis">근거 · ' + escHtml(t.basis) + '</span>' : '') +
+      (t.basis ? '<span class="ss-term-basis">' + (ja ? '根拠' : '근거') + ' · ' + escHtml(t.basis) + '</span>' : '') +
       ((t.term_ja && !ja) ? '<p class="ss-term-ja" lang="ja">' + escHtml(t.term_ja) + '</p>' : '');
     termBg.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -12911,38 +13675,324 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && termBg.classList.contains('open')) closeTermModal(); });
   }
 
+  /* ---------- 이동 핸들러 ---------- */
+  function goView(v, sub, sel, delay){
+    try { switchTab(v, false, sub ? { sub: sub } : undefined); } catch (e) {}
+    setTimeout(function(){
+      requestAnimationFrame(function(){
+        if (sel) scrollToSel(sel); else scrollToSel('#view-' + v);
+      });
+    }, delay || (sub ? 180 : 90));
+  }
+  function goDeposit(a, name){
+    try { switchTab('deposits', false, { sub: 'rank' }); } catch (e) {}
+    setTimeout(function(){
+      try {
+        if (a && typeof depRankSel !== 'undefined' && typeof renderDepRank === 'function') {
+          depRankSel = new Set([a]); renderDepRank();
+        } else if (name && typeof setDepRankForBase === 'function') {
+          setDepRankForBase(name); renderDepRank();
+        }
+      } catch (e) {}
+      requestAnimationFrame(function(){
+        const row = a ? document.querySelector('#dep-rank .dep-row[data-a="' + cssEsc(a) + '"]') : null;
+        if (row) scrollToSel(row); else scrollToSel('#dep-rank');
+      });
+    }, 200);
+  }
+  function goDepositSub(sub, sel){
+    try { switchTab('deposits', false, { sub: sub }); } catch (e) {}
+    waitFor(function(){ return document.querySelector(sel); }, function(el){ if (el) scrollToSel(el); }, 6000);
+  }
+  function goBanksMetric(key){
+    try { switchTab('banks', false, { sub: 'main' }); } catch (e) {}
+    setTimeout(function(){
+      try {
+        if (sortKeySel && /^(assets|q3|ytd|bis|delinq|npl|liq)$/.test(key)) {
+          sortKeySel.value = key;
+          sortKeySel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } catch (e) {}
+      requestAnimationFrame(function(){ scrollToSel('#bank-table'); });
+    }, 180);
+  }
+  function goTimeseries(metric){
+    try { switchTab('analysis', false, { sub: 'ts' }); } catch (e) {}
+    setTimeout(function(){
+      try {
+        if (metric) {
+          const btn = document.querySelector('#ts-metrics button[data-metric="' + cssEsc(metric) + '"]');
+          if (btn) btn.click();
+        }
+      } catch (e) {}
+      requestAnimationFrame(function(){ scrollToSel('#ts-chart-wrap'); });
+    }, 260);
+  }
+  function goMarketRate(id){
+    try { switchTab('market', false, { sub: 'rates' }); } catch (e) {}
+    ensureMarketRates().then(function(){
+      waitFor(function(){ return document.querySelector('#mr-rate-chips [data-ind="' + cssEsc(id) + '"]'); }, function(chip){
+        setTimeout(function(){ scrollToSel(chip || '#mr-rate-chips'); }, 120);
+      }, 8000);
+    }).catch(function(){ scrollToSel('#view-market-rates'); });
+  }
+  function goRiskSub(sub, sel){
+    try { switchTab('risk', false); } catch (e) {}
+    ensureRiskDesk().then(function(){
+      setTimeout(function(){
+        const b = document.querySelector('#risk-root [data-sub="' + sub + '"]');
+        if (b) b.click();
+        waitFor(function(){ return document.querySelector(sel || '#risk-root'); }, function(el){
+          setTimeout(function(){ scrollToSel(el || '#risk-root'); }, 120);
+        }, 8000);
+      }, 200);
+    }).catch(function(){ scrollToSel('#risk-root'); });
+  }
+  function goRiskGuide(id){
+    try { switchTab('risk', false); } catch (e) {}
+    ensureRiskDesk().then(function(){
+      setTimeout(function(){
+        const b = document.querySelector('#risk-root [data-sub="guide"]');
+        if (b) b.click();
+        waitFor(function(){ return document.querySelector('#risk-root [data-guide-toggle="' + cssEsc(id) + '"]'); }, function(head){
+          if (!head) { scrollToSel('#risk-root'); return; }
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          setTimeout(function(){ scrollToSel(head, 6); }, 80);
+        }, 8000);
+      }, 200);
+    }).catch(function(){ scrollToSel('#risk-root'); });
+  }
+  function goRiskCase(id){
+    try { switchTab('risk', false); } catch (e) {}
+    ensureRiskDesk().then(function(){
+      setTimeout(function(){
+        const b = document.querySelector('#risk-root [data-sub="academy"]');
+        if (b) b.click();
+        const cv = document.querySelector('#risk-root [data-acad-view="cases"]');
+        if (cv) cv.click();
+        waitFor(function(){ return document.querySelector('#risk-root [data-case-toggle="' + cssEsc(id) + '"]'); }, function(head){
+          if (!head) { scrollToSel('#risk-root'); return; }
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          setTimeout(function(){ scrollToSel(head, 6); }, 80);
+        }, 8000);
+      }, 200);
+    }).catch(function(){ scrollToSel('#risk-root'); });
+  }
+  function goRiskInspect(id){
+    try { switchTab('risk', false); } catch (e) {}
+    ensureRiskDesk().then(function(){
+      setTimeout(function(){
+        const b = document.querySelector('#risk-root [data-sub="academy"]');
+        if (b) b.click();
+        const cv = document.querySelector('#risk-root [data-acad-view="cases"]');
+        if (cv) cv.click();
+        waitFor(function(){ return document.querySelector('#risk-root [data-inspect-toggle="' + cssEsc(id) + '"]'); }, function(head){
+          if (!head) { scrollToSel('#risk-root'); return; }
+          if (head.getAttribute('aria-expanded') !== 'true') head.click();
+          setTimeout(function(){ scrollToSel(head, 6); }, 80);
+        }, 8000);
+      }, 200);
+    }).catch(function(){ scrollToSel('#risk-root'); });
+  }
+  function goRiskIfrs(seg){
+    try { switchTab('risk', false); } catch (e) {}
+    ensureRiskDesk().then(function(){
+      setTimeout(function(){
+        const reg = document.querySelector('#risk-root [data-regime="ifrs9"]');
+        if (reg && reg.getAttribute('aria-pressed') !== 'true') reg.click();
+        waitFor(function(){ return document.querySelector('#rd-ifrs-nav [data-ifrs-sub="' + seg + '"]'); }, function(nav){
+          if (!nav) { scrollToSel('#risk-root'); return; }
+          nav.click();
+          setTimeout(function(){
+            const panel = document.querySelector('#rd-ifrs-host [data-ifrs-panel="' + seg + '"]');
+            scrollToSel(panel || '#rd-ifrs-host', 6);
+          }, 160);
+        }, 12000);
+      }, 200);
+    }).catch(function(){ scrollToSel('#risk-root'); });
+  }
+  function cdSegBtn(seg){ return document.querySelector('#compliance-root [data-action="seg"][data-seg="' + seg + '"]'); }
+  function goComplianceSeg(seg, sel){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(){
+      waitFor(function(){ return cdSegBtn(seg); }, function(b){
+        if (b) b.click();
+        setTimeout(function(){ scrollToSel(sel || '#view-compliance'); }, 220);
+      }, 8000);
+    }).catch(function(){});
+  }
+  function goCdArticle(id){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(api){
+      waitFor(function(){ return api && api.getData && api.getData(); }, function(d){
+        if (!d) return;
+        try { api.openArticle(id); } catch (e) {}
+        setTimeout(function(){ scrollToSel('#cd-article-detail'); }, 240);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdLaw(family){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(api){
+      waitFor(function(){ return api && api.getData && api.getData(); }, function(d){
+        if (!d) return;
+        try { api.openCompare(family); } catch (e) {}
+        setTimeout(function(){ scrollToSel('#view-compliance'); }, 240);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdReg(){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(api){
+      waitFor(function(){ return document.querySelector('#cd-regs-card'); }, function(card){
+        if (!card) return;
+        const acc = document.getElementById('cd-regs');
+        if (acc) acc.open = true;
+        setTimeout(function(){ scrollToSel(card); }, 100);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdInterp(id){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(){
+      waitFor(function(){ return cdSegBtn('interp'); }, function(b){
+        if (b) b.click();
+        waitFor(function(){ return window.ComplianceP2 && window.ComplianceP2.getData && window.ComplianceP2.getData(); }, function(){
+          try { window.ComplianceP2.openInterp(id); } catch (e) {}
+        }, 12000);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdAmend(id){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(){
+      waitFor(function(){ return cdSegBtn('amend'); }, function(b){
+        if (b) b.click();
+        waitFor(function(){ return document.getElementById('p2-amend-select'); }, function(sel){
+          if (!sel) return;
+          try { sel.value = id; sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+          setTimeout(function(){ scrollToSel('#view-compliance .cd-panel[data-panel="amend"]'); }, 200);
+        }, 12000);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdCross(id){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(){
+      waitFor(function(){ return cdSegBtn('cross'); }, function(b){
+        if (b) b.click();
+        waitFor(function(){ return document.querySelector('#view-compliance [data-p2="cross-area"][data-area="' + cssEsc(id) + '"]'); }, function(chip){
+          if (chip) chip.click();
+          setTimeout(function(){ scrollToSel('#view-compliance .cd-panel[data-panel="cross"]'); }, 200);
+        }, 12000);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goCdSelfcheck(id){
+    try { switchTab('compliance', false); } catch (e) {}
+    ensureComplianceDesk().then(function(){
+      waitFor(function(){ return cdSegBtn('selfcheck'); }, function(b){
+        if (b) b.click();
+        waitFor(function(){ return document.querySelector('#view-compliance input[data-sc-item="' + cssEsc(id) + '"]'); }, function(inp){
+          if (!inp) return;
+          const label = inp.closest ? inp.closest('.cd-sc-item') : inp.parentElement;
+          setTimeout(function(){ scrollToSel(label || inp, 4); }, 80);
+        }, 12000);
+      }, 12000);
+    }).catch(function(){});
+  }
+  function goNews(){
+    try { switchTab('issues', false); } catch (e) {}
+    setTimeout(function(){
+      requestAnimationFrame(function(){
+        const host = document.getElementById('urgent-issues');
+        if (host && host.children.length) scrollToSel(host); else scrollToSel('#urgent-banner');
+      });
+    }, 140);
+  }
+  function goMenu(def){
+    if (!def) return;
+    if (def.v === 'risk' && def.rsub) { goRiskSub(def.rsub, def.sel); return; }
+    if (def.v === 'risk') { goRiskIfrs('stage'); return; }
+    if (def.v === 'compliance') {
+      if (def.cseg === 'dashboard') { goComplianceSeg('dashboard', '#view-compliance'); }
+      else goComplianceSeg(def.cseg, def.sel);
+      return;
+    }
+    goView(def.v, def.sub, def.sel);
+  }
+
   function choose(idx){
     const r = S.results[idx];
     if (!r) return;
     input.value = '';
     clearBtn.classList.remove('show');
     closePanel();
+    S.results = [];
     if (document.activeElement === input) { try { input.blur(); } catch (e) {} }
     applyVisibility();
-    if (r.type === 'bank') {
-      try { openModal(r.ref); } catch (e) {}
-    } else if (r.type === 'issue') {
-      goIssue(parseInt(r.id, 10));
-    } else if (r.type === 'sanction') {
-      goSanction(r.id);
-    } else if (r.type === 'term') {
-      openTermModal(r.ref);
+    const g = r.go;
+    if (!g) return;
+    switch (g.kind) {
+      case 'modal': try { openModal(r.ref); } catch (e) {} break;
+      case 'issue': goIssue(parseInt(r.id, 10)); break;
+      case 'sanction': goSanction(r.id); break;
+      case 'term': openTermModal(r.ref); break;
+      case 'deposit': goDeposit(g.a, g.name || r.title); break;
+      case 'depositSub': goDepositSub(g.sub, g.sel); break;
+      case 'banksMetric': goBanksMetric(g.key); break;
+      case 'view': goView(g.v, g.sub, g.sel); break;
+      case 'ts': goTimeseries(g.metric); break;
+      case 'marketRate': goMarketRate(g.id); break;
+      case 'riskSub': goRiskSub(g.sub, g.sel); break;
+      case 'riskGuide': goRiskGuide(g.id); break;
+      case 'riskCase': goRiskCase(g.id); break;
+      case 'riskInspect': goRiskInspect(g.id); break;
+      case 'riskIfrs': goRiskIfrs(g.seg); break;
+      case 'cdLaw': goCdLaw(g.family); break;
+      case 'cdArticle': goCdArticle(g.id); break;
+      case 'cdReg': goCdReg(); break;
+      case 'cdInterp': goCdInterp(g.id); break;
+      case 'cdAmend': goCdAmend(g.id); break;
+      case 'cdCross': goCdCross(g.id); break;
+      case 'cdSelfcheck': goCdSelfcheck(g.id); break;
+      case 'menu': goMenu(g.def); break;
+      case 'news': goNews(); break;
+      default: break;
     }
   }
 
-  /* ---------- 표시·숨김 (스크롤 연동) ---------- */
+  /* ---------- 표시·숨김 (스마트 스크롤 · Headroom 방식) ---------- */
   function isStuck(){
     if (!tabbarEl) return (window.scrollY || window.pageYOffset || 0) > 120;
     return tabbarEl.getBoundingClientRect().top <= 0.5;
   }
-  function shouldShow(){ return isStuck() || S.pinned; }
+  function clampScrollY(){
+    const y = window.scrollY || window.pageYOffset || 0;
+    const max = Math.max(0, (document.documentElement.scrollHeight || 0) - window.innerHeight);
+    return Math.max(0, Math.min(max, y));   /* iOS 고무줄 바운스(음수·최대 초과)는 무시 */
+  }
+  function isInputPinned(){
+    return !!(S.pinned || S.open || document.activeElement === input);
+  }
+  function shouldShow(){
+    /* 포커스·드롭다운이 열려 있으면 스크롤 방향과 무관하게 유지 */
+    if (isInputPinned()) return true;
+    /* .hero 가 보이는 구간(탭바 고정 전)에서는 항상 숨김 */
+    if (!isStuck()) return false;
+    /* 탭바 고정 이후: 위로 살짝 스크롤했을 때만 노출 */
+    return !!S.scrollShow;
+  }
   let rafPending = false;
   function applyVisibility(){
     rafPending = false;
+    /* 입력 중: 포커스는 유지, 레이아웃·클래스는 건드리지 않음 */
+    if (S.composing) return;
+    if (document.activeElement === input && bar.classList.contains('show')) return;
     const show = shouldShow();
     if (show) {
       if (!bar.classList.contains('show')) {
-        syncTabbarH();
+        syncTabbarH(true);
         bar.classList.add('show');
         S.barH = Math.round(bar.getBoundingClientRect().height);
         scheduleAuxLoad();
@@ -12954,13 +14004,53 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       }
     }
   }
+  function trackDirection(y){
+    const prev = S.lastY;
+    S.lastY = y;
+    if (prev === null) return;
+    const dy = y - prev;
+    if (dy > 0) {
+      /* 아래로 스크롤 → 누적 > 10px 이면 숨김 */
+      S.downAcc += dy; S.upAcc = 0;
+      if (S.downAcc > 10) { S.scrollShow = false; S.downAcc = 0; }
+    } else if (dy < 0) {
+      /* 위로 살짝 스크롤 → 누적 > 8px 이면 노출 */
+      S.upAcc += -dy; S.downAcc = 0;
+      if (S.upAcc > 8) { S.scrollShow = true; S.upAcc = 0; }
+    }
+  }
+  function handleScroll(){
+    rafPending = false;
+    if (S.composing) return;
+    const y = clampScrollY();
+    if (!isStuck()) {
+      /* hero 구간: 숨김 유지, 방향 누적 초기화 */
+      S.lastY = y; S.upAcc = 0; S.downAcc = 0; S.scrollShow = false;
+      if (document.activeElement !== input) applyVisibility();
+      return;
+    }
+    if (document.activeElement === input) {
+      /* 입력 중에는 표시를 유지하되 스크롤 방향은 기록해 둠(포커스 해제 후 숨김/노출을 자연스럽게) */
+      trackDirection(y);
+      return;
+    }
+    trackDirection(y);
+    applyVisibility();
+  }
   function onScroll(){
     if (rafPending) return;
     rafPending = true;
-    requestAnimationFrame(applyVisibility);
+    requestAnimationFrame(handleScroll);
   }
 
   /* ---------- 입력·이벤트 ---------- */
+  input.addEventListener('compositionstart', function(){ S.composing = true; });
+  input.addEventListener('compositionend', function(){
+    S.composing = false;
+    clearBtn.classList.toggle('show', !!input.value.trim());
+    scheduleAuxLoad();
+    scheduleRender(0);
+  });
   input.addEventListener('focus', function(){
     S.pinned = true;
     applyVisibility();
@@ -12969,18 +14059,27 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   });
   input.addEventListener('blur', function(){
     S.pinned = false;
-    setTimeout(applyVisibility, 0);
+    /* 결과 클릭(목록·지우기 버튼은 mousedown preventDefault)이 아닌 경우에만 여기로 옵니다.
+       포커스를 잃으면 드롭다운을 닫고, 마지막 스크롤 방향에 따라 표시를 다시 계산합니다. */
+    setTimeout(function(){
+      if (document.activeElement !== input && S.open) closePanel();
+      applyVisibility();
+    }, 0);
   });
-  input.addEventListener('input', function(){
+  input.addEventListener('input', function(e){
     clearBtn.classList.toggle('show', !!input.value.trim());
     scheduleAuxLoad();
+    /* 한글 IME 조합 중에는 목록 DOM 을 다시 그리지 않습니다(iOS Safari 커서·조합 깨짐 방지). */
+    if (S.composing || (e && e.isComposing)) { S.pendingRender = true; return; }
     if (!input.value.trim()) {
+      if (S.renderTimer) { clearTimeout(S.renderTimer); S.renderTimer = 0; }
       S.results = []; emitCount(0); closePanel();
       return;
     }
-    renderResults();
+    scheduleRender();
   });
   input.addEventListener('keydown', function(e){
+    if (S.composing || e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       if (S.open) { closePanel(); }
@@ -13009,6 +14108,16 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
+  /* 언어 전환 시 열린 결과의 제목·뱃지를 새 언어로 다시 그림 */
+  try {
+    new MutationObserver(function(){ if (S.open && !S.composing) scheduleRender(0); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch (e) {}
+
+  rebuildIndex();
+  /* 등장 숫자 카운트 애니메이션이 끝난 뒤 한 번 더 색인해 시장 카드 값이 중간값으로 굳지 않게 함 */
+  setTimeout(function(){ rebuildIndex(); refreshOpenResults(); }, 1300);
+  S.lastY = clampScrollY();
   applyVisibility();
 })();
 </script>

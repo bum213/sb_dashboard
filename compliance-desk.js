@@ -241,7 +241,7 @@
      ========================================================= */
   function indexData(d) {
     DATA = d;
-    try { if (window.SBNewBadges && typeof window.SBNewBadges.set === 'function') window.SBNewBadges.set('compliance', cdCountNew(d)); } catch (e) {} /* v71: 탭바 준법감시 미니 점 */
+    try { if (window.SBNewBadges && typeof window.SBNewBadges.setData === 'function') window.SBNewBadges.setData('compliance', d); } catch (e) {} /* v72: 탭바 준법감시 미니 점 — 읽음 시그니처 */
     byId = {}; lawById = {}; lawsByFamily = {}; articlesByLaw = {}; articlesByFamily = {};
     sanctionsById = {}; revCites = {}; revDelegates = {}; sanctionsByArticle = {}; topicArticles = {}; norm = {};
     (d.laws || []).forEach(function (l) {

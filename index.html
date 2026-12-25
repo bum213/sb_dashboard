@@ -7296,55 +7296,125 @@ function isRecentUpdate(dateStr) {
 }
 window.isRecentUpdate = isRecentUpdate;
 
-/* 탭별 최근 항목 개수 — 탭바 미니 점 표시용 */
-function sbCountIssueNew() {
-  var n = 0;
-  if (typeof ISSUES !== 'undefined') ISSUES.forEach(function (it) { if (isRecentUpdate(it.date)) n++; });
-  return n;
+/* =========================================================
+   v72: 탭 빨간 점 — 확인(읽음) 시 해제
+   · 탭별 '최근 2일 항목'의 고유 시그니처(항목 키 목록 → '개수-해시')를 계산하고,
+     사용자가 그 탭을 열어 보면(sbMarkTabSeen) localStorage 'sb_tab_seen_v1'에
+     { [tab]: 시그니처 }로 기록해 빨간 점을 즉시 숨깁니다.
+   · 이후 새 항목이 추가되어 시그니처가 저장값과 달라지면 다시 빨간 점이 나타납니다.
+   · 카드 안 NEW pill(isRecentUpdate)은 기존처럼 오늘·어제 동안 그대로 유지됩니다.
+   ========================================================= */
+var SB_TAB_SEEN_KEY = 'sb_tab_seen_v1';
+var sbTabNewState = {};          /* 탭별 현재 { count, sig } */
+function sbTabSeenRead() {
+  try {
+    var m = JSON.parse(localStorage.getItem(SB_TAB_SEEN_KEY) || '{}');
+    return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+  } catch (e) { return {}; }
 }
-function sbCountRiskNew(data) {
-  if (!data) return 0;
-  var n = 0;
-  (data.regulators || []).forEach(function (r) { if (isRecentUpdate(r.date)) n++; });
-  (data.sectorWatch || []).forEach(function (s) { if (isRecentUpdate(s.asOf || s.date)) n++; });
-  return n;
+function sbTabSeenWrite(view, sig) {
+  if (!sig) return;
+  try {
+    var m = sbTabSeenRead();
+    if (m[view] === sig) return;
+    m[view] = sig;
+    localStorage.setItem(SB_TAB_SEEN_KEY, JSON.stringify(m));
+  } catch (e) {}
 }
+function sbSigHash(str) {
+  var h = 5381;
+  for (var i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+/* 최근 항목 키 목록 → '개수-해시' 시그니처 (항목이 없으면 '') */
+function sbMakeSig(parts) {
+  if (!parts || !parts.length) return '';
+  var sorted = parts.slice().sort();
+  return sorted.length + '-' + sbSigHash(sorted.join('\n'));
+}
+
+/* 탭별 최근 항목 상태 — count(개수)와 sig(고유 시그니처) */
+function sbIssueNewState() {
+  var parts = [];
+  if (typeof ISSUES !== 'undefined') {
+    ISSUES.forEach(function (it) { if (isRecentUpdate(it.date)) parts.push(String(it.date) + '|' + String(it.title)); });
+  }
+  return { count: parts.length, sig: sbMakeSig(parts) };
+}
+function sbCountIssueNew() { return sbIssueNewState().count; }
+function sbRiskNewState(data) {
+  if (!data) return { count: 0, sig: '' };
+  var parts = [];
+  (data.regulators || []).forEach(function (r) {
+    if (isRecentUpdate(r.date)) parts.push('reg|' + String(r.date) + '|' + String(r.id || r.title || ''));
+  });
+  (data.sectorWatch || []).forEach(function (s) {
+    var dt = s.asOf || s.date;
+    if (isRecentUpdate(dt)) parts.push('sec|' + String(dt) + '|' + String(s.id || s.title || ''));
+  });
+  return { count: parts.length, sig: sbMakeSig(parts) };
+}
+function sbCountRiskNew(data) { return sbRiskNewState(data).count; }
 function sbSanctionIsNew(s) {
   if (!s) return false;
   return isRecentUpdate(s.sanctionDate) || isRecentUpdate(s.disclosureDate) || isRecentUpdate(s.asOfDate);
 }
-function sbCountComplianceNew(data) {
-  if (!data) return 0;
-  var n = 0;
-  (data.sanctions || []).forEach(function (s) { if (sbSanctionIsNew(s)) n++; });
-  (data.regs || []).forEach(function (r) { if (isRecentUpdate(r.shortDate) || isRecentUpdate(r.date)) n++; });
-  return n;
+function sbSanctionSigKey(s) {
+  return String(s.id || '') + '|' + String(s.sanctionDate || '') + '|' + String(s.disclosureDate || '') + '|' + String(s.asOfDate || '') + '|' + String(s.caseNo || '') + '|' + String(s.seq || '');
 }
-function sbCountDepositNew(data) {
+function sbComplianceNewState(data) {
+  if (!data) return { count: 0, sig: '' };
+  var parts = [];
+  (data.sanctions || []).forEach(function (s) { if (sbSanctionIsNew(s)) parts.push('sn|' + sbSanctionSigKey(s)); });
+  (data.regs || []).forEach(function (r) {
+    if (isRecentUpdate(r.shortDate) || isRecentUpdate(r.date)) parts.push('reg|' + String(r.id || r.title || '') + '|' + String(r.shortDate || r.date || ''));
+  });
+  return { count: parts.length, sig: sbMakeSig(parts) };
+}
+function sbCountComplianceNew(data) { return sbComplianceNewState(data).count; }
+function sbDepositNewState(data) {
   var days = (data && data.snapshots && Array.isArray(data.snapshots.days)) ? data.snapshots.days.slice() : [];
-  if (days.length < 2) return 0;
+  if (days.length < 2) return { count: 0, sig: '' };
   days.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
   var prev = days[days.length - 2], cur = days[days.length - 1];
-  if (!isRecentUpdate(cur.date)) return 0;
+  if (!isRecentUpdate(cur.date)) return { count: 0, sig: '' };
   var banks = (typeof DEP79 !== 'undefined' && DEP79.banks) ? DEP79.banks : [];
-  var n = 0;
+  var parts = [];
   banks.forEach(function (bk, i) {
     var pt = prev.t ? prev.t[i] : null, ct = cur.t ? cur.t[i] : null;
     var pb = prev.b ? prev.b[i] : null, cb = cur.b ? cur.b[i] : null;
     var dt = (isNum(pt) && isNum(ct)) ? +(ct - pt) : 0;
     var db = (isNum(pb) && isNum(cb)) ? +(cb - pb) : 0;
-    if (Math.abs(dt) >= 0.005 || Math.abs(db) >= 0.005) n++;
+    if (Math.abs(dt) >= 0.005 || Math.abs(db) >= 0.005) {
+      parts.push(String(cur.date) + '|' + String(bk.n || bk.a || i) + '|' + dt.toFixed(3) + '|' + db.toFixed(3));
+    }
   });
-  return n;
+  return { count: parts.length, sig: sbMakeSig(parts) };
 }
-/* 탭 버튼 우측 상단 미니 점 — count>0 이면 표시, 0이면 제거 (탭바 레이아웃에 영향 없음) */
-function sbSetTabNew(view, count) {
+function sbCountDepositNew(data) { return sbDepositNewState(data).count; }
+
+/* 현재 활성 탭 id */
+function sbActiveView() {
+  var sec = document.querySelector('section.view.active');
+  return sec ? sec.id.replace('view-', '') : '';
+}
+/* 탭 버튼 우측 상단 미니 점 — 최근 항목이 있고, 그 시그니처를 아직 확인(읽음 기록)하지 않았을 때만 표시 */
+function sbSetTabNew(view, count, sig) {
   try {
+    count = count > 0 ? count : 0;
+    sig = sig || '';
+    sbTabNewState[view] = { count: count, sig: sig };
     var btn = document.querySelector('.tabbar button[data-view="' + view + '"]');
     if (!btn) return;
+    var seen = sbTabSeenRead()[view];
+    var unseen = count > 0 && sig && seen !== sig;
+    if (unseen && sbActiveView() === view) {
+      /* 지금 보고 있는 탭이면 즉시 읽음 처리 */
+      sbTabSeenWrite(view, sig);
+      unseen = false;
+    }
     var dot = btn.querySelector('.tab-new');
-    count = count > 0 ? count : 0;
-    if (count > 0) {
+    if (unseen) {
       if (!dot) {
         dot = document.createElement('span');
         dot.className = 'tab-new';
@@ -7359,11 +7429,35 @@ function sbSetTabNew(view, count) {
     }
   } catch (e) {}
 }
+/* 탭을 열었을 때 호출 — 현재 시그니처를 읽음으로 기록하고 빨간 점을 숨깁니다. */
+function sbMarkTabSeen(view) {
+  try {
+    var st = sbTabNewState[view];
+    if ((!st || !st.sig) && view === 'issues') st = sbIssueNewState();
+    if (st && st.sig) {
+      sbTabSeenWrite(view, st.sig);
+      sbSetTabNew(view, st.count, st.sig);
+    } else {
+      sbSetTabNew(view, 0, '');
+    }
+  } catch (e) {}
+}
 function sbRefreshIssueTabNew() {
-  try { sbSetTabNew('issues', sbCountIssueNew()); } catch (e) {}
+  try {
+    var st = sbIssueNewState();
+    sbSetTabNew('issues', st.count, st.sig);
+  } catch (e) {}
 }
 window.SBNewBadges = {
-  set: function (view, count) { sbSetTabNew(view, count); },
+  set: function (view, count, sig) { sbSetTabNew(view, count, sig); },
+  setData: function (view, data) {
+    try {
+      if (view === 'risk') { var r = sbRiskNewState(data); sbSetTabNew('risk', r.count, r.sig); }
+      else if (view === 'compliance') { var c = sbComplianceNewState(data); sbSetTabNew('compliance', c.count, c.sig); }
+      else if (view === 'deposits') { var d = sbDepositNewState(data); sbSetTabNew('deposits', d.count, d.sig); }
+    } catch (e) {}
+  },
+  seen: function (view) { sbMarkTabSeen(view); },
   isRecent: function (str) { return isRecentUpdate(str); }
 };
 
@@ -11063,6 +11157,8 @@ function switchTab(view, scroll, opts){
   const wasActive = !!(prevSec && prevSec.classList.contains('active'));
   tabButtons.forEach(b => b.setAttribute('aria-selected', b.dataset.view === view ? 'true' : 'false'));
   views.forEach(s => s.classList.toggle('active', s.id === 'view-' + view));
+  /* v72: 탭을 열었으면 이 시점의 최근 항목 시그니처를 읽음으로 기록하고 빨간 점을 즉시 숨깁니다. */
+  try { sbMarkTabSeen(view); } catch (e) {}
   hideAllChartTips();
   let sub = null;
   if (SUB_VIEWS[view]) {
@@ -12840,7 +12936,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         if (finished) return; finished = true;
         S.data.compliance = data || null;
         if (sc) S.selfcheck = sc;
-        try { sbSetTabNew('compliance', sbCountComplianceNew(data)); } catch (e) {} /* v71 */
+        try { window.SBNewBadges.setData('compliance', data); } catch (e) {} /* v72 */
         S.pending = Math.max(0, S.pending - 1);
         rebuildIndex(); refreshOpenResults();
       };
@@ -12871,10 +12967,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     fetchedJsonSource('phase2', '/risk-phase2.json');
     fetchedJsonSource('market', '/market-rates.json');
     fetchedJsonSource('fin', '/fin-rates.json');
-    fetchedJsonSource('funding', '/funding-data.json', function(d){ try { sbSetTabNew('deposits', sbCountDepositNew(d)); } catch (e) {} });
+    fetchedJsonSource('funding', '/funding-data.json', function(d){ try { window.SBNewBadges.setData('deposits', d); } catch (e) {} });
     fetchedJsonSource('riskGuide', '/risk-guide.json');
     fetchedJsonSource('riskIfrs', '/risk-ifrs.json');
-    fetchedJsonSource('riskRadar', '/risk-radar.json', function(d){ try { sbSetTabNew('risk', sbCountRiskNew(d)); } catch (e) {} });
+    fetchedJsonSource('riskRadar', '/risk-radar.json', function(d){ try { window.SBNewBadges.setData('risk', d); } catch (e) {} });
     fetchedJsonSource('phase2c', '/compliance-phase2.json');
     /* 3) 오늘 핵심 뉴스 배너 */
     if (!S.data['_f_banner']) {

@@ -274,8 +274,13 @@
  *      준법감시 제재사례(제재일·공개일·반영일 asOfDate)·규제 동향(date/shortDate).
  *      상단 탭바(이슈·수신·건전성·준법감시)에 최근 항목이 있으면 우측 상단 빨간 미니 점 표시
  *      (기존 '오늘 금리 바뀐 곳' NEW 배지는 유지). 일본어 아리아 라벨 반영.
+ * v72: 탭 빨간 점 확인(읽음) 시 해제 — 탭별 최근 2일 항목 시그니처('개수-해시')를 계산해
+ *      사용자가 그 탭을 열어 보면(switchTab·초기 ?tab= 진입·현재 활성 탭에 데이터 도착)
+ *      localStorage 'sb_tab_seen_v1'에 { [tab]: 시그니처 }로 기록하고 빨간 점을 즉시 숨깁니다.
+ *      이후 새 항목이 추가되어 시그니처가 저장값과 달라지면 다시 빨간 점이 나타납니다.
+ *      카드 안 NEW pill(isRecentUpdate)은 기존처럼 오늘·어제 동안 유지됩니다.
  */
-const VERSION = 'v71';
+const VERSION = 'v72';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

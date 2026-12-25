@@ -2583,12 +2583,10 @@
       '</section>' +
       '<p class="rd-foot">' + esc(rfield(meta, 'disclaimer')) + '</p>' +
       (ja ? '<p class="rd-radar-note">' + esc(t.radarJaNote) + '</p>' : '');
-    /* v71: 탭바 건전성 미니 점 — 최근(오늘·어제) regulators·sectorWatch 개수 */
+    /* v72: 탭바 건전성 미니 점 — 최근(오늘·어제) regulators·sectorWatch 개수 + 고유 시그니처(읽음 시 해제) */
     try {
-      if (window.SBNewBadges && typeof window.SBNewBadges.set === 'function') {
-        var nNew = (d.regulators || []).filter(function (r) { return rdIsRecent(r.date); }).length +
-          (d.sectorWatch || []).filter(function (s) { return rdIsRecent(s.asOf || s.date); }).length;
-        window.SBNewBadges.set('risk', nNew);
+      if (window.SBNewBadges && typeof window.SBNewBadges.setData === 'function') {
+        window.SBNewBadges.setData('risk', d);
       }
     } catch (e) {}
   }

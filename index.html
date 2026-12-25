@@ -12971,6 +12971,33 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       });
     }
 
+    /* 3-1) fin-rates.json — 79개사 12개월 정기예금 평균금리 · 기준금리 전가(패스스루) */
+    if (S.data.fin) {
+      const fr = S.data.fin;
+      const p12 = fr.latest && fr.latest.productSb12m;
+      if (p12) {
+        out.push(mk({
+          type: 'deposit', id: 'fin-p12', title: '저축은행 12개월 정기예금 평균금리 (79개사)',
+          alias: '평균금리 최고금리 평균 기본금리 79개사',
+          sub: '수신금리 · 79개사 평균 최고 ' + p12.avg + '% / 기본 ' + p12.avgBase + '% · 최고 ' + p12.max + '% / 최저 ' + p12.min + '%',
+          body: '저축은행 79개사 12개월 정기예금 평균 금리 최고 기본 ' + (p12.date || ''),
+          date: p12.date || '', go: { kind: 'depositSub', sub: 'rank', sel: '#dep-rank' }, boost: 0.5
+        }));
+      }
+      const pt = fr.passThrough;
+      if (pt) {
+        const sb6 = pt.sb && pt.sb['6'];
+        const cyc = pt.cycle || {};
+        out.push(mk({
+          type: 'finance', id: 'fin-passthrough', title: '기준금리 전가(패스스루) 분석',
+          alias: '기준금리 전가 패스스루 pass-through 금리 전이',
+          sub: '금리·경영지표 상관' + (sb6 ? ' · 저축은행 6개월 누적 전가율 ' + Math.round(sb6.cum * 100) + '%' : ''),
+          body: '기준금리 전가율 은행 ' + (cyc.bankPct != null ? cyc.bankPct + '%' : '') + ' 저축은행 ' + (cyc.sbPct != null ? cyc.sbPct + '%' : '') + ' 패스스루 시차 누적계수',
+          go: { kind: 'view', v: 'banks', sub: 'corr', sel: '#view-banks-corr' }, boost: 0.2
+        }));
+      }
+    }
+
     /* 4) 재무·여신 지표 */
     FIN_METRICS.forEach(function(m){
       out.push(mk({

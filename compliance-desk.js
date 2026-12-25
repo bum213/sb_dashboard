@@ -11,6 +11,38 @@
   'use strict';
   if (window.ComplianceDesk) return;
 
+  /* v71: 최근 업데이트(오늘·어제, KST) 판별 — index.html 의 isRecentUpdate 와 같은 규칙 */
+  function cdKstYmd(off) {
+    var k = new Date(Date.now() + 9 * 3600000 + (off || 0) * 86400000);
+    return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0');
+  }
+  function cdIsRecent(str) {
+    if (str == null) return false;
+    var t = String(str);
+    var m = t.match(/(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+    if (!m) m = t.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+    if (!m) return false;
+    var d = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    return d === cdKstYmd(0) || d === cdKstYmd(-1);
+  }
+  /* 제재: 제재일·공개일·데이터 반영일(asOfDate — 항목이 추가·갱신된 날) 중 하나라도 오늘·어제면 NEW */
+  function cdSanctionIsNew(s) {
+    if (!s) return false;
+    return cdIsRecent(s.sanctionDate) || cdIsRecent(s.disclosureDate) || cdIsRecent(s.asOfDate);
+  }
+  function cdRegIsNew(r) {
+    if (!r) return false;
+    return cdIsRecent(r.shortDate) || cdIsRecent(r.date);
+  }
+  function cdNewBadge(isNew) { return isNew ? '<span class="cd-new">NEW</span>' : ''; }
+  function cdCountNew(d) {
+    if (!d) return 0;
+    var n = 0;
+    (d.sanctions || []).forEach(function (s) { if (cdSanctionIsNew(s)) n++; });
+    (d.regs || []).forEach(function (r) { if (cdRegIsNew(r)) n++; });
+    return n;
+  }
+
   var LS_FAVS = 'sb_cd_favs';
   var DATA_URL = '/compliance-data.json';
   var SEGS = [
@@ -209,6 +241,7 @@
      ========================================================= */
   function indexData(d) {
     DATA = d;
+    try { if (window.SBNewBadges && typeof window.SBNewBadges.set === 'function') window.SBNewBadges.set('compliance', cdCountNew(d)); } catch (e) {} /* v71: 탭바 준법감시 미니 점 */
     byId = {}; lawById = {}; lawsByFamily = {}; articlesByLaw = {}; articlesByFamily = {};
     sanctionsById = {}; revCites = {}; revDelegates = {}; sanctionsByArticle = {}; topicArticles = {}; norm = {};
     (d.laws || []).forEach(function (l) {
@@ -334,6 +367,8 @@
   .cd-tag.orange{background:#ffedd5; color:#9a3412}
   .cd-tag.red{background:#fee2e2; color:#991b1b}
   .cd-tag.purple{background:#f3e8ff; color:#6b21a8}
+  /* v71: 최근 업데이트(오늘·어제) 항목 NEW pill */
+  .cd-new{display:inline-flex; align-items:center; flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:10px; font-weight:900; letter-spacing:.04em; line-height:1.55; box-shadow:0 1px 3px rgba(220,38,38,.32)}
   .cd-grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
   .cd-grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
   .cd-mini-list{display:flex; flex-direction:column; gap:8px}
@@ -719,6 +754,7 @@
   function regCardHtml(r, i) {
     return '<article class="cd-reg' + (r.hot ? ' hot' : '') + '">' +
       '<div class="cd-reg-top"><span class="cd-tag ' + regStatusClass(r.status) + '">' + esc(r.status) + '</span>' +
+      cdNewBadge(cdRegIsNew(r)) +
       '<span class="cd-tag gray">' + esc(r.shortDate) + '</span></div>' +
       '<h4>' + esc(r.title) + '</h4>' +
       '<p class="lead">' + esc(r.lead) + '</p>' +
@@ -780,7 +816,7 @@
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">①</span>최근 제재 공개</h3><p class="cd-sub">금융감독원 검사제재현황 최신 3건 · 카드를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (recent.length ? recent.map(function (s) {
           return '<button type="button" class="cd-mini" data-action="open-sanction" data-id="' + esc(s.id) + '">' +
-            '<div class="top"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="mybank-label" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span>' +
+            '<div class="top"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span>' + cdNewBadge(cdSanctionIsNew(s)) + '<span class="mybank-label" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span>' +
             (s.sanctions.fine && s.sanctions.fine !== '미확인' ? '<span class="cd-tag orange">과태료 ' + esc(s.sanctions.fine) + '</span>' : '') + '</div>' +
             '<div class="tt">' + esc(s.summary) + '</div>' +
             '<div class="ds">' + esc((s.violations || []).map(function (v) { return v.title; }).join(' · ')) + '</div></button>';
@@ -790,7 +826,7 @@
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">②</span>시행 예정 · 추진 규제</h3><p class="cd-sub">입법예고·추진중·시행예정 항목입니다. 자세한 내용은 아래 규제 동향 카드에 있습니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (upcoming.length ? upcoming.map(function (r) {
           return '<button type="button" class="cd-mini" data-action="jump-regs">' +
-            '<div class="top"><span class="cd-tag ' + regStatusClass(r.status) + '">' + esc(r.status) + '</span><span>' + esc(r.shortDate) + '</span></div>' +
+            '<div class="top"><span class="cd-tag ' + regStatusClass(r.status) + '">' + esc(r.status) + '</span>' + cdNewBadge(cdRegIsNew(r)) + '<span>' + esc(r.shortDate) + '</span></div>' +
             '<div class="tt">' + esc(r.title) + '</div><div class="ds">' + esc(r.lead) + '</div></button>';
         }).join('') : '<p class="cd-empty">예정된 규제 항목이 없습니다.</p>') + '</div>' +
       '</section>' +
@@ -1700,7 +1736,7 @@
     var tags = shownTypes.map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') +
       (moreTypes > 0 ? '<span class="cd-tag gray" title="' + esc(types.slice(2).join(', ')) + '">+' + moreTypes + '</span>' : '');
     return '<article class="cd-sn" data-sanction-id="' + esc(s.id) + '" data-mybank="' + esc(s.company) + '">' +
-      '<div class="cd-sn-head"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span><span class="cd-sn-co" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span></div>' +
+      '<div class="cd-sn-head"><span class="cd-tag red">' + esc(fmtDate(s.sanctionDate)) + '</span>' + cdNewBadge(cdSanctionIsNew(s)) + '<span class="cd-sn-co" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span></div>' +
       '<p class="cd-sn-sum cd-clamp3" data-i18n-skip>' + esc(s.summary) + '</p>' +
       (tags ? '<div class="cd-sn-tags">' + tags + '</div>' : '') +
       (arts ? '<div class="cd-linkchips cd-sn-arts">' + arts + '</div>' : '') +
@@ -2453,7 +2489,7 @@
       var more = x.items.length > 4 ? ' +' + (x.items.length - 4) : '';
       return '<article class="cd-sc-sanc" role="button" tabindex="0" data-action="open-sanction" data-id="' + esc(s.id) + '" data-mybank="' + esc(s.company) + '" aria-label="' + esc(s.company + ' 제재 사례 상세 보기') + '">' +
         '<div class="cd-sc-sanc-top"><span class="cd-sc-co" data-mybank-name="' + esc(s.company) + '">' + esc(s.company) + '</span>' +
-          '<span class="cd-sc-date">' + esc(fmtDate(s.sanctionDate)) + '</span>' +
+          '<span class="cd-sc-date">' + esc(fmtDate(s.sanctionDate)) + '</span>' + cdNewBadge(cdSanctionIsNew(s)) +
           (s.types || []).slice(0, 2).map(function (t) { return '<span class="cd-tag gray">' + esc(t) + '</span>'; }).join('') + '</div>' +
         '<p class="cd-sc-sum">' + esc(s.summary || '') + '</p>' +
         '<div class="cd-sc-meta"><span><b>제재일</b>' + esc(fmtDate(s.sanctionDate)) + '</span>' +

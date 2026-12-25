@@ -21,6 +21,20 @@
   'use strict';
   if (window.RiskDesk) return;
 
+  /* v71: 최근 업데이트(오늘·어제, KST) 판별 — index.html 의 isRecentUpdate 와 같은 규칙 */
+  function rdKstYmd(off) {
+    var k = new Date(Date.now() + 9 * 3600000 + (off || 0) * 86400000);
+    return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0');
+  }
+  function rdIsRecent(str) {
+    if (str == null) return false;
+    var m = String(str).match(/(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+    if (!m) return false;
+    var d = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    return d === rdKstYmd(0) || d === rdKstYmd(-1);
+  }
+  function rdNewBadge(str) { return rdIsRecent(str) ? '<span class="rd-new">NEW</span>' : ''; }
+
   /* =========================================================
      1. 기본 상수
      ========================================================= */
@@ -1606,6 +1620,7 @@
   .rd-imp.high{color:#b42318; background:#fee4e2}
   .rd-imp.medium{color:#92400e; background:#fdf0d2}
   .rd-imp.low{color:#475569; background:#eef2f8}
+  .rd-new{display:inline-flex; align-items:center; flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:10px; font-weight:900; letter-spacing:.04em; line-height:1.55; box-shadow:0 1px 3px rgba(220,38,38,.32)}
   .rd-reg-t, .rd-sector-t{margin:0 0 5px; font-size:15.5px; font-weight:800; color:var(--ink); line-height:1.45; letter-spacing:-.01em; word-break:keep-all}
   .rd-reg-s, .rd-sector-s{margin:0; font-size:13.5px; font-weight:500; color:var(--ink-2); line-height:1.72; word-break:keep-all}
   .rd-tag{display:inline-block; font-size:11.5px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:7px; padding:2px 8px; line-height:1.5}
@@ -2505,7 +2520,7 @@
       var src = rfield(r, 'source');
       return '<article class="rd-reg">' +
         '<div class="rd-reg-top"><span class="rd-reg-org">' + esc(rfield(r, 'org')) + '</span>' +
-          '<span class="rd-reg-date">' + esc(r.date || '') + '</span>' +
+          '<span class="rd-reg-date">' + esc(r.date || '') + '</span>' + rdNewBadge(r.date) +
           '<span class="rd-imp ' + lv + '">' + esc(t.radarImpactLabel) + ' ' + esc(radarImpactWord(lv)) + '</span></div>' +
         '<h4 class="rd-reg-t">' + esc(rfield(r, 'title')) + '</h4>' +
         '<p class="rd-reg-s">' + esc(rfield(r, 'summary')) + '</p>' +
@@ -2527,7 +2542,7 @@
         '<div class="rd-reg-top">' +
           (tag ? '<span class="rd-tag">' + esc(tag) + '</span>' : '') +
           '<span class="rd-imp ' + lv + '">' + esc(t.radarImpactLabel) + ' ' + esc(radarImpactWord(lv)) + '</span>' +
-          (s.asOf ? '<span class="rd-reg-date">' + esc(t.radarAsOf) + ' ' + esc(s.asOf) + '</span>' : '') +
+          (s.asOf ? '<span class="rd-reg-date">' + esc(t.radarAsOf) + ' ' + esc(s.asOf) + '</span>' : '') + rdNewBadge(s.asOf) +
         '</div>' +
         '<h4 class="rd-sector-t">' + esc(rfield(s, 'title')) + '</h4>' +
         '<p class="rd-sector-s">' + esc(rfield(s, 'summary')) + '</p>' +
@@ -2568,6 +2583,14 @@
       '</section>' +
       '<p class="rd-foot">' + esc(rfield(meta, 'disclaimer')) + '</p>' +
       (ja ? '<p class="rd-radar-note">' + esc(t.radarJaNote) + '</p>' : '');
+    /* v71: 탭바 건전성 미니 점 — 최근(오늘·어제) regulators·sectorWatch 개수 */
+    try {
+      if (window.SBNewBadges && typeof window.SBNewBadges.set === 'function') {
+        var nNew = (d.regulators || []).filter(function (r) { return rdIsRecent(r.date); }).length +
+          (d.sectorWatch || []).filter(function (s) { return rdIsRecent(s.asOf || s.date); }).length;
+        window.SBNewBadges.set('risk', nNew);
+      }
+    } catch (e) {}
   }
 
   function loadRadar() {

@@ -269,8 +269,13 @@
  * v70: 12-25 17시 정기 업데이트 — 비트코인 2026-12-25 09:00 KST 완료 일봉 66,164,000원(+4.05%)·
  *      USD 폴백 $49,834, 원/달러 폴백 1,337.00원(16:15 KST), 조회 시각 17:11 KST, 이슈 1건 추가
  *      (국가데이터처 개인사업자 부채 잠정 — 연체율 1.16%·비은행권 2.45%). 일본어 번역 반영.
+ * v71: 최근 업데이트 NEW 배지 — KST 기준 오늘·어제(최근 2일) 갱신된 항목에 빨간 NEW pill 표시.
+ *      이슈 카드(date) · 건전성 리스크 레이더 regulators(date)·sectorWatch(asOf) ·
+ *      준법감시 제재사례(제재일·공개일·반영일 asOfDate)·규제 동향(date/shortDate).
+ *      상단 탭바(이슈·수신·건전성·준법감시)에 최근 항목이 있으면 우측 상단 빨간 미니 점 표시
+ *      (기존 '오늘 금리 바뀐 곳' NEW 배지는 유지). 일본어 아리아 라벨 반영.
  */
-const VERSION = 'v70';
+const VERSION = 'v71';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

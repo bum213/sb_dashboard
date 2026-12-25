@@ -2123,6 +2123,13 @@
   .rcs-ttl{display:inline-flex; align-items:center; gap:6px; min-width:0}
   .rcs-head b{font-size:14px; font-weight:800; color:var(--navy); letter-spacing:-.01em}
   .rcs-new{display:inline-flex; align-items:center; flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:10.5px; font-weight:900; letter-spacing:.04em; line-height:1.55; box-shadow:0 1px 3px rgba(220,38,38,.32)}
+  /* v71: 최근 업데이트(오늘·어제) 항목 NEW 배지 + 탭바 미니 점 */
+  .new-badge{display:inline-flex; align-items:center; flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#dc2626; color:#fff; font-size:10px; font-weight:900; letter-spacing:.04em; line-height:1.55; box-shadow:0 1px 3px rgba(220,38,38,.32)}
+  .issue-meta{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto}
+  .tabbar button{position:relative}
+  .tabbar .tab-new{position:absolute; top:4px; right:2px; width:8px; height:8px; border-radius:50%; background:#dc2626; box-shadow:0 0 0 2px #fff; pointer-events:none}
+  @media (max-width:640px){ .tabbar .tab-new{top:3px; right:2px; width:7px; height:7px} }
+  @media (min-width:641px){ .tabbar .tab-new{top:5px; right:4px} }
   .rcs-head .rcs-date{font-size:12px; font-weight:600; color:var(--ink-4); font-variant-numeric:tabular-nums; white-space:nowrap}
   .rcs-head .rcs-cnt{margin-left:auto; font-size:12px; font-weight:800; color:var(--ink-3); background:#eef2f7; border-radius:999px; padding:2px 9px; white-space:nowrap; font-variant-numeric:tabular-nums}
   .rcs-chev{position:absolute; right:2px; top:50%; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; color:var(--ink-3); transform:translateY(-50%); transition:transform .2s, color .2s}
@@ -5823,6 +5830,7 @@ var SB_JA_DICT = {
 "상호저축은행업 감독업무 시행세칙": "相互貯蓄銀行業監督業務施行細則",
 "상호저축은행업감독규정": "相互貯蓄銀行業監督規定",
 "새 소식·긴급 이슈를 알림으로 받기": "新着・緊急イシューを通知で受け取る",
+"새 항목 있음": "新着項目あり",
 "새도약기금 대부업권 간담회…매입가 상향·‘쿼터제’ 도입, 3개사 1조원 매각 의사": "セドヤク基金 貸付業界懇談会…買取価格引き上げ・「クォータ制」導入、3社が1兆ウォン売却意向",
 "새로고침": "更新",
 "색 기준": "色基準",
@@ -7262,6 +7270,103 @@ var SB_JA_DICT = {
    14개사 수치 모두 저축은행중앙회 분기공시(2026-09-30) 및 공시 기반 보도에서 확인
    (연체율은 공시 기반 보도, KB 연체율은 마이데일리 2026-11-11)
    ========================================================= */
+/* =========================================================
+   v71: 최근 업데이트 NEW 배지 — KST(Asia/Seoul) 기준 오늘·어제 2일
+   · isRecentUpdate('2026-12-24' | '2026.12.24' | '2026-12-24 ~ ...') → 오늘/어제면 true
+   · 이슈 카드(renderIssues)와 지연 로딩 모듈(risk-desk.js·compliance-desk.js),
+     상단 탭바 미니 점(sbSetTabNew)이 같은 규칙을 씁니다.
+   ========================================================= */
+const SB_KST_MS = 9 * 3600 * 1000;
+function sbKstYmd(offsetDays) {
+  var k = new Date(Date.now() + SB_KST_MS + (offsetDays || 0) * 86400000);
+  return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0');
+}
+function sbDateYmd(str) {
+  if (str == null) return '';
+  var t = String(str);
+  var m = t.match(/(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/);
+  if (!m) m = t.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+  if (!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+}
+function isRecentUpdate(dateStr) {
+  var d = sbDateYmd(dateStr);
+  if (!d) return false;
+  return d === sbKstYmd(0) || d === sbKstYmd(-1);
+}
+window.isRecentUpdate = isRecentUpdate;
+
+/* 탭별 최근 항목 개수 — 탭바 미니 점 표시용 */
+function sbCountIssueNew() {
+  var n = 0;
+  if (typeof ISSUES !== 'undefined') ISSUES.forEach(function (it) { if (isRecentUpdate(it.date)) n++; });
+  return n;
+}
+function sbCountRiskNew(data) {
+  if (!data) return 0;
+  var n = 0;
+  (data.regulators || []).forEach(function (r) { if (isRecentUpdate(r.date)) n++; });
+  (data.sectorWatch || []).forEach(function (s) { if (isRecentUpdate(s.asOf || s.date)) n++; });
+  return n;
+}
+function sbSanctionIsNew(s) {
+  if (!s) return false;
+  return isRecentUpdate(s.sanctionDate) || isRecentUpdate(s.disclosureDate) || isRecentUpdate(s.asOfDate);
+}
+function sbCountComplianceNew(data) {
+  if (!data) return 0;
+  var n = 0;
+  (data.sanctions || []).forEach(function (s) { if (sbSanctionIsNew(s)) n++; });
+  (data.regs || []).forEach(function (r) { if (isRecentUpdate(r.shortDate) || isRecentUpdate(r.date)) n++; });
+  return n;
+}
+function sbCountDepositNew(data) {
+  var days = (data && data.snapshots && Array.isArray(data.snapshots.days)) ? data.snapshots.days.slice() : [];
+  if (days.length < 2) return 0;
+  days.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+  var prev = days[days.length - 2], cur = days[days.length - 1];
+  if (!isRecentUpdate(cur.date)) return 0;
+  var banks = (typeof DEP79 !== 'undefined' && DEP79.banks) ? DEP79.banks : [];
+  var n = 0;
+  banks.forEach(function (bk, i) {
+    var pt = prev.t ? prev.t[i] : null, ct = cur.t ? cur.t[i] : null;
+    var pb = prev.b ? prev.b[i] : null, cb = cur.b ? cur.b[i] : null;
+    var dt = (isNum(pt) && isNum(ct)) ? +(ct - pt) : 0;
+    var db = (isNum(pb) && isNum(cb)) ? +(cb - pb) : 0;
+    if (Math.abs(dt) >= 0.005 || Math.abs(db) >= 0.005) n++;
+  });
+  return n;
+}
+/* 탭 버튼 우측 상단 미니 점 — count>0 이면 표시, 0이면 제거 (탭바 레이아웃에 영향 없음) */
+function sbSetTabNew(view, count) {
+  try {
+    var btn = document.querySelector('.tabbar button[data-view="' + view + '"]');
+    if (!btn) return;
+    var dot = btn.querySelector('.tab-new');
+    count = count > 0 ? count : 0;
+    if (count > 0) {
+      if (!dot) {
+        dot = document.createElement('span');
+        dot.className = 'tab-new';
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', '새 항목 있음');
+        btn.appendChild(dot);
+      }
+      btn.setAttribute('data-new-count', String(count));
+    } else if (dot) {
+      dot.parentNode.removeChild(dot);
+      btn.removeAttribute('data-new-count');
+    }
+  } catch (e) {}
+}
+function sbRefreshIssueTabNew() {
+  try { sbSetTabNew('issues', sbCountIssueNew()); } catch (e) {}
+}
+window.SBNewBadges = {
+  set: function (view, count) { sbSetTabNew(view, count); },
+  isRecent: function (str) { return isRecentUpdate(str); }
+};
+
 const BANKS = [
   {
     name:"교보SBI저축은행", short:"교보SBI", group:"대형", family:"보험 계열(교보생명)",
@@ -9269,7 +9374,7 @@ function renderIssues(){
     <article class="issue" data-issue-idx="${idx}">
       <div class="issue-top">
         <span class="cat ${it.cat}">${it.cat}</span>
-        <span class="date">${it.date}</span>
+        <span class="issue-meta"><span class="date">${it.date}</span>${isRecentUpdate(it.date) ? '<span class="new-badge">NEW</span>' : ''}</span>
       </div>
       <h3>${it.title}</h3>
       <p class="lead">${ISSUE_LEADS[idx]}</p>
@@ -9283,6 +9388,7 @@ function renderIssues(){
     </article>`).join('') : '<p class="empty-state">해당 카테고리의 항목이 없습니다.</p>';
 }
 renderIssues();
+sbRefreshIssueTabNew(); /* v71: 이슈 탭 최근 업데이트 미니 점 */
 document.getElementById('issue-filter').addEventListener('click', e => {
   const btn = e.target.closest('.chip');
   if (!btn) return;
@@ -12734,6 +12840,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         if (finished) return; finished = true;
         S.data.compliance = data || null;
         if (sc) S.selfcheck = sc;
+        try { sbSetTabNew('compliance', sbCountComplianceNew(data)); } catch (e) {} /* v71 */
         S.pending = Math.max(0, S.pending - 1);
         rebuildIndex(); refreshOpenResults();
       };
@@ -12764,10 +12871,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     fetchedJsonSource('phase2', '/risk-phase2.json');
     fetchedJsonSource('market', '/market-rates.json');
     fetchedJsonSource('fin', '/fin-rates.json');
-    fetchedJsonSource('funding', '/funding-data.json');
+    fetchedJsonSource('funding', '/funding-data.json', function(d){ try { sbSetTabNew('deposits', sbCountDepositNew(d)); } catch (e) {} });
     fetchedJsonSource('riskGuide', '/risk-guide.json');
     fetchedJsonSource('riskIfrs', '/risk-ifrs.json');
-    fetchedJsonSource('riskRadar', '/risk-radar.json');
+    fetchedJsonSource('riskRadar', '/risk-radar.json', function(d){ try { sbSetTabNew('risk', sbCountRiskNew(d)); } catch (e) {} });
     fetchedJsonSource('phase2c', '/compliance-phase2.json');
     /* 3) 오늘 핵심 뉴스 배너 */
     if (!S.data['_f_banner']) {

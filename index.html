@@ -766,7 +766,7 @@
     .bank-picker .chip{padding:7px 11px; font-size:13px}
   }
 
-  /* ---------- tabs: 모바일 가로 스크롤 (9개 탭) ---------- */
+  /* ---------- tabs: 모바일 가로 스크롤 (8개 탭 · 기능 요청은 푸터 버튼) ---------- */
   @media (max-width:640px){
     .tabbar-in{gap:0; padding:0 4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-snap-type:x proximity}
     .tabbar-in::-webkit-scrollbar{display:none}
@@ -1841,6 +1841,7 @@
 
   /* 오프라인 저장본에서는 네트워크 전용 버튼을 숨깁니다 */
   html.sb-offline #download-offline-btn,
+  html.sb-offline #requests-open-btn,
   html.sb-offline #push-btn,
   html.sb-offline #install-nudge{display:none !important}
 
@@ -1916,6 +1917,12 @@
   @media (max-width:380px){
     .foot-btn{font-size:12.5px; padding:6px 11px; gap:5px}
     .foot-ico, .foot-ico svg{width:14px; height:14px}
+  }
+  /* 모바일(v64): [출처 및 유의사항]은 자기 줄에, [링크] [다운로드] [기능 요청]은 한 줄에 모은다 */
+  @media (max-width:640px){
+    footer .foot-links{display:grid; grid-template-columns:repeat(3, auto); justify-content:center; justify-items:center; align-items:center; gap:8px}
+    footer .foot-links #sources-open,
+    footer .foot-links .foot-offline-badge{grid-column:1 / -1; justify-self:center}
   }
   .modal.sources-modal{max-width:780px}
   .sources-modal .modal-body > .sec-desc:first-child{margin-top:2px}
@@ -2293,7 +2300,6 @@
     <button id="tab-compliance" role="tab" aria-selected="false" aria-controls="view-compliance" data-view="compliance">준법감시</button>
     <button id="tab-market" role="tab" aria-selected="false" aria-controls="view-market" data-view="market">시장현황</button>
     <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈</button>
-    <button id="tab-requests" role="tab" aria-selected="false" aria-controls="view-requests" data-view="requests">요청</button>
   </div>
 </nav>
 
@@ -3196,7 +3202,7 @@
 </section>
 
 <!-- ============ 요청 (기능·내용 요청) ============ -->
-<section class="view" id="view-requests" role="tabpanel" aria-labelledby="tab-requests">
+<section class="view" id="view-requests" role="tabpanel" aria-label="기능 요청">
   <h2 class="sec">기능·내용 요청 <span class="tag">여러분의 아이디어를 들려주세요</span></h2>
   <p class="sec-desc">대시보드에 추가했으면 하는 금리·지표·화면·기능을 자유롭게 적어 주세요. 등록한 요청은 아래 목록에 바로 표시되고, 관리자가 확인해 상태와 메모를 남깁니다.</p>
   <div class="req-offline" id="req-offline" hidden>오프라인 저장본에서는 요청 등록·목록을 불러올 수 없습니다. 인터넷 연결 후 이용해 주세요.</div>
@@ -3732,6 +3738,10 @@
       <button type="button" class="foot-btn" id="download-offline-btn" aria-label="오프라인 파일 저장">
         <span class="foot-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg></span>
         <span id="download-offline-label">다운로드</span>
+      </button>
+      <button type="button" class="foot-btn" id="requests-open-btn" aria-controls="view-requests">
+        <span class="foot-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+        <span id="requests-open-label">기능 요청</span>
       </button>
       <span class="foot-offline-badge" id="offline-badge" hidden>오프라인 저장본</span>
     </div>
@@ -5165,6 +5175,7 @@ var SB_JA_DICT = {
 "금화저축은행": "クムファ貯蓄銀行",
 "기간 선택": "期間選択",
 "기관": "機関",
+"기능 요청": "機能の要望",
 "기능·내용 요청": "機能・内容の要望",
 "기본": "基本",
 "기본(현재 추세)": "基本（現在のトレンド）",
@@ -8943,7 +8954,9 @@ function openSourcesModal(){
   hideTip();
   sourcesOpenFocus = document.activeElement;
   const activeBtn = tabButtons.find(b => b.getAttribute('aria-selected') === 'true');
-  sourcesFromView = activeBtn ? activeBtn.dataset.view : 'overview';
+  const activeSec = document.querySelector('section.view.active');
+  /* 상단 탭이 없는 '요청' 화면(v64 푸터 버튼)에서도 돌아올 위치를 정확히 기억합니다. */
+  sourcesFromView = activeBtn ? activeBtn.dataset.view : (activeSec ? activeSec.id.replace('view-', '') : 'overview');
   sourcesModalBg.classList.add('open');
   document.body.style.overflow = 'hidden';
   sourcesModalBg.scrollTop = 0;
@@ -10701,6 +10714,9 @@ function switchTab(view, scroll, opts){
   if (window.__sbReplayView) window.__sbReplayView(view);
 }
 tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.view, true)));
+/* 푸터 [기능 요청] 버튼(v64) — 상단 탭에서 빠진 요청 화면을 열고 맨 위로 스크롤합니다. */
+const requestsOpenBtn = document.getElementById('requests-open-btn');
+if (requestsOpenBtn) requestsOpenBtn.addEventListener('click', () => switchTab('requests', true));
 /* 맨 위 왼쪽 HOME 버튼(그리고 히어로 제목) — 어느 탭·스크롤 위치에서도 요약(overview) 탭 맨 위로 */
 function goHome(){
   switchTab('overview', true);

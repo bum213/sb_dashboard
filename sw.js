@@ -235,8 +235,11 @@
  *      4.20→4.00%(79개사 평균 최고 4.017%) 반영, 신규 이슈 4건(CK저축은행 신용공여한도 위반 제재·대부업 중복담보
  *      5,574억·3분기 이자이익 6년 최저·NH저축은행 대표 내정), 준법감시 제재 86건(CK 제재 추가), 리스크 레이더 갱신.
  *      이전 캐시 화면을 정리합니다.
+ * v64: 상단 탭의 '요청' 버튼을 빼고(상단 탭 8개) 푸터 [다운로드] 옆 [기능 요청] 버튼으로
+ *      요청 화면(#view-requests)을 옮겼습니다. ?tab=requests·#requests 직접 진입 유지, 일본어 번역 갱신.
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v63';
+const VERSION = 'v64';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

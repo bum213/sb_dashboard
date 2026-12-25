@@ -2,15 +2,15 @@
 /**
  * GET /api/market-quotes?mode=baseline|live
  *
- * 「시장현황 → 주요 증시」 카드(코스피·코스닥·S&P 500·나스닥·다우존스·비트코인)의
+ * 「시장현황 → 주요 증시」 카드(코스피·코스닥·S&P 500·나스닥·다우존스·비트코인·원/달러 환율)의
  * 시세를 서버에서 모아 돌려줍니다. 브라우저에서 직접 부르면 CORS·차단 문제가 생기므로
  * 서버에서만 외부 공개 API를 부릅니다.
  *
  *  - mode=baseline(기본) : 국내 증시는 가장 최근 **장 마감** 종가, 해외 증시는 **금일 07:00 KST**,
- *                          비트코인은 **금일 09:00 KST 일봉** 기준
+ *                          비트코인은 **금일 09:00 KST 일봉**, 원/달러 환율은 **최근 고시** 환율 기준
  *  - mode=live           : 호출 시각의 실시간(지연) 시세
  *
- * 출처: 네이버 금융 공개 엔드포인트(지수), 업비트 공개 API(비트코인).
+ * 출처: 네이버 금융 공개 엔드포인트(지수·환율), 업비트 공개 API(비트코인).
  * 한 곳이 실패하면 다른 공개 소스(Yahoo Finance 등)로 한 번 더 시도하고,
  * 그래도 안 되면 그 카드만 ok:false 로 남겨 브라우저가 이전 값을 그대로 두게 합니다.
  */
@@ -363,6 +363,57 @@ async function btcUsd() {
   }
 }
 
+/* ---------------------------------------------------------------- 원/달러 환율 */
+/**
+ * 네이버 금융 환율(하나은행 고시회차) — FX_USDKRW 의 가장 최근 고시 환율.
+ *  - closePrice(1,333.90) · fluctuations(-4.60) · fluctuationsRatio(-0.34) · localTradedAt
+ *  - 원/달러 환율은 사실상 24시간 거래되므로 baseline 도 「최근 고시」 값(고시 시각 = asOf)을 그대로 보여 줍니다.
+ */
+async function usdkrwNaver(now, live) {
+  const j = await httpJson('https://api.stock.naver.com/marketindex/exchange/FX_USDKRW');
+  const ex = j && j.exchangeInfo;
+  if (!ex) throw new Error('fx_empty');
+  const value = num(ex.closePrice);
+  if (!(value > 0)) throw new Error('fx_empty');
+  const change = num(ex.fluctuations);
+  const pct = num(ex.fluctuationsRatio);
+  const traded = Date.parse(ex.localTradedAt);
+  const open = /OPEN/i.test(String(ex.marketStatus || ''));
+  return card({
+    value,
+    change: isFinite(change) ? change : 0,
+    pct: isFinite(pct) ? pct : 0,
+    asOf: live ? now : (isFinite(traded) ? traded : now),
+    dataAt: isFinite(traded) ? traded : now,
+    state: live && open ? '실시간' : '최근 고시',
+    unit: '원',
+    source: 'naver'
+  });
+}
+
+/** 마지막 폴백: Yahoo Finance KRW=X — regularMarketPrice(실시간)와 직전 종가(chartPreviousClose) */
+async function usdkrwYahoo(now, live) {
+  const j = await httpJson('https://query1.finance.yahoo.com/v8/finance/chart/KRW=X?range=1d&interval=1d');
+  const r = (j.chart && j.chart.result && j.chart.result[0]) || null;
+  if (!r) throw new Error('yahoo_fx_empty');
+  const meta = r.meta || {};
+  const value = num(meta.regularMarketPrice);
+  if (!(value > 0)) throw new Error('yahoo_fx_empty');
+  const prev = num(meta.chartPreviousClose);
+  const change = isFinite(prev) && prev > 0 ? value - prev : 0;
+  const traded = meta.regularMarketTime ? meta.regularMarketTime * 1000 : now;
+  return card({
+    value,
+    change,
+    pct: isFinite(prev) && prev > 0 ? (change / prev) * 100 : 0,
+    asOf: live ? now : traded,
+    dataAt: traded,
+    state: live ? '실시간' : '최근 고시',
+    unit: '원',
+    source: 'yahoo'
+  });
+}
+
 /* ---------------------------------------------------------------- 모드별 조립 */
 async function build(mode) {
   const now = Date.now();
@@ -388,7 +439,7 @@ async function build(mode) {
     }
   }
 
-  const [kospi, kosdaq, sp500, nasdaq, dow, btc, usd] = await Promise.all([
+  const [kospi, kosdaq, sp500, nasdaq, dow, btc, usd, usdkrw] = await Promise.all([
     live
       ? one('kospi', () => krLive('KOSPI', now), () => yahooLast('^KS11', cutoffKr, now, true))
       : one('kospi', () => krFromNaverDaily('KOSPI', cutoffKr),
@@ -409,12 +460,13 @@ async function build(mode) {
     live
       ? one('btc', () => btcLive(now), () => btcBaseline(cutoffBtc))
       : one('btc', () => btcBaseline(cutoffBtc), () => btcLive(now)),
-    btcUsd()
+    btcUsd(),
+    one('usdkrw', () => usdkrwNaver(now, live), () => usdkrwYahoo(now, live))
   ]);
 
   if (btc && btc.ok && usd) btc.usd = usd;
 
-  const cards = { kospi, kosdaq, sp500, nasdaq, dow, btc };
+  const cards = { kospi, kosdaq, sp500, nasdaq, dow, btc, usdkrw };
   const anyOk = Object.keys(cards).some((k) => cards[k] && cards[k].ok);
   return {
     ok: anyOk,
@@ -454,4 +506,4 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports.__test = { build, getQuotes, fmtNum, fmtKst, kstAt, ymdEpoch, compactEpoch, offsetMinutes, krFromNaverDaily, usBaseline, btcBaseline };
+module.exports.__test = { build, getQuotes, fmtNum, fmtKst, kstAt, ymdEpoch, compactEpoch, offsetMinutes, krFromNaverDaily, usBaseline, btcBaseline, usdkrwNaver, usdkrwYahoo };

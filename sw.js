@@ -240,8 +240,12 @@
  *      이전 캐시 화면을 정리합니다.
  * v65: 이슈 카드 세부 내용의 출처 옆에 '원문 보기 ↗' 링크 — ISSUES 46건에 원문 URL 추가,
  *      .src-line flex/wrap 정돈, 일본어 '원문 보기' 번역 반영. 이전 캐시 화면을 정리합니다.
+ * v66: 시장현황 「주요 증시」 카드 그리드에 원/달러 환율(USD/KRW) 카드 추가 —
+ *      /api/market-quotes 에 usdkrw(네이버 금융 FX_USDKRW 하나은행 고시, 폴백 Yahoo KRW=X) 추가,
+ *      새로고침 시 환율도 함께 갱신, 초기·폴백 값 1,333.90원(−4.60, −0.34%), 일본어 번역 반영.
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v65';
+const VERSION = 'v66';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

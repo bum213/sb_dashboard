@@ -1084,6 +1084,8 @@
   /* ---------- 시장현황 ---------- */
   .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
+  /* 카드 수가 홀수(7개: 원/달러 환율 추가)일 때 모바일 마지막 카드는 한 줄을 가득 써 이름·배지·숫자가 줄바꿈 없이 들어간다 */
+  @media (max-width:640px){ .mkt-grid > .mkt:last-child:nth-child(odd){grid-column:1 / -1} }
   .mkt{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 13px; box-shadow:var(--shadow); position:relative; overflow:hidden}
   .mkt:before{content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#b42318,#ef4444)}
   .mkt.dn:before{background:linear-gradient(90deg,#1c3d7a,#4f7ac7)}
@@ -2960,7 +2962,7 @@
   </div>
   <div class="subpanel" id="view-market-summary" data-subpanel="summary" role="tabpanel" aria-label="시장현황 요약">
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-25 08:25 KST 조회</span></h2>
-  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-24 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.</p>
+  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-24 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.<span> 원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.</span></p>
 
   <h3 class="sec-sub"><span class="n">1</span>주요 증시
     <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 증시 시세 새로고침" title="그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
@@ -3003,11 +3005,18 @@
       <div class="as"><span class="as-t">2026-12-24 09:00 KST</span> <span class="as-l">일봉</span></div>
       <div class="usd">≈ $49,381</div>
     </div>
+    <div class="mkt dn" data-q="usdkrw">
+      <div class="nm">원/달러 환율 <span class="cc">USD/KRW</span></div>
+      <div class="v">1,333.90<small>원</small></div>
+      <div class="chg down">▼ 4.60 (-0.34%)</div>
+      <div class="as"><span class="as-t">2026-12-25 09:44 KST</span> <span class="as-l">최근 고시</span></div>
+    </div>
   </div>
   <p class="mkt-note">
     국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다.
+    원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.
     <b>새로고침</b> 버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.
-    <b>출처: 네이버 금융(지수), 업비트(비트코인)</b>
+    <b>출처: 네이버 금융(지수·환율), 업비트(비트코인)</b>
   </p>
 
   <h3 class="sec-sub"><span class="n">2</span>기준금리와 다음 결정일</h3>
@@ -6089,6 +6098,8 @@ var SB_JA_DICT = {
 "운영 중": "運用中",
 "운영 중 (2026년 3분기 기준)": "運用中（2026年第3四半期基準）",
 "원": "ウォン",
+"원/달러 환율": "ウォン・ドル為替レート",
+"원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.": "ウォン・ドル為替レートはネイバー金融（ハナ銀行公示）の直近の公示レートを表示します。",
 "원문": "原文",
 "원문 보기": "原文を見る",
 "원문 보기 ↗": "原文を見る ↗",
@@ -6545,6 +6556,7 @@ var SB_JA_DICT = {
 "최고금리": "最高金利",
 "최근": "最近",
 "최근 결정 이력": "直近の決定履歴",
+"최근 고시": "直近公示",
 "최근 동향·이슈": "最近の動向・イシュー",
 "최근 월별 금리": "直近の月次金利",
 "최근 제재 공개": "最近の制裁公開",
@@ -6572,6 +6584,7 @@ var SB_JA_DICT = {
 "출처:": "出所：",
 "출처: 금융위원회 금융규제·법령해석포털(better.fsc.go.kr) 공개 회신사례 · 원문 링크의 게시 내용이 우선합니다.": "出典：金融委員会 金融規制・法令解釈ポータル（better.fsc.go.kr）公開回答事例・原文リンクの掲載内容が優先します。",
 "출처: 네이버 금융(지수), 업비트(비트코인)": "出所：ネイバー金融（指数）、Upbit（ビットコイン）",
+"출처: 네이버 금융(지수·환율), 업비트(비트코인)": "出所：ネイバー金融（指数・為替）、Upbit（ビットコイン）",
 "출처: 미국 연방준비제도 「Summary of Economic Projections」 2026-12-09 (fomcprojtabl20261209.htm) Figure 2 원문": "出所：米連邦準備制度「Summary of Economic Projections」2026-12-09（fomcprojtabl20261209.htm）Figure 2 原文",
 "출처: 연준 2026-12-09 FOMC 성명·경제전망요약(SEP), 한국은행 「통화정책방향」(2026-11-26), 한국금융신문 2026-12-10": "出所：FRB 2026-12-09 FOMC声明・経済見通し概要（SEP）、韓国銀行「通貨政策方向」（2026-11-26）、韓国金融新聞 2026-12-10",
 "출처: 연합뉴스 2026-12-16(코스피·코스닥), 연합뉴스·CNBC 2026-12-17 07:00 KST(뉴욕증시)": "出所：聯合ニュース 2026-12-16（KOSPI・KOSDAQ）、聯合ニュース·CNBC 2026-12-17 07:00 KST（ニューヨーク市場）",
@@ -13183,7 +13196,7 @@ setInterval(() => {
   var grid = document.querySelector('#view-market .mkt-grid');
   if (!grid) return;
 
-  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc'];
+  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw'];
   var els = {};
   KEYS.forEach(function (k) { els[k] = grid.querySelector('.mkt[data-q="' + k + '"]'); });
 

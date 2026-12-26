@@ -5423,6 +5423,7 @@ var SB_JA_DICT = {
 "금리인하 수혜": "利下げの恩恵",
 "금리차(%p)": "金利差（％p）",
 "금소법": "金消法",
+"금소법 설명의무 조문은?": "金消法の説明義務の条文は？",
 "금소법상 적합성·적정성 원칙, 설명의무, 불공정영업·부당권유 금지, 광고 규제, 판매대리·중개, 청약철회·위법계약 해지, 분쟁조정과 제재까지 모읍니다.": "金消法上の適合性・適正性原則、説明義務、不公正営業・不当勧誘の禁止、広告規制、販売代理・仲介、申込撤回・違法契約の解除、紛争調停と制裁までをまとめます。",
 "금소보·광고": "金消保・広告",
 "금융 관련 규제·정책 동향": "金融関連の規制・政策動向",
@@ -6983,6 +6984,7 @@ var SB_JA_DICT = {
 "충격 없음": "ショックなし",
 "충격 후 BIS": "ショック後BIS",
 "충격 후 BIS 낮은 순": "ショック後BISが低い順",
+"충당금 분류 기준?": "引当金の分類基準は？",
 "충당금 추가 적립": "引当金の追加積立",
 "충족": "充足",
 "취약": "脆弱",
@@ -14841,7 +14843,9 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     '최근 저축은행 제재 내역은?',
     '다올저축은행 최근 9분기 순이익 추이는?',
     'BIS비율이 가장 높은 저축은행은?',
-    '고정이하여신비율(NPL) 뜻은?'
+    '고정이하여신비율(NPL) 뜻은?',
+    '충당금 분류 기준?',
+    '금소법 설명의무 조문은?'
   ];
 
   var ST = { open:false, busy:false, prevFocus:null, started:false };
@@ -14927,7 +14931,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   /* ---------- 내장 데이터 로딩 (1회 캐시 · 외부 API 없음) ---------- */
   var STORE = {}, DATA = {};
-  var URLS = { funding:'funding-data.json', fin:'fin-rates.json', market:'market-rates.json', compliance:'compliance-data.json', phase2:'risk-phase2.json' };
+  var URLS = { funding:'funding-data.json', fin:'fin-rates.json', market:'market-rates.json', compliance:'compliance-data.json', compliance2:'compliance-phase2.json', phase2:'risk-phase2.json', guide:'risk-guide.json' };
   function fetchJson(url){
     return fetch(url, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
@@ -14957,8 +14961,9 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   function keysForQuestion(q){
     var flat = unsp(q);
     var keys = ['banks', 'funding', 'phase2', 'fin'];
-    if (/제재|징계|제재내역|처분|위반|과태료|문책|벌점/.test(flat)) keys.push('compliance');
+    if (/제재|징계|제재내역|처분|위반|과태료|문책|벌점|준법감시|법령|조문|금소법|금융소비자|상호저축은행법|상저법|저축은행법|신용정보법|신정법|시행령|감독규정|시행세칙|법령해석|비조치|질의회답|유권해석|광고심의|광고|자가점검|체크리스트|업무별|설명의무|적합성원칙|적정성원칙|청약철회|위법계약|불공정영업|부당권유|영업구역|신용공여한도|동일인한도|내부통제|자금세탁|고객확인|분리보관|누설통지|경영공시|중도상환수수료|대출모집인|입법예고|개정안|제\d+조|조의\d+/.test(flat)) { keys.push('compliance'); keys.push('compliance2'); }
     if (/기준금리|국고채|시장금리|연준|한국은행|한은|금통위|fomc|은행채|cd금리|수익률|회사채|시장/.test(flat)) keys.push('market');
+    if (isRiskRuleFlat(flat)) keys.push('guide');
     return keys;
   }
 
@@ -15781,25 +15786,854 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     };
   }
 
+  /* =========================================================================
+     v78: 건전성 규정(충당금 적립률·자산건전성 5단계 분류·PF 사업성 평가·K-IFRS 9)과
+          준법감시(법령 조문·법령해석·제재 유형·규제 동향·자가점검) 질문 확장.
+     · 데이터: risk-guide.json(규정 가이드 카드) · risk-phase2.json(실무 아카데미 용어)
+       compliance-data.json(법령·조문·제재·규정) · compliance-phase2.json(법령해석·개정·업무 영역)
+     · 해당 질문이 들어오면 그때 지연 로드합니다(오프라인 저장본은 내장 번들에서 공급).
+     ========================================================================= */
+  function countOcc(hay, needle){
+    if (!hay || !needle) return 0;
+    var c = 0, i = 0;
+    while ((i = hay.indexOf(needle, i)) >= 0) { c++; i += needle.length; if (c >= 20) break; }
+    return c;
+  }
+  function clip(s, n){
+    s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    return s.length > n ? s.slice(0, n - 1).trim() + '…' : s;
+  }
+
+  /* ---------- 건전성 규정: 질문 판별 ---------- */
+  function isRiskRuleFlat(flat){
+    if (/충당금|적립률|자산건전성분류|건전성분류|5단계분류|분류기준|회수의문|추정손실|회수예상가액|사업성평가|pf사업성|브릿지론|본pf|공정률|분양률|ifrs|k-ifrs|1109|기대신용손실|ecl|stage|스테이지|sicr|신용손상|다중채무자|대손준비금|미사용약정|지급보증충당금|회생채권|공익채권|프리워크아웃|개인워크아웃|채권재조정/.test(flat)) return true;
+    if (/요주의|고정|추정손실/.test(flat) && /분류|기준|등급|적립|경계|연체/.test(flat)) return true;
+    if (/연체기간|부실징후|별표7|별표8|제36조|제38조/.test(flat)) return true;
+    if (/(^|[^a-z])(pd|lgd|ead|fli)([^a-z]|$)/.test(flat)) return true;
+    return false;
+  }
+  function wantsRiskRules(flat, bankName){
+    if (!isRiskRuleFlat(flat)) return false;
+    if (!bankName) return true;
+    /* 은행명이 있으면 '대손충당금비율' 같은 은행별 수치 질문은 은행 답변(answerBank)으로 보냄 */
+    if (/대손충당금비율|충당금비율|대손충당금적립비율|충당금적립비율|대손충당금적립률|충당금적립률/.test(flat) && !/기준|분류|등급|평가|산정|방법|어떻게|뜻|의미|정의|이란/.test(flat)) return false;
+    return true;
+  }
+
+  /* ---------- 건전성 규정 가이드(risk-guide.json) 렌더 ---------- */
+  function guideCard(D, id){
+    var cs = (D && D.guide && Array.isArray(D.guide.cards)) ? D.guide.cards : [];
+    for (var i = 0; i < cs.length; i++) if (cs[i].id === id) return cs[i];
+    return null;
+  }
+  function guideBlocks(card, type){
+    return (card && Array.isArray(card.body) ? card.body : []).filter(function(b){ return b && b.type === type; });
+  }
+  function guideUlItems(card){
+    var out = [];
+    guideBlocks(card, 'ul').forEach(function(b){ (b.items || []).forEach(function(x){ out.push(x); }); });
+    return out;
+  }
+  function guideNoteList(card){
+    return guideBlocks(card, 'note').map(function(b){ return b.text; }).filter(Boolean);
+  }
+  function guideTable(card, opts){
+    opts = opts || {};
+    var tb = guideBlocks(card, 'table').filter(function(b){ return Array.isArray(b.rows) && b.rows.length; })[0];
+    if (!tb) return null;
+    var rows = tb.rows.map(function(r){ return r.map(function(c){ return String(c == null ? '' : c); }); });
+    var align = tb.head.map(function(h, i){
+      if (i === 0) return 'l';
+      var allNum = rows.every(function(r){ return /^[0-9.,%~+\-()\s]+$/.test(r[i] || ''); });
+      if (allNum) return 'num';
+      if (opts.wrap && opts.wrap.indexOf(i) >= 0) return 'wrap';
+      return 'l';
+    });
+    var out = { head: tb.head.slice(), rows: rows, align: align };
+    if (opts.cls) out.cls = opts.cls;
+    return out;
+  }
+  function guideBasisText(D, card, extra){
+    var parts = guideBlocks(card, 'basis').map(function(b){ return b.text; }).filter(Boolean);
+    var meta = (D && D.guide && D.guide.meta) || {};
+    var out = '';
+    if (parts.length) out += '근거: ' + parts.join(' · ');
+    if (meta.basis) out += (out ? ' | ' : '') + meta.basis;
+    if (extra) out += ' · ' + extra;
+    if (meta.disclaimer) out += ' · ' + meta.disclaimer;
+    return out;
+  }
+
+  function ansRiskRulesFallback(D, flat){
+    var terms = (D && D.phase2 && D.phase2.academy && Array.isArray(D.phase2.academy.terms)) ? D.phase2.academy.terms : [];
+    var ids = ['t-minrate', 't-grades', 't-provision', 't-pf4', 't-multi', 't-recoveryvalue', 't-stage'];
+    var rows = [];
+    ids.forEach(function(id){
+      var t = terms.filter(function(x){ return x.id === id; })[0];
+      if (t) rows.push([ t.term, t.def || '' ]);
+    });
+    if (!rows.length) return { lead: '건전성 규정 데이터(risk-guide.json)를 불러오지 못해 지금은 답할 수 없어요. 잠시 후 다시 시도해 주세요.' };
+    return {
+      lead: '건전성 규정 가이드 원문은 불러오지 못해 실무 아카데미 <b>용어사전 요약</b>으로 답해 드립니다.',
+      table: { head:['용어', '정의'], align:['l', 'wrap'], cls:'kv left', rows: rows },
+      note: '건전성 탭 › 실무 아카데미 용어 사전(risk-phase2.json) 기준 · 전체 규정 가이드는 건전성 탭 ③에서 확인하세요.'
+    };
+  }
+
+  function ansProvisionRules(D, flat){
+    var ov = guideCard(D, 'c-overview'), pr = guideCard(D, 'p-rates');
+    if (!ov || !pr) return ansRiskRulesFallback(D, flat || '');
+    var rate = guideBlocks(pr, 'table')[0], cls = guideBlocks(ov, 'table')[0];
+    var rows = [];
+    if (rate && rate.rows && rate.rows.length) {
+      var dur = {};
+      if (cls && cls.rows) cls.rows.forEach(function(r){ dur[unsp(r[0])] = r[1]; });
+      var shortDur = { '1개월 미만':'1개월 미만', '1개월 이상 3개월 미만':'1~3개월 미만', '3개월 이상':'3개월 이상', '3개월 이상 12개월 미만':'3~12개월 미만', '12개월 이상':'12개월 이상' };
+      rate.rows.forEach(function(r){
+        var g = String(r[0] || ''), d = dur[unsp(g)] || '–';
+        var gen = String(r[1] || '').replace(/\s*이상$/, '');
+        var corp = String(r[2] || '').replace(/\s*이상$/, '');
+        var pf = String(r[3] || '').replace(/\s*\(최초취급 후 1년 이상 경과 시 3%[^)]*\)/, '').replace(/\s*이상$/, '');
+        rows.push([ g, shortDur[d] || d, gen, corp + ' / ' + pf ]);
+      });
+    }
+    var lead = '대손충당금 등 적립 기준은 「상호저축은행업감독규정」 제38조 제1항의 <b>최저 적립률</b>과, 그 전제가 되는 제36조·별표 7의 <b>자산건전성 5단계 분류</b>(정상·요주의·고정·회수의문·추정손실)로 정해집니다. 대출채권은 차주 단위 총채권 기준으로 분류하고, 연체 1개월이면 요주의, 3개월이면 고정, 12개월이면 추정손실로 내려갑니다. <b>회수의문·추정손실은 ‘고정’ 거래처의 회수예상가액 초과분</b>에 적용합니다.';
+    var note = '모두 ‘이상’ 적립 기준이며 대손충당금은 해당 자산 금액을 초과할 수 없습니다(제1호의2) · 부동산 PF ‘정상’ 2%는 최초 취급 후 1년 이상 경과 시 3% 이상 · PF 적립률은 제1·2호에도 불구하고 제3호를 적용 · 다중채무자(5개 이상 기관 개인대출 보유)는 일반 자산 적립률에 30%(7개 이상 50%) 가산 · ‘기업 / PF’ 열은 기업에 대한 채권 / 부동산 PF 순 · ' + guideBasisText(D, pr, '자산건전성 분류: 제36조, 별표 7 Ⅰ.2');
+    return {
+      lead: lead,
+      table: { head:['등급', '연체기간 기준', '일반 자산', '기업 / PF'], align:['l', 'l', 'l', 'l'], rows: rows },
+      note: note,
+      chips: ['다중채무자 충당금 가산 기준?', 'PF 사업성 평가 기준?', 'K-IFRS 9 Stage 1·2·3 기준?', '회수예상가액 산정 기준?']
+    };
+  }
+
+  function ansMultiDebtor(D){
+    var c = guideCard(D, 'p-multi');
+    if (!c) return null;
+    var t = guideTable(c) || null;
+    var ps = guideBlocks(c, 'p').map(function(b){ return b.text; }).filter(Boolean);
+    var notes = guideNoteList(c);
+    return {
+      lead: '<b>다중채무자 가산</b> — 대부업법 대상 차주가 당해 저축은행을 포함해 <b>5개 이상 금융기관</b>에 개인대출잔액을 보유하면 일반 자산 적립률에 <b>5~6개 기관은 30% 가산(×1.3), 7개 이상은 50% 가산(×1.5)</b>합니다(제38조 제1항 제1호의3).' + (ps.length ? ' ' + esc(ps[0]) : ''),
+      table: t || undefined,
+      note: notes.concat([guideBasisText(D, c)]).join(' · '),
+      chips: ['충당금 분류 기준?', 'PF 사업성 평가 기준?']
+    };
+  }
+
+  function ansRecoveryValue(D){
+    var c = guideCard(D, 'i-collateral');
+    if (!c) return null;
+    var ul = guideUlItems(c);
+    var rows = [
+      ['산정 대상', '고정이하로 분류된 대출채권 — 자산건전성 분류 때마다 산정(제36조 제9항)'],
+      ['기준 금액', '자산건전성 분류기준일 이전 최근 담보평가액(최종 법정 평가액)'],
+      ['담보평가액 인정', ul[0] || '예·적금, 부금, 유가증권, 지급보증 이외의 담보(경매 진행 중 담보 제외) — 최종감정일 2년 이내'],
+      ['최종 담보평가액 인정(제10항)', ul[1] || '—'],
+      ['등급 반영', '‘고정’ 거래처의 회수예상가액 해당분은 고정, 초과분은 회수의문(12개월 이상·회수불능 확실 시 추정손실)']
+    ];
+    return {
+      lead: '<b>회수예상가액</b>은 고정이하로 분류된 대출채권의 담보물을 처분·회수할 수 있을 것으로 예상되는 금액입니다. 자산건전성 분류 때마다 분류기준일 이전 <b>최근 담보평가액(최종 법정 평가액)</b>을 기준으로 별표 8에 따라 산정합니다(제36조 제9·10항).',
+      table: { head:['구분', '내용'], align:['l', 'wrap'], cls:'kv left', rows: rows },
+      note: guideNoteList(c).concat([guideBasisText(D, c)]).join(' · '),
+      chips: ['충당금 분류 기준?', 'PF 사업성 평가 기준?']
+    };
+  }
+
+  function ansPfGuide(D, flat){
+    var c4 = guideCard(D, 'pf-4step'), cc = guideCard(D, 'pf-collateral'), cs = guideCard(D, 'pf-steps');
+    if (/적립률|충당금|회수예상가액|고정|회수의문|추정손실/.test(flat) && cc) {
+      var tc = guideTable(cc) || null;
+      return {
+        lead: '<b>부동산 PF</b>는 사업성 평가 4단계(양호·보통·유의·부실우려)에서 ‘유의’면 고정이하, ‘부실우려’면 외부 평가기관 등으로 <b>회수예상가액</b>을 산정해 해당분은 <b>고정</b>, 초과분은 <b>회수의문</b>으로 분류하는 것이 원칙입니다(별표 7-1). PF 최저 적립률은 정상 2%(최초 취급 후 1년 이상 경과 시 3%)·요주의 10%·고정 30%·회수의문 75%·추정손실 100%입니다.',
+        table: tc || undefined,
+        note: guideNoteList(cc).concat([guideBasisText(D, cc)]).join(' · '),
+        chips: ['PF 사업성 평가 기준?', 'PF 단계별 평가지표(공정률·분양률)은?', '충당금 분류 기준?']
+      };
+    }
+    if (/지표|공정률|분양률|브릿지|본pf|준공|유찰|경공매|만기|단계/.test(flat) && cs) {
+      var ts = guideTable(cs, { wrap:[0, 1, 2, 3] }) || null;
+      var uls = guideUlItems(cs);
+      return {
+        lead: '<b>부동산 PF 단계별 사업성 평가지표</b>(브릿지·본PF·준공 후)입니다. 아래 표의 유의·부실우려 기준이 2개 이상 겹치면 해당 등급으로 평가하며, 최종 등급은 사업장별 종합 판단입니다(별표 7-1, PF 사업성 평가 모범규준).',
+        table: ts || undefined,
+        note: '공통 지표: ' + uls.join(' · ') + ' · ' + guideNoteList(cs).concat([guideBasisText(D, cs)]).join(' · '),
+        chips: ['PF 사업성 평가 기준?', 'PF 충당금 적립률은?', '충당금 분류 기준?']
+      };
+    }
+    if (!c4) return null;
+    var t4 = guideTable(c4) || null;
+    return {
+      lead: '<b>부동산 PF 사업성 평가 4단계</b>는 양호→정상, 보통→요주의, 유의→고정이하, 부실우려→회수예상가액 해당분 고정·초과분 회수의문으로 건전성 분류에 반영됩니다(별표 7-1). 부동산 PF 대출채권은 연체기간·부도 여부에 따른 분류와 사업성 평가에 따른 분류 중 <b>보수적인 것</b>을 적용합니다(별표 7 Ⅰ.1.다).',
+      table: t4 || undefined,
+      note: guideNoteList(c4).concat([guideBasisText(D, c4)]).join(' · '),
+      chips: ['PF 충당금 적립률은?', 'PF 단계별 평가지표(공정률·분양률)은?', '충당금 분류 기준?']
+    };
+  }
+
+  function ansIfrs9(D, flat){
+    var st = guideCard(D, 'i-stages'), pd = guideCard(D, 'i-pd-lgd'), rs = guideCard(D, 'p-reserve');
+    if (/pd|lgd|ead|fli|dcf|계산|산정|모형|시나리오/.test(flat) && pd) {
+      var ulp = guideUlItems(pd);
+      var rows = ulp.map(function(x, i){
+        var m = /^([^:]+):\s*(.*)$/.exec(x);
+        return [ m ? m[1] : ('항목 ' + (i + 1)), m ? m[2] : x ];
+      });
+      return {
+        lead: '<b>K-IFRS 제1109호 ECL</b>은 감독규정의 고정 적립률과 달리 <b>PD × LGD × EAD</b>와 미래경제전망(FLI) 시나리오 가중으로 계산합니다. Stage 1은 12개월 PD, Stage 2는 잔존만기 연차별 한계 PD, Stage 3은 PD 100%로 둡니다. 담보부 LGD는 감정가·예상 낙찰률·선순위 채권·처분비용을 DCF로 할인해 회수액을 구합니다.',
+        table: { head:['구성요소', '산정 요지'], align:['l', 'wrap'], cls:'kv left', rows: rows },
+        note: guideNoteList(pd).concat([guideBasisText(D, pd)]).join(' · '),
+        chips: ['K-IFRS 9 Stage 1·2·3 기준?', '대손준비금 적립 기준은?', '충당금 분류 기준?']
+      };
+    }
+    if (!st) return null;
+    var t = guideTable(st, { wrap:[1, 2] }) || null;
+    var note = guideNoteList(st).concat([guideBasisText(D, st)]).join(' · ');
+    if (rs) note += ' · 감독규정 최저 적립액보다 K-IFRS ECL 충당금이 적으면 그 차액 이상을 대손준비금으로 적립합니다(제38조 제2~4항).';
+    return {
+      lead: '<b>K-IFRS 제1109호</b> 기대신용손실(ECL)은 신용위험의 유의적 증가(SICR)와 신용손상 여부로 <b>Stage 1·2·3</b>을 나눕니다. Stage 1은 12개월 ECL, Stage 2는 신용위험이 유의적으로 증가한 자산의 잔존만기 전체기간 ECL, Stage 3은 신용손상 자산의 전체기간 ECL(순장부금액 기준 이자수익 인식)입니다. 감독규정 5단계 분류와는 목적·산출 논리가 달라, 동일 차주도 양쪽을 비교해 관리합니다.',
+      table: t || undefined,
+      note: note,
+      chips: ['PD·LGD·ECL 산정 방법은?', '대손준비금 적립 기준은?', '충당금 분류 기준?']
+    };
+  }
+
+  function ansRehabGuide(D, flat){
+    if (/회생|공익채권/.test(flat)) {
+      var cr = guideCard(D, 'r-rehab');
+      if (!cr) return null;
+      var ulr = guideUlItems(cr);
+      return {
+        lead: '<b>회생절차 신청·진행 기업</b>의 총여신은 회수예상가액 해당분이 <b>고정</b>, 초과분은 <b>회수의문</b>(회수불능이 확실하면 추정손실)으로 분류합니다(별표 7 Ⅰ.2.다.⑥). 공익채권과 회생계획안에 따라 기준금리 이상 이자를 수취하는 회생채권(연체 없음)은 요주의로 별도 분류할 수 있습니다(제36조 제4항 제6호).',
+        table: { head:['구분', '내용'], align:['l', 'wrap'], cls:'kv left', rows: [
+          ['회수예상가액 해당분', '고정'],
+          ['회수예상가액 초과분', '회수의문 (회수불능 확실 시 추정손실)'],
+          ['공익채권·회생채권', ulr[0] || '요주의 별도 분류 가능(제36조 제4항 제6호)']
+        ] },
+        note: guideBasisText(D, cr),
+        chips: ['만기연장·채권재조정 분류는?', '회수예상가액 산정 기준?', '충당금 분류 기준?']
+      };
+    }
+    var cm = guideCard(D, 'r-maturity');
+    if (!cm) return null;
+    var tm = guideTable(cm, { wrap:[0, 1, 2] }) || null;
+    var psm = guideBlocks(cm, 'p').map(function(b){ return b.text; }).filter(Boolean);
+    return {
+      lead: '<b>만기연장·이자유예·채권재조정</b> — 연체 없이 만기만 연장하면 원칙적으로 정상이나 반복적 만기연장은 부실징후(요주의)로 봅니다. 이자미납이 1개월 이상 지속되면 연체여신으로 보고(1~3개월 요주의, 3개월 이상 고정이하), 가계 채권재조정은 이행 기간·금액에 따라 상향 분류할 수 있습니다(별표 7-2).',
+      table: tm || undefined,
+      note: psm.slice(2).concat(guideNoteList(cm), [guideBasisText(D, cm)]).join(' · '),
+      chips: ['회생채권·공익채권 분류는?', '충당금 분류 기준?']
+    };
+  }
+
+  function ansGuideCard(D, id, leadPrefix){
+    var c = guideCard(D, id);
+    if (!c) return null;
+    var t = guideTable(c, { wrap:[1] });
+    var ul = guideUlItems(c);
+    return {
+      lead: (leadPrefix ? leadPrefix + ' ' : '') + '<b>' + esc(c.title || '') + '</b> — ' + esc(c.summary || ''),
+      table: t || undefined,
+      note: ul.concat(guideNoteList(c), [guideBasisText(D, c)]).join(' · '),
+      chips: ['충당금 분류 기준?', 'K-IFRS 9 Stage 1·2·3 기준?']
+    };
+  }
+
+  /* ---------- 은행별 대손충당금비율(대손충당금적립비율) — FISIS 9분기 시계열 ---------- */
+  function covValAt(b, period, key){
+    var s = Array.isArray(b && b.series) ? b.series : [];
+    for (var i = 0; i < s.length; i++) if (s[i].period === period) return s[i][key];
+    return null;
+  }
+  function covPeriods(D){
+    var ps = [], seen = {};
+    pool(D).forEach(function(b){ (b.series || []).forEach(function(p){ if (isNum(p.coverageRatio) && !seen[p.period]) { seen[p.period] = 1; ps.push(p.period); } }); });
+    ps.sort();
+    return ps;
+  }
+  function covStat(D, period){
+    var arr = pool(D).map(function(b){ return { name:b.name, v:covValAt(b, period, 'coverageRatio') }; }).filter(function(x){ return isNum(x.v); });
+    return { arr: arr, st: statArr(arr.map(function(x){ return x.v; })) };
+  }
+  function covRank(arr, name, v){
+    var sorted = arr.slice().sort(function(a, b){ return b.v - a.v || a.name.localeCompare(b.name, 'ko'); });
+    var r = 0, pv = null, rank = null;
+    for (var i = 0; i < sorted.length; i++) {
+      if (pv === null || sorted[i].v !== pv) { r = i + 1; pv = sorted[i].v; }
+      if (sorted[i].name === name) { rank = r; break; }
+    }
+    var tie = arr.filter(function(x){ return Math.abs(x.v - v) < 1e-9; }).length;
+    return { rank: rank, tie: tie, sorted: sorted };
+  }
+
+  function ansBankProvisionRatio(name, D){
+    var b = bankByName(D, name);
+    if (!b) return ansBankSummary(name, D);
+    var ps = covPeriods(D);
+    if (!ps.length) return { lead: '<b>' + esc(name) + '</b>의 대손충당금비율 시계열 값이 이 데이터에 없습니다.', note: '금융감독원 FISIS 금융통계정보 기준.' };
+    var per = ps[ps.length - 1], prev = ps.length > 1 ? ps[ps.length - 2] : null;
+    var cov = covValAt(b, per, 'coverageRatio'), covL = covValAt(b, per, 'coverageRatioToLoans');
+    var pcv = prev ? covValAt(b, prev, 'coverageRatio') : null;
+    var cs = covStat(D, per), st = cs.st;
+    if (!isNum(cov) || !st) return { lead: '<b>' + esc(name) + '</b>의 대손충당금비율 값이 이 데이터에 확인되지 않습니다.', note: '금융감독원 FISIS 금융통계정보(2024-09~2026-06) 기준.' };
+    var rk = covRank(cs.arr, name, cov);
+    var diff = cov - st.avg;
+    var top = rk.sorted[0], bot = rk.sorted[rk.sorted.length - 1];
+    var lead = '<b>' + esc(name) + '</b>의 <b>대손충당금적립비율</b>은 <b>' + f2(cov) + '%</b>(요적립액 대비 · ' + per + ' FISIS)로, 저축은행 ' + st.n + '개사 중 <b>' + (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위</b>입니다. 업권 평균 ' + f2(st.avg) + '% 대비 ' + (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '%p이고, 총여신 대비로는 ' + f2(covL) + '%입니다. 2026-09 3분기 공시 엑셀에는 이 항목이 없어 최신값은 ' + per + ' 기준입니다.';
+    var rows = [
+      ['대손충당금적립비율 (요적립액 대비)', f2(cov) + '%' + (isNum(pcv) ? ' (' + pp(cov - pcv) + ' vs ' + prev + ')' : '')],
+      ['대손충당금적립비율 (총여신 대비)', f2(covL) + '%'],
+      ['저축은행 ' + st.n + '개사 순위', (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위' + (rk.tie > 1 ? ' (동순위 ' + rk.tie + '개사)' : '')],
+      ['업권 평균 · 중앙값', f2(st.avg) + '% · ' + f2(st.med) + '%'],
+      ['업권 최고 · 최저', top.name + ' ' + f2(top.v) + '% · ' + bot.name + ' ' + f2(bot.v) + '%'],
+      ['기준', per + ' 금융감독원 FISIS 금융통계정보(업무보고서)']
+    ];
+    var chartRows = rk.sorted.slice(0, 5).map(function(x){ return { label:shortBank(x.name), value:x.v, text:f2(x.v) + '%', hl:x.name === name }; });
+    if (chartRows.every(function(x){ return !x.hl; })) chartRows.push({ label:shortBank(name), value:cov, text:f2(cov) + '%', hl:true });
+    chartRows.push({ label:'업권 평균', value:st.avg, text:f2(st.avg) + '%' });
+    return {
+      lead: lead,
+      table: { head:['항목', '값'], align:['l', 'num'], cls:'kv', rows: rows },
+      chart: { type:'hbars', title:'대손충당금적립비율(요적립액 대비) 상위 5곳 + ' + shortBank(name) + ' (' + per + ')', rows: chartRows },
+      note: '금융감독원 FISIS 금융통계정보 업무보고서 시계열(2024-09~2026-06) 기준 · 2026-09 3분기 통일경영공시 엑셀에는 대손충당금적립비율 항목이 없어 최신값은 ' + per + '입니다 · 요적립액 대비 = 대손충당금 ÷ 요적립액, 총여신 대비 = 대손충당금 ÷ 총여신 · 감독규정 최저 적립률 기준은 “충당금 분류 기준?”으로 확인하세요.',
+      chips: ['충당금 분류 기준?', name + ' 고정이하여신비율(NPL)은?']
+    };
+  }
+
+  function ansIndustryProvisionRatio(flat, D){
+    var ps = covPeriods(D);
+    if (!ps.length) return null;
+    var per = ps[ps.length - 1];
+    var cs = covStat(D, per), st = cs.st, arr = cs.arr;
+    if (!st) return null;
+    var hi = arr.slice().sort(function(a, b){ return b.v - a.v; })[0];
+    var lo = arr.slice().sort(function(a, b){ return a.v - b.v; })[0];
+    var avgAsk = /평균|중앙값|전체|업권/.test(flat) && !/상위|하위|최고|최저|순위|높은|낮은/.test(flat);
+    if (avgAsk) {
+      var rowsA = [
+        ['대손충당금적립비율 평균 (요적립액 대비)', f2(st.avg) + '%'],
+        ['중앙값', f2(st.med) + '%'],
+        ['최고', hi.name + ' ' + f2(hi.v) + '%'],
+        ['최저', lo.name + ' ' + f2(lo.v) + '%'],
+        ['대상', st.n + '개사 · ' + per + ' FISIS'],
+      ];
+      return {
+        lead: '저축은행 ' + st.n + '개사 <b>대손충당금적립비율</b>(요적립액 대비 · ' + per + ' FISIS) 평균은 <b>' + f2(st.avg) + '%</b>, 중앙값 ' + f2(st.med) + '%입니다. 최고 ' + esc(hi.name) + ' ' + f2(hi.v) + '%, 최저 ' + esc(lo.name) + ' ' + f2(lo.v) + '%입니다. 특정 은행의 비율은 “○○저축은행 대손충당금비율”처럼 은행명과 함께 물어보세요.',
+        table: { head:['항목', '값'], align:['l', 'num'], cls:'kv', rows: rowsA },
+        chart: { type:'hbars', title:'대손충당금적립비율 상위 5곳 (' + per + ')', rows: arr.slice().sort(function(a, b){ return b.v - a.v; }).slice(0, 5).map(function(b){ return { label:shortBank(b.name), value:b.v, text:f2(b.v) + '%' }; }) },
+        note: '금융감독원 FISIS 금융통계정보 업무보고서 시계열(2024-09~2026-06) 기준 · 2026-09 3분기 공시에는 이 항목이 없어 최신값은 ' + per + ' · 요적립액 대비 = 대손충당금 ÷ 요적립액.',
+        chips: ['다올저축은행 대손충당금비율', '충당금 분류 기준?']
+      };
+    }
+    var low = /최저|낮은|하위|낮게/.test(flat) && !/높은|최고|상위/.test(flat);
+    var N = parseTopN(flat, 5);
+    var sorted = arr.slice().sort(function(a, b){ return low ? a.v - b.v : b.v - a.v; });
+    var list = sorted.slice(0, N);
+    var r = 0, pv = null;
+    var rows = list.map(function(x, i){
+      if (pv === null || x.v !== pv) { r = i + 1; pv = x.v; }
+      return [ r + '위', x.name, f2(x.v) + '%' ];
+    });
+    return {
+      lead: '저축은행 ' + st.n + '개사 <b>대손충당금적립비율</b>(요적립액 대비 · ' + per + ' FISIS) ' + (low ? '낮은 ' : '상위 ') + N + '곳입니다. 업권 평균 ' + f2(st.avg) + '%, 최고 ' + esc(hi.name) + ' ' + f2(hi.v) + '%, 최저 ' + esc(lo.name) + ' ' + f2(lo.v) + '%입니다. 특정 은행의 비율은 “○○저축은행 대손충당금비율”처럼 은행명과 함께 물어보세요.',
+      table: { head:['순위', '은행', '대손충당금적립비율'], align:['num', 'l', 'num'], rows: rows },
+      chart: { type:'hbars', title:'대손충당금적립비율(요적립액 대비) ' + (low ? '하위 ' : '상위 ') + N + '곳 (' + per + ')', rows: list.map(function(x, i){ return { label:shortBank(x.name), value:x.v, text:f2(x.v) + '%', hl:i === 0 }; }) },
+      note: '금융감독원 FISIS 금융통계정보 업무보고서 시계열(2024-09~2026-06) 기준 · 2026-09 3분기 공시에는 이 항목이 없어 최신값은 ' + per + ' · 요적립액 대비 = 대손충당금 ÷ 요적립액.',
+      chips: ['다올저축은행 대손충당금비율', '충당금 분류 기준?']
+    };
+  }
+
+  function answerRiskRules(q, flat, D, bankName){
+    var ruleAsk = /기준|분류|등급|평가|산정|뜻|의미|정의|종류|단계|가산|방법|어떻게|무엇|뭐|이란|별표|조문|규정|적립률|률은|률이/.test(flat);
+    var ratioAsk = /대손충당금비율|충당금비율|대손충당금적립비율|충당금적립비율|대손충당금적립률|충당금적립률|적립비율/.test(flat);
+    var otherTopic = /ifrs|k-ifrs|1109|기대신용손실|ecl|stage|스테이지|sicr|신용손상|다중채무자|회수예상가액|pf|사업성|브릿지|회생|공익채권|워크아웃|채권재조정|만기연장|이자유예|대손준비금|준비금|미사용약정|지급보증|신용환산율|부실징후|(^|[^a-z])(pd|lgd|ead|fli)([^a-z]|$)/.test(flat);
+    if (!ruleAsk && !otherTopic && (ratioAsk || (/대손충당금|충당금/.test(flat) && /비율|률|평균|상위|하위|최고|최저|순위|현황|수치|얼마|몇|은행별|79개사/.test(flat)))) {
+      if (bankName) return ansBankProvisionRatio(bankName, D);
+      var ir = ansIndustryProvisionRatio(flat, D);
+      if (ir) return ir;
+    }
+    if (!D.guide || !Array.isArray(D.guide.cards) || !D.guide.cards.length) return ansRiskRulesFallback(D, flat);
+    if (/ifrs|k-ifrs|1109|기대신용손실|ecl|stage|스테이지|sicr|신용손상/.test(flat) || /(^|[^a-z])(pd|lgd|ead|fli)([^a-z]|$)/.test(flat)) return ansIfrs9(D, flat);
+    if (/pf|사업성|브릿지|본pf|공정률|분양률|준공|유찰|경공매/.test(flat)) return ansPfGuide(D, flat);
+    if (/회수예상가액|별표8|예상가액/.test(flat)) return ansRecoveryValue(D);
+    if (/다중채무자|가산|5개이상|7개이상/.test(flat)) return ansMultiDebtor(D);
+    if (/회생|공익채권|워크아웃|채권재조정|만기연장|이자유예/.test(flat)) return ansRehabGuide(D, flat);
+    if (/대손준비금|준비금/.test(flat)) return ansGuideCard(D, 'p-reserve', null);
+    if (/미사용약정|지급보증|신용환산율|사후정산|후순위채권/.test(flat)) return ansGuideCard(D, 'p-other', null);
+    if (/부실징후/.test(flat)) return ansGuideCard(D, 'c-delinq', null);
+    return ansProvisionRules(D, flat);
+  }
+
+  /* =========================================================================
+     v78: 준법감시(Compliance Intelligence) 질문 — 법령 조문·법령해석·제재 유형·규제 동향·자가점검
+     ========================================================================= */
+  var RE_COMPLIANCE = /준법감시|법령|조문|금소법|금융소비자보호법|금융소비자법|금융소비자보호에관한법률|상호저축은행법|상저법|저축은행법|신용정보법|신정법|신용정보의이용및보호|시행령|감독규정|시행세칙|법령해석|비조치|질의회답|유권해석|광고심의|자가점검|체크리스트|업무별|설명의무|적합성원칙|적정성원칙|청약철회|청약의철회|위법계약|불공정영업|부당권유|영업구역|신용공여한도|동일인한도|개별차주|대주주의자격|준법감시인|내부통제|자금세탁|고객확인|가명처리|분리보관|누설통지|경영공시|금리인하요구|중도상환수수료|대출모집인|입법예고|규제동향|제\d+조|조의\d+|광고의자율심의|광고기준|광고규제/;
+
+  var COMP_STOP = /^(법|법률|법령|규정|기준|관련|대해|대하여|대한|알려줘|알려주세요|알려|뭐|뭐야|뭔가요|뭔지|무엇|무슨|어떤|어떻게|되나요|인가요|있나요|있어|내용|설명|정리|해줘|해주세요|궁금|궁금해|알고싶어|사례|최근|현재|지금|그리고|또는|및|좀|이거|그거|저거|이란|란|중인|중|위한|있는|하는|감독규정|시행령|시행세칙)$/;
+
+  function compData(D){ return (D && D.compliance && Array.isArray(D.compliance.articles)) ? D.compliance : null; }
+  function comp2Data(D){
+    if (!D || !D.compliance2) return null;
+    var p2 = D.compliance2;
+    return (p2 && (Array.isArray(p2.interpretations) || Array.isArray(p2.workAreas))) ? p2 : null;
+  }
+  function matchSanctionType(D, flat){
+    var C = D && D.compliance;
+    var tc = (C && C.stats && C.stats.typeCounts) || null;
+    if (!tc) return null;
+    var keys = Object.keys(tc);
+    for (var i = 0; i < keys.length; i++) {
+      var k = unsp(keys[i]);
+      if (k.length >= 3 && flat.indexOf(k) >= 0) return keys[i];
+    }
+    return null;
+  }
+  function isComplianceQ(flat, D){
+    if (RE_COMPLIANCE.test(flat)) return true;
+    if (/제재|징계|처분|위반|과태료|문책|벌점/.test(flat)) {
+      if (/유형|통계|주요|분포|추이|연도별|유형별|많은|어떤|몇건|건수|비중|순위/.test(flat)) return true;
+      if (matchSanctionType(D, flat)) return true;
+    }
+    if (/광고/.test(flat) && /심의|기준|규정|규제|위반|금지|의무/.test(flat)) return true;
+    if (/(?:조문|조항|법령|규정)/.test(flat) && /알려|뭐|무엇|어떤|찾아|검색/.test(flat)) return true;
+    return false;
+  }
+  function compFamHint(flat){
+    if (/금소법|금융소비자|금소감독규정|금소규정/.test(flat)) return 'fscpa';
+    if (/저축은행법|상호저축은행|상저법|업감독규정|저축은행업/.test(flat)) return 'shbsb';
+    if (/신정법|신용정보법|신용정보의이용|신용정보의보호|신용정보업/.test(flat)) return 'cia';
+    return null;
+  }
+  function compQueryTerms(q, C){
+    var out = [], seen = {};
+    function add(t){
+      t = String(t == null ? '' : t).replace(/[?？!「」『』“”"'()\[\]{}<>.,:;~\/]/g, ' ').trim();
+      if (!t) return;
+      var k = unsp(t);
+      if (k.length < 2 || seen[k] || COMP_STOP.test(k)) return;
+      seen[k] = 1; out.push(t);
+    }
+    String(q == null ? '' : q).split(/\s+/).forEach(function(tok){
+      var t = tok.replace(/[?？!…]+$/g, '').replace(/(에서|으로|부터|까지|은|는|이|가|을|를|에|와|과|도|만|란)$/, '');
+      if (t) add(t);
+    });
+    var cq = unsp(q);
+    var syn = (C && C.synonyms) || {};
+    Object.keys(syn).forEach(function(k){
+      var ck = unsp(k);
+      if (ck && ck.length >= 2 && cq.indexOf(ck) >= 0) add(syn[k]);
+    });
+    if (cq.indexOf('금소법') >= 0 || cq.indexOf('금융소비자법') >= 0) add('금융소비자 보호에 관한 법률');
+    if (cq.indexOf('저축은행법') >= 0 || cq.indexOf('상저법') >= 0) add('상호저축은행법');
+    if (cq.indexOf('신정법') >= 0 || cq.indexOf('신용정보법') >= 0) add('신용정보의 이용 및 보호에 관한 법률');
+    return out;
+  }
+  function compScoreArticle(a, terms, artNo, famHint, C, lawById){
+    var s = 0, hit = false;
+    var law = lawById[a.lawId] || null;
+    var cArt = unsp(a.articleNo);
+    var cTitle = unsp(a.title || '');
+    var cLaw = unsp(law ? (law.name + ' ' + law.shortName) : a.lawId);
+    var cTopic = unsp((a.topics || []).map(function(t){ return (C.topics && C.topics[t]) || t; }).join(' '));
+    var body = unsp(a.text || '');
+    if (artNo) {
+      if (cArt === unsp(artNo)) { s += 260; hit = true; }
+      else if (cArt.indexOf(unsp(artNo)) >= 0) { s += 90; hit = true; }
+    }
+    if (famHint && law && law.family === famHint) s += 12;
+    terms.forEach(function(t){
+      var ct = unsp(t); if (!ct) return;
+      var matched = false;
+      if (cArt.indexOf(ct) >= 0) { s += 40; matched = true; }
+      if (cTitle) { if (cTitle === ct) { s += 120; matched = true; } else if (cTitle.indexOf(ct) >= 0) { s += 55; matched = true; } if (cTitle !== ct && cTitle.slice(-ct.length) === ct) s += 30; }
+      if (cLaw.indexOf(ct) >= 0) s += 10;
+      if (cTopic.indexOf(ct) >= 0) s += 34;
+      var occ = countOcc(body, ct);
+      if (occ) { s += Math.min(36, 4 + occ * 3); matched = true; }
+      if (matched) hit = true;
+    });
+    if (a.tier === 'law') s += 6; else if (a.tier === 'decree') s += 4; else if (a.tier === 'rule' || a.tier === 'regulation') s += 2;
+    return { s: s, hit: hit };
+  }
+  function countInterpsForArticle(D, id){
+    var p2 = comp2Data(D);
+    if (!p2 || !Array.isArray(p2.interpretations)) return 0;
+    return p2.interpretations.filter(function(it){ return (it.articleIds || []).indexOf(id) >= 0; }).length;
+  }
+
+  function ansSanctionStats(D){
+    var C = compData(D) || {};
+    var st = C.stats || {};
+    var tc = st.typeCounts || {};
+    var total = st.sanctionCount || (C.sanctions || []).length;
+    var list = Object.keys(tc).map(function(k){ return { k:k, n:tc[k] }; }).sort(function(a, b){ return b.n - a.n; });
+    var lf = st.lawFamilyCounts || {}, yc = st.yearCounts || {};
+    var rows = list.slice(0, 8).map(function(x){ return [ x.k, x.n + '건', (total ? (x.n / total * 100).toFixed(1) : '0.0') + '%' ]; });
+    var top = list.slice(0, 4).map(function(x){ return esc(x.k) + ' ' + x.n + '건'; });
+    var famTxt = ['상호저축은행법', '기타 법령', '신용정보의 이용 및 보호에 관한 법률', '금융소비자 보호에 관한 법률'].filter(function(k){ return lf[k]; })
+      .map(function(k){ return esc(k.replace('신용정보의 이용 및 보호에 관한 법률', '신용정보법').replace('금융소비자 보호에 관한 법률', '금소법')) + ' ' + lf[k] + '건'; }).join(', ');
+    var yrTxt = Object.keys(yc).sort().map(function(y){ return y + '년 ' + yc[y] + '건'; }).join(' · ');
+    var toY = (st.sanctionRange && st.sanctionRange.to) ? String(st.sanctionRange.to).slice(0, 4) : '2026';
+    var lead = '금융감독원 공개 저축은행 제재 <b>' + total + '건</b>(2020~' + toY + ')을 유형별로 보면 <b>' + top.join(', ') + '</b> 순입니다. 법령별로는 ' + famTxt + '입니다.';
+    return {
+      lead: lead,
+      table: { head:['제재 유형', '건수', '비중'], align:['l', 'num', 'num'], rows: rows },
+      note: '금융감독원 검사제재현황 공개(제재조치일 기준 · 저축은행 ' + total + '건) · 유형 분류는 이 대시보드가 제재 요약을 주제별로 묶은 것 · 연도별: ' + yrTxt + ' · 개별 사례는 “여신심사·사후관리 제재 사례는?”처럼 유형을 포함해 물어보세요.',
+      chips: ['여신심사·사후관리 제재 사례는?', '신용정보 보안 제재 사례는?', '최근 저축은행 제재 내역은?']
+    };
+  }
+  function ansSanctionsByType(D, type, flat){
+    var C = compData(D) || {};
+    var all = C.sanctions || [];
+    var list = all.filter(function(x){ return (x.types || []).indexOf(type) >= 0; })
+      .sort(function(a, b){ return String(b.sanctionDate || '').localeCompare(String(a.sanctionDate || '')); });
+    if (!list.length) return ansSanctionStats(D);
+    var N = parseTopN(flat, 5);
+    var top = list.slice(0, N);
+    var rows = top.map(function(x){
+      var sm = String(x.summary || '');
+      return [ (x.sanctionDate || '–') + ' · ' + (x.company || '–'), (sm.length > 80 ? sm.slice(0, 80) + '…' : sm) + ' · 조치: ' + sanctionsAction(x) ];
+    });
+    var lead = '금감원 공개 저축은행 제재 중 <b>' + esc(type) + '</b> 유형은 <b>' + list.length + '건</b>입니다. 가장 최근은 <b>' + esc(top[0].sanctionDate || '–') + '</b> ' + esc(top[0].company || '') + ' — ' + esc(clip(top[0].summary || '', 70)) + '입니다.';
+    return {
+      lead: lead,
+      table: { head:['제재일 · 은행', '위반 사유 · 조치'], align:['l', 'l'], cls:'kv left', rows: rows },
+      note: '금융감독원 검사제재현황 공개(제재조치일 기준 · 유형별 ' + list.length + '건 중 최신 ' + top.length + '건) · 유형 분류는 이 대시보드가 제재 요약을 주제별로 묶은 것 · 전체는 준법감시 탭 ⑤ 제재사례 분석에서 확인하세요.',
+      chips: ['준법감시 제재 주요 유형', '최근 저축은행 제재 내역은?']
+    };
+  }
+
+  function ansComplianceInterp(D, q, flat){
+    var p2 = comp2Data(D), C = compData(D) || {};
+    if (!p2 || !Array.isArray(p2.interpretations)) return null;
+    var all = p2.interpretations;
+    var terms = compQueryTerms(q, C).filter(function(t){
+      return !/^(법령해석|비조치의견서|비조치|의견서|질의회답|유권해석|해석|해석례|회신사례|질문|문의|요청|사례)$/.test(unsp(t));
+    });
+    var scored = all.map(function(it){
+      var hay = unsp([it.title, it.question, it.answer, it.reason, it.summary, it.category, (it.tags || []).join(' '), it.kind].join(' '));
+      var s = 0;
+      terms.forEach(function(t){
+        var ct = unsp(t); if (ct.length < 2) return;
+        var n = countOcc(hay, ct);
+        if (n) s += (unsp(it.title || '').indexOf(ct) >= 0 ? 40 : 0) + Math.min(24, 6 + n * 3);
+      });
+      return { it: it, s: s };
+    }).filter(function(x){ return x.s > 0; })
+      .sort(function(a, b){ return b.s - a.s || String(b.it.replyDate || '').localeCompare(String(a.it.replyDate || '')); });
+    var latest = all.slice().sort(function(a, b){ return String(b.replyDate || '').localeCompare(String(a.replyDate || '')); });
+    var used = scored.length ? scored : latest.slice(0, 5).map(function(it){ return { it: it, s: 0 }; });
+    var top = used.slice(0, 4);
+    var nLaw = all.filter(function(x){ return x.kind === '법령해석'; }).length;
+    var nOp = all.length - nLaw;
+    var a0 = top[0].it;
+    var kwTxt = terms.length ? '‘' + esc(terms.filter(function(t){ return unsp(t).indexOf('·') < 0; }).join('·')) + '’ ' : '';
+    var lead = scored.length
+      ? '금융위 법령해석·비조치의견서 <b>' + all.length + '건</b>(법령해석 ' + nLaw + '·비조치의견서 ' + nOp + ', 2015~2026) 중 ' + kwTxt + '관련 <b>' + scored.length + '건</b>입니다. 가장 관련 있는 사례는 <b>' + esc(a0.kind || '') + '</b> 「' + esc(a0.title || '') + '」(' + esc(a0.replyDate || '') + ', ' + esc(a0.dept || '금융위원회') + ')입니다.'
+      : '금융위 법령해석·비조치의견서 <b>' + all.length + '건</b>(2015~2026) 중 최근 회신 사례입니다. 질문에 키워드를 넣으면(예: “법령해석 대손충당금”) 관련 사례를 찾아 드려요.';
+    var rows = top.map(function(x){
+      var it = x.it;
+      return [ it.kind || '–', it.replyDate || '–', it.title || '–', clip(it.summary || it.question || '', 70) ];
+    });
+    var relArts = [];
+    if (terms.length) {
+      var lawById = {}; (C.laws || []).forEach(function(l){ lawById[l.id] = l; });
+      var arts = (C.articles || []).map(function(a){ var r = compScoreArticle(a, terms, null, compFamHint(flat), C, lawById); return { a:a, s:r.s, hit:r.hit }; })
+        .filter(function(x){ return x.hit; }).sort(function(x, y){ return y.s - x.s; }).slice(0, 2);
+      arts.forEach(function(x){ relArts.push(x.a.articleNo + ' ' + (x.a.title || '') + '(' + ((lawById[x.a.lawId] || {}).shortName || '') + ')'); });
+    }
+    var note = '금융위원회 금융규제·법령해석포털(better.fsc.go.kr) 공개 회신사례 중 저축은행·여신·금소법·신용정보법 관련 ' + all.length + '건 수록 · 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ' · 답변 전문·근거는 준법감시 탭 ⑦ 법령해석에서 확인하세요.' + (relArts.length ? ' 관련 조문: ' + relArts.join(', ') + '.' : '');
+    return {
+      lead: lead,
+      table: { head:['구분', '회신일', '사례', '요지'], align:['l', 'l', 'wrap', 'wrap'], rows: rows },
+      note: note,
+      chips: ['대손충당금 적립 기준은?', '제38조 대손충당금 등 적립기준 조문은?', '광고심의 기준']
+    };
+  }
+
+  function ansComplianceLawOverview(D, lawById, famHint){
+    var C = compData(D) || {};
+    var lstat = {};
+    ((C.stats && C.stats.lawStat) || []).forEach(function(x){ lstat[x.lawId] = x.articles; });
+    var laws = (C.laws || []).filter(function(l){ return !famHint || l.family === famHint; });
+    var tierKo = (C.meta && C.meta.tierLabels) || { law:'법률', decree:'시행령', rule:'감독규정', regulation:'감독규정', detail:'시행세칙' };
+    var rows = laws.map(function(l){ return [ l.shortName || l.name, tierKo[l.tier] || l.tier, (lstat[l.id] != null ? lstat[l.id] + '개' : '–'), l.effectiveDate || '–' ]; });
+    var famKo = famHint === 'fscpa' ? '금소법(「금융소비자 보호에 관한 법률」)' : (famHint === 'shbsb' ? '상호저축은행법' : (famHint === 'cia' ? '신용정보법' : ''));
+    var lead = (famKo ? famKo + ' 관련 ' : '') + '법령 ' + laws.length + '개·조문 ' + (C.articles || []).length + '개가 담겨 있습니다. 법령 약칭과 키워드를 함께 물어보시면 관련 조문을 찾아 드려요. 예: “금소법 설명의무”, “상호저축은행법 영업구역”, “제38조 대손충당금 등 적립기준”.';
+    return {
+      lead: lead,
+      table: { head:['법령', '구분', '조문 수', '시행일'], align:['l', 'l', 'num', 'l'], rows: rows },
+      note: '국가법령정보센터(law.go.kr) 현행 조문 · 기준일 ' + ((C.meta && C.meta.asOfDate) || '') + ' · 전체 조문 검색은 준법감시 탭 ② 법령검색에서 하실 수 있습니다.',
+      chips: ['금소법 설명의무 조문은?', '상호저축은행법 영업구역', '법령해석 대손충당금']
+    };
+  }
+
+  function ansComplianceOverview(D, famHint){
+    var C = compData(D) || {}, p2 = comp2Data(D) || {};
+    var st = C.stats || {};
+    var totalA = st.articleCount || (C.articles || []).length;
+    var totalS = st.sanctionCount || (C.sanctions || []).length;
+    var ni = Array.isArray(p2.interpretations) ? p2.interpretations.length : 0;
+    var na = Array.isArray(p2.amendments) ? p2.amendments.length : 0;
+    var tc = st.typeCounts || {};
+    var top3 = Object.keys(tc).map(function(k){ return { k:k, n:tc[k] }; }).sort(function(a, b){ return b.n - a.n; }).slice(0, 3).map(function(x){ return x.k + ' ' + x.n + '건'; }).join(' · ');
+    var rows = [
+      ['법령·조문', (st.lawCount || (C.laws || []).length) + '개 법령 · ' + totalA + '개 조문 — 상호저축은행법·금소법·신용정보법과 시행령·감독규정·시행세칙'],
+      ['금감원 제재 공개', totalS + '건(2020~2026 저축은행) — 유형 상위: ' + top3],
+      ['법령해석·비조치의견서', ni + '건(금융위 공개 회신사례, 2015~2026)'],
+      ['신·구 조문 개정 비교', na + '건'],
+      ['업무별 자가점검', '5개 영역 — 체크하면 관련 공개 제재사례 연결'],
+      ['규제·정책 동향', ((C.regs || []).length) + '건(입법예고·추진·시행)']
+    ];
+    var lead = '준법감시 탭에는 법령 ' + (st.lawCount || (C.laws || []).length) + '개·조문 ' + totalA + '개, 금감원 제재 ' + totalS + '건, 법령해석·비조치의견서 ' + ni + '건, 개정 비교 ' + na + '건, 업무별 자가점검 5개 영역이 담겨 있습니다. 법령 약칭·조문번호·키워드를 넣어 물어보세요. 예: “금소법 설명의무”, “상호저축은행법 영업구역”, “제38조 대손충당금”, “법령해석 대손충당금”, “광고심의 기준”, “준법감시 제재 주요 유형”.';
+    return {
+      lead: lead,
+      table: { head:['구분', '내용'], align:['l', 'wrap'], cls:'kv left', rows: rows },
+      note: '기준일 ' + ((C.meta && C.meta.asOfDate) || '') + ' · 국가법령정보센터 현행 조문과 금융감독원 검사제재현황 공개안, 금융위 법령해석 포털 공개 회신사례를 정리한 것입니다. ' + ((C.meta && C.meta.disclaimer) || ''),
+      chips: ['금소법 설명의무 조문은?', '법령해석 대손충당금', '광고심의 기준']
+    };
+  }
+
+  function lawShortLabel(l){
+    if (!l) return '';
+    var f = l.family, t = l.tier;
+    if (f === 'fscpa') return t === 'law' ? '금소법' : (t === 'decree' ? '금소법 시행령' : (t === 'rule' || t === 'regulation' ? '금소법 감독규정' : '금소법 시행세칙'));
+    if (f === 'cia') return t === 'law' ? '신용정보법' : (t === 'decree' ? '신용정보법 시행령' : (t === 'rule' || t === 'regulation' ? '신용정보업감독규정' : '신용정보법 시행세칙'));
+    if (f === 'shbsb') return t === 'law' ? '상호저축은행법' : (t === 'decree' ? '상호저축은행법 시행령' : (t === 'rule' || t === 'regulation' ? '상호저축은행업감독규정' : '상호저축은행업 시행세칙'));
+    return l.shortName || l.name || '';
+  }
+
+  function ansComplianceLaw(D, q, flat){
+    var C = compData(D);
+    if (!C || !Array.isArray(C.articles)) return ansComplianceOverview(D);
+    var lawById = {};
+    (C.laws || []).forEach(function(l){ lawById[l.id] = l; });
+    var artNo = null;
+    var am = /(제?\s*\d+조(?:\s*의\s*\d+)?)/.exec(String(q));
+    if (am) { artNo = unsp(am[1]); if (artNo.charAt(0) !== '제') artNo = '제' + artNo; }
+    var famHint = compFamHint(flat);
+    var lawNames = {};
+    (C.laws || []).forEach(function(l){ lawNames[unsp(l.name)] = 1; lawNames[unsp(l.shortName)] = 1; });
+    var terms0 = compQueryTerms(q, C).filter(function(t){ return !/^제?\d+조/.test(unsp(t)) && !lawNames[unsp(t)]; });
+    /* 너무 흔한 단어(전체의 10% 이상 조문에 나오는 말)는 빼고 뽑는다 — '광고'처럼 널리 쓰이는 말이 결과를 펼치지 않게 */
+    var terms = terms0.filter(function(t){
+      var ct = unsp(t); if (ct.length < 2) return false;
+      var df = 0;
+      for (var i = 0; i < C.articles.length; i++) {
+        var a = C.articles[i];
+        if (unsp(a.text || '').indexOf(ct) >= 0 || unsp(a.title || '').indexOf(ct) >= 0 || unsp(a.articleNo).indexOf(ct) >= 0) df++;
+      }
+      return df > 0 && df <= 12;
+    });
+    var scored = C.articles.map(function(a){ var r = compScoreArticle(a, terms, artNo, famHint, C, lawById); return { a:a, s:r.s, hit:r.hit }; });
+    var strong = scored.filter(function(x){ return x.hit; }).sort(function(x, y){ return y.s - x.s || (x.a.lawId < y.a.lawId ? -1 : (x.a.lawId > y.a.lawId ? 1 : 0)); });
+    if (!strong.length) return famHint ? ansComplianceLawOverview(D, lawById, famHint) : ansComplianceOverview(D);
+    if (strong.length > 20 && !artNo) return ansComplianceLawOverview(D, lawById, famHint);
+    var top = strong.slice(0, 5);
+    var a0 = top[0].a, l0 = lawById[a0.lawId] || {};
+    var famCnt = {};
+    strong.forEach(function(x){ var f = (lawById[x.a.lawId] || {}).family || ''; famCnt[f] = (famCnt[f] || 0) + 1; });
+    var famNames = { shbsb:'상호저축은행법', fscpa:'금소법', cia:'신용정보법' };
+    var cntParts = ['shbsb', 'fscpa', 'cia'].filter(function(f){ return famCnt[f]; }).map(function(f){ return famNames[f] + ' ' + famCnt[f] + '건'; });
+    var sn = (a0.sanctionIds || []).length, ip = countInterpsForArticle(D, a0.id);
+    var lead = '「' + esc(l0.name || a0.lawId) + '」 <b>' + esc(a0.articleNo + (a0.title ? ' ' + a0.title : '')) + '</b>' +
+      (strong.length > 1 ? ' 등 관련 조문 <b>' + strong.length + '건</b>(' + cntParts.join(' · ') + ')' : '') + '이 확인됩니다. ' +
+      esc(clip(a0.text || '', 120)) +
+      (sn ? ' 이 조문에는 공개 제재사례 ' + sn + '건이 연결돼 있습니다.' : '') +
+      (ip ? ' 법령해석·비조치의견서 ' + ip + '건도 연결돼 있습니다.' : '');
+    var rows = top.map(function(x){
+      var a = x.a, l = lawById[a.lawId] || {};
+      return [ lawShortLabel(l) || a.lawId, a.articleNo, a.title || '–', clip(a.text || '', 66) ];
+    });
+    var note = '국가법령정보센터(law.go.kr) 현행 조문 · 기준일 ' + ((C.meta && C.meta.asOfDate) || '') + (l0.effectiveDate ? ' · 「' + l0.shortName + '」 시행일 ' + l0.effectiveDate : '') +
+      ' · 법령 ' + (C.laws || []).length + '개·조문 ' + C.articles.length + '개 중 상위 ' + top.length + '건' +
+      ' · 조문 원문·위임·인용 관계와 연결 제재사례는 준법감시 탭 ② 법령검색에서 확인하세요.';
+    return {
+      lead: lead,
+      table: { head:['법령', '조문', '제목', '주요 내용'], align:['l', 'l', 'l', 'wrap'], rows: rows },
+      note: note,
+      chips: ['법령해석 대손충당금', '광고심의 기준', '준법감시 제재 주요 유형']
+    };
+  }
+
+  function ansComplianceWorkAreas(D, flat, q){
+    var p2 = comp2Data(D);
+    if (!p2 || !Array.isArray(p2.workAreas)) return ansComplianceOverview(D);
+    var ws = p2.workAreas.slice().sort(function(a, b){ return (b.articleIds || []).length - (a.articleIds || []).length; });
+    var rows = ws.map(function(w){ return [ w.name, String((w.articleIds || []).length), String((w.sanctionIds || []).length), String((w.interpIds || []).length) ]; });
+    var w0 = ws[0] || {};
+    var lead = '준법감시 탭 ⑥ <b>업무별 교차탐색</b>은 ' + ws.length + '개 업무 영역으로 조문·제재사례·법령해석을 한 화면에 모아 봅니다. 조문이 가장 많은 영역은 <b>' + esc(w0.name || '') + '</b>(' + ((w0.articleIds || []).length) + '개 조문 · 제재 ' + ((w0.sanctionIds || []).length) + '건 · 법령해석 ' + ((w0.interpIds || []).length) + '건)입니다.';
+    return {
+      lead: lead,
+      table: { head:['업무 영역', '조문', '제재사례', '법령해석'], align:['l', 'num', 'num', 'num'], rows: rows },
+      note: '준법감시 2단계 데이터(compliance-phase2.json, 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ') · 금융위 법령해석·비조치의견서 ' + ((p2.interpretations || []).length) + '건 · 신·구 조문 개정 비교 ' + ((p2.amendments || []).length) + '건 · 업무별 자가점검은 “업무별 자가점검 항목은?”으로 물어보세요.',
+      chips: ['업무별 자가점검 항목은?', '법령해석 대손충당금', '준법감시 제재 주요 유형']
+    };
+  }
+
+  function ansComplianceRegs(D, flat, q){
+    var C = compData(D) || {}, p2 = comp2Data(D) || {};
+    var regs = Array.isArray(C.regs) ? C.regs : [];
+    var amds = Array.isArray(p2.amendments) ? p2.amendments : [];
+    var terms = compQueryTerms(q, C).filter(function(t){ return !/^(규제동향|규제개선|규제|동향|최근|개정|개정안)$/.test(unsp(t)); });
+    function scoreReg(r){
+      var h = unsp([r.title, r.meta, r.lead, r.impact, (r.points || []).join(' '), r.org, r.status].join(' '));
+      var s = 0;
+      terms.forEach(function(t){ var c = unsp(t); if (c.length >= 2) { var n = countOcc(h, c); if (n) s += Math.min(30, 5 + n * 3); } });
+      return s;
+    }
+    function scoreAmd(a){
+      var h = unsp([a.lawName, a.shortName, a.summary, a.reason, a.amendType].join(' '));
+      var s = 0;
+      terms.forEach(function(t){ var c = unsp(t); if (c.length >= 2) { var n = countOcc(h, c); if (n) s += Math.min(24, 5 + n * 3); } });
+      return s;
+    }
+    var rs = regs.map(function(r){ return { r:r, s:scoreReg(r) }; }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s; });
+    var as = amds.map(function(a){ return { a:a, s:scoreAmd(a) }; }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s || String(b.a.effectiveDate || '').localeCompare(String(a.a.effectiveDate || '')); });
+    if (rs.length) {
+      var topR = rs.slice(0, 5);
+      var rows = topR.map(function(x){ return [ (x.r.status || '–') + ' · ' + (x.r.shortDate || x.r.date || ''), x.r.title || '–', clip(x.r.lead || x.r.impact || '', 70) ]; });
+      var r0 = topR[0].r;
+      return {
+        lead: '규제·정책 동향 <b>' + regs.length + '건</b> 중 관련 <b>' + rs.length + '건</b>입니다. 가장 관련 있는 것은 <b>' + esc(r0.status || '') + '</b> 「' + esc(r0.title || '') + '」(' + esc(r0.org || '') + ', ' + esc(r0.date || '') + ')입니다.',
+        table: { head:['상태 · 일자', '제목', '요지'], align:['l', 'wrap', 'wrap'], rows: rows },
+        note: '준법감시 탭 ④ 규제·정책 동향(compliance-data.json regs ' + regs.length + '건) · 발표 시점·주관 기관·업권 영향 요약 · 법령 개정 비교는 “금소법 개정 내용은?”처럼 물어보세요.',
+        chips: ['상호저축은행법 개정 내용은?', '금소법 개정 내용은?', '준법감시 제재 주요 유형']
+      };
+    }
+    if (as.length) {
+      var topA = as.slice(0, 5);
+      var rows2 = topA.map(function(x){ return [ (x.a.shortName || x.a.lawName || '–') + ' ' + (x.a.amendType || ''), x.a.effectiveDate || '–', clip(x.a.summary || x.a.reason || '', 70) ]; });
+      var a0 = topA[0].a;
+      return {
+        lead: '법령 개정 <b>' + amds.length + '건</b> 중 관련 <b>' + as.length + '건</b>입니다. 가장 관련 있는 개정은 <b>' + esc(a0.shortName || a0.lawName || '') + '</b> ' + esc(a0.amendType || '') + '(시행 ' + esc(a0.effectiveDate || '') + ')입니다.',
+        table: { head:['법령 · 구분', '시행일', '요지'], align:['l', 'l', 'wrap'], rows: rows2 },
+        note: '준법감시 탭 ⑧ 신·구 조문 비교(compliance-phase2.json amendments ' + amds.length + '건, 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ') · 개정이유 요약 · 조문 대비표는 준법감시 탭에서 확인하세요.',
+        chips: ['금소법 설명의무 조문은?', '법령해석 대손충당금', '준법감시 제재 주요 유형']
+      };
+    }
+    var recent = regs.filter(function(r){ return r.hot; }).concat(regs.filter(function(r){ return !r.hot; })).slice(0, 5);
+    var rows3 = recent.map(function(r){ return [ (r.status || '–') + ' · ' + (r.shortDate || r.date || ''), r.title || '–', clip(r.lead || r.impact || '', 70) ]; });
+    return {
+      lead: '현재 준법감시 탭 ④에 담긴 규제·정책 동향 <b>' + regs.length + '건</b> 중 최신·주요 항목입니다. 입법예고·추진·시행 상태를 함께 표시합니다.',
+      table: { head:['상태 · 일자', '제목', '요지'], align:['l', 'wrap', 'wrap'], rows: rows3 },
+      note: '준법감시 탭 ④ 규제·정책 동향(compliance-data.json) · “입법예고” 또는 법령명·키워드로 물어보면 해당 규제·개정을 찾아 드려요.',
+      chips: ['입법예고 중인 규제는?', '상호저축은행법 개정 내용은?', '금소법 설명의무 조문은?']
+    };
+  }
+
+  function loadSelfCheck(){
+    return new Promise(function(resolve){
+      function grab(){
+        try {
+          if (window.ComplianceDesk && typeof window.ComplianceDesk.getSelfCheck === 'function') {
+            var sc = window.ComplianceDesk.getSelfCheck();
+            if (sc && Array.isArray(sc.items) && sc.items.length) return sc;
+          }
+        } catch (e) {}
+        return null;
+      }
+      var hit = grab();
+      if (hit) { resolve(hit); return; }
+      var fn = (typeof window.ensureComplianceDesk === 'function') ? window.ensureComplianceDesk : null;
+      if (!fn) { resolve(null); return; }
+      Promise.resolve().then(function(){ return fn(); }).then(function(){
+        resolve(grab());
+      }).catch(function(){ resolve(null); });
+    });
+  }
+
+  function ansComplianceChecklist(D, flat, q){
+    var C = compData(D) || {};
+    return loadSelfCheck().then(function(sc){
+      var areas = (sc && Array.isArray(sc.areas)) ? sc.areas : [];
+      var items = (sc && Array.isArray(sc.items)) ? sc.items : [];
+      if (!items.length) {
+        var p2 = comp2Data(D);
+        if (p2 && Array.isArray(p2.workAreas)) return ansComplianceWorkAreas(D, flat, q);
+        return ansComplianceOverview(D);
+      }
+      var areaById = {}; areas.forEach(function(a){ areaById[a.id] = a; });
+      var terms = compQueryTerms(q, C).filter(function(t){ return !/^(자가점검|체크리스트|점검항목|점검리스트|업무별|점검|항목)$/.test(unsp(t)); });
+      var matched = items.filter(function(it){
+        var a = areaById[it.area] || {};
+        var hay = unsp(it.label + ' ' + (it.keywords || []).join(' ') + ' ' + (a.name || '') + ' ' + (a.desc || ''));
+        for (var i = 0; i < terms.length; i++) { var ct = unsp(terms[i]); if (ct.length >= 2 && hay.indexOf(ct) >= 0) return true; }
+        var kws = (it.keywords || []).concat([a.name || '']);
+        for (var j = 0; j < kws.length; j++) { var k = unsp(kws[j]); if (k.length >= 2 && flat.indexOf(k) >= 0) return true; }
+        return false;
+      });
+      var total = items.length;
+      if (matched.length) {
+        var rows = matched.slice(0, 10).map(function(it){ var a = areaById[it.area] || {}; return [ (a.name || it.area), it.label ]; });
+        var lead = '준법감시 탭 ⑨ <b>업무별 자가점검</b> ' + areas.length + '개 영역 ' + total + '개 항목 중 질문과 관련된 항목은 <b>' + matched.length + '개</b>입니다. ' +
+          matched.slice(0, 3).map(function(it){ return '“' + esc(it.label) + '”'; }).join(', ') + (matched.length > 3 ? ' 등' : '') + '을 점검해 보세요.';
+        return {
+          lead: lead,
+          table: { head:['영역', '점검 항목'], align:['l', 'wrap'], rows: rows },
+          note: '금융감독원 검사제재현황 공개 ' + ((C.stats && C.stats.sanctionCount) || (C.sanctions || []).length) + '건(2020~2026년 저축은행)과 조문·키워드로 연결되는 자가점검 항목입니다 · 체크하면 연결된 과거 제재사례가 준법감시 탭 ⑨에서 바로 표시됩니다.',
+          chips: ['준법감시 제재 주요 유형', '광고심의 기준', '법령해석 대손충당금']
+        };
+      }
+      var ar = areas.map(function(a){
+        var n = items.filter(function(it){ return it.area === a.id; }).length;
+        return [ a.name, n + '개 항목', a.desc || '' ];
+      });
+      var lead = '준법감시 탭 ⑨ <b>업무별 자가점검</b>은 ' + areas.length + '개 영역 ' + total + '개 항목입니다. ' +
+        areas.map(function(a){ var n = items.filter(function(it){ return it.area === a.id; }).length; return esc(a.name) + ' ' + n + '개'; }).join(' · ') +
+        ' 항목을 체크하면 연결된 공개 제재사례가 바로 표시됩니다.';
+      return {
+        lead: lead,
+        table: { head:['영역', '항목 수', '점검 범위'], align:['l', 'l', 'wrap'], rows: ar },
+        note: '준법감시 탭 ⑨ 업무별 자가점검 · 금융감독원 검사제재현황 공개 86건(2020~2026년 저축은행)과 조문·키워드로 연결됩니다.',
+        chips: ['광고심의 기준', '신용정보 유출 보안 대책은?', '자금세탁방지 고객확인 의무는?']
+      };
+    });
+  }
+
+  function answerCompliance(q, flat, D, bankName){
+    var C = compData(D);
+    if (!C) {
+      return { lead: '준법감시 데이터(compliance-data.json)를 불러오지 못해 지금은 답할 수 없어요. 잠시 후 다시 시도해 주세요.', note: '준법감시 탭의 법령·제재 데이터를 함께 사용합니다.' };
+    }
+    if (/제재|징계|처분|위반|과태료|문책|벌점/.test(flat)) {
+      if (bankName) return ansSanctions(D, bankName);
+      var stype = matchSanctionType(D, flat);
+      if (stype) return ansSanctionsByType(D, stype, flat);
+      if (/유형|통계|주요|분포|추이|연도별|유형별|많은|어떤|몇건|건수|비중|순위/.test(flat)) return ansSanctionStats(D);
+    }
+    if (/법령해석|비조치|질의회답|유권해석|해석례|회신사례|의견서/.test(flat)) {
+      var ia = ansComplianceInterp(D, q, flat);
+      if (ia) return ia;
+      return ansComplianceLaw(D, q, flat);
+    }
+    if (/자가점검|체크리스트|점검항목|점검리스트|점검/.test(flat)) return ansComplianceChecklist(D, flat, q);
+    if (/업무별/.test(flat)) return ansComplianceWorkAreas(D, flat, q);
+    if (/입법예고|규제동향|규제개선|개정안|개정/.test(flat) && !/제\d+조/.test(flat)) return ansComplianceRegs(D, flat, q);
+    return ansComplianceLaw(D, q, flat);
+  }
+
   /* ---------- 도움말·범위 밖 안내 ---------- */
   function helpAns(){
     return {
-      lead: '저축은행 <b>79개사</b>의 공시·금리·제재 데이터에서 궁금한 수치를 찾아 답해 드려요. 외부 AI·외부 API를 부르지 않고 이 화면에 들어 있는 데이터만 계산합니다.',
+      lead: '저축은행 <b>79개사</b>의 공시·금리·제재뿐 아니라 <b>건전성 규정</b>(충당금·분류·PF·K-IFRS)과 <b>준법감시</b>(법령 조문·법령해석·자가점검)까지, 이 화면에 들어 있는 데이터만으로 찾아 답해 드려요. 외부 AI·외부 API를 부르지 않습니다.',
       table:{ head:['물어볼 수 있는 것','예시'], align:['l','wrap'], rows:[
         ['정기예금 금리·순위', '다올저축은행 정기예금 금리 및 순위는?'],
         ['재무·건전성 지표', 'OK저축은행 BIS비율·연체율은?'],
         ['79개사 순위·평균', '79개사 중 총자산 상위 5곳은?, 업권 평균 BIS비율·연체율은?'],
         ['분기 시계열(9분기)', '다올저축은행 최근 9분기 순이익 추이는?'],
         ['제재·이슈', '최근 저축은행 제재 내역은?, 다올저축은행 이슈는?'],
-        ['용어 뜻', '고정이하여신비율(NPL) 뜻은?']
+        ['용어 뜻', '고정이하여신비율(NPL) 뜻은?'],
+        ['건전성 규정·분류', '충당금 분류 기준?, PF 사업성 평가 기준?, K-IFRS 9 Stage 기준?'],
+        ['준법감시 법령·해석', '금소법 설명의무, 법령해석 대손충당금, 광고심의 기준, 준법감시 제재 주요 유형']
       ] },
-      note: '데이터 기준: 2026-09-30 3분기 통일경영공시 · 12개월 정기예금 2026-12-25 · 제재는 금감원 공개분 · 위 추천 질문을 눌러 바로 물어볼 수 있어요.'
+      note: '데이터 기준: 2026-09-30 3분기 통일경영공시 · 12개월 정기예금 2026-12-25 · 제재는 금감원 공개분(86건) · 건전성 규정은 상호저축은행업감독규정(2026-10-02 시행) · 준법감시 법령 조문 229개·법령해석 41건(2026-12-25) · 위 추천 질문을 눌러 바로 물어볼 수 있어요.'
     };
   }
   function outOfScopeAns(){
     return {
-      lead: '이 질문은 대시보드에 담긴 데이터만으로는 답할 수 없어요. 이 기능은 외부 AI·API 없이 <b>저축은행 79개사 공시·정기예금 금리·시장금리·제재·이슈·용어</b> 데이터 안에서만 답합니다.',
-      note: '은행명과 지표를 함께 적어 주세요. 예: “다올저축은행 정기예금 금리 및 순위는?” · “업권 평균 BIS비율·연체율은?” · “고정이하여신비율(NPL) 뜻은?”',
+      lead: '이 질문은 대시보드에 담긴 데이터만으로는 답할 수 없어요. 이 기능은 외부 AI·API 없이 <b>저축은행 79개사 공시·정기예금 금리·시장금리·제재·이슈·용어</b>, <b>건전성 규정</b>(충당금·분류·PF·K-IFRS), <b>준법감시</b> 법령·해석 데이터 안에서만 답합니다.',
+      note: '은행명과 지표를 함께 적어 주세요. 예: “다올저축은행 정기예금 금리 및 순위는?” · “충당금 분류 기준?” · “금소법 설명의무” · “고정이하여신비율(NPL) 뜻은?”',
       chips: CHIPS_MAIN.slice(0, 5)
     };
   }
@@ -15808,6 +16642,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   function answerBank(q, flat, D, name){
     if (/제재|징계|처분|위반|과태료|문책|벌점/.test(flat)) return ansSanctions(D, name);
     if (/이슈|뉴스|최근소식|동향|무슨일|속보/.test(flat)) return ansIssues(D, name);
+    /* v78: 은행별 대손충당금비율(대손충당금적립비율) 수치 — 규정 안내(ansProvisionRules)와 구분 */
+    if (/대손충당금비율|충당금비율|대손충당금적립비율|충당금적립비율|대손충당금적립률|충당금적립률|대손충당금/.test(flat)) return ansBankProvisionRatio(name, D);
     if (/파킹|보통예금|요구불|수시입출|입출금/.test(flat)) return ansDemandDeposit(name);
     if (/정기예금|예금금리|금리순위|최고금리|기본금리|우대금리|상품금리|수신금리|금리|예금/.test(flat)) {
       var depAns = ansDepositBank(name, flat);
@@ -15853,6 +16689,16 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (isGlossaryQ(flat)) {
       var g = ansGlossary(D, flat);
       if (g) return g;
+    }
+    /* v78: 준법감시 — 법령·조문·법령해석·제재 유형·규제 동향·자가점검 */
+    if (isComplianceQ(flat, D)) {
+      var cAns = answerCompliance(q, flat, D, bankName);
+      if (cAns) return cAns;
+    }
+    /* v78: 건전성 규정 — 충당금 적립률·자산건전성 5단계 분류·PF 사업성 평가·K-IFRS 9 */
+    if (wantsRiskRules(flat, bankName)) {
+      var rAns = answerRiskRules(q, flat, D, bankName);
+      if (rAns) return rAns;
     }
     if (!D.banks79 && !/제재|징계|제재내역|처분|위반|과태료|문책|벌점/.test(flat) && !bankName && !commHits.length) {
       return { lead:'저축은행 데이터(banks79-data.json)를 불러오지 못해 답할 수 없어요. 잠시 후 다시 시도해 주세요.' };
@@ -15903,7 +16749,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         try { console.warn('SBAsk error', e); } catch (e2) {}
         ans = null;
       }
-      if (!ans) ans = outOfScopeAns();
+      return Promise.resolve(ans).then(function(res){ return res || outOfScopeAns(); }, function(){ return outOfScopeAns(); });
+    }).then(function(ans){
       if (ld && ld.parentNode) ld.parentNode.removeChild(ld);
       addAnsNode(ans);
     }).catch(function(){

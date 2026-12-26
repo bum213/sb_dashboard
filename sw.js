@@ -279,8 +279,11 @@
  *      localStorage 'sb_tab_seen_v1'에 { [tab]: 시그니처 }로 기록하고 빨간 점을 즉시 숨깁니다.
  *      이후 새 항목이 추가되어 시그니처가 저장값과 달라지면 다시 빨간 점이 나타납니다.
  *      카드 안 NEW pill(isRecentUpdate)은 기존처럼 오늘·어제 동안 유지됩니다.
+ * v73: 79개사 전체 확장 — 14개사 한정 영역(요약·재무·여신·분석·시계열·시뮬레이터·기준 은행)을 79개사 전체로
+ *      넓히고 banks79-data.json(지연 로드·Stale-While-Revalidate 캐시)을 추가했습니다.
+ *      순위·분포 차트는 Top 15 + 내 기준 은행을 기본으로 하고 전체 79·대형·중형·소형으로 전환합니다.
  */
-const VERSION = 'v72';
+const VERSION = 'v73';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -400,6 +403,12 @@ self.addEventListener('fetch', (event) => {
 
   // 재무·여신 탭 3단계(금리·경영지표 상관관계·시뮬레이터 금리 시나리오) 지연 로드 파일 — 재무·여신 탭 진입 전에는 요청 자체가 없습니다.
   if (url.pathname === '/fin-rates.js' || url.pathname === '/fin-rates.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 79개사 전체 데이터(v73) — 지연 로드 파일입니다.
+  if (url.pathname === '/banks79-data.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

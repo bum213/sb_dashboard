@@ -2348,6 +2348,28 @@
   .ss-term-def{margin:0 0 12px; font-size:15.5px; line-height:1.75; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere}
   .ss-term-basis{display:inline-block; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:var(--ink-2); font-size:12.5px; font-weight:700}
   .ss-term-ja{margin:12px 0 0; font-size:13.5px; font-weight:700; color:var(--ink-3)}
+
+  /* ===== v73: 79개사 범위 전환·기준 은행 검색 ===== */
+  .pill.small{background:#e2e8f0; color:#475569}
+  .scope-switch{margin:2px 0 10px; flex-wrap:wrap}
+  .scope-switch button{white-space:nowrap}
+  .ref-search-btn{font-size:12.5px; padding:5px 10px}
+  .ref-quick-chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; align-items:center}
+  .ref-quick-lb{font-size:12px; font-weight:800; color:var(--ink-2); margin-right:2px}
+  .ref-quick-chips .chip{font-size:12.5px; padding:4px 10px}
+  .bank-search-bg{position:fixed; inset:0; background:rgba(10,20,40,.5); display:none; z-index:1300; align-items:flex-start; justify-content:center; padding:18px 12px}
+  .bank-search-bg.open{display:flex}
+  .bank-search-box{background:#fff; border-radius:16px; width:min(560px,100%); max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 50px rgba(10,20,40,.35)}
+  .bank-search-head{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
+  .bank-search-head h3{margin:0; font-size:15px; white-space:nowrap}
+  .bank-search-head input{flex:1; min-width:0; font:inherit; font-size:14px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px}
+  .bank-search-list{overflow:auto; padding:6px 8px 12px}
+  .bank-search-group{font-size:12px; font-weight:800; color:var(--ink-2); padding:8px 6px 4px}
+  .bank-search-item{display:flex; width:100%; gap:8px; align-items:center; justify-content:space-between; border:0; background:none; font:inherit; font-size:14px; padding:8px 8px; border-radius:9px; cursor:pointer; text-align:left}
+  .bank-search-item:hover,.bank-search-item:focus{background:#eef4ff}
+  .bank-search-item .bs-meta{font-size:12px; color:var(--ink-2); white-space:nowrap}
+  .bank-search-close{border:0; background:#eef1f7; border-radius:8px; width:32px; height:32px; font-size:15px; cursor:pointer}
+  .bank-search-empty{padding:18px 8px; color:var(--ink-2); font-size:13.5px}
 </style>
 </head>
 <body>
@@ -2428,8 +2450,10 @@
   <div class="ref-bank-bar" id="ref-bank-bar">
     <label for="ref-bank-overview" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
     <select id="ref-bank-overview" class="ref-bank-sel" aria-label="내 기준 저축은행 선택"></select>
+    <button type="button" class="chip ref-search-btn" id="ref-bank-search-overview" data-ref-search="1">🔍 79개사 검색</button>
     <span class="ref-bank-hint">고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
+  <div class="ref-quick-chips" id="ref-quick-chips" role="group" aria-label="기준 은행 빠른 선택"></div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
@@ -2479,6 +2503,7 @@
   <div class="ref-bank-bar ref-bank-bar-top" id="ref-bank-bar-analysis">
     <label for="ref-bank-analysis" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
     <select id="ref-bank-analysis" class="ref-bank-sel" aria-label="내 기준 저축은행 선택 (분석)"></select>
+    <button type="button" class="chip ref-search-btn" id="ref-bank-search-analysis" data-ref-search="1">🔍 79개사 검색</button>
     <span class="ref-bank-hint">기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
   <div class="ref-card-host" id="ref-card-analysis" hidden></div>
@@ -2517,7 +2542,7 @@
     </div>
   </div>
 
-  <h2 class="sec">주요 저축은행 순위 비교 <span class="tag">7개 지표 · 14개사</span></h2>
+  <h2 class="sec">주요 저축은행 순위 비교 <span class="tag">7개 지표 · 79개사</span></h2>
   <p class="sec-desc">지표 버튼을 누르면 막대가 그 지표 기준으로 다시 정렬됩니다. 막대에 마우스를 올리거나 누르면 정확한 수치와 평균 대비 차이를 보여 주고, 이어서 누르면 은행 상세가 열립니다.</p>
   <div class="card mb34" id="rank-card">
     <div class="chart-head">
@@ -2529,16 +2554,17 @@
     </div>
     <div class="metric-switch" id="metric-switch" role="group" aria-label="비교 지표 선택"></div>
     <div class="legend" id="rank-legend"></div>
+    <div id="rank-scope-host"></div>
     <div class="rank-list" id="rank-list"></div>
     <p class="rank-note" id="rank-note"></p>
   </div>
 
-  <h2 class="sec">지표 포지셔닝 맵 <span class="tag">14개사 · X·Y 지표 선택</span></h2>
-  <p class="sec-desc">가로축·세로축 지표를 각각 고르면 그 지표 기준으로 점과 평균선이 다시 그려집니다. 점에 마우스를 올리거나 누르면 두 지표의 수치가 나오고, 이어서 누르면 상세 모달이 열립니다. 기본값은 가로축 연체율·세로축 BIS비율입니다.</p>
+  <h2 class="sec">지표 포지셔닝 맵 <span class="tag">79개사 · X·Y 지표 선택</span></h2>
+  <p class="sec-desc">가로축·세로축 지표를 각각 고르면 그 지표 기준으로 점과 평균선이 다시 그려집니다. 점에 마우스를 올리거나 누르면 두 지표의 수치가 나오고, 이어서 누르면 상세 모달이 열립니다. 기본값은 가로축 고정이하여신비율·세로축 BIS비율입니다(연체율은 2026년 3분기 공시·보도로 확인된 14개사만 값이 있어 14개사만 표시됩니다).</p>
   <div class="card mb34">
     <div class="chart-head">
       <div>
-        <h3>두 지표로 본 14개사 위치</h3>
+        <h3>두 지표로 본 79개사 위치</h3>
         <p class="chart-sub">점의 색: 대형(자산 5조↑)은 파랑, 중형은 청록 · 점선은 14개사 평균</p>
       </div>
       <div class="axis-pick">
@@ -2553,6 +2579,7 @@
       <span class="lg"><i class="line-avg"></i>14개사 평균선</span>
       <span class="lg" id="scatter-thr-legend"><i class="line-thr"></i>BIS 권고 11%</span>
     </div>
+    <div id="scatter-scope-host"></div>
     <div class="scatter-wrap" id="scatter-wrap">
       <svg id="scatter" role="img" aria-label="두 지표 산점도"></svg>
     </div>
@@ -2792,6 +2819,7 @@
       <button class="chip" aria-pressed="true" data-group="all">전체</button>
       <button class="chip" aria-pressed="false" data-group="대형">대형 (자산 5조↑)</button>
       <button class="chip" aria-pressed="false" data-group="중형">중형 (1~5조)</button>
+      <button class="chip" aria-pressed="false" data-group="소형">소형 (5,000억↓)</button>
       <button class="chip" aria-pressed="false" data-group="계열">금융지주·증권·보험 계열</button>
     </div>
   </div>
@@ -4665,6 +4693,8 @@ var SB_JA_DICT = {
 "42건 · 카테고리 7종 · 필터로 골라 보기": "42件 · カテゴリ7種 · フィルターで絞り込み",
 "46건 · 카테고리 7종 · 필터로 골라 보기": "46件 · カテゴリ7種 · フィルターで絞り込み",
 "47건 · 카테고리 7종 · 필터로 골라 보기": "47件 · カテゴリ7種 · フィルターで絞り込み",
+"5,000억 미만": "5,000億未満",
+"5,000억~2조": "5,000億〜2兆",
 "5년 범위 (2021.12 ~ 2026.12)": "5年レンジ（2021.12〜2026.12）",
 "5년 최고": "5年最高",
 "5년 최저": "5年最低",
@@ -4681,6 +4711,9 @@ var SB_JA_DICT = {
 "79개사 3분기 공시 분석 결과 평균 연체율 7.30%로 전년 동기 대비 0.54%p 하락. 대아(20.17%)·스카이(19.81%)는 여전히 20% 안팎이다.": "79社の第3四半期開示分析の結果、平均延滞率は7.30％で前年同期比0.54％p低下。大亜（20.17％）・スカイ（19.81％）は依然20％前後。",
 "79개사 3분기 통일경영공시 분석. 평균 연체율 7.30%로 전년 동기 대비 0.54%p 하락. 상상인 14.44%, 상상인플러스 14.83%, 솔브레인 9.78%로 크게 개선됐지만 대아(20.17%)·스카이(19.81%)는 여전히 20% 안팎. (중앙회 발표 고정이하여신비율 8.0%와 같은 지표의 소수점 표기 차이)": "79社の第3四半期統一経営開示の分析。平均延滞率は7.30％で前年同期比0.54％p低下。想像人14.44％、想像人プラス14.83％、ソルブレイン9.78％と大きく改善したが、大亜（20.17％）・スカイ（19.81％）は依然20％前後。（中央会発表の固定以下与信比率8.0％と同じ指標の小数表記の違い）",
 "79개사 전체": "79社全体",
+"79개사 전체 · 기준 은행 제외": "79社全体・基準銀行を除く",
+"79개사 전체 평균 대비": "79社全体の平均比",
+"79개사 평균": "79社平均",
 "7개 지표 · 14개사": "7指標 · 14社",
 "7점": "7点",
 "8만6,611명": "8万6,611名",
@@ -4814,6 +4847,7 @@ var SB_JA_DICT = {
 "ROA(연환산·계산값)": "ROA（年換算・計算値）",
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。12か月定期預金の最高金利は2026-12-24基準の最高優待金利で、総資産・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。",
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。総資産・純利益・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。六角形レーダーは6指標の14社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。",
+"ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 79개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다. 피어 평균은 '유사 4개사 · 동일 체급 · 79개사 전체' 중에서 고를 수 있습니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。総資産・純利益・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。六角形レーダーは6指標の79社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。 ピア平均は「類似4社・同一規模・79社全体」から選べます。",
 "SBS Biz 2026-12-22 · 금융감독원": "SBS Biz 2026-12-22 · 金融監督院",
 "SBS Biz — 은행 대손충당금 적립률 170.5%→139.8%…금감원 연말 계획 점검": "SBS Biz — 銀行の貸倒引当金積立率170.5％→139.8％…金監院が年末計画を点検",
 "SC제일은행 해킹 해커가 미리 얻은 주민등록번호로 본인인증 없는 부가서비스를 호출해 고객 236명의 계좌정보를 빼내고 출금을 시도했다. 실제 이체는 차단됐고, 금융위는 12월 22일 5대 금융지주·은행 보안 점검 회의를 열었다.": "SC第一銀行のハッキングでは、攻撃者が事前に得た住民登録番号で本人認証のない付加サービスを呼び出し、顧客236人の口座情報を取得して出金まで試みた。実際の送金は遮断され、金融委は12月22日に5大金融持株・銀行のセキュリティ点検会議を開いた。",
@@ -4822,6 +4856,7 @@ var SB_JA_DICT = {
 "SNT저축은행": "SNT貯蓄銀行",
 "Safari에서 공유(□↑) → '홈 화면에 추가' 누르기": "Safariで共有(□↑) →「ホーム画面に追加」を押す",
 "Safari에서 열어 홈 화면에 추가해 주세요.": "Safariで開いてホーム画面に追加してください。",
+"Top 15 + 내 기준": "Top 15 + マイ基準",
 "X축 지표": "X軸指標",
 "Y축 지표": "Y軸指標",
 "asiae.co.kr 2026-12-23": "asiae.co.kr 2026-12-23",
@@ -4990,6 +5025,7 @@ var SB_JA_DICT = {
 "가로축 X": "横軸 X",
 "가로축 연도, 세로축 금리(%). 주황 삼각형이 중앙값, 주황 가로선이 현재 목표 범위(4.00~4.25%)입니다.": "横軸が年、縦軸が金利（％）。オレンジの三角が中央値、オレンジの横線が現在の目標レンジ（4.00〜4.25％）です。",
 "가로축 지표 선택": "横軸指標の選択",
+"가로축·세로축 지표를 각각 고르면 그 지표 기준으로 점과 평균선이 다시 그려집니다. 점에 마우스를 올리거나 누르면 두 지표의 수치가 나오고, 이어서 누르면 상세 모달이 열립니다. 기본값은 가로축 고정이하여신비율·세로축 BIS비율입니다(연체율은 2026년 3분기 공시·보도로 확인된 14개사만 값이 있어 14개사만 표시됩니다).": "横軸・縦軸の指標をそれぞれ選ぶと、その指標基準で点と平均線が描き直されます。点にカーソルを合わせるか押すと2つの指標の数値が出て、もう一度押すと詳細モーダルが開きます。初期値は横軸が固定以下与信比率・縦軸がBIS比率です（延滞率は2026年第3四半期の開示・報道で確認された14社のみ値があり、14社のみ表示されます）。",
 "가로축·세로축 지표를 각각 고르면 그 지표 기준으로 점과 평균선이 다시 그려집니다. 점에 마우스를 올리거나 누르면 두 지표의 수치가 나오고, 이어서 누르면 상세 모달이 열립니다. 기본값은 가로축 연체율·세로축 BIS비율입니다.": "横軸・縦軸の指標をそれぞれ選ぶと、その指標基準で点と平均線が描き直されます。点にカーソルを合わせるか押すと2つの指標の数値が出て、もう一度押すと詳細モーダルが開きます。初期値は横軸が延滞率・縦軸がBIS比率です。",
 "가로축과 세로축 지표 바꾸기": "横軸と縦軸の指標を入れ替える",
 "가장 최근 장 마감 종가": "直近の取引終了時の終値",
@@ -5005,6 +5041,7 @@ var SB_JA_DICT = {
 "감독규정": "監督規定",
 "같은 금리는 같은 순위로 표시했습니다. 최고금리는 우대조건(거래실적·자동이체 등)을 채워야 적용되는 상품이 있으므로 기본금리와 함께 보세요.": "同じ金利は同じ順位で表示しました。最高金利は優遇条件（取引実績・自動振替など）を満たす必要がある商品があるため、基本金利と併せてご覧ください。",
 "같은 내용의 요청을 방금 등록했습니다. 잠시 후 다시 시도해 주세요.": "同じ内容の要望を先ほど登録しました。しばらくしてから再度お試しください。",
+"같은 체급 · 기준 은행 제외": "同じ規模・基準銀行を除く",
 "개": "個",
 "개 항목": "個項目",
 "개 항목 선택": "項目を選択",
@@ -5058,6 +5095,7 @@ var SB_JA_DICT = {
 "검색 결과 목록": "検索結果一覧",
 "검색 결과가 없습니다.": "検索結果がありません。",
 "검색 결과가 없습니다. 검색어나 필터를 바꿔 보세요.": "検索結果がありません。検索語やフィルターを変えてみてください。",
+"검색 결과가 없습니다. 다른 이름으로 검색해 보세요.": "検索結果がありません。別の名前で検索してみてください。",
 "검색 조건에 맞는 회신사례가 없습니다. 검색어나 필터를 바꿔 보세요.": "検索条件に合う回答事例はありません。検索語やフィルタを変えてみてください。",
 "검색 중…": "検索中…",
 "검색어": "検索語",
@@ -5349,6 +5387,7 @@ var SB_JA_DICT = {
 "기준 대비": "基準との差",
 "기준 순이익": "基準の純利益",
 "기준 은행": "基準銀行",
+"기준 은행 빠른 선택": "基準銀行のクイック選択",
 "기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.": "基準銀行を選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。",
 "기준 은행을 고르면 순위표·산점도·은행 카드에서 강조합니다.": "基準銀行を選ぶと順位表・散布図・銀行カードで強調します。",
 "기준 조문": "基準条文",
@@ -5376,6 +5415,8 @@ var SB_JA_DICT = {
 "기타 법령": "その他法令",
 "기타(공시 별도 항목)": "その他（開示の別項目）",
 "기타·표지어음": "その他・表紙手形",
+"기타부채 (억원)": "その他負債 (億ウォン)",
+"기타자산 (억원)": "その他資産 (億ウォン)",
 "긴급": "緊急",
 "긴급 이슈": "緊急イシュー",
 "긴급속보 C 해임": "緊急速報 C 解任",
@@ -5400,6 +5441,7 @@ var SB_JA_DICT = {
 "내 기준 저축은행": "マイ基準貯蓄銀行",
 "내 기준 저축은행 선택": "マイ基準貯蓄銀行を選択",
 "내 기준 저축은행 선택 (분석)": "マイ基準貯蓄銀行を選択（分析）",
+"내 기준 저축은행 찾기": "マイ基準貯蓄銀行を探す",
 "내년 1월부터 저축은행 71개사…대출 거절 취약차주에 복지서비스 안내": "来年1月から貯蓄銀行71社…融資を断られた脆弱借主に福祉サービスを案内",
 "내년 상반기 저축은행 중금리대출 금리상한 15.97%…올 하반기보다 0.70%p 올라": "来年上半期の貯蓄銀行中金利貸出金利上限15.97％…今年下半期より0.70％p上昇",
 "내부 문서 업로드·고객정보 수집·외부 AI 호출 없음": "内部文書アップロード・顧客情報収集・外部AI呼び出しなし",
@@ -5498,6 +5540,7 @@ var SB_JA_DICT = {
 "담보별 대출금 비중": "担保別の貸出金比率",
 "담보별 대출금: 부동산": "担保別貸出金：不動産",
 "담보의 실재성·가치 확인과 사후관리를 했는가": "担保の実在性・価値確認と事後管理を行ったか",
+"당기순이익 (억원)": "当期純利益 (億ウォン)",
 "대기중": "待機中",
 "대명": "テミョン",
 "대명저축은행": "テミョン貯蓄銀行",
@@ -5550,6 +5593,7 @@ var SB_JA_DICT = {
 "대출금·기업/가계·담보·중소기업 9개 지표 표": "貸出金・企業／家計・担保・中小企業の9指標の表",
 "대출금의": "貸出金の",
 "대출모집인·중개 수수료와 금품수수를 관리했는가": "貸出募集人・仲介手数料と金品授受を管理したか",
+"대출채권 (억원)": "貸出債権 (億ウォン)",
 "대표 상품": "代表商品",
 "대한": "大韓",
 "대한민국 정책브리핑(korea.kr) — 금융위원회 보도자료 전재": "大韓民国政策ブリーフィング（korea.kr）— 金融委員会報道資料の転載",
@@ -5577,6 +5621,7 @@ var SB_JA_DICT = {
 "동의어 · 약칭 사전": "同義語・略称辞典",
 "동의어·약칭 사전": "同義語・略称辞典",
 "동일": "同等",
+"동일 체급": "同一規模",
 "동일차주·신용위험 공유자 한도를 준수했는가": "同一借主・信用リスク共有者の限度を遵守したか",
 "두 값의 차이가 큰 은행은 그만큼 신규 예금 유치에 높은 금리를 쓰고 있다는 뜻입니다.": "2つの値の差が大きい銀行は、それだけ新規預金の獲得に高い金利を使っているという意味です。",
 "두 분기 연속 적자": "2四半期連続赤字",
@@ -5699,6 +5744,7 @@ var SB_JA_DICT = {
 "법인·단체": "法人・団体",
 "법인·단체(%)": "法人・団体（％）",
 "법인세": "法人税",
+"법인세비용 (억원)": "法人税費用 (億ウォン)",
 "법정 기준 100% 초과": "法定基準100％超",
 "법정 최소 8%": "法定最低8％",
 "법정 최소 8% · 자산 1조원 이상은 감독당국 권고 11% · 업권 평균 15.5%. 14개사 모두 3분기 말 공시 기준입니다.": "法定最低8％ · 資産1兆ウォン以上は監督当局の勧告11％ · 業界平均15.5％。14社すべて第3四半期末の開示基準です。",
@@ -5785,6 +5831,7 @@ var SB_JA_DICT = {
 "비트코인": "ビットコイン",
 "비트코인 일봉": "ビットコイン 日足",
 "빈발 위반 조항 TOP": "頻出違反条文 TOP",
+"빠른 선택": "クイック選択",
 "사분면은 평균을 기준으로 나눈 상대적 위치이며, 지표별로 유리한 방향이 다릅니다(연체율·NPL·부동산 관련 비중은 낮을수록, BIS·유동성·규모·수익성 지표는 높을수록 양호).": "象限は平均を基準に分けた相対的な位置で、指標ごとに有利な方向が異なります（延滞率・NPL・不動産関連比率は低いほど、BIS・流動性・規模・収益性指標は高いほど良好）。",
 "사안": "事案",
 "사업자 주택담보대출의 차입목적·용도 외 사용을 점검했는가": "事業者住宅担保貸出の借入目的・用途外使用を点検したか",
@@ -5869,7 +5916,10 @@ var SB_JA_DICT = {
 "소상공인 대출 부실징후 판단 완화": "小規模事業者貸出の不良兆候判断の緩和",
 "소상공인·지역기업 대출 여력은 넓어지지만, 대형사는 주식·집합투자증권 운용 여력이 커지는 대신 레버리지·유동성 규제 강화로 자본·유동성 관리 부담이 커집니다. 저축은행 간 금리·자산 경쟁 구도에도 영향.": "小規模事業者・地域企業への貸出余力は広がりますが、大型社は株式・集合投資証券の運用余力が増す代わりに、レバレッジ・流動性規制の強化で資本・流動性管理の負担が増えます。貯蓄銀行間の金利・資産競争の構図にも影響します。",
 "소유·지배구조": "所有・ガバナンス",
+"소형": "小型",
+"소형 (5,000억↓)": "小型（5,000億↓）",
 "소형사(자산 1조↓) 규제 합리화": "小型社（資産1兆ウォン以下）の規制合理化",
+"손익현황 (2026년 1~3분기 누적)": "損益状況 (2026年第1〜3四半期累計)",
 "솔브레인": "ソルブレイン",
 "솔브레인저축은행": "ソルブレイン貯蓄銀行",
 "수도권 쏠림 완화": "首都圏への集中の緩和",
@@ -5890,6 +5940,7 @@ var SB_JA_DICT = {
 "수신·금리": "受信・金利",
 "수신·금리·약관": "受信・金利・約款",
 "수신·여신 구조(형태별·예금자별 예수금, 용도별·담보별 대출금, 부동산업종별 신용공여, 중소기업대출 비율, 예수금 평균 이자율)는 각사 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다. 웰컴저축은행(대출금 운용 합계 41,687억원, 공시 총여신 44,038억원)·상상인저축은행(14,359억원, 총여신 13,799억원)·JT저축은행(18,069억원, 총여신 18,074억원)은 대출금 운용표 합계와 분기공시 총여신이 달라, 비중은 대출금 운용표 합계 기준으로 계산했습니다.": "受信・与信の構造（形態別・預金者別預貯金、用途別・担保別貸出金、不動産業種別与信供与、中小企業貸出比率、預貯金平均金利）は各社の第3四半期定期開示（統一経営開示、2026.09.30基準）の原文で確認しました。ウェルカム貯蓄銀行（貸出金運用合計 41,687億ウォン、開示総与信 44,038億ウォン）・想像人貯蓄銀行（14,359億ウォン、総与信 13,799億ウォン）・JT貯蓄銀行（18,069億ウォン、総与信 18,074億ウォン）は貸出金運用表の合計と四半期開示の総与信が異なるため、比率は貸出金運用表の合計を基準に計算しました。",
+"수신·여신 구조(형태별·예금자별·용도별·담보별·부동산 PF)는 분기공시에 상세 항목이 공개된 14개사만 제공합니다.": "受信・与信の構造（形態別・預金者別・用途別・担保別・不動産PF）は、四半期開示に詳細項目が公開されている14社のみ提供します。",
 "수신·여신 구조는 통일경영공시(2026.09.30) 원문, 금리는 2026-12-16 저축은행중앙회 상품공시 기준입니다.": "受信・与信構造は統一経営開示（2026.09.30）原文、金利は2026-12-16の貯蓄銀行中央会商品開示基準です。",
 "수신·여신 구조는 통일경영공시(2026.09.30) 원문, 금리는 2026-12-22 저축은행중앙회 상품공시 기준입니다.": "受信・与信構造は統一経営開示（2026.09.30）原文、金利は2026-12-16の貯蓄銀行中央会商品開示基準です。",
 "수신·예금자보호": "受信・預金者保護",
@@ -6185,6 +6236,7 @@ var SB_JA_DICT = {
 "예수금 평균잔액": "預貯金平均残高",
 "예수금 평균잔액 가중(2026 1~3분기) · 단순평균": "預貯金平均残高で加重（2026 1〜3月期）· 単純平均",
 "예수금 형태별": "預貯金の形態別",
+"예수부채 (억원)": "預受負債 (億ウォン)",
 "예치금 증가": "預け金増加",
 "오늘 금리 바뀐 곳": "本日の金利変動",
 "오늘 금리 바뀐 곳 접기": "本日の金利変動を閉じる",
@@ -6277,12 +6329,14 @@ var SB_JA_DICT = {
 "위험가중자산 증가": "リスク加重資産の増加",
 "위험가중치와 충당금(사업성 평가)을 차등화": "リスク加重値と引当金（事業性評価）を差等化",
 "유가증권": "有価証券",
+"유가증권 (억원)": "有価証券 (億ウォン)",
 "유니온": "ユニオン",
 "유니온저축은행": "ユニオン貯蓄銀行",
 "유동성": "流動性",
 "유동성(%)": "流動性（％）",
 "유동성비율": "流動性比率",
 "유동성비율 — 14개사 순위 보기": "流動性比率 — 14社の順位を見る",
+"유사 4개사": "類似4社",
 "유안타": "ユアンタ",
 "유안타저축은행": "ユアンタ貯蓄銀行",
 "유의사항": "留意事項",
@@ -6296,6 +6350,7 @@ var SB_JA_DICT = {
 "유형별 제재 분포": "類型別制裁分布",
 "육각형 레이더": "六角形レーダー",
 "육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.": "六角形レーダーは6指標の14社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。",
+"육각형 레이더는 6개 지표의 79개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다. 피어 평균은 '유사 4개사 · 동일 체급 · 79개사 전체' 중에서 고를 수 있습니다.": "六角形レーダーは6指標の79社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。 ピア平均は「類似4社・同一規模・79社全体」から選べます。",
 "융창": "ユンチャン",
 "융창저축은행": "ユンチャン貯蓄銀行",
 "은 통일경영공시 누적 손익(−8.2억원)과 금융지주 발표(누적 60억원 흑자)가 회계기준·집계범위 차이로 다르게 나옵니다(상세 창 참고).": "は統一経営開示の累計損益（−8.2億ウォン）と金融持株の発表（累計60億ウォンの黒字）が会計基準・集計範囲の違いで異なって表示されます（詳細画面参照）。",
@@ -6311,6 +6366,7 @@ var SB_JA_DICT = {
 "은행 상세 보기 →": "銀行の詳細を見る →",
 "은행 선택": "銀行の選択",
 "은행 선택은": "銀行選択は",
+"은행 이름·약칭 검색": "銀行名・略称で検索",
 "은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.": "銀行カードを押すと詳細指標と最近のイシュー、出所が表示されます。",
 "은행·금리·시장·이슈·용어 검색": "銀行・金利・市場・イシュー・用語で検索",
 "은행·금리·시장·이슈·용어 통합 검색": "銀行・金利・市場・イシュー・用語の統合検索",
@@ -6356,6 +6412,7 @@ var SB_JA_DICT = {
 "이 업무 영역에 직접 연결된 제재사례가 없습니다.": "この業務領域に直接連携する制裁事例はありません。",
 "이 업무 영역에 태그된 법령해석·비조치의견서가 없습니다.": "この業務領域にタグ付けされた法令解釈・非措置意見書はありません。",
 "이 위계에 해당 주제의 수록 조문이 없습니다.": "この階層に該当テーマの収録条文はありません。",
+"이 은행은 개별 이슈 카드가 아직 정리되지 않았습니다. 3분기 실적·건전성은 위 표의 공시값을 참고하세요.": "この銀行は個別のイシューカードがまだ整理されていません。第3四半期の実績・健全性は上の表の開示値をご覧ください。",
 "이 조문은 1단계 수록 229개 조문 범위 밖입니다(원문 참고).": "この条文は1段階収録の229条文の範囲外です（原文参照）。",
 "이 조문이 위임하는 하위 조문": "この条文が委任する下位条文",
 "이 조문이 인용하는 조문": "この条文が引用する条文",
@@ -6370,8 +6427,10 @@ var SB_JA_DICT = {
 "이슈·규제": "イシュー・規制",
 "이슈·규제 화면 전환": "イシュー・規制画面の切り替え",
 "이유": "理由",
+"이자비용 (억원)": "利息費用 (億ウォン)",
 "이자비용 27.2% 감소, 판매관리비 26.1% 감소, 대손상각비 33.6% 감소로 적자 폭은 축소. 임직원 수는 368명→292명.": "利息費用27.2％減、販売管理費26.1％減、貸倒償却費33.6％減で赤字幅は縮小。従業員数は368名→292名。",
 "이자비용·판관비·대손비용 줄어 적자 폭 축소": "支払利息・販管費・貸倒費用が減り赤字幅縮小",
+"이자수익 (억원)": "利息収益 (億ウォン)",
 "이자수익 18.9% 감소, 자산도 14.6% 축소": "利息収益18.9％減、資産も14.6％縮小",
 "이자수익 18.9%↓": "利息収益18.9％減",
 "이전 화면": "前の画面",
@@ -6408,11 +6467,14 @@ var SB_JA_DICT = {
 "자기자본 총계·ROE는 이 데이터에 없어 BIS비율과 ROA(연환산 계산값)로 대신합니다.": "自己資本合計・ROEはこのデータにないため、BIS比率とROA（年換算の計算値）で代用します。",
 "자본·유동성 안전판": "資本・流動性の安全網",
 "자본적정성": "資本適正性",
+"자본총계 (억원)": "資本合計 (億ウォン)",
 "자본확충": "資本拡充",
 "자산 1위": "資産1位",
 "자산 1위, 1년 새 3.9% 감소": "資産1位、1年で3.9％減",
+"자산 2조원↑": "資産2兆ウォン↑",
 "자산 3.9%↓": "資産3.9％減",
 "자산 5조원 이상 대형사는 자본·건전성 규제를 은행 수준으로 강화하고, 1조원 미만 소형사는 감사 주기 완화 등 규제를 합리화하는 규모별 차등규제 체계.": "資産5兆ウォン以上の大型社は資本・健全性規制を銀行並みに強化し、1兆ウォン未満の小型社は監査周期の緩和など規制を合理化する、規模別の差等規制体系。",
+"자산 규모가 비슷한 피어 ": "資産規模が近いピア",
 "자산 규모가 비슷한 피어 4개사 평균 대비": "資産規模が近いピア4社の平均比",
 "자산 상위 10개사 3분기 순익 769억원…전분기보다 73% 감소": "資産上位10社の第3四半期純利益769億ウォン…前四半期比73％減",
 "자산 상위 5개사를 다시 골랐습니다.": "総資産上位5社を選び直しました。",
@@ -6435,8 +6497,10 @@ var SB_JA_DICT = {
 "장기": "長期",
 "장기(중립)": "長期（中立）",
 "재무·여신": "財務・与信",
+"재무·여신 상세": "財務・与信の詳細",
 "재무·여신 화면 전환": "財務・与信画面の切り替え",
 "재무현황": "財務状況",
+"재무현황 (2026.09.30 통일경영공시)": "財務状況 (2026.09.30 統一提携開示)",
 "재무현황 칩에서 은행 한 곳만 고르면 자동으로 맞춰집니다": "財務状況のチップで銀行を1行だけ選ぶと自動的に合わせられます",
 "재무현황·결산 시뮬레이터": "財務状況・決算シミュレーター",
 "재무현황·수신": "財務状況・受信",
@@ -6447,6 +6511,7 @@ var SB_JA_DICT = {
 "저축은행 79개사 12개월 만기 정기예금의 최고 우대금리 높은 순입니다. 단리·복리 중 높은 최고 우대금리를 썼고, 기본금리와 상품명을 함께 적었습니다. 막대의 주황 세로선이 기본금리 위치입니다. 행을 누르면 1년 금리 추이 차트가 열립니다.": "貯蓄銀行79社の12か月満期定期預金の最高優遇金利が高い順です。単利・複利のうち高い最高優遇金利を用い、基本金利と商品名を併記しました。バーのオレンジの縦線が基本金利の位置です。行を押すと1年間の金利推移チャートが開きます。",
 "저축은행 79개사 12개월 정기예금 최고금리 평균": "貯蓄銀行79社の12か月定期預金最高金利の平均",
 "저축은행 79개사 · 최고 우대금리 높은 순": "貯蓄銀行79社 · 最高優遇金利の高い順",
+"저축은행 79개사 목록": "貯蓄銀行79社一覧",
 "저축은행 79개사의 올 6월 말 대기업대출이 전년 동기보다 50.8% 늘어난 5조3,124억원을 기록한 반면 가계대출은 3.8% 줄었다. OK저축은행은 대기업대출이 두 배 넘게 늘고 가계대출은 8.4% 감소했다.": "貯蓄銀行79社の今年6月末の大企業貸出が前年同期比50.8％増の5兆3,124億ウォンとなった一方、家計貸出は3.8％減った。OK貯蓄銀行は大企業貸出が2倍超に増え、家計貸出は8.4％減少した。",
 "저축은행 CEO 정책간담회 발표 | 세부 과제별 2026년 하반기 법령·감독규정 개정 추진": "貯蓄銀行CEO政策懇談会での発表 | 細部課題ごとに2026年下半期に法令・監督規定の改正を推進",
 "저축은행 PF 대출(2026년 3월 기준 6.9조원)에 자본·충당금 부담이 커질 수 있습니다. 다만 준비기간 1년과 단계적 상향, 유예 검토로 단기 충격은 제한적일 전망.": "貯蓄銀行のPF貸出（2026年3月基準6.9兆ウォン）に資本・引当金の負担が増す可能性があります。ただし準備期間1年と段階的な引き上げ、猶予の検討で短期的な衝撃は限定的と見られます。",
@@ -6461,6 +6526,8 @@ var SB_JA_DICT = {
 "저축은행 업권 중심": "貯蓄銀行業界を中心に",
 "저축은행 여신 성장의 핵심 통로였던 대환 수요가 막히면서 외형 축소와 건전성 지표 왜곡(분모 감소)이 동시에 나타났습니다. 3분기 업권 여신 증가는 중소기업대출과 민간중금리대출이 견인했습니다.": "貯蓄銀行の与信成長の主要な経路だった借り換え需要が塞がれ、規模の縮小と健全性指標の歪み（分母の減少）が同時に現れました。第3四半期の業界与信の増加は中小企業貸出と民間中金利貸出が牽引しました。",
 "저축은행 예금보험료율 0.40%→0.54% 인상 방안 통지": "貯蓄銀行の預金保険料率 0.40％→0.54％引き上げ案を通知",
+"저축은행 이름 검색": "貯蓄銀行名で検索",
+"저축은행 이름·약칭 검색 (79개사)": "貯蓄銀行名・略称で検索（79社）",
 "저축은행 주요 재무 현황 & 이슈": "貯蓄銀行の主要財務状況＆イシュー",
 "저축은행 주요 재무 현황 & 이슈 대시보드 · 공시 기준 시점 2026년 3분기(2026.09.30) · 금리 2026.12.16 · 시장 2026.12.16 종가 · 작성 2026.12.16 · 수정 2026.12.17": "貯蓄銀行の主要財務状況＆イシュー・ダッシュボード · 開示基準時点 2026年第3四半期（2026.09.30）· 金利 2026.12.16 · 市場 2026.12.16 終値 · 作成 2026.12.16 · 更新 2026.12.17",
 "저축은행 주요 재무 현황 & 이슈 대시보드 · 공시 기준 시점 2026년 3분기(2026.09.30) · 금리 2026.12.17 · 시장 2026.12.17 종가 · 작성 2026.12.16 · 수정 2026.12.17": "貯蓄銀行の主要財務状況＆イシュー・ダッシュボード · 開示基準時点 2026年第3四半期（2026.09.30） · 金利 2026.12.17 · 市場 2026.12.17 終値 · 作成 2026.12.16 · 更新 2026.12.17",
@@ -6681,6 +6748,7 @@ var SB_JA_DICT = {
 "진주저축은행": "晋州貯蓄銀行",
 "질의 요지": "質問の要旨",
 "차이": "差",
+"차입부채 (억원)": "借入負債 (億ウォン)",
 "차주(용도)별 대출금과 담보별 대출금 비중입니다. 각사 ‘대출금 운용’ 표의 합계를 100%로 계산했습니다. 막대에 올리거나 누르면 금액과 비중이 나오고, 한 번 더 누르면 은행 상세가 열립니다.": "借り手（用途）別の貸出金と担保別の貸出金の比率です。各社の「貸出金運用」表の合計を100％として計算しました。バーにカーソルを合わせるか押すと金額と比率が出て、もう一度押すと銀行の詳細が開きます。",
 "참": "チャム",
 "참고/해석": "参考・解釈",
@@ -6712,6 +6780,7 @@ var SB_JA_DICT = {
 "총자산 — 14개사 순위 보기": "総資産 — 14社の順位を見る",
 "총자산 규모가 큰 순입니다. 막대의 파란 점선이 14개사 평균입니다.": "総資産規模の大きい順です。バーの青い点線が14社平均です。",
 "총자산(억원)": "総資産（億ウォン）",
+"총자산이 가까운 4개사": "総資産が近い4社",
 "총칙·정의": "総則・定義",
 "최고": "最高",
 "최고 우대금리": "最高優遇金利",
@@ -6787,6 +6856,7 @@ var SB_JA_DICT = {
 "키움YES": "キウムYES",
 "키움YES저축은행": "キウムYES貯蓄銀行",
 "키움저축은행": "キウム貯蓄銀行",
+"타 4개사 · 기준 은행 제외": "他4社・基準銀行を除く",
 "타인 명의를 이용한 신용공여가 없는가": "他人の名義を用いた与信供与はないか",
 "탭 맨 아래 ‘시장현황 출처’에 모아 두었습니다.": "タブ最下部の「市場状況の出所」にまとめてあります。",
 "탭과 함께 움직입니다.": "タブと連動します。",
@@ -6810,11 +6880,13 @@ var SB_JA_DICT = {
 "판관비": "販管費",
 "판관비 변화율(%)": "販管費の変化率（％）",
 "판매대리·중개(대출모집)": "販売代理・仲介（貸出募集）",
+"판매비와관리비 (억원)": "販売費及び管理費 (億ウォン)",
 "페퍼": "ペッパー",
 "페퍼저축은행": "ペッパー貯蓄銀行",
 "페퍼저축은행 15분기 연속 적자…임직원 292명으로 감소": "ペッパー貯蓄銀行が15四半期連続赤字…従業員292名に減少",
 "펼쳐보기 ▾": "開く ▾",
 "평균": "平均",
+"평균 대비": "平均比",
 "평균 수신금리": "平均受信金利",
 "평균:": "平均：",
 "평균선": "平均線",
@@ -6822,6 +6894,7 @@ var SB_JA_DICT = {
 "평택": "平沢",
 "평택저축은행": "平沢貯蓄銀行",
 "표 · 모바일 카드": "表 · モバイルカード",
+"표시 범위": "表示範囲",
 "표시:": "表示:",
 "표시할 값이 없습니다": "表示できる値がありません",
 "푸른": "プルン",
@@ -6834,6 +6907,7 @@ var SB_JA_DICT = {
 "피어 비교 요약": "ピア比較の要約",
 "피어 비교 육각형 레이더 차트": "ピア比較六角形レーダーチャート",
 "피어 평균": "ピア平均",
+"피어 평균 기준": "ピア平均の基準",
 "하나": "ハナ",
 "하나저축은행": "ハナ貯蓄銀行",
 "하단 공유(□↑) → '홈 화면에 추가' 후 알림을 켜 주세요.": "下の共有(□↑) →「ホーム画面に追加」のあと通知をオンにしてください。",
@@ -6944,6 +7018,7 @@ var SB_JA_DICT = {
 "헤럴드경제 — 돈 빌리기도, 갚기도 버겁다…개인사업자 연체율 사상 첫 1% 돌파": "ヘラルド経済 — 借りるのも返すのも苦しい…個人事業主の延滞率、史上初めて1％突破",
 "현 금리(3.25%) 유지 6점": "現行金利（3.25％）維持 6点",
 "현 금리보다 높은 전망 15점 (71.4%)": "現在金利より高い見通し 15点（71.4％）",
+"현금 및 예치금 (억원)": "現金及び預金等 (億ウォン)",
 "현금배당 1,800억원": "現金配当1,800億ウォン",
 "현재 금리": "現在の金利",
 "현재 기준금리 범위": "現在の政策金利レンジ",
@@ -6982,6 +7057,7 @@ var SB_JA_DICT = {
 "📈 5년 추이 보기 ›": "📈 5年推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
+"🔍 79개사 검색": "🔍 79社検索",
 "🔔 알림 받기": "🔔 通知を受け取る"
 };
 </script>
@@ -8256,6 +8332,210 @@ const avgOf = key => {
 const AVG = { assets: avgOf('assets'), q3: avgOf('q3'), ytd: avgOf('ytd'), bis: 15.5, delinq: 6.2, npl: 8.0 };
 const AVG_NAME = { assets: '14개사 평균', q3: '14개사 평균', ytd: '14개사 평균', bis: '업권 평균', delinq: '업권 평균', npl: '감독 기준선', liq: '14개사 평균' };
 const dash = '<span class="na">–</span>';
+
+/* ===== v73: 79개사 전체 확장 (banks79-data.json 지연 로딩 · 범위 전환 · 기준 은행 검색) ===== */
+let SB79 = null;
+let BANK_SCOPE = 'top15';
+let REF_PEER_MODE = 'tier';
+const TIER_ORDER = ['대형', '중형', '소형'];
+const TIER_NOTE = { 대형: '자산 2조원↑', 중형: '5,000억~2조', 소형: '5,000억 미만' };
+const bankTier = b => (b && (b.tier || b.group)) || '';
+function hasFullFund(b){ return !!(b && b.fund && b.fund.own && b.fund.col && b.fund.re); }
+function legacyBanks(){ return BANKS.filter(hasFullFund); }
+function pillCls(b){ return b && b.group === '대형' ? 'big' : (b && b.group === '중형' ? 'mid' : 'small'); }
+function scopeRows(sortedRows){
+  const sc = BANK_SCOPE;
+  if (sc === 'all') return sortedRows;
+  if (sc === 'top15') {
+    const top = sortedRows.slice(0, 15);
+    if (refBankName && !top.some(r => r.b.name === refBankName)) {
+      const mine = sortedRows.find(r => r.b.name === refBankName);
+      if (mine) return top.concat([mine]);
+    }
+    return top;
+  }
+  return sortedRows.filter(r => bankTier(r.b) === sc);
+}
+function scopeSwitchHtml(id){
+  const cnt = t => BANKS.filter(b => bankTier(b) === t).length;
+  const opts = [['top15', 'Top 15 + 내 기준'], ['all', '전체 ' + BANKS.length], ['대형', '대형 ' + cnt('대형')], ['중형', '중형 ' + cnt('중형')], ['소형', '소형 ' + cnt('소형')]];
+  return `<div class="mini-switch scope-switch" id="${id}" role="group" aria-label="표시 범위">` +
+    opts.map(o => `<button type="button" data-scope="${o[0]}" aria-pressed="${BANK_SCOPE === o[0] ? 'true' : 'false'}">${o[1]}</button>`).join('') + `</div>`;
+}
+function bindScopeSwitch(host, rerender){
+  if (!host) return;
+  host.onclick = e => {
+    const btn = e.target.closest('button[data-scope]');
+    if (!btn) return;
+    BANK_SCOPE = btn.dataset.scope;
+    rerender();
+  };
+}
+function bankOptionsHtml(){
+  let h = '';
+  TIER_ORDER.forEach(t => {
+    const list = BANKS.filter(b => bankTier(b) === t).sort((a, c) => (c.assets || 0) - (a.assets || 0));
+    if (!list.length) return;
+    h += `<optgroup label="${t} · ${TIER_NOTE[t] || ''} (${list.length}개사)">` + list.map(b => `<option value="${escHtml(b.name)}">${escHtml(b.name)}</option>`).join('') + '</optgroup>';
+  });
+  return h;
+}
+function refreshMetricsFor79(){
+  AVG.assets = avgOf('assets'); AVG.q3 = avgOf('q3'); AVG.ytd = avgOf('ytd');
+  Object.keys(AVG_NAME).forEach(k => { if (/14개사/.test(AVG_NAME[k])) AVG_NAME[k] = '79개사 평균'; });
+  if (METRICS.assets) { METRICS.assets.lines[0].label = '79개사 평균 ' + KRW(Math.round(AVG.assets)) + '억원'; METRICS.assets.note = '79개사 총자산 모두 2026년 3분기 분기공시에서 확인했습니다.'; }
+  if (METRICS.q3) METRICS.q3.lines[0].label = '79개사 평균 ' + AVG.q3.toFixed(1) + '억원';
+  if (METRICS.ytd) METRICS.ytd.lines[0].label = '79개사 평균 ' + AVG.ytd.toFixed(1) + '억원';
+  if (METRICS.liq) METRICS.liq.lines[0].label = '79개사 평균 ' + avgOf('liq').toFixed(1) + '%';
+  Object.keys(METRICS).forEach(k => { METRICS[k].note = METRICS[k].note.replace(/14개사/g, '79개사'); });
+  Object.keys(RANK_METRICS).forEach(k => { RANK_METRICS[k].note = RANK_METRICS[k].note.replace(/14개사/g, '79개사'); });
+}
+function refreshCompareOptions(){
+  const opts = bankOptionsHtml();
+  cmpSel.forEach((sel, i) => {
+    const cur = sel.value;
+    sel.innerHTML = (i === 2 ? '<option value="">선택 안 함</option>' : '') + opts;
+    sel.value = cur || CMP_DEFAULT[i];
+  });
+  syncCompareSelects();
+  renderCompare();
+}
+const REF_QUICK = ['교보SBI저축은행','OK저축은행','한국투자저축은행','웰컴저축은행','애큐온저축은행','다올저축은행','신한저축은행','DB저축은행','하나저축은행','JT친애저축은행','페퍼저축은행','KB저축은행','대신저축은행','우리금융저축은행','키움저축은행','모아저축은행','BNK저축은행','상상인저축은행','JT저축은행','예가람저축은행'];
+function renderRefQuickChips(){
+  const host = document.getElementById('ref-quick-chips');
+  if (!host) return;
+  host.innerHTML = '<span class="ref-quick-lb">빠른 선택</span>' + REF_QUICK.filter(n => byName.has(n)).map(n => {
+    const b = byName.get(n);
+    const on = refBankName === n;
+    return `<button type="button" class="chip${on ? ' is-my-bank' : ''}" data-ref-quick="${escHtml(n)}" aria-pressed="${on ? 'true' : 'false'}">${escHtml(b.short)}</button>`;
+  }).join('');
+}
+function refPeerList(b){
+  const bs = BANKS.filter(x => x.name !== b.name && isNum(x.assets) && x.assets > 0);
+  if (REF_PEER_MODE === 'all') return bs;
+  if (REF_PEER_MODE === 'tier') { const same = bs.filter(x => bankTier(x) === bankTier(b)); return same.length ? same : bs; }
+  return bs.slice().sort((a, c) => Math.abs(Math.log(a.assets / b.assets)) - Math.abs(Math.log(c.assets / b.assets))).slice(0, 4);
+}
+function fundLiteModalHtml(b){
+  const f = b.fin || {}, ic = b.inc || {};
+  const v = x => (x === null || x === undefined) ? '–' : Math.round(x).toLocaleString('ko-KR');
+  const row = (lb, x) => `<tr><th>${lb}</th><td>${v(x)}</td></tr>`;
+  return `<div class="msec">재무현황 (2026.09.30 통일경영공시)</div>
+    <table class="mtable modal-table">
+      ${row('현금 및 예치금 (억원)', f.cash)}${row('유가증권 (억원)', f.sec)}${row('대출채권 (억원)', f.loanRecv)}${row('기타자산 (억원)', f.otherAsset)}
+      ${row('예수부채 (억원)', f.depositLiab)}${row('차입부채 (억원)', f.borrow)}${row('기타부채 (억원)', f.otherLiab)}${row('자본총계 (억원)', f.totalEquity)}
+    </table>
+    <div class="msec">손익현황 (2026년 1~3분기 누적)</div>
+    <table class="mtable modal-table">
+      ${row('이자수익 (억원)', ic.intInc && ic.intInc.ytd)}${row('이자비용 (억원)', ic.intExp && ic.intExp.ytd)}${row('판매비와관리비 (억원)', ic.sga && ic.sga.ytd)}${row('법인세비용 (억원)', ic.tax && ic.tax.ytd)}${row('당기순이익 (억원)', ic.netIncome && ic.netIncome.ytd)}
+    </table>
+    <p class="msrc">수신·여신 구조(형태별·예금자별·용도별·담보별·부동산 PF)는 분기공시에 상세 항목이 공개된 14개사만 제공합니다.</p>`;
+}
+function initBanks79(data){
+  if (!data || !Array.isArray(data.banks)) return;
+  if (BANKS.length > 14) return;
+  SB79 = data;
+  const legacyNames = new Set(BANKS.map(b => b.name));
+  data.banks.forEach(x => {
+    const sn = x.snapshot || {};
+    if (legacyNames.has(x.name)) {
+      const b = byName.get(x.name);
+      b.tier = x.tier; b.group = x.tier; b.rank79 = x.rank; b.series = x.series; b.prev = x.prev; b.fin = x.fin; b.inc = x.inc;
+      b.equity = sn.equity; b.ldr = sn.ldr; b.roa = sn.roa; b.roe = sn.roe; b.paidIn = sn.paidIn; b.sbEtc = x.etc;
+    } else {
+      const b = {
+        name: x.name, short: x.short, group: x.tier, tier: x.tier, family: '',
+        assets: sn.assets, loans: sn.loans, deposits: sn.deposits, q3: sn.q3, ytd: sn.ytd, bis: sn.bis, delinq: sn.delinq, npl: sn.npl, liq: sn.liq,
+        equity: sn.equity, ldr: sn.ldr, roa: sn.roa, roe: sn.roe, paidIn: sn.paidIn, prev: x.prev, fin: x.fin, inc: x.inc, series: x.series, sbEtc: x.etc,
+        points: [], src: '저축은행중앙회 분기공시(통일경영공시) 2026-11-30 · 금융감독원 FISIS(분기 시계열)', rank79: x.rank,
+        fund: { dep: { d: null, t: null, s: null, oth: null, tot: sn.deposits }, own: null, use: { corp: null, hh: null, pub: null, tot: sn.loans },
+                col: null, re: null, rr: null, sme: null, rate: null, avgBal: null, intAmt: null, td: null, tdBase: null, tdProd: null }
+      };
+      BANKS.push(b); byName.set(b.name, b);
+    }
+  });
+  window.SB79 = data;
+  try { refreshMetricsFor79(); } catch (e) {}
+  try {
+    if (typeof TS !== 'undefined' && TS && TS.periods && SB79.meta && SB79.meta.periods && TS.periods.join() === SB79.meta.periods.join()) {
+      const keys = ['assets','loans','deposits','equity','netIncomeYtd','netIncomeQ','bis','delinqRate','nplRate','liquidityRatio'];
+      TS.banks = data.banks.map(x => { const v = {}; keys.forEach(k => { v[k] = x.series.map(p => p[k]); }); return { name: x.name, v }; });
+    }
+  } catch (e) {}
+  try { REF_RADAR_AXES.length = 0; REF_METRICS.forEach(function(m){ var vals = BANKS.map(function(b){ return m.get(b); }).filter(isNum); REF_RADAR_AXES.push({ m: m, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals) }); }); } catch (e) {}
+  try { renderRanking(currentMetric, false); } catch (e) {}
+  try { renderScatter(); } catch (e) {}
+  try { refreshCompareOptions(); } catch (e) {}
+  try { renderBanks(); } catch (e) {}
+  try { renderPickers(); } catch (e) {}
+  try { renderDeposits(); renderLoans(); } catch (e) {}
+  try { renderRefBankSelects(); renderRefQuickChips(); renderRefCard(); } catch (e) {}
+  try { renderSimBankList(); renderSim(); } catch (e) {}
+  try { renderTsPickers(); renderTimeseries(); } catch (e) {}
+  try { document.dispatchEvent(new Event('sb-banks79')); } catch (e) {}
+  try { if (typeof rebuildSearchIndexHook === 'function') rebuildSearchIndexHook(); } catch (e) {}
+}
+
+function renderBankSearchList(qv){
+  const host = document.getElementById('bank-search-list');
+  if (!host) return;
+  const query = String(qv || '').trim().toLowerCase();
+  const hit = b => !query || b.name.toLowerCase().includes(query) || b.short.toLowerCase().includes(query);
+  let html = '';
+  TIER_ORDER.forEach(t => {
+    const list = BANKS.filter(b => bankTier(b) === t && hit(b)).sort((a, c) => (c.assets || 0) - (a.assets || 0));
+    if (!list.length) return;
+    html += `<div class="bank-search-group">${t} · ${TIER_NOTE[t] || ''} (${list.length}개사)</div>` + list.map(b => {
+      const on = refBankName === b.name;
+      return `<button type="button" class="bank-search-item" role="option" aria-selected="${on}" data-bs-name="${escHtml(b.name)}"><span>${escHtml(b.name)}${on ? ' <b>★ 내 기준</b>' : ''}</span><span class="bs-meta">총자산 ${b.assets != null ? Math.round(b.assets).toLocaleString('ko-KR') + '억원' : '–'}</span></button>`;
+    }).join('');
+  });
+  host.innerHTML = html || '<p class="bank-search-empty">검색 결과가 없습니다. 다른 이름으로 검색해 보세요.</p>';
+}
+function openBankSearchModal(){
+  const bg = document.getElementById('bank-search-bg');
+  if (!bg) return;
+  bg.hidden = false; bg.classList.add('open');
+  const inp = document.getElementById('bank-search-input');
+  if (inp) inp.value = '';
+  renderBankSearchList('');
+  try { inp.focus(); } catch (e) {}
+}
+function closeBankSearchModal(){
+  const bg = document.getElementById('bank-search-bg');
+  if (!bg) return;
+  bg.classList.remove('open'); bg.hidden = true;
+}
+(function bindRefBankUi(){
+  function bind(){
+    const qc = document.getElementById('ref-quick-chips');
+    if (qc && !qc.dataset.bound) { qc.dataset.bound = '1'; qc.addEventListener('click', e => { const btn = e.target.closest('[data-ref-quick]'); if (btn) setRefBank(btn.dataset.refQuick); }); }
+    document.querySelectorAll('[data-ref-search]').forEach(btn => { if (!btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', openBankSearchModal); } });
+    const bg = document.getElementById('bank-search-bg');
+    if (bg && !bg.dataset.bound) {
+      bg.dataset.bound = '1';
+      bg.addEventListener('click', e => { if (e.target === bg) closeBankSearchModal(); });
+      document.getElementById('bank-search-close').addEventListener('click', closeBankSearchModal);
+      document.getElementById('bank-search-input').addEventListener('input', e => renderBankSearchList(e.target.value));
+      document.getElementById('bank-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('#bank-search-list [data-bs-name]'); if (first) { setRefBank(first.dataset.bsName); closeBankSearchModal(); } } });
+      document.getElementById('bank-search-list').addEventListener('click', e => { const it = e.target.closest('[data-bs-name]'); if (it) { setRefBank(it.dataset.bsName); closeBankSearchModal(); } });
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b2 = document.getElementById('bank-search-bg'); if (b2 && b2.classList.contains('open')) closeBankSearchModal(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+window.initBanks79 = initBanks79;
+(function sbLoadBanks79(){
+  function run(){
+    if (window.SB79 || BANKS.length > 14) return;
+    fetch('banks79-data.json', { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(initBanks79)
+      .catch(err => { try { console.warn('banks79 load failed', err); } catch (e) {} });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
+
 let lastPointer = window.matchMedia('(hover: none)').matches ? 'touch' : 'mouse';
 const isTouchNow = () => lastPointer === 'touch' || window.matchMedia('(hover: none)').matches;
 document.addEventListener('pointerdown', e => { lastPointer = e.pointerType || 'mouse'; }, true);
@@ -8421,13 +8701,15 @@ function renderRanking(key, animate){
     ${m.lines.map(l => `<span class="lg"><i class="${l.kind === 'avg' ? 'line-avg' : 'line-thr'}"></i>${l.label}</span>`).join('')}
     ${BANKS.some(b => b[key] == null) ? '<span class="lg"><i class="sw nan"></i>– = 미공시</span>' : ''}`;
 
-  const rows = BANKS.map(b => ({ b, v: b[key] })).sort((a, c) => {
+  const rowsAll = BANKS.map(b => ({ b, v: b[key] })).sort((a, c) => {
     if (a.v == null && c.v == null) return 0;
     if (a.v == null) return 1;
     if (c.v == null) return -1;
     return m.better === 'high' ? c.v - a.v : a.v - c.v;
   });
-  const vals = rows.filter(r => r.v != null).map(r => r.v);
+  let __rk = 0; rowsAll.forEach(r => { r.rk = r.v == null ? null : ++__rk; });
+  const rows = scopeRows(rowsAll);
+  const vals = rowsAll.filter(r => r.v != null).map(r => r.v);
   const allV = vals.concat(m.lines.map(l => l.v));
   const minV = Math.min(...allV), maxV = Math.max(...allV);
   const signed = minV < 0;
@@ -8439,11 +8721,10 @@ function renderRanking(key, animate){
   const prev = new Map();
   if (animate) rankList.querySelectorAll('.rank-row').forEach(r => prev.set(r.dataset.bank, r.getBoundingClientRect().top));
 
-  let rankNo = 0;
   rankList.innerHTML = rows.map(r => {
     const has = r.v != null;
     const isRef = !!refBankName && r.b.name === refBankName;
-    const n = has ? ++rankNo : '–';
+    const n = has ? r.rk : '–';
     const txt = has ? fmtSigned(r.v, m.dec) : '–';
     const left = has && signed ? pct(Math.min(r.v, 0)) : 0;
     const width = has ? Math.abs(r.v) / span * 100 : 0;
@@ -8461,7 +8742,9 @@ function renderRanking(key, animate){
     </div>`;
   }).join('');
 
-  rankNote.textContent = `${m.note} 막대에 마우스를 올리거나 누르면 ${AVG_NAME[m.key]} 대비 차이를 보여 줍니다.`;
+  const __sch = document.getElementById('rank-scope-host');
+  if (__sch) { __sch.innerHTML = scopeSwitchHtml('rank-scope'); bindScopeSwitch(__sch, () => renderRanking(currentMetric, false)); }
+  rankNote.textContent = `${m.note} 막대에 마우스를 올리거나 누르면 ${AVG_NAME[m.key]} 대비 차이를 보여 줍니다.` + (BANK_SCOPE === 'top15' ? ' 화면에는 상위 15개사와 내 기준 은행만 표시합니다.' : '');
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
     rankList.querySelectorAll('.rank-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
@@ -8583,12 +8866,14 @@ function renderRankModal(key){
   const dir = rankDir || m.dir;
   const keepBank = rankOpenBank;
   const refs = rankRefs(key);
-  const rows = rankSorted(key, dir);
+  const rowsAll = rankSorted(key, dir);
+  rowsAll.forEach((r, i) => { r.rk = i + 1; });
+  const rows = scopeRows(rowsAll);
   const unitTxt = rmUnitTxt(m.unit);
 
   document.getElementById('rank-modal-title').textContent = `${m.label} 순위`;
   document.getElementById('rank-modal-sub').textContent =
-    `14개사 · 2026.09.30 3분기 공시 기준 · ${dir === 'high' ? '높은 순' : '낮은 순'}`;
+    `${BANKS.length}개사 · 2026.09.30 3분기 공시 기준 · ${dir === 'high' ? '높은 순' : '낮은 순'}`;
 
   const all = rows.map(r => r.v).concat(refs.map(r => r.v));
   const minV = Math.min(...all), maxV = Math.max(...all);
@@ -8598,9 +8883,8 @@ function renderRankModal(key){
   const span = hi - lo || 1;
   const pct = v => Math.max(0, Math.min(100, (v - lo) / span * 100));
 
-  let no = 0;
   const rowsHtml = rows.map(r => {
-    const n = ++no;
+    const n = r.rk;
     const width = Math.abs(r.v) / span * 100;
     const left = signed ? pct(Math.min(r.v, 0)) : 0;
     const marks = refs.map(x => `<span class="rank-mark ${x.kind}" style="left:${pct(x.v)}%"></span>`).join('');
@@ -8624,6 +8908,7 @@ function renderRankModal(key){
     <div class="metric-switch" id="rm-switch" role="group" aria-label="순위 지표 선택">
       ${RANK_KEYS.map(k => `<button type="button" data-rmkey="${k}" aria-pressed="${k === key ? 'true' : 'false'}">${RM_SHORT[k]}</button>`).join('')}
     </div>
+    ${scopeSwitchHtml('rm-scope')}
     <div class="rm-lead">
       <div class="legend">
         <span class="lg"><i class="sw" style="background:${m.sw}"></i>막대 = ${m.label} (${unitTxt})</span>
@@ -8647,6 +8932,7 @@ function renderRankModal(key){
     rankBody.querySelectorAll('.rank-fill').forEach(f => { f.style.width = f.dataset.w + '%'; });
   }));
 
+  bindScopeSwitch(rankBody.querySelector('#rm-scope'), () => renderRankModal(key));
   rankBody.querySelectorAll('#rm-switch button[data-rmkey]').forEach(btn => {
     btn.addEventListener('click', () => {
       const k = btn.dataset.rmkey;
@@ -8766,15 +9052,15 @@ const SC_METRICS = {
   ytd:    {short:'누적순익', label:'1~3분기 누적 순이익', unit:'억원', dec:0, dir:'high', big:true, get:b => b.ytd},
   q3:     {short:'3Q순익', label:'3분기 당기순이익', unit:'억원', dec:0, dir:'high', big:true, get:b => b.q3},
   roa:    {short:'ROA', label:'ROA(연환산·계산값)', unit:'%', dec:2, dir:'high', get:b => (isNum(b.assets) && b.assets) ? (b.ytd * 4 / 3) / b.assets * 100 : null},
-  rate:   {short:'수신금리', label:'공시 평균 수신금리', unit:'%', dec:2, dir:'low', hint:'낮을수록 조달비용 유리', get:b => b.fund.rate},
-  td:     {short:'12M금리', label:'12개월 정기예금 최고금리', unit:'%', dec:2, dir:'low', hint:'낮을수록 조달비용 유리(예금자엔 높을수록 유리)', get:b => b.fund.td},
-  credit: {short:'신용대출', label:'신용대출 비중', unit:'%', dec:2, dir:'high', hint:'높을수록 고금리 자산 비중 큼(위험도 함께)', get:b => fPct(b.fund.col.cr, b.fund.col.tot)},
-  re:     {short:'부동산', label:'부동산 관련 신용공여 비중', unit:'%', dec:2, dir:'low', get:b => fPct(b.fund.re.tot, b.fund.use.tot)},
-  sme:    {short:'중기대출', label:'중소기업대출 비율', unit:'%', dec:2, dir:'high', hint:'높을수록 생산적 금융 비중 큼', get:b => b.fund.sme},
-  demand: {short:'요구불', label:'요구불예금 비중', unit:'%', dec:2, dir:'high', hint:'높을수록 조달비용 낮음', get:b => fPct(b.fund.dep.d, b.fund.dep.tot)}
+  rate:   {short:'수신금리', label:'공시 평균 수신금리', unit:'%', dec:2, dir:'low', hint:'낮을수록 조달비용 유리(14개사만 공개)', get:b => (b.fund && isNum(b.fund.rate)) ? b.fund.rate : null},
+  td:     {short:'12M금리', label:'12개월 정기예금 최고금리', unit:'%', dec:2, dir:'low', hint:'낮을수록 조달비용 유리(예금자엔 높을수록 유리 · 14개사만 공개)', get:b => (b.fund && isNum(b.fund.td)) ? b.fund.td : null},
+  credit: {short:'신용대출', label:'신용대출 비중', unit:'%', dec:2, dir:'high', hint:'높을수록 고금리 자산 비중 큼(위험도 함께 · 14개사만 공개)', get:b => (b.fund && b.fund.col) ? fPct(b.fund.col.cr, b.fund.col.tot) : null},
+  re:     {short:'부동산', label:'부동산 관련 신용공여 비중', unit:'%', dec:2, dir:'low', get:b => (b.fund && b.fund.re) ? fPct(b.fund.re.tot, b.fund.use.tot) : null},
+  sme:    {short:'중기대출', label:'중소기업대출 비율', unit:'%', dec:2, dir:'high', hint:'높을수록 생산적 금융 비중 큼(14개사만 공개)', get:b => (b.fund && b.fund.own) ? b.fund.sme : null},
+  demand: {short:'요구불', label:'요구불예금 비중', unit:'%', dec:2, dir:'high', hint:'높을수록 조달비용 낮음(14개사만 공개)', get:b => (b.fund && b.fund.dep && isNum(b.fund.dep.d)) ? fPct(b.fund.dep.d, b.fund.dep.tot) : null}
 };
 const SC_ORDER = ['delinq','npl','bis','liq','assets','ytd','q3','roa','rate','td','credit','re','sme','demand'];
-let scatterX = 'delinq', scatterY = 'bis';
+let scatterX = 'npl', scatterY = 'bis';
 let lastScatterW = 0;
 
 const scVal = (b, key) => { const v = SC_METRICS[key].get(b); return isNum(v) ? v : null; };
@@ -8909,7 +9195,9 @@ function renderScatter(){
   const pw = W - mg.l - mg.r, ph = H - mg.t - mg.b;
   const mx = SC_METRICS[scatterX], my = SC_METRICS[scatterY];
 
-  const pts0 = BANKS.map(b => ({ b, vx: scVal(b, scatterX), vy: scVal(b, scatterY) }))
+  const __byAssets = BANKS.slice().sort((a, c) => (c.assets || 0) - (a.assets || 0)).map(b => ({ b }));
+  const __scopeSet = new Set(scopeRows(__byAssets).map(r => r.b.name));
+  const pts0 = BANKS.filter(b => __scopeSet.has(b.name)).map(b => ({ b, vx: scVal(b, scatterX), vy: scVal(b, scatterY) }))
     .filter(p => isNum(p.vx) && isNum(p.vy));
   const sx = scScale(pts0.map(p => p.vx), mx.big);
   const sy = scScale(pts0.map(p => p.vy), my.big);
@@ -8917,7 +9205,7 @@ function renderScatter(){
   const Y = v => mg.t + (sy.max - v) / (sy.max - sy.min) * ph;
   const axv = scAvg(scatterX), ayv = scAvg(scatterY);
   const ax = X(axv), ay = Y(ayv);
-  const pts = pts0.map(p => ({ b: p.b, px: X(p.vx), py: Y(p.vy), color: p.b.group === '대형' ? '#1d4ed8' : '#0f766e' }));
+  const pts = pts0.map(p => ({ b: p.b, px: X(p.vx), py: Y(p.vy), color: p.b.group === '대형' ? '#1d4ed8' : (p.b.group === '중형' ? '#0f766e' : '#64748b') }));
 
   const gxOf = v => mx.dir === 'none' ? null : mx.dir === 'low' ? v < axv : v > axv;
   const gyOf = v => my.dir === 'none' ? null : my.dir === 'low' ? v < ayv : v > ayv;
@@ -9033,6 +9321,8 @@ function renderScatter(){
   const thrLegend = document.getElementById('scatter-thr-legend');
   if (thrLegend) thrLegend.style.display = (mx.thr || my.thr) ? '' : 'none';
 
+  const __scHost = document.getElementById('scatter-scope-host');
+  if (__scHost) { __scHost.innerHTML = scopeSwitchHtml('scatter-scope'); bindScopeSwitch(__scHost, () => renderScatter()); }
   const missing = BANKS.filter(b => !(isNum(scVal(b, scatterX)) && isNum(scVal(b, scatterY)))).map(b => b.short);
   document.getElementById('scatter-note').textContent =
     (missing.length
@@ -9172,7 +9462,7 @@ function renderCompare(){
   });
 }
 (function initCompare(){
-  const opts = BANKS.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+  const opts = bankOptionsHtml();
   cmpSel.forEach((sel, i) => {
     sel.innerHTML = (i === 2 ? '<option value="">선택 안 함</option>' : '') + opts;
     sel.value = CMP_DEFAULT[i];
@@ -9196,7 +9486,7 @@ const resultCount = document.getElementById('result-count');
 function rowHtml(b){
   const isRef = !!refBankName && b.name === refBankName;
   const name = `<td class="l"><span class="bname${isRef ? ' is-my-bank' : ''}">${b.name}</span>${isRef ? '<span class="ref-badge">내 기준</span>' : ''}
-    <span class="bsub">${b.group === '대형' ? '<span class="pill big">대형</span>' : '<span class="pill mid">중형</span>'} ${b.family}</span></td>`;
+    <span class="bsub"><span class="pill ${pillCls(b)}">${b.group}</span> ${b.family}</span></td>`;
   const assets = b.assets !== null ? b.assets.toLocaleString('ko-KR') : dash;
   const q3 = b.q3 !== null ? `<span class="${b.q3 < 0 ? 'neg' : ''}">${b.q3 < 0 ? '−' : ''}${Math.abs(b.q3).toLocaleString('ko-KR')}</span>` : dash;
   const ytd = b.ytd !== null ? `<span class="${b.ytd < 0 ? 'neg' : ''}">${b.ytd < 0 ? '−' : ''}${Math.abs(b.ytd).toLocaleString('ko-KR')}</span>` : dash;
@@ -9219,7 +9509,7 @@ function cardHtml(b){
     <div class="bc-head">
       <div>
         <div class="bc-name${isRef ? ' is-my-bank' : ''}">${b.name}${isRef ? '<span class="ref-badge">내 기준</span>' : ''}</div>
-        <div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div>
+        <div class="bc-sub"><span class="pill ${pillCls(b)}">${b.group}</span>${b.family}</div>
       </div>
       <span class="bc-arrow" aria-hidden="true">›</span>
     </div>
@@ -9279,7 +9569,7 @@ function renderBanks(){
   const query = q.toLowerCase();
   let rows = BANKS.filter(b => b.name.toLowerCase().includes(query) || b.short.toLowerCase().includes(query));
   if (picked.size) rows = rows.filter(b => picked.has(b.name));
-  if (group === '대형' || group === '중형') rows = rows.filter(b => b.group === group);
+  if (group === '대형' || group === '중형' || group === '소형') rows = rows.filter(b => b.group === group);
   if (group === '계열') rows = rows.filter(b => b.family.includes('계열'));
   rows = sortRows(rows);
   bankBody.innerHTML = rows.length
@@ -9342,7 +9632,7 @@ function rankChipsHtml(b){
   return RANK_KEYS.map(k => {
     const n = rankOfBank(k, b.name);
     if (!n) return '';
-    return `<button type="button" data-rmkey="${k}" aria-label="${b.name} ${RANK_METRICS[k].label} ${n}위 — 14개사 순위 보기">${RM_SHORT[k]} <b>${n}위</b></button>`;
+    return `<button type="button" data-rmkey="${k}" aria-label="${b.name} ${RANK_METRICS[k].label} ${n}위 — 79개사 순위 보기">${RM_SHORT[k]} <b>${n}위</b></button>`;
   }).join('');
 }
 function openModal(b, fromRank){
@@ -9350,7 +9640,7 @@ function openModal(b, fromRank){
   lastFocus = document.activeElement;
   document.getElementById('modal-title').textContent = b.name;
   if (typeof setModalBankTitle === 'function') setModalBankTitle('modal-title', b.name, true);
-  document.getElementById('modal-sub').textContent = `${b.group} · ${b.family} · 기준일 2026.09.30 (3분기 통일경영공시)`;
+  document.getElementById('modal-sub').textContent = `${b.group}${b.family ? ' · ' + b.family : ''} · 기준일 2026.09.30 (3분기 통일경영공시)`;
   const row = (label, val, why) => `<tr><th>${label}</th><td>${val}${why ? `<span class="why">${why}</span>` : ''}</td></tr>`;
   const back = fromRank && RANK_METRICS[rankKey]
     ? `<button type="button" class="back-rank" id="back-rank">← ${RANK_METRICS[rankKey].label} 순위로 돌아가기</button>` : '';
@@ -9366,11 +9656,10 @@ function openModal(b, fromRank){
       ${row('고정이하여신비율 (%)', b.npl === null ? dash : b.npl.toFixed(2), '2026.09.30 · 감독 기준선 8%')}
       ${row('유동성비율 (%)', b.liq === null ? dash : b.liq.toFixed(2), b.liq !== null ? '2026.09.30' : '')}
     </table>
-    <div class="msec">14개사 내 순위</div>
+    <div class="msec">79개사 내 순위</div>
     <div class="rmchips">${rankChipsHtml(b)}</div>
     ${fundModalHtml(b)}
-    <div class="msec">최근 동향·이슈</div>
-    ${bankIssueCardsHtml(b)}
+    ${(b.points && b.points.length) ? '<div class="msec">최근 동향·이슈</div>' + bankIssueCardsHtml(b) : '<div class="msec">최근 동향·이슈</div><p class="msrc">이 은행은 개별 이슈 카드가 아직 정리되지 않았습니다. 3분기 실적·건전성은 위 표의 공시값을 참고하세요.</p>'}
     <div class="msec">출처</div>
     <p class="msrc">${b.src}</p>
     <p class="msrc">※ 지표는 각사 3분기 통일경영공시(저축은행중앙회 소비자포털 분기공시, 일반기업회계기준) 기준이며 잠정치입니다. 연체율은 공시 기반 보도를 참고했습니다.${b.name === 'KB저축은행' ? ' KB금융그룹 발표(연결) 기준 순손실은 3분기 177억원·누적 198억원, 총자산 2조4,134억원입니다.' : ''}${b.name === '하나저축은행' ? ' 금융지주 발표 기준 누적 당기순이익은 60억원 흑자입니다.' : ''} 수신·여신 구조는 통일경영공시(2026.09.30) 원문, 금리는 2026-12-16 저축은행중앙회 상품공시 기준입니다.</p>`;
@@ -9506,7 +9795,7 @@ document.getElementById('bank-issues').innerHTML = BANKS.map(b => `
 const picked = new Set();
 function pickerHtml(){
   return `<button type="button" class="chip" data-bank="all" aria-pressed="${picked.size === 0 ? 'true' : 'false'}">전체</button>` +
-    BANKS.map(b => `<button type="button" class="chip" data-bank="${b.name}" aria-pressed="${picked.has(b.name) ? 'true' : 'false'}">${b.short}</button>`).join('');
+    legacyBanks().map(b => `<button type="button" class="chip" data-bank="${b.name}" aria-pressed="${picked.has(b.name) ? 'true' : 'false'}">${b.short}</button>`).join('');
 }
 function renderPickers(){
   ['pick-banks','pick-loans'].forEach(id => {
@@ -9534,7 +9823,7 @@ function bindPicker(id){
     ['banks-table', 'deposits-table', 'loans-table'].forEach(k => accOpen(k));
   });
 }
-function pickedBanks(){ return picked.size ? BANKS.filter(b => picked.has(b.name)) : BANKS.slice(); }
+function pickedBanks(){ const lb = legacyBanks(); const sel = lb.filter(b => picked.has(b.name)); return sel.length ? sel : lb; }
 
 /* =========================================================
    수신 · 여신 탭 (2026.09.30 통일경영공시 / 금리 2026-12-25)
@@ -10116,7 +10405,7 @@ function depCardHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
   return `<article class="bank-card" data-name="${b.name}" data-mybank="${escHtml(b.name)}" tabindex="0" role="button" aria-label="${b.name} 수신 상세 보기">
     <div class="bc-head">
-      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
+      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${pillCls(b)}">${b.group}</span>${b.family}</div></div>
       <span class="bc-arrow" aria-hidden="true">›</span>
     </div>
     <div class="bc-grid">
@@ -10187,7 +10476,7 @@ function loanCardHtml(b){
   const f = b.fund, p = (a, t) => fPct(a, t).toFixed(1);
   return `<article class="bank-card" data-name="${b.name}" data-mybank="${escHtml(b.name)}" tabindex="0" role="button" aria-label="${b.name} 여신 상세 보기">
     <div class="bc-head">
-      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${b.group === '대형' ? 'big' : 'mid'}">${b.group}</span>${b.family}</div></div>
+      <div><div class="bc-name" data-mybank-name="${escHtml(b.name)}" data-mybank-badge="1">${b.name}</div><div class="bc-sub"><span class="pill ${pillCls(b)}">${b.group}</span>${b.family}</div></div>
       <span class="bc-arrow" aria-hidden="true">›</span>
     </div>
     <div class="bc-grid">
@@ -10245,6 +10534,7 @@ function renderLoans(){
 }
 
 function fundModalHtml(b){
+  if (!hasFullFund(b)) return fundLiteModalHtml(b);
   const f = b.fund;
   const c = f.col;
   const p = (a, t) => fPct(a, t).toFixed(2) + '%';
@@ -10505,7 +10795,7 @@ function simCalc(b, s){
 function renderSimBankList(){
   const sel = document.getElementById('sim-bank');
   if (!sel) return;
-  sel.innerHTML = BANKS.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+  sel.innerHTML = bankOptionsHtml();
   sel.value = simBankName;
 }
 function syncSimBankFromPicked(){
@@ -10538,7 +10828,7 @@ function renderSim(){
   if (baseEl) baseEl.innerHTML = `
     <div class="b"><div class="k">총여신(대출금 운용)</div><div class="v">${fEok(b.fund.use.tot)}<small>억원</small></div></div>
     <div class="b"><div class="k">총수신</div><div class="v">${fEok(b.fund.dep.tot)}<small>억원</small></div></div>
-    <div class="b"><div class="k">공시 평균 수신금리</div><div class="v">${b.fund.rate.toFixed(2)}<small>%</small></div></div>
+    <div class="b"><div class="k">공시 평균 수신금리</div><div class="v">${isNum(b.fund.rate) ? b.fund.rate.toFixed(2) : '–'}${isNum(b.fund.rate) ? '<small>%</small>' : ''}</div></div>
     <div class="b"><div class="k">1~3Q 누적 당기순이익</div><div class="v">${fEok(b.ytd)}<small>억원</small></div></div>`;
 
   const baseV = $('sim-base-val');
@@ -11364,7 +11654,7 @@ function tsSeriesList(){
   });
   /* 평균선은 선택한 은행이 0곳이어도 14개사 평균만 단독으로 그립니다. */
   if (tsShowAvg) {
-    list.push({ key:'avg', name:'14개사 평균', color:'#64748b', dash:'6 4', values:tsAvgSeries(metric), avg:true });
+    list.push({ key:'avg', name:(TS.banks.length + '개사 평균'), color:'#64748b', dash:'6 4', values:tsAvgSeries(metric), avg:true });
   }
   return list;
 }
@@ -12081,7 +12371,7 @@ function refRadarSvg(b, model){
 }
 function refCardHtml(b){
   if (!b) return '';
-  const peers = refPeers(b);
+  const peers = refPeerList(b);
   const peerNames = peers.map(p => p.short).join(' · ');
   const model = refRadarModel(b, peers);
   const rows = model.map(it => {
@@ -12102,8 +12392,13 @@ function refCardHtml(b){
   return `<div class="card ref-peer-card" role="region" aria-label="${escHtml(b.name)} 피어 비교 요약">
     <div class="ref-peer-head">
       <div>
-        <h3>자산 규모가 비슷한 피어 4개사 평균 대비 <span class="ref-peer-name">★ ${escHtml(b.name)}</span></h3>
-        <p class="ref-peer-sub">피어: ${escHtml(peerNames)} (총자산이 가까운 4개사 · 기준 은행 제외)</p>
+        <h3>${REF_PEER_MODE === 'tier' ? `동일 체급(${bankTier(b)}) ${peers.length}개사 평균 대비` : (REF_PEER_MODE === 'all' ? `79개사 전체 평균 대비` : `자산 규모가 비슷한 피어 ${peers.length}개사 평균 대비`)} <span class="ref-peer-name">★ ${escHtml(b.name)}</span></h3>
+        <p class="ref-peer-sub">피어: ${escHtml(peerNames)} (${REF_PEER_MODE === 'near' ? '총자산이 가까운 4개사' : (REF_PEER_MODE === 'tier' ? '같은 체급 · 기준 은행 제외' : '79개사 전체 · 기준 은행 제외')})</p>
+      </div>
+      <div class="mini-switch" id="ref-peer-mode" role="group" aria-label="피어 평균 기준">
+        <button type="button" data-peer-mode="near" aria-pressed="${REF_PEER_MODE === 'near'}">유사 4개사</button>
+        <button type="button" data-peer-mode="tier" aria-pressed="${REF_PEER_MODE === 'tier'}">동일 체급</button>
+        <button type="button" data-peer-mode="all" aria-pressed="${REF_PEER_MODE === 'all'}">79개사 전체</button>
       </div>
       <span class="unit">2026.09.30 공시 기준</span>
     </div>
@@ -12111,14 +12406,14 @@ function refCardHtml(b){
       <div class="ref-radar-wrap">
         <div class="ref-radar-legend">
           <span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#1c3d7a" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="5" r="4" fill="#1c3d7a" stroke="#fff" stroke-width="1.5"/></svg>★ ${escHtml(b.name)}</span>
-          <span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#f97316" stroke-width="2.2" stroke-dasharray="5 3.5" stroke-linecap="round"/><circle cx="13" cy="5" r="3" fill="#fff" stroke="#f97316" stroke-width="1.8"/></svg>피어 4개사 평균 (자산 유사 4곳)</span>
+          <span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true"><line x1="1" y1="5" x2="25" y2="5" stroke="#f97316" stroke-width="2.2" stroke-dasharray="5 3.5" stroke-linecap="round"/><circle cx="13" cy="5" r="3" fill="#fff" stroke="#f97316" stroke-width="1.8"/></svg>피어 평균 (${peers.length}개사)</span>
         </div>
         ${refRadarSvg(b, model)}
-        <p class="ref-radar-cap"><span>바깥쪽일수록 우위 · 14개사 상대점수(20~100)</span><span class="cap-2">축을 누르면 값이 보입니다</span></p>
+        <p class="ref-radar-cap"><span>바깥쪽일수록 우위 · 79개사 상대점수(20~100)</span><span class="cap-2">축을 누르면 값이 보입니다</span></p>
       </div>
       <div class="ref-peer-rows">${rows}</div>
     </div>
-    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.</p>
+    <p class="ref-peer-note">ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 79개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다. 피어 평균은 '유사 4개사 · 동일 체급 · 79개사 전체' 중에서 고를 수 있습니다.</p>
   </div>`;
 }
 /* 레이더 축 호버(마우스)·탭(터치)·키보드 → 실제 값 vs 피어 평균 툴팁 */
@@ -12208,21 +12503,24 @@ function renderRefCard(){
       el.hidden = false;
       const svg = el.querySelector('svg.ref-radar');
       if (svg) {
-        svg._rdItems = refRadarModel(b, refPeers(b));
+        svg._rdItems = refRadarModel(b, refPeerList(b));
         svg._rdBank = b.short || b.name;
       }
       bindRefRadar(el);
+      const __pm = el.querySelector('#ref-peer-mode');
+      if (__pm) __pm.onclick = e => { const btn = e.target.closest('button[data-peer-mode]'); if (!btn) return; REF_PEER_MODE = btn.dataset.peerMode; renderRefCard(); };
     } else { el.innerHTML = ''; el.hidden = true; }
   });
 }
 function renderRefBankSelects(){
-  const opts = '<option value="">선택 안 함</option>' + BANKS.map(b => `<option value="${escHtml(b.name)}">${escHtml(b.name)}</option>`).join('');
+  const opts = '<option value="">선택 안 함</option>' + bankOptionsHtml();
   ['ref-bank-overview', 'ref-bank-analysis'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (el.options.length !== BANKS.length + 1) el.innerHTML = opts;
+    if (el.dataset.sbOptN !== String(BANKS.length + 1) || el.options.length !== BANKS.length + 1) { el.innerHTML = opts; el.dataset.sbOptN = String(BANKS.length + 1); }
     el.value = refBankName;
   });
+  try { renderRefQuickChips(); } catch (e) {}
 }
 /* ===== v54: 내 기준 저축은행 — 전 화면 선택 동기화 · 이름 강조 =====
    · normBankName(): '저축은행'·'상호저축은행'·'은행' 접미사와 공백·대소문자를 무시하고
@@ -12593,7 +12891,7 @@ function renderStress(){
     el.classList.toggle('pos', el.id !== 'stress-rec' && v > 0);
     el.classList.toggle('neg', el.id === 'stress-rec' && v > 0);
   });
-  const res = BANKS.map(b => ({ b, c: stressCalc(b, s) }));
+  const res = legacyBanks().map(b => ({ b, c: stressCalc(b, s) }));
   res.sort((a, c) => a.c.bisAfter - c.c.bisAfter);
   const totalAdd = res.reduce((sum, r) => sum + r.c.add, 0);
   const below = res.filter(r => !r.c.ok).length;
@@ -14371,6 +14669,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   } catch (e) {}
 
   rebuildIndex();
+  document.addEventListener('sb-banks79', function(){ try { rebuildIndex(); refreshOpenResults(); } catch (e) {} });
   /* 등장 숫자 카운트 애니메이션이 끝난 뒤 한 번 더 색인해 시장 카드 값이 중간값으로 굳지 않게 함 */
   setTimeout(function(){ rebuildIndex(); refreshOpenResults(); }, 1300);
   S.lastY = clampScrollY();
@@ -17081,7 +17380,7 @@ var YIELD_SER = {
   /* ---------- 2. 오프라인 자기완결 HTML ---------- */
   var ASSET_JS = ['risk-desk.js', 'risk-ifrs.js', 'compliance-desk.js', 'compliance-p2.js', 'market-rates.js', 'funding-desk.js', 'fin-rates.js'];
   var ASSET_JSON = ['risk-guide.json', 'risk-phase2.json', 'risk-radar.json', 'risk-ifrs.json',
-    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json', 'funding-data.json', 'fin-rates.json'];
+    'compliance-data.json', 'compliance-phase2.json', 'market-rates.json', 'funding-data.json', 'fin-rates.json', 'banks79-data.json'];
   /* 오프라인 저장본이 인터넷 없이도 같은 글꼴(Paperlogy)로 보이도록 웹폰트 5종을 data: URL 로 심습니다. */
   var ASSET_FONT_WEIGHTS = ['4Regular', '5Medium', '6SemiBold', '7Bold', '8ExtraBold'];
   var FONT_BASE_URL = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-';
@@ -17519,5 +17818,16 @@ var YIELD_SER = {
   });
 })();
 </script>
+
+<div class="bank-search-bg" id="bank-search-bg" role="dialog" aria-modal="true" aria-labelledby="bank-search-title" hidden>
+  <div class="bank-search-box">
+    <div class="bank-search-head">
+      <h3 id="bank-search-title">내 기준 저축은행 찾기</h3>
+      <input type="text" id="bank-search-input" placeholder="은행 이름·약칭 검색 (79개사)" aria-label="저축은행 이름 검색" autocomplete="off" inputmode="search">
+      <button type="button" class="bank-search-close" id="bank-search-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="bank-search-list" id="bank-search-list" role="listbox" aria-label="저축은행 79개사 목록"></div>
+  </div>
+</div>
 </body>
 </html>

@@ -2032,6 +2032,11 @@
   .ref-bank-bar{display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; background:#f5f8fc; border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin:0 0 14px}
   .ref-bank-lb{display:inline-flex; align-items:center; gap:5px; font-size:13.5px; font-weight:800; color:var(--navy); white-space:nowrap}
   .ref-bank-sel{flex:1 1 170px; min-width:0; max-width:260px; font:inherit; font-size:14px; font-weight:700; color:var(--ink); background:#fff; border:1.5px solid var(--line); border-radius:10px; padding:8px 30px 8px 10px; min-height:40px}
+  button.ref-bank-sel{display:inline-flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none}
+  button.ref-bank-sel:hover{border-color:#9fb3cf; background:#f8fafc}
+  .ref-bank-sel .ref-bank-val{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ref-bank-sel .ref-bank-caret{flex:0 0 auto; font-size:12px; line-height:1; color:var(--ink-3)}
+  .ref-bank-sel.is-set .ref-bank-val{color:var(--navy)}
   .ref-bank-sel:focus-visible{outline:3px solid #93c5fd; outline-offset:1px}
   .ref-bank-hint{flex:1 1 100%; font-size:12px; font-weight:600; color:var(--ink-4); line-height:1.45}
   @media (min-width:760px){ .ref-bank-hint{flex:1 1 200px} }
@@ -2349,20 +2354,24 @@
   .ss-term-basis{display:inline-block; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:var(--ink-2); font-size:12.5px; font-weight:700}
   .ss-term-ja{margin:12px 0 0; font-size:13.5px; font-weight:700; color:var(--ink-3)}
 
-  /* ===== v73: 79개사 범위 전환·기준 은행 검색 ===== */
+  /* ===== v73: 79개사 범위 전환·기준 은행 검색 / v74: 선택 박스 클릭 → 79개사 검색 모달 ===== */
   .pill.small{background:#e2e8f0; color:#475569}
   .scope-switch{margin:2px 0 10px; flex-wrap:wrap}
   .scope-switch button{white-space:nowrap}
-  .ref-search-btn{font-size:12.5px; padding:5px 10px}
-  .ref-quick-chips{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; align-items:center}
-  .ref-quick-lb{font-size:12px; font-weight:800; color:var(--ink-2); margin-right:2px}
-  .ref-quick-chips .chip{font-size:12.5px; padding:4px 10px}
+  .bank-search-clear{display:flex; align-items:center; justify-content:center; gap:6px; width:calc(100% - 16px); margin:8px 8px 0; padding:9px 10px; border:1.5px dashed var(--line); border-radius:10px; background:#f8fafc; font:inherit; font-size:13.5px; font-weight:700; color:var(--ink-2); cursor:pointer}
+  .bank-search-clear:hover,.bank-search-clear:focus-visible{background:#eef4ff; border-color:#9fb3cf; color:var(--navy); outline:none}
   .bank-search-bg{position:fixed; inset:0; background:rgba(10,20,40,.5); display:none; z-index:1300; align-items:flex-start; justify-content:center; padding:18px 12px}
   .bank-search-bg.open{display:flex}
   .bank-search-box{background:#fff; border-radius:16px; width:min(560px,100%); max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 18px 50px rgba(10,20,40,.35)}
   .bank-search-head{display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line)}
   .bank-search-head h3{margin:0; font-size:15px; white-space:nowrap}
   .bank-search-head input{flex:1; min-width:0; font:inherit; font-size:14px; padding:8px 10px; border:1.5px solid var(--line); border-radius:10px}
+  @media (max-width:560px){
+    .bank-search-head{flex-wrap:wrap; row-gap:8px}
+    .bank-search-head h3{flex:1 1 auto; order:1}
+    .bank-search-close{order:2}
+    .bank-search-head input{order:3; flex:1 1 100%}
+  }
   .bank-search-list{overflow:auto; padding:6px 8px 12px}
   .bank-search-group{font-size:12px; font-weight:800; color:var(--ink-2); padding:8px 6px 4px}
   .bank-search-item{display:flex; width:100%; gap:8px; align-items:center; justify-content:space-between; border:0; background:none; font:inherit; font-size:14px; padding:8px 8px; border-radius:9px; cursor:pointer; text-align:left}
@@ -2449,11 +2458,9 @@
   <!-- 내 기준 저축은행 (요약·분석 공통) -->
   <div class="ref-bank-bar" id="ref-bank-bar">
     <label for="ref-bank-overview" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
-    <select id="ref-bank-overview" class="ref-bank-sel" aria-label="내 기준 저축은행 선택"></select>
-    <button type="button" class="chip ref-search-btn" id="ref-bank-search-overview" data-ref-search="1">🔍 79개사 검색</button>
+    <button type="button" id="ref-bank-overview" class="ref-bank-sel" aria-haspopup="dialog" aria-expanded="false" aria-label="내 기준 저축은행 선택" data-ref-select="1"><span class="ref-bank-val" data-ref-val="1">선택 안 함</span><span class="ref-bank-caret" aria-hidden="true">▾</span></button>
     <span class="ref-bank-hint">고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
-  <div class="ref-quick-chips" id="ref-quick-chips" role="group" aria-label="기준 은행 빠른 선택"></div>
   <h2 class="sec">업권 핵심 요약 <span class="tag">2026년 3분기 누적 · 79개사</span></h2>
   <p class="sec-desc">부실채권 정리로 건전성은 개선됐지만, 3분기 증시 조정으로 유가증권 이익이 사라지며 분기 순이익이 급감했습니다.</p>
 
@@ -2502,8 +2509,7 @@
 <section class="view" id="view-analysis" role="tabpanel" aria-labelledby="tab-analysis">
   <div class="ref-bank-bar ref-bank-bar-top" id="ref-bank-bar-analysis">
     <label for="ref-bank-analysis" class="ref-bank-lb"><span aria-hidden="true">🏦</span> 내 기준 저축은행</label>
-    <select id="ref-bank-analysis" class="ref-bank-sel" aria-label="내 기준 저축은행 선택 (분석)"></select>
-    <button type="button" class="chip ref-search-btn" id="ref-bank-search-analysis" data-ref-search="1">🔍 79개사 검색</button>
+    <button type="button" id="ref-bank-analysis" class="ref-bank-sel" aria-haspopup="dialog" aria-expanded="false" aria-label="내 기준 저축은행 선택 (분석)" data-ref-select="1"><span class="ref-bank-val" data-ref-val="1">선택 안 함</span><span class="ref-bank-caret" aria-hidden="true">▾</span></button>
     <span class="ref-bank-hint">기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.</span>
   </div>
   <div class="ref-card-host" id="ref-card-analysis" hidden></div>
@@ -5390,7 +5396,6 @@ var SB_JA_DICT = {
 "기준 대비": "基準との差",
 "기준 순이익": "基準の純利益",
 "기준 은행": "基準銀行",
-"기준 은행 빠른 선택": "基準銀行のクイック選択",
 "기준 은행을 고르면 모든 탭의 은행 선택이 이 은행으로 맞춰지고, 은행 이름이 나오는 모든 화면에서 강조합니다.": "基準銀行を選ぶとすべてのタブの銀行選択がこの銀行に切り替わり、銀行名が表示されるすべての画面で強調します。",
 "기준 은행을 고르면 순위표·산점도·은행 카드에서 강조합니다.": "基準銀行を選ぶと順位表・散布図・銀行カードで強調します。",
 "기준 조문": "基準条文",
@@ -5834,7 +5839,6 @@ var SB_JA_DICT = {
 "비트코인": "ビットコイン",
 "비트코인 일봉": "ビットコイン 日足",
 "빈발 위반 조항 TOP": "頻出違反条文 TOP",
-"빠른 선택": "クイック選択",
 "사분면은 평균을 기준으로 나눈 상대적 위치이며, 지표별로 유리한 방향이 다릅니다(연체율·NPL·부동산 관련 비중은 낮을수록, BIS·유동성·규모·수익성 지표는 높을수록 양호).": "象限は平均を基準に分けた相対的な位置で、指標ごとに有利な方向が異なります（延滞率・NPL・不動産関連比率は低いほど、BIS・流動性・規模・収益性指標は高いほど良好）。",
 "사안": "事案",
 "사업자 주택담보대출의 차입목적·용도 외 사용을 점검했는가": "事業者住宅担保貸出の借入目的・用途外使用を点検したか",
@@ -5893,7 +5897,8 @@ var SB_JA_DICT = {
 "선택": "選択",
 "선택 · 비우면 익명": "任意・空欄なら匿名",
 "선택 모두 해제": "選択をすべて解除",
-"선택 안 함": "選択しない",
+"선택 안 함": "未選択",
+"선택 안 함 (해제)": "未選択（解除）",
 "선택 없음": "選択なし",
 "선택을 모두 해제했습니다.": "選択をすべて解除しました。",
 "선택한 은행 중 가장 좋은 값": "選択した銀行の中で最も良い値",
@@ -6370,6 +6375,7 @@ var SB_JA_DICT = {
 "은행 선택": "銀行の選択",
 "은행 선택은": "銀行選択は",
 "은행 이름·약칭 검색": "銀行名・略称で検索",
+"은행 이름·약칭 검색 (79개사)": "銀行名・略称で検索（79社）",
 "은행 카드를 누르면 상세 지표와 최근 이슈, 출처를 볼 수 있습니다.": "銀行カードを押すと詳細指標と最近のイシュー、出所が表示されます。",
 "은행·금리·시장·이슈·용어 검색": "銀行・金利・市場・イシュー・用語で検索",
 "은행·금리·시장·이슈·용어 통합 검색": "銀行・金利・市場・イシュー・用語の統合検索",
@@ -7060,7 +7066,6 @@ var SB_JA_DICT = {
 "📈 5년 추이 보기 ›": "📈 5年推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
-"🔍 79개사 검색": "🔍 79社検索",
 "🔔 알림 받기": "🔔 通知を受け取る"
 };
 </script>
@@ -8403,16 +8408,6 @@ function refreshCompareOptions(){
   syncCompareSelects();
   renderCompare();
 }
-const REF_QUICK = ['교보SBI저축은행','OK저축은행','한국투자저축은행','웰컴저축은행','애큐온저축은행','다올저축은행','신한저축은행','DB저축은행','하나저축은행','JT친애저축은행','페퍼저축은행','KB저축은행','대신저축은행','우리금융저축은행','키움저축은행','모아저축은행','BNK저축은행','상상인저축은행','JT저축은행','예가람저축은행'];
-function renderRefQuickChips(){
-  const host = document.getElementById('ref-quick-chips');
-  if (!host) return;
-  host.innerHTML = '<span class="ref-quick-lb">빠른 선택</span>' + REF_QUICK.filter(n => byName.has(n)).map(n => {
-    const b = byName.get(n);
-    const on = refBankName === n;
-    return `<button type="button" class="chip${on ? ' is-my-bank' : ''}" data-ref-quick="${escHtml(n)}" aria-pressed="${on ? 'true' : 'false'}">${escHtml(b.short)}</button>`;
-  }).join('');
-}
 function refPeerList(b){
   const bs = BANKS.filter(x => x.name !== b.name && isNum(x.assets) && x.assets > 0);
   if (REF_PEER_MODE === 'all') return bs;
@@ -8472,7 +8467,7 @@ function initBanks79(data){
   try { renderBanks(); } catch (e) {}
   try { renderPickers(); } catch (e) {}
   try { renderDeposits(); renderLoans(); } catch (e) {}
-  try { renderRefBankSelects(); renderRefQuickChips(); renderRefCard(); } catch (e) {}
+  try { renderRefBankSelects(); renderRefCard(); } catch (e) {}
   try { renderSimBankList(); renderSim(); } catch (e) {}
   try { renderTsPickers(); renderTimeseries(); } catch (e) {}
   try { document.dispatchEvent(new Event('sb-banks79')); } catch (e) {}
@@ -8502,23 +8497,24 @@ function openBankSearchModal(){
   const inp = document.getElementById('bank-search-input');
   if (inp) inp.value = '';
   renderBankSearchList('');
+  document.querySelectorAll('[data-ref-select]').forEach(btn => btn.setAttribute('aria-expanded', 'true'));
   try { inp.focus(); } catch (e) {}
 }
 function closeBankSearchModal(){
   const bg = document.getElementById('bank-search-bg');
   if (!bg) return;
   bg.classList.remove('open'); bg.hidden = true;
+  document.querySelectorAll('[data-ref-select]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
 }
 (function bindRefBankUi(){
   function bind(){
-    const qc = document.getElementById('ref-quick-chips');
-    if (qc && !qc.dataset.bound) { qc.dataset.bound = '1'; qc.addEventListener('click', e => { const btn = e.target.closest('[data-ref-quick]'); if (btn) setRefBank(btn.dataset.refQuick); }); }
-    document.querySelectorAll('[data-ref-search]').forEach(btn => { if (!btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', openBankSearchModal); } });
+    document.querySelectorAll('[data-ref-select]').forEach(btn => { if (!btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', openBankSearchModal); } });
     const bg = document.getElementById('bank-search-bg');
     if (bg && !bg.dataset.bound) {
       bg.dataset.bound = '1';
       bg.addEventListener('click', e => { if (e.target === bg) closeBankSearchModal(); });
       document.getElementById('bank-search-close').addEventListener('click', closeBankSearchModal);
+      document.getElementById('bank-search-clear').addEventListener('click', () => { setRefBank(''); closeBankSearchModal(); });
       document.getElementById('bank-search-input').addEventListener('input', e => renderBankSearchList(e.target.value));
       document.getElementById('bank-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const first = document.querySelector('#bank-search-list [data-bs-name]'); if (first) { setRefBank(first.dataset.bsName); closeBankSearchModal(); } } });
       document.getElementById('bank-search-list').addEventListener('click', e => { const it = e.target.closest('[data-bs-name]'); if (it) { setRefBank(it.dataset.bsName); closeBankSearchModal(); } });
@@ -12516,14 +12512,14 @@ function renderRefCard(){
   });
 }
 function renderRefBankSelects(){
-  const opts = '<option value="">선택 안 함</option>' + bankOptionsHtml();
+  const label = refBankName || '선택 안 함';
   ['ref-bank-overview', 'ref-bank-analysis'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (el.dataset.sbOptN !== String(BANKS.length + 1) || el.options.length !== BANKS.length + 1) { el.innerHTML = opts; el.dataset.sbOptN = String(BANKS.length + 1); }
-    el.value = refBankName;
+    const val = el.querySelector('[data-ref-val]');
+    if (val && val.dataset.sbRaw !== label) { val.dataset.sbRaw = label; val.textContent = label; }
+    el.classList.toggle('is-set', !!refBankName);
   });
-  try { renderRefQuickChips(); } catch (e) {}
 }
 /* ===== v54: 내 기준 저축은행 — 전 화면 선택 동기화 · 이름 강조 =====
    · normBankName(): '저축은행'·'상호저축은행'·'은행' 접미사와 공백·대소문자를 무시하고
@@ -12698,13 +12694,6 @@ function setRefBank(name){
 }
 function initRefBank(){
   renderRefBankSelects();
-  ['ref-bank-overview', 'ref-bank-analysis'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el && !el.dataset.refBound) {
-      el.dataset.refBound = '1';
-      el.addEventListener('change', () => setRefBank(el.value));
-    }
-  });
   renderRefCard();
   if (refBankName) {
     syncAllBankSelectionsForBase(refBankName);
@@ -17829,6 +17818,7 @@ var YIELD_SER = {
       <input type="text" id="bank-search-input" placeholder="은행 이름·약칭 검색 (79개사)" aria-label="저축은행 이름 검색" autocomplete="off" inputmode="search">
       <button type="button" class="bank-search-close" id="bank-search-close" aria-label="닫기">✕</button>
     </div>
+    <button type="button" class="bank-search-clear" id="bank-search-clear">선택 안 함 (해제)</button>
     <div class="bank-search-list" id="bank-search-list" role="listbox" aria-label="저축은행 79개사 목록"></div>
   </div>
 </div>

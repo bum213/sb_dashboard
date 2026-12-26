@@ -282,8 +282,11 @@
  * v73: 79개사 전체 확장 — 14개사 한정 영역(요약·재무·여신·분석·시계열·시뮬레이터·기준 은행)을 79개사 전체로
  *      넓히고 banks79-data.json(지연 로드·Stale-While-Revalidate 캐시)을 추가했습니다.
  *      순위·분포 차트는 Top 15 + 내 기준 은행을 기본으로 하고 전체 79·대형·중형·소형으로 전환합니다.
+ * v74: 내 기준 저축은행 UI 정리 — '빠른 선택' 칩과 별도 '🔍 79개사 검색' 버튼을 없애고,
+ *      내 기준 저축은행 선택 박스(▾)를 누르면 맨 위 검색창이 있는 79개사 선택 모달이 바로 열립니다.
+ *      모달 상단에 '선택 안 함 (해제)'를 두고, 일본어 문구(未選択·未選択（解除）)를 반영했습니다.
  */
-const VERSION = 'v73';
+const VERSION = 'v74';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

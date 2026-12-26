@@ -16333,7 +16333,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       : '금융위 법령해석·비조치의견서 <b>' + all.length + '건</b>(2015~2026) 중 최근 회신 사례입니다. 질문에 키워드를 넣으면(예: “법령해석 대손충당금”) 관련 사례를 찾아 드려요.';
     var rows = top.map(function(x){
       var it = x.it;
-      return [ it.kind || '–', it.replyDate || '–', it.title || '–', clip(it.summary || it.question || '', 70) ];
+      return [ (it.kind || '–') + ' · ' + (it.replyDate || '–'), (it.title || '–') + ((it.summary || it.question) ? ' — ' + clip(it.summary || it.question || '', 90) : '') ];
     });
     var relArts = [];
     if (terms.length) {
@@ -16345,7 +16345,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var note = '금융위원회 금융규제·법령해석포털(better.fsc.go.kr) 공개 회신사례 중 저축은행·여신·금소법·신용정보법 관련 ' + all.length + '건 수록 · 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ' · 답변 전문·근거는 준법감시 탭 ⑦ 법령해석에서 확인하세요.' + (relArts.length ? ' 관련 조문: ' + relArts.join(', ') + '.' : '');
     return {
       lead: lead,
-      table: { head:['구분', '회신일', '사례', '요지'], align:['l', 'l', 'wrap', 'wrap'], rows: rows },
+      table: { head:['구분 · 회신일', '사례 · 요지'], align:['wrap', 'wrap'], rows: rows },
       note: note,
       chips: ['대손충당금 적립 기준은?', '제38조 대손충당금 등 적립기준 조문은?', '광고심의 기준']
     };
@@ -16357,12 +16357,12 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     ((C.stats && C.stats.lawStat) || []).forEach(function(x){ lstat[x.lawId] = x.articles; });
     var laws = (C.laws || []).filter(function(l){ return !famHint || l.family === famHint; });
     var tierKo = (C.meta && C.meta.tierLabels) || { law:'법률', decree:'시행령', rule:'감독규정', regulation:'감독규정', detail:'시행세칙' };
-    var rows = laws.map(function(l){ return [ l.shortName || l.name, tierKo[l.tier] || l.tier, (lstat[l.id] != null ? lstat[l.id] + '개' : '–'), l.effectiveDate || '–' ]; });
+    var rows = laws.map(function(l){ return [ l.shortName || l.name, (tierKo[l.tier] || l.tier) + ' · ' + (lstat[l.id] != null ? lstat[l.id] + '개 조문' : '조문 수 –') + ' · 시행 ' + (l.effectiveDate || '–') ]; });
     var famKo = famHint === 'fscpa' ? '금소법(「금융소비자 보호에 관한 법률」)' : (famHint === 'shbsb' ? '상호저축은행법' : (famHint === 'cia' ? '신용정보법' : ''));
     var lead = (famKo ? famKo + ' 관련 ' : '') + '법령 ' + laws.length + '개·조문 ' + (C.articles || []).length + '개가 담겨 있습니다. 법령 약칭과 키워드를 함께 물어보시면 관련 조문을 찾아 드려요. 예: “금소법 설명의무”, “상호저축은행법 영업구역”, “제38조 대손충당금 등 적립기준”.';
     return {
       lead: lead,
-      table: { head:['법령', '구분', '조문 수', '시행일'], align:['l', 'l', 'num', 'l'], rows: rows },
+      table: { head:['법령', '구분 · 조문 수 · 시행일'], align:['wrap', 'wrap'], rows: rows },
       note: '국가법령정보센터(law.go.kr) 현행 조문 · 기준일 ' + ((C.meta && C.meta.asOfDate) || '') + ' · 전체 조문 검색은 준법감시 탭 ② 법령검색에서 하실 수 있습니다.',
       chips: ['금소법 설명의무 조문은?', '상호저축은행법 영업구역', '법령해석 대손충당금']
     };
@@ -16441,16 +16441,16 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       esc(clip(a0.text || '', 120)) +
       (sn ? ' 이 조문에는 공개 제재사례 ' + sn + '건이 연결돼 있습니다.' : '') +
       (ip ? ' 법령해석·비조치의견서 ' + ip + '건도 연결돼 있습니다.' : '');
-    var rows = top.map(function(x){
+    var rows = top.map(function(x, i){
       var a = x.a, l = lawById[a.lawId] || {};
-      return [ lawShortLabel(l) || a.lawId, a.articleNo, a.title || '–', clip(a.text || '', 66) ];
+      return [ lawShortLabel(l) + ' ' + a.articleNo + (a.title ? ' ' + a.title : ''), clip(a.text || '', i === 0 ? 110 : 55) ];
     });
     var note = '국가법령정보센터(law.go.kr) 현행 조문 · 기준일 ' + ((C.meta && C.meta.asOfDate) || '') + (l0.effectiveDate ? ' · 「' + l0.shortName + '」 시행일 ' + l0.effectiveDate : '') +
       ' · 법령 ' + (C.laws || []).length + '개·조문 ' + C.articles.length + '개 중 상위 ' + top.length + '건' +
       ' · 조문 원문·위임·인용 관계와 연결 제재사례는 준법감시 탭 ② 법령검색에서 확인하세요.';
     return {
       lead: lead,
-      table: { head:['법령', '조문', '제목', '주요 내용'], align:['l', 'l', 'l', 'wrap'], rows: rows },
+      table: { head:['조문', '주요 내용'], align:['wrap', 'wrap'], rows: rows },
       note: note,
       chips: ['법령해석 대손충당금', '광고심의 기준', '준법감시 제재 주요 유형']
     };
@@ -16460,12 +16460,12 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var p2 = comp2Data(D);
     if (!p2 || !Array.isArray(p2.workAreas)) return ansComplianceOverview(D);
     var ws = p2.workAreas.slice().sort(function(a, b){ return (b.articleIds || []).length - (a.articleIds || []).length; });
-    var rows = ws.map(function(w){ return [ w.name, String((w.articleIds || []).length), String((w.sanctionIds || []).length), String((w.interpIds || []).length) ]; });
+    var rows = ws.map(function(w){ return [ w.name, '조문 ' + (w.articleIds || []).length + ' · 제재 ' + (w.sanctionIds || []).length + ' · 법령해석 ' + (w.interpIds || []).length ]; });
     var w0 = ws[0] || {};
     var lead = '준법감시 탭 ⑥ <b>업무별 교차탐색</b>은 ' + ws.length + '개 업무 영역으로 조문·제재사례·법령해석을 한 화면에 모아 봅니다. 조문이 가장 많은 영역은 <b>' + esc(w0.name || '') + '</b>(' + ((w0.articleIds || []).length) + '개 조문 · 제재 ' + ((w0.sanctionIds || []).length) + '건 · 법령해석 ' + ((w0.interpIds || []).length) + '건)입니다.';
     return {
       lead: lead,
-      table: { head:['업무 영역', '조문', '제재사례', '법령해석'], align:['l', 'num', 'num', 'num'], rows: rows },
+      table: { head:['업무 영역', '관련 자료'], align:['wrap', 'wrap'], rows: rows },
       note: '준법감시 2단계 데이터(compliance-phase2.json, 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ') · 금융위 법령해석·비조치의견서 ' + ((p2.interpretations || []).length) + '건 · 신·구 조문 개정 비교 ' + ((p2.amendments || []).length) + '건 · 업무별 자가점검은 “업무별 자가점검 항목은?”으로 물어보세요.',
       chips: ['업무별 자가점검 항목은?', '법령해석 대손충당금', '준법감시 제재 주요 유형']
     };
@@ -16492,31 +16492,31 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var as = amds.map(function(a){ return { a:a, s:scoreAmd(a) }; }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s || String(b.a.effectiveDate || '').localeCompare(String(a.a.effectiveDate || '')); });
     if (rs.length) {
       var topR = rs.slice(0, 5);
-      var rows = topR.map(function(x){ return [ (x.r.status || '–') + ' · ' + (x.r.shortDate || x.r.date || ''), x.r.title || '–', clip(x.r.lead || x.r.impact || '', 70) ]; });
+      var rows = topR.map(function(x){ return [ (x.r.status || '–') + ' · ' + (x.r.shortDate || x.r.date || ''), (x.r.title || '–') + ((x.r.lead || x.r.impact) ? ' — ' + clip(x.r.lead || x.r.impact || '', 80) : '') ]; });
       var r0 = topR[0].r;
       return {
         lead: '규제·정책 동향 <b>' + regs.length + '건</b> 중 관련 <b>' + rs.length + '건</b>입니다. 가장 관련 있는 것은 <b>' + esc(r0.status || '') + '</b> 「' + esc(r0.title || '') + '」(' + esc(r0.org || '') + ', ' + esc(r0.date || '') + ')입니다.',
-        table: { head:['상태 · 일자', '제목', '요지'], align:['l', 'wrap', 'wrap'], rows: rows },
+        table: { head:['상태 · 일자', '제목 · 요지'], align:['wrap', 'wrap'], rows: rows },
         note: '준법감시 탭 ④ 규제·정책 동향(compliance-data.json regs ' + regs.length + '건) · 발표 시점·주관 기관·업권 영향 요약 · 법령 개정 비교는 “금소법 개정 내용은?”처럼 물어보세요.',
         chips: ['상호저축은행법 개정 내용은?', '금소법 개정 내용은?', '준법감시 제재 주요 유형']
       };
     }
     if (as.length) {
       var topA = as.slice(0, 5);
-      var rows2 = topA.map(function(x){ return [ (x.a.shortName || x.a.lawName || '–') + ' ' + (x.a.amendType || ''), x.a.effectiveDate || '–', clip(x.a.summary || x.a.reason || '', 70) ]; });
+      var rows2 = topA.map(function(x){ return [ (x.a.shortName || x.a.lawName || '–') + ' ' + (x.a.amendType || '') + ' · 시행 ' + (x.a.effectiveDate || '–'), clip(x.a.summary || x.a.reason || '', 90) ]; });
       var a0 = topA[0].a;
       return {
         lead: '법령 개정 <b>' + amds.length + '건</b> 중 관련 <b>' + as.length + '건</b>입니다. 가장 관련 있는 개정은 <b>' + esc(a0.shortName || a0.lawName || '') + '</b> ' + esc(a0.amendType || '') + '(시행 ' + esc(a0.effectiveDate || '') + ')입니다.',
-        table: { head:['법령 · 구분', '시행일', '요지'], align:['l', 'l', 'wrap'], rows: rows2 },
+        table: { head:['법령 · 구분', '요지'], align:['wrap', 'wrap'], rows: rows2 },
         note: '준법감시 탭 ⑧ 신·구 조문 비교(compliance-phase2.json amendments ' + amds.length + '건, 기준일 ' + ((p2.meta && p2.meta.asOfDate) || '') + ') · 개정이유 요약 · 조문 대비표는 준법감시 탭에서 확인하세요.',
         chips: ['금소법 설명의무 조문은?', '법령해석 대손충당금', '준법감시 제재 주요 유형']
       };
     }
     var recent = regs.filter(function(r){ return r.hot; }).concat(regs.filter(function(r){ return !r.hot; })).slice(0, 5);
-    var rows3 = recent.map(function(r){ return [ (r.status || '–') + ' · ' + (r.shortDate || r.date || ''), r.title || '–', clip(r.lead || r.impact || '', 70) ]; });
+    var rows3 = recent.map(function(r){ return [ (r.status || '–') + ' · ' + (r.shortDate || r.date || ''), (r.title || '–') + ((r.lead || r.impact) ? ' — ' + clip(r.lead || r.impact || '', 80) : '') ]; });
     return {
       lead: '현재 준법감시 탭 ④에 담긴 규제·정책 동향 <b>' + regs.length + '건</b> 중 최신·주요 항목입니다. 입법예고·추진·시행 상태를 함께 표시합니다.',
-      table: { head:['상태 · 일자', '제목', '요지'], align:['l', 'wrap', 'wrap'], rows: rows3 },
+      table: { head:['상태 · 일자', '제목 · 요지'], align:['wrap', 'wrap'], rows: rows3 },
       note: '준법감시 탭 ④ 규제·정책 동향(compliance-data.json) · “입법예고” 또는 법령명·키워드로 물어보면 해당 규제·개정을 찾아 드려요.',
       chips: ['입법예고 중인 규제는?', '상호저축은행법 개정 내용은?', '금소법 설명의무 조문은?']
     };

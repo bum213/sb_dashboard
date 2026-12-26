@@ -16333,7 +16333,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       : '금융위 법령해석·비조치의견서 <b>' + all.length + '건</b>(2015~2026) 중 최근 회신 사례입니다. 질문에 키워드를 넣으면(예: “법령해석 대손충당금”) 관련 사례를 찾아 드려요.';
     var rows = top.map(function(x){
       var it = x.it;
-      return [ (it.kind || '–') + ' · ' + (it.replyDate || '–'), (it.title || '–') + ((it.summary || it.question) ? ' — ' + clip(it.summary || it.question || '', 90) : '') ];
+      return [ (it.kind || '–') + ' · ' + (it.replyDate || '–'), (it.title || '–') + ((it.summary || it.question) ? ' — ' + clip(it.summary || it.question || '', 55) : '') ];
     });
     var relArts = [];
     if (terms.length) {
@@ -16443,7 +16443,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       (ip ? ' 법령해석·비조치의견서 ' + ip + '건도 연결돼 있습니다.' : '');
     var rows = top.map(function(x, i){
       var a = x.a, l = lawById[a.lawId] || {};
-      return [ lawShortLabel(l) + ' ' + a.articleNo + (a.title ? ' ' + a.title : ''), clip(a.text || '', i === 0 ? 110 : 55) ];
+      return [ lawShortLabel(l) + ' ' + a.articleNo + (a.title ? ' ' + a.title : ''), clip(a.text || '', 46) ];
     });
     var note = '국가법령정보센터(law.go.kr) 현행 조문 · 기준일 ' + ((C.meta && C.meta.asOfDate) || '') + (l0.effectiveDate ? ' · 「' + l0.shortName + '」 시행일 ' + l0.effectiveDate : '') +
       ' · 법령 ' + (C.laws || []).length + '개·조문 ' + C.articles.length + '개 중 상위 ' + top.length + '건' +
@@ -16492,7 +16492,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var as = amds.map(function(a){ return { a:a, s:scoreAmd(a) }; }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s || String(b.a.effectiveDate || '').localeCompare(String(a.a.effectiveDate || '')); });
     if (rs.length) {
       var topR = rs.slice(0, 5);
-      var rows = topR.map(function(x){ return [ (x.r.status || '–') + ' · ' + (x.r.shortDate || x.r.date || ''), (x.r.title || '–') + ((x.r.lead || x.r.impact) ? ' — ' + clip(x.r.lead || x.r.impact || '', 80) : '') ]; });
+      var rows = topR.map(function(x){ return [ (x.r.status || '–') + ' · ' + (x.r.shortDate || x.r.date || ''), (x.r.title || '–') + ((x.r.lead || x.r.impact) ? ' — ' + clip(x.r.lead || x.r.impact || '', 50) : '') ]; });
       var r0 = topR[0].r;
       return {
         lead: '규제·정책 동향 <b>' + regs.length + '건</b> 중 관련 <b>' + rs.length + '건</b>입니다. 가장 관련 있는 것은 <b>' + esc(r0.status || '') + '</b> 「' + esc(r0.title || '') + '」(' + esc(r0.org || '') + ', ' + esc(r0.date || '') + ')입니다.',
@@ -16503,7 +16503,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     }
     if (as.length) {
       var topA = as.slice(0, 5);
-      var rows2 = topA.map(function(x){ return [ (x.a.shortName || x.a.lawName || '–') + ' ' + (x.a.amendType || '') + ' · 시행 ' + (x.a.effectiveDate || '–'), clip(x.a.summary || x.a.reason || '', 90) ]; });
+      var rows2 = topA.map(function(x){ return [ (x.a.shortName || x.a.lawName || '–') + ' ' + (x.a.amendType || '') + ' · 시행 ' + (x.a.effectiveDate || '–'), clip(x.a.summary || x.a.reason || '', 55) ]; });
       var a0 = topA[0].a;
       return {
         lead: '법령 개정 <b>' + amds.length + '건</b> 중 관련 <b>' + as.length + '건</b>입니다. 가장 관련 있는 개정은 <b>' + esc(a0.shortName || a0.lawName || '') + '</b> ' + esc(a0.amendType || '') + '(시행 ' + esc(a0.effectiveDate || '') + ')입니다.',
@@ -16513,7 +16513,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       };
     }
     var recent = regs.filter(function(r){ return r.hot; }).concat(regs.filter(function(r){ return !r.hot; })).slice(0, 5);
-    var rows3 = recent.map(function(r){ return [ (r.status || '–') + ' · ' + (r.shortDate || r.date || ''), (r.title || '–') + ((r.lead || r.impact) ? ' — ' + clip(r.lead || r.impact || '', 80) : '') ]; });
+    var rows3 = recent.map(function(r){ return [ (r.status || '–') + ' · ' + (r.shortDate || r.date || ''), (r.title || '–') + ((r.lead || r.impact) ? ' — ' + clip(r.lead || r.impact || '', 50) : '') ]; });
     return {
       lead: '현재 준법감시 탭 ④에 담긴 규제·정책 동향 <b>' + regs.length + '건</b> 중 최신·주요 항목입니다. 입법예고·추진·시행 상태를 함께 표시합니다.',
       table: { head:['상태 · 일자', '제목 · 요지'], align:['wrap', 'wrap'], rows: rows3 },

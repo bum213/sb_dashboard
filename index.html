@@ -2303,6 +2303,34 @@
   .req-empty{margin:0; padding:22px 10px; text-align:center; font-size:13.5px; font-weight:600; color:var(--ink-4); line-height:1.6}
   @media (max-width:380px){ .req-item{padding:12px 12px} .req-item-content{font-size:14px} }
 
+  /* ---------- v79: 목록 필터 바(월별) · 최신 5건 + 더 보기(+접기) ---------- */
+  .list-tools{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 20px; scroll-margin-top:110px}
+  .list-tools .chips{flex:1 1 320px; min-width:0}
+  .month-pick{display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; margin-left:auto}
+  .req-filters .month-pick{margin-left:auto}
+  .req-filters{scroll-margin-top:110px}
+  .month-lb{font-size:12.5px; font-weight:800; color:var(--ink-3); white-space:nowrap; letter-spacing:-.01em}
+  .month-sel{appearance:none; -webkit-appearance:none; cursor:pointer; font:inherit; font-size:13px; font-weight:700; color:var(--navy);
+    border:1.5px solid var(--line); border-radius:999px; padding:7px 28px 7px 12px; max-width:100%;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+    font-variant-numeric:tabular-nums; touch-action:manipulation}
+  .month-sel:hover{border-color:#9fb3cf}
+  .month-sel:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .list-count{font-size:12.5px; font-weight:800; color:var(--ink-3); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .list-more{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 10px; margin:18px 0 0}
+  .list-more:empty{display:none}
+  .list-more-btn{appearance:none; cursor:pointer; font:inherit; font-size:13.5px; font-weight:800; color:var(--navy);
+    background:#fff; border:1.5px solid #c9d9f2; border-radius:999px; padding:9px 20px; min-height:40px; touch-action:manipulation;
+    font-variant-numeric:tabular-nums}
+  .list-more-btn:hover{border-color:#9fb3cf; background:#f8fbff}
+  .list-more-btn.ghost{border-color:transparent; background:transparent; color:var(--ink-3); padding:9px 12px; min-height:36px; font-weight:700}
+  .list-more-btn.ghost:hover{color:var(--navy); background:#eef2f8}
+  @media (max-width:640px){
+    .list-tools{gap:8px 10px; margin-bottom:16px}
+    .list-tools .chips{gap:6px; flex-basis:100%}
+    .list-tools .month-pick{margin-left:0}
+  }
+
   /* ---------- 스크롤 통합 검색 (v68 → v69) — 탭바가 상단에 고정된 뒤 위로 스크롤할 때만 나타남 ---------- */
   /* v69 커서 튐 수정: position:fixed 컨테이너에는 transform 애니메이션·backdrop-filter 를 쓰지 않습니다.
      (iOS Safari 는 fixed 조상에 transform/합성 레이어가 걸리면 내부 <input> 커서가 튄다) */
@@ -3419,21 +3447,29 @@
 <section class="view" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
   <div id="view-issues-main">
   <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
-  <h2 class="sec">업권·은행별 주요 이슈 <span class="tag">2026년 하반기 ~ 12월</span></h2>
-  <p class="sec-desc">카테고리를 눌러 걸러 볼 수 있습니다. 카드를 훑어보고 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.</p>
+  <h2 class="sec">업권·은행별 주요 이슈 <span class="tag">최신 5건부터</span></h2>
+  <p class="sec-desc">카테고리와 월을 눌러 걸러 볼 수 있습니다. 최신 5건부터 보여 주고, ‘더 보기’를 누르면 더 펼쳐집니다. 카드의 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.</p>
 
-  <div class="chips mb24" id="issue-filter" role="group" aria-label="이슈 카테고리">
-    <button class="chip" aria-pressed="true" data-cat="all">전체</button>
-    <button class="chip" aria-pressed="false" data-cat="대부업">대부업·이중양도</button>
-    <button class="chip" aria-pressed="false" data-cat="실적">실적</button>
-    <button class="chip" aria-pressed="false" data-cat="건전성">건전성</button>
-    <button class="chip" aria-pressed="false" data-cat="구조조정">구조조정·M&amp;A</button>
-    <button class="chip" aria-pressed="false" data-cat="정보보호">정보보호</button>
-    <button class="chip" aria-pressed="false" data-cat="수신·예금자보호">수신·예금자보호</button>
-    <button class="chip" aria-pressed="false" data-cat="규제">규제</button>
+  <div class="list-tools" id="issue-tools">
+    <div class="chips" id="issue-filter" role="group" aria-label="이슈 카테고리">
+      <button class="chip" aria-pressed="true" data-cat="all">전체</button>
+      <button class="chip" aria-pressed="false" data-cat="대부업">대부업·이중양도</button>
+      <button class="chip" aria-pressed="false" data-cat="실적">실적</button>
+      <button class="chip" aria-pressed="false" data-cat="건전성">건전성</button>
+      <button class="chip" aria-pressed="false" data-cat="구조조정">구조조정·M&amp;A</button>
+      <button class="chip" aria-pressed="false" data-cat="정보보호">정보보호</button>
+      <button class="chip" aria-pressed="false" data-cat="수신·예금자보호">수신·예금자보호</button>
+      <button class="chip" aria-pressed="false" data-cat="규제">규제</button>
+    </div>
+    <label class="month-pick" for="issue-month">
+      <span class="month-lb">월별</span>
+      <select id="issue-month" class="month-sel" aria-label="이슈 월별 필터"></select>
+    </label>
+    <span class="list-count" id="issue-count">0건</span>
   </div>
 
   <div class="issue-grid" id="issue-grid"></div>
+  <div class="list-more" id="issue-more"></div>
 
   <h2 class="sec" style="margin-top:40px">은행별 최근 이슈 요약 <span class="tag">14개사</span></h2>
   <p class="sec-desc">은행명을 누르면 펼쳐집니다. ‘재무·여신’ 탭에서 은행을 눌러도 같은 내용을 볼 수 있습니다.</p>
@@ -3474,8 +3510,13 @@
     <button type="button" class="chip" data-req-filter="pending" aria-pressed="false">대기중</button>
     <button type="button" class="chip" data-req-filter="completed" aria-pressed="false">반영 완료</button>
     <button type="button" class="chip" data-req-filter="rejected" aria-pressed="false">반영 불가</button>
+    <label class="month-pick" for="req-month">
+      <span class="month-lb">월별</span>
+      <select id="req-month" class="month-sel" aria-label="요청 월별 필터"></select>
+    </label>
   </div>
   <div class="req-list" id="req-list" aria-live="polite"><p class="req-empty">요청 목록을 불러오는 중…</p></div>
+  <div class="list-more" id="req-more"></div>
 </section>
 
 </main>
@@ -6430,6 +6471,7 @@ var SB_JA_DICT = {
 "요청 목록을 불러오는 중…": "要望一覧を読み込み中…",
 "요청 목록을 불러오지 못했습니다. 잠시 후 ‘새로고침’을 눌러 보세요.": "要望一覧を読み込めませんでした。しばらくしてから「更新」を押してください。",
 "요청 상태 필터": "要望の状態フィルター",
+"요청 월별 필터": "要望月別フィルター",
 "요청 저장소가 설정되지 않았습니다.": "要望の保存先が設定されていません。",
 "요청을 등록했습니다.": "要望を登録しました。",
 "용도별 · 담보별": "用途別 · 担保別",
@@ -6455,6 +6497,7 @@ var SB_JA_DICT = {
 "원문 복사": "原文コピー",
 "원문 펼치기": "原文を開く",
 "원문에 기재된 내용이 없습니다.": "原文に記載された内容はありません。",
+"월별": "月別",
 "월평균": "月平均",
 "웰컴": "ウェルカム",
 "웰컴저축은행": "ウェルカム貯蓄銀行",
@@ -6569,6 +6612,7 @@ var SB_JA_DICT = {
 "이데일리 2026-12-22": "イーデイリー 2026-12-22",
 "이데일리 — 저축은행 부실채권 7.7조원·공동 자산관리회사(AMC) 설립 추진": "イーデイリー — 貯蓄銀行の不良債権7.7兆ウォン・共同資産管理会社（AMC）設立の推進",
 "이슈": "イシュー",
+"이슈 월별 필터": "イシュー月別フィルター",
 "이슈 카테고리": "イシューのカテゴリー",
 "이슈 탭에서 보기": "イシュータブで見る",
 "이슈·규제": "イシュー・規制",
@@ -6795,6 +6839,7 @@ var SB_JA_DICT = {
 "제재조치내용": "制裁措置内容",
 "제재조치일": "制裁措置日",
 "조건에 맞는 은행이 없습니다.": "条件に合う銀行がありません。",
+"조건에 맞는 이슈가 없습니다.": "条件に合うイシューがありません。",
 "조달비용 감소": "調達費用減少",
 "조문": "条文",
 "조문 다단 비교": "条文多段比較",
@@ -6952,6 +6997,7 @@ var SB_JA_DICT = {
 "최대 5개사 · ‘초기화’=선택 해제": "最大5社 · 「初期化」＝選択解除",
 "최대 5개사 · ‘초기화’=자산 상위 5개사": "最大5社 · 「初期化」＝総資産上位5社",
 "최대 5개사까지 함께 볼 수 있어요 · ‘초기화’를 누르면 자산 상위 5개사": "最大5社まで一緒に表示できます · 「初期化」を押すと総資産上位5社",
+"최신 5건부터": "最新5件から",
 "최신 제재조치일 순": "最新の制裁措置日順",
 "최신 종가": "最新終値",
 "최신순": "新しい順",
@@ -6990,7 +7036,9 @@ var SB_JA_DICT = {
 "취약": "脆弱",
 "카드를 누르면 은행 상세가 열립니다.": "カードを押すと銀行の詳細が開きます。",
 "카카오톡 안에서는 알림을 켤 수 없어요": "カカオトーク内では通知をオンにできません",
+"카테고리 7종 · 월별 필터 · 최신 5건부터 보기": "カテゴリ7種 · 月別フィルター · 最新5件から表示",
 "카테고리를 눌러 걸러 볼 수 있습니다. 카드를 훑어보고 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.": "カテゴリーを押して絞り込めます。カードを眺め、「詳細を見る」を押すと全文と出所が展開されます。",
+"카테고리와 월을 눌러 걸러 볼 수 있습니다. 최신 5건부터 보여 주고, ‘더 보기’를 누르면 더 펼쳐집니다. 카드의 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.": "カテゴリーと月で絞り込めます。最新5件から表示し、「もっと見る」でさらに展開されます。カードの「詳細を見る」を押すと全文と出所が展開されます。",
 "캐피탈업계 확산": "キャピタル業界へ拡大",
 "캘린더": "カレンダー",
 "코스닥": "KOSDAQ",
@@ -9888,6 +9936,9 @@ document.addEventListener('keydown', e => {
    ISSUES
    ========================================================= */
 let issueCat = 'all';
+let issueMonth = 'all';   /* v79: 'all' 또는 'YYYY-MM' — 카테고리 칩과 AND */
+const ISSUE_STEP = 5;     /* v79: 기본 최신 5건 · 더 보기마다 5건씩 추가 */
+let issueLimit = ISSUE_STEP;
 function issueSrcUrl(u){
   return (typeof u === 'string' && /^https?:\/\//i.test(u.trim())) ? u.trim() : '';
 }
@@ -9895,9 +9946,43 @@ function issueReportLabel(l){
   const base = (typeof l === 'string' && l.trim()) ? l.trim().replace(/\s*↗\s*$/, '') : '인용 리포트';
   return base + ' ↗';
 }
+function issueMonthKey(it){ return String((it && it.date) || '').slice(0, 7); }
+function issueMonthText(ym){ return String(ym || '').replace('-', '.'); }
+function issueMonthCounts(){
+  const counts = {};
+  ISSUES.forEach(it => { const k = issueMonthKey(it); if (/^\d{4}-\d{2}$/.test(k)) counts[k] = (counts[k] || 0) + 1; });
+  return counts;
+}
+function syncIssueMonthOptions(){
+  const sel = document.getElementById('issue-month');
+  if (!sel) return;
+  const counts = issueMonthCounts();
+  const months = Object.keys(counts).sort().reverse();
+  if (issueMonth !== 'all' && !counts[issueMonth]) issueMonth = 'all';
+  sel.innerHTML = '<option value="all">전체</option>' + months.map(m =>
+    `<option value="${m}">${issueMonthText(m)} (${counts[m]}건)</option>`).join('');
+  sel.value = issueMonth;
+}
+/* 최신 날짜순(같은 날짜는 원래 순서 유지). data-issue-idx 는 원래 ISSUES 인덱스 그대로 둡니다. */
+function issueSorted(){
+  return ISSUES.map((it, idx) => ({ it, idx })).sort((a, b) =>
+    String(b.it.date || '').localeCompare(String(a.it.date || '')) || (a.idx - b.idx));
+}
+function issueFiltered(){
+  return issueSorted().filter(x =>
+    (issueCat === 'all' || x.it.cat === issueCat) &&
+    (issueMonth === 'all' || issueMonthKey(x.it) === issueMonth));
+}
 function renderIssues(){
-  const list = ISSUES.map((it, idx) => ({ it, idx })).filter(x => issueCat === 'all' || x.it.cat === issueCat);
-  document.getElementById('issue-grid').innerHTML = list.length ? list.map(({ it, idx }) => `
+  const grid = document.getElementById('issue-grid');
+  if (!grid) return;
+  const more = document.getElementById('issue-more');
+  const cnt = document.getElementById('issue-count');
+  const list = issueFiltered();
+  const total = list.length;
+  const shown = Math.min(Math.max(issueLimit, ISSUE_STEP), total);
+  const slice = list.slice(0, shown);
+  grid.innerHTML = slice.length ? slice.map(({ it, idx }) => `
     <article class="issue" data-issue-idx="${idx}">
       <div class="issue-top">
         <span class="cat ${it.cat}">${it.cat}</span>
@@ -9912,8 +9997,17 @@ function renderIssues(){
           <div class="src-line"><span class="src-text">출처: ${escHtml(it.src)}</span>${issueSrcUrl(it.url) ? `<a class="issue-src-link" href="${escHtml(issueSrcUrl(it.url))}" target="_blank" rel="noopener noreferrer">원문 보기 ↗</a>` : ''}${issueSrcUrl(it.reportUrl) ? `<a class="issue-src-link issue-report-link" href="${escHtml(issueSrcUrl(it.reportUrl))}" target="_blank" rel="noopener noreferrer">${escHtml(issueReportLabel(it.reportLabel))}</a>` : ''}</div>
         </div>
       </details>
-    </article>`).join('') : '<p class="empty-state">해당 카테고리의 항목이 없습니다.</p>';
+    </article>`).join('') : '<p class="empty-state">조건에 맞는 이슈가 없습니다.</p>';
+  if (cnt) cnt.textContent = total ? (shown < total ? `${shown} / ${total}건` : `${total}건`) : '0건';
+  if (more) {
+    const rest = total - shown;
+    let h = '';
+    if (rest > 0) h += `<button type="button" class="list-more-btn" data-issue-more="1">더 보기 (+${Math.min(rest, ISSUE_STEP)}건)</button>`;
+    if (shown > ISSUE_STEP) h += `<button type="button" class="list-more-btn ghost" data-issue-less="1">접기</button>`;
+    more.innerHTML = h;
+  }
 }
+syncIssueMonthOptions();
 renderIssues();
 sbRefreshIssueTabNew(); /* v71: 이슈 탭 최근 업데이트 미니 점 */
 document.getElementById('issue-filter').addEventListener('click', e => {
@@ -9921,7 +10015,24 @@ document.getElementById('issue-filter').addEventListener('click', e => {
   if (!btn) return;
   issueCat = btn.dataset.cat;
   document.querySelectorAll('#issue-filter .chip').forEach(c => c.setAttribute('aria-pressed', c === btn ? 'true' : 'false'));
+  issueLimit = ISSUE_STEP;
   renderIssues();
+});
+document.getElementById('issue-month').addEventListener('change', e => {
+  issueMonth = e.target.value || 'all';
+  issueLimit = ISSUE_STEP;
+  renderIssues();
+});
+document.getElementById('issue-more').addEventListener('click', e => {
+  if (e.target.closest('[data-issue-more]')) {
+    issueLimit += ISSUE_STEP;
+    renderIssues();
+  } else if (e.target.closest('[data-issue-less]')) {
+    issueLimit = ISSUE_STEP;
+    renderIssues();
+    const tools = document.getElementById('issue-tools');
+    if (tools && tools.scrollIntoView) { try { tools.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { tools.scrollIntoView(); } }
+  }
 });
 
 document.getElementById('bank-issues').innerHTML = BANKS.map(b => `
@@ -11166,7 +11277,7 @@ const ACC_CFG = {
   issues: {
     marks: 'h2.sec',
     items: [
-      { key:'issues-list', sum:'47건 · 카테고리 7종 · 필터로 골라 보기' },
+      { key:'issues-list', sum:'카테고리 7종 · 월별 필터 · 최신 5건부터 보기' },
       { key:'issues-bank', sum:'은행 14곳을 누르면 최근 동향·출처가 펼쳐집니다' }
     ]
   },
@@ -13085,7 +13196,8 @@ function bindStress(){
 }
 
 /* ---------- 4) 요청 탭 ---------- */
-var reqState = { loaded: false, loading: false, filter: 'all', items: [], bound: false };
+var REQ_STEP = 5; /* v79: 기본 최신 5건 · 더 보기마다 5건씩 추가 */
+var reqState = { loaded: false, loading: false, filter: 'all', month: 'all', limit: REQ_STEP, items: [], bound: false };
 function reqStatusLabel(st){
   return st === 'reviewing' ? '검토중' : st === 'completed' ? '반영 완료' : st === 'rejected' ? '반영 불가' : '대기중';
 }
@@ -13104,19 +13216,47 @@ function reqMsg(text, kind){
   el.className = 'req-msg ' + (kind || 'ok');
   el.hidden = false;
 }
+function reqStatusOf(r){
+  return ['pending', 'reviewing', 'completed', 'rejected'].includes(r && r.status) ? r.status : 'pending';
+}
+function reqMonthKey(r){
+  const d = new Date(r && r.createdAt);
+  if (isNaN(d.getTime())) return '';
+  const t = new Date(d.getTime() + 9 * 3600 * 1000); /* KST */
+  return t.getUTCFullYear() + '-' + String(t.getUTCMonth() + 1).padStart(2, '0');
+}
+function reqMonthText(ym){ return String(ym || '').replace('-', '.'); }
+function syncReqMonthOptions(){
+  const sel = document.getElementById('req-month');
+  if (!sel) return;
+  const counts = {};
+  (reqState.items || []).forEach(r => { const k = reqMonthKey(r); if (/^\d{4}-\d{2}$/.test(k)) counts[k] = (counts[k] || 0) + 1; });
+  const months = Object.keys(counts).sort().reverse();
+  if (reqState.month !== 'all' && !counts[reqState.month]) reqState.month = 'all';
+  sel.innerHTML = '<option value="all">전체</option>' + months.map(m =>
+    `<option value="${m}">${reqMonthText(m)} (${counts[m]}건)</option>`).join('');
+  sel.value = reqState.month;
+}
 function renderReqList(){
   const host = document.getElementById('req-list');
   const cnt = document.getElementById('req-list-count');
   if (!host) return;
+  const more = document.getElementById('req-more');
   const all = reqState.items;
-  const list = reqState.filter === 'all' ? all : all.filter(r => r.status === reqState.filter);
-  if (cnt) cnt.textContent = list.length + '건';
-  if (!list.length) {
+  syncReqMonthOptions();
+  const list = all.filter(r =>
+    (reqState.filter === 'all' || reqStatusOf(r) === reqState.filter) &&
+    (reqState.month === 'all' || reqMonthKey(r) === reqState.month));
+  const total = list.length;
+  const shown = Math.min(Math.max(reqState.limit, REQ_STEP), total);
+  if (cnt) cnt.textContent = total ? (shown < total ? `${shown} / ${total}건` : `${total}건`) : '0건';
+  if (!total) {
     host.innerHTML = `<p class="req-empty">${all.length ? '해당 상태의 요청이 없습니다.' : '아직 등록된 요청이 없습니다. 첫 요청을 남겨 보세요.'}</p>`;
+    if (more) more.innerHTML = '';
     return;
   }
-  host.innerHTML = list.map(r => {
-    const st = ['pending', 'reviewing', 'completed', 'rejected'].includes(r.status) ? r.status : 'pending';
+  host.innerHTML = list.slice(0, shown).map(r => {
+    const st = reqStatusOf(r);
     return `<article class="req-item st-${st}" data-req-id="${escHtml(r.id)}">
       <div class="req-item-top">
         <span class="req-item-author">${escHtml(r.author || '익명')}</span>
@@ -13127,6 +13267,13 @@ function renderReqList(){
       ${r.reply ? `<p class="req-item-reply"><b>관리자 메모</b> · ${escHtml(r.reply)}</p>` : ''}
     </article>`;
   }).join('');
+  if (more) {
+    const rest = total - shown;
+    let h = '';
+    if (rest > 0) h += `<button type="button" class="list-more-btn" data-req-more="1">더 보기 (+${Math.min(rest, REQ_STEP)}건)</button>`;
+    if (shown > REQ_STEP) h += `<button type="button" class="list-more-btn ghost" data-req-less="1">접기</button>`;
+    more.innerHTML = h;
+  }
 }
 async function loadRequests(){
   if (reqState.loading) return;
@@ -13199,6 +13346,7 @@ async function submitRequest(e){
     if (cnt) cnt.textContent = '0 / 1000자';
     reqMsg('요청을 등록했습니다.', 'ok');
     if (typeof sbToast === 'function') sbToast('요청을 등록했습니다.', 3600);
+    reqState.limit = REQ_STEP; /* v79: 새 요청을 맨 위 5건 안에 보이도록 접어서 다시 그립니다 */
     await loadRequests();
   } catch (err) {
     reqMsg('요청 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'err');
@@ -13222,8 +13370,26 @@ function initRequests(){
     const btn = e.target.closest('button[data-req-filter]');
     if (!btn) return;
     reqState.filter = btn.dataset.reqFilter || 'all';
+    reqState.limit = REQ_STEP;
     filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
     renderReqList();
+  });
+  const monthSel = document.getElementById('req-month');
+  if (monthSel) monthSel.addEventListener('change', () => {
+    reqState.month = monthSel.value || 'all';
+    reqState.limit = REQ_STEP;
+    renderReqList();
+  });
+  const moreBox = document.getElementById('req-more');
+  if (moreBox) moreBox.addEventListener('click', e => {
+    if (e.target.closest('[data-req-more]')) {
+      reqState.limit += REQ_STEP;
+      renderReqList();
+    } else if (e.target.closest('[data-req-less]')) {
+      reqState.limit = REQ_STEP;
+      renderReqList();
+      if (filters && filters.scrollIntoView) { try { filters.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { filters.scrollIntoView(); } }
+    }
   });
   const refresh = document.getElementById('req-refresh');
   if (refresh) refresh.addEventListener('click', () => loadRequests());
@@ -14293,11 +14459,28 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   function goIssue(idx){
     if (typeof ISSUES === 'undefined' || !ISSUES[idx]) return;
+    var changed = false;
     if (typeof issueCat !== 'undefined' && issueCat !== 'all') {
       issueCat = 'all';
       document.querySelectorAll('#issue-filter .chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.cat === 'all' ? 'true' : 'false'); });
-      renderIssues();
+      changed = true;
     }
+    if (typeof issueMonth !== 'undefined' && issueMonth !== 'all') {
+      issueMonth = 'all';
+      var msel = document.getElementById('issue-month');
+      if (msel) msel.value = 'all';
+      changed = true;
+    }
+    /* v79: 최신 5건 + 더 보기로 접혀 해당 카드가 DOM에 없으면 그 위치까지 표시 개수를 늘립니다 */
+    if (typeof issueLimit !== 'undefined' && typeof issueSorted === 'function') {
+      var sorted = issueSorted(), pos = -1;
+      for (var k = 0; k < sorted.length; k++) { if (sorted[k].idx === idx) { pos = k; break; } }
+      if (pos >= issueLimit) {
+        issueLimit = Math.ceil((pos + 1) / ISSUE_STEP) * ISSUE_STEP;
+        changed = true;
+      }
+    }
+    if (changed) renderIssues();
     switchTab('issues', false);
     try { if (typeof accOpen === 'function') accOpen('issues-list', { silent: true }); } catch (e) {}
     requestAnimationFrame(function(){

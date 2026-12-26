@@ -1927,9 +1927,9 @@
     .foot-btn{font-size:12.5px; padding:6px 11px; gap:5px}
     .foot-ico, .foot-ico svg{width:14px; height:14px}
   }
-  /* 모바일(v64): [출처 및 유의사항]은 자기 줄에, [링크] [다운로드] [기능 요청]은 한 줄에 모은다 */
+  /* 모바일(v64·v76): [출처 및 유의사항]은 자기 줄에, [링크] [다운로드] / [기능 요청] [💬 질문하기]는 두 줄로 모은다 */
   @media (max-width:640px){
-    footer .foot-links{display:grid; grid-template-columns:repeat(3, auto); justify-content:center; justify-items:center; align-items:center; gap:8px}
+    footer .foot-links{display:grid; grid-template-columns:repeat(2, auto); justify-content:center; justify-items:center; align-items:center; gap:8px}
     footer .foot-links #sources-open,
     footer .foot-links .foot-offline-badge{grid-column:1 / -1; justify-self:center}
   }
@@ -2386,6 +2386,80 @@
   .bank-search-item b{font-weight:800; color:var(--blue); font-size:12.5px}
   .bank-search-close{border:0; background:#eef1f7; border-radius:8px; width:32px; height:32px; font-size:15px; cursor:pointer}
   .bank-search-empty{padding:18px 8px; color:var(--ink-2); font-size:13.5px}
+  /* ===== v76:ask:begin ===== */
+  /* ===== v76: 데이터에 질문하기 — 푸터 버튼 · 우측 드로어(모바일 바텀시트) ===== */
+  .foot-emo{display:inline-flex; align-items:center; justify-content:center; font-size:14px; line-height:1; flex:0 0 auto}
+  .ask-bg{position:fixed; inset:0; background:rgba(8,15,32,.52); z-index:120; display:none}
+  .ask-bg.open{display:block}
+  .ask-drawer{position:fixed; top:0; right:0; bottom:0; width:min(470px, 100vw); background:#fff; display:flex; flex-direction:column; min-height:0;
+    box-shadow:-18px 0 50px rgba(8,15,32,.28); transform:translateX(24px); opacity:.65; transition:transform .2s ease, opacity .2s ease}
+  .ask-bg.open .ask-drawer{transform:none; opacity:1}
+  .ask-head{flex:0 0 auto; display:flex; align-items:flex-start; gap:10px; padding:16px 18px 12px; border-bottom:1px solid var(--line)}
+  .ask-head-txt{flex:1 1 auto; min-width:0}
+  .ask-title{margin:0; font-size:17px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:var(--ink)}
+  .ask-sub{margin:4px 0 0; font-size:12.5px; font-weight:600; color:var(--ink-3); line-height:1.5}
+  .ask-close{flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font-size:15px; font-weight:800; cursor:pointer; line-height:1}
+  .ask-close:hover,.ask-close:focus-visible{background:#f1f5f9; color:var(--navy)}
+  .ask-chips-bar{flex:0 0 auto; display:flex; gap:6px; overflow-x:auto; padding:10px 16px 9px; border-bottom:1px solid var(--line-2); background:#f8fafc; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .ask-chips-bar::-webkit-scrollbar{display:none}
+  .ask-chip{flex:0 0 auto; white-space:nowrap; appearance:none; cursor:pointer; font:inherit; font-size:12.5px; font-weight:700; color:var(--navy); background:#fff; border:1.5px solid #cbd8ea; border-radius:999px; padding:6px 12px; line-height:1.3; transition:border-color .15s, background .15s}
+  .ask-chip:hover,.ask-chip:focus-visible{background:#eef4ff; border-color:#8fb0ee}
+  .ask-chips-in{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+  .ask-chips-in .ask-chip{white-space:normal; text-align:left; font-size:12px; padding:5px 10px}
+  .ask-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 16px 18px; background:#f5f8fc}
+  .ask-thread{display:flex; flex-direction:column; gap:12px}
+  .ask-q{align-self:flex-end; max-width:88%; background:var(--navy); color:#fff; border-radius:14px 14px 4px 14px; padding:9px 13px; font-size:14px; font-weight:700; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap}
+  .ask-a{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 15px; box-shadow:var(--shadow); min-width:0}
+  .ask-a-t{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--teal); letter-spacing:.02em; margin:0 0 6px}
+  .ask-a-t::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor; display:inline-block}
+  .ask-lead{margin:0 0 8px; font-size:14.5px; font-weight:600; color:var(--ink); line-height:1.66; overflow-wrap:anywhere; word-break:keep-all}
+  .ask-lead b{color:var(--navy); font-weight:800}
+  .ask-note{margin:10px 0 0; font-size:12px; font-weight:600; color:var(--ink-3); line-height:1.55; overflow-wrap:anywhere}
+  .ask-tbl-wrap{overflow-x:auto; margin:8px 0 2px; -webkit-overflow-scrolling:touch}
+  table.ask-tbl{width:100%; border-collapse:collapse; font-size:13px; line-height:1.45}
+  .ask-tbl th,.ask-tbl td{padding:7px 8px; border-bottom:1px solid var(--line-2); text-align:left; vertical-align:top; white-space:nowrap}
+  .ask-tbl th{background:#f8fafc; color:var(--ink-2); font-weight:800; font-size:12px}
+  .ask-tbl td.num,.ask-tbl th.num{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+  .ask-tbl td.wrap{white-space:normal; min-width:150px; max-width:230px; overflow-wrap:anywhere}
+  .ask-tbl.kv{width:100%}
+  .ask-tbl.kv td:last-child,.ask-tbl.kv th:last-child{text-align:right; white-space:normal; overflow-wrap:anywhere; word-break:keep-all}
+  .ask-tbl.kv.left td:last-child,.ask-tbl.kv.left th:last-child{text-align:left}
+  .ask-tbl tr.hl td{background:#eef4ff}
+  .ask-tbl tbody tr:last-child td{border-bottom:0}
+  .ask-chart{margin:10px 0 2px}
+  .ask-chart-t{font-size:12px; font-weight:800; color:var(--ink-2); margin:0 0 5px}
+  .ask-hbar{display:grid; grid-template-columns:minmax(72px, 112px) 1fr auto; align-items:center; gap:7px; margin:4px 0; font-size:12px; line-height:1.3}
+  .ask-hbar .lb{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink-2); font-weight:700}
+  .ask-hbar .tr{height:12px; background:#e8eef5; border-radius:999px; overflow:hidden; position:relative}
+  .ask-hbar .fl{display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,#1c3d7a,#4f7ac7); min-width:2px}
+  .ask-hbar.hl .fl{background:linear-gradient(90deg,#b45309,#f59e0b)}
+  .ask-hbar.hl .lb{color:#92400e}
+  .ask-hbar .vl{font-variant-numeric:tabular-nums; font-weight:800; color:var(--ink)}
+  .ask-vbars{display:flex; align-items:stretch; gap:4px; height:128px; padding-top:2px}
+  .ask-vcol{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px}
+  .ask-vval{font-size:10.5px; font-weight:800; color:var(--ink-2); white-space:nowrap; font-variant-numeric:tabular-nums}
+  .ask-vtrack{position:relative; width:100%; max-width:26px; height:86px; background:#eef2f8; border-radius:5px; overflow:hidden}
+  .ask-vbar{position:absolute; left:0; right:0; border-radius:4px; background:linear-gradient(180deg,#4f7ac7,#1c3d7a)}
+  .ask-vbar.neg{background:linear-gradient(180deg,#fb7185,#b45309)}
+  .ask-vlab{font-size:10.5px; font-weight:700; color:var(--ink-3); white-space:nowrap}
+  .ask-form{flex:0 0 auto; display:flex; gap:7px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:#fff}
+  .ask-form input{flex:1 1 auto; min-width:0; font:inherit; font-size:16px; font-weight:500; line-height:1.25; padding:9px 14px; border:1px solid #dbe3ee; border-radius:999px;
+    background:#f5f7fb; color:var(--ink); -webkit-appearance:none; appearance:none}
+  .ask-form input::placeholder{color:#94a3b8; font-weight:500}
+  .ask-form input:focus{outline:none; border-color:#8fb0ee; background:#fff; box-shadow:0 0 0 2px rgba(59,130,246,.12)}
+  .ask-form button{flex:0 0 auto; border:0; cursor:pointer; font:inherit; font-size:14px; font-weight:800; color:#fff; background:var(--navy); border-radius:999px; padding:9px 16px; line-height:1.25}
+  .ask-form button:disabled{opacity:.55; cursor:progress}
+  @media (max-width:640px){
+    .ask-drawer{top:auto; left:0; right:0; width:auto; height:88vh; max-height:88vh; border-radius:18px 18px 0 0;
+      box-shadow:0 -12px 40px rgba(8,15,32,.3); transform:translateY(24px)}
+    .ask-bg.open .ask-drawer{transform:none}
+    .ask-head{padding:12px 14px 10px}
+    .ask-chips-bar{padding:8px 12px 8px}
+    .ask-body{padding:12px 12px 16px}
+    .ask-form{padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+    .ask-hbar{grid-template-columns:minmax(62px, 96px) 1fr auto}
+  }
+  /* ===== v76:ask:end ===== */
 </style>
 </head>
 <body>
@@ -3895,10 +3969,35 @@
         <span class="foot-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
         <span id="requests-open-label">기능 요청</span>
       </button>
+      <button type="button" class="foot-btn" id="ask-open-btn" aria-haspopup="dialog" aria-controls="ask-bg">
+        <span class="foot-emo" aria-hidden="true">💬</span>
+        <span id="ask-open-label">질문하기</span>
+      </button>
       <span class="foot-offline-badge" id="offline-badge" hidden>오프라인 저장본</span>
     </div>
   </div>
 </footer>
+
+<!-- ============ v76: 데이터에 질문하기 드로어 (외부 API 없이 내장 데이터로 답변) ============ -->
+<div class="ask-bg" id="ask-bg" hidden>
+  <aside class="ask-drawer" id="ask-drawer" role="dialog" aria-modal="true" aria-labelledby="ask-title">
+    <div class="ask-head">
+      <div class="ask-head-txt">
+        <h3 class="ask-title" id="ask-title">💬 데이터에 질문하기</h3>
+        <p class="ask-sub">대시보드에 담긴 공시·금리 데이터에서 바로 찾아 답해요 · 외부 AI 호출 없음</p>
+      </div>
+      <button type="button" class="ask-close" id="ask-close" aria-label="질문하기 닫기">✕</button>
+    </div>
+    <div class="ask-chips-bar" id="ask-chips" role="group" aria-label="추천 질문"></div>
+    <div class="ask-body" id="ask-body">
+      <div class="ask-thread" id="ask-thread" aria-live="polite"></div>
+    </div>
+    <form class="ask-form" id="ask-form" autocomplete="off">
+      <input type="text" id="ask-input" inputmode="search" enterkeyhint="send" placeholder="예: 다올저축은행 정기예금 금리 및 순위는?" aria-label="데이터에 질문할 내용 입력">
+      <button type="submit" id="ask-send">질문</button>
+    </form>
+  </aside>
+</div>
 
 <!-- ============ modal ============ -->
 <div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -4729,6 +4828,7 @@ var SB_JA_DICT = {
 "79개사 전체": "79社全体",
 "79개사 전체 · 기준 은행 제외": "79社全体・基準銀行を除く",
 "79개사 전체 평균 대비": "79社全体の平均比",
+"79개사 중 총자산 상위 5곳은?": "79社のうち総資産上位5社は？",
 "79개사 평균": "79社平均",
 "7개 지표 · 14개사": "7指標 · 14社",
 "7점": "7点",
@@ -4781,6 +4881,7 @@ var SB_JA_DICT = {
 "BIS비율은 2025년 말 19.91%에서 2026년 3분기 16.32%로 3.59%p 하락 — 자산 상위 은행 중 하락 폭이 큰 편(중앙일보 분석).": "BIS比率は2025年末19.91％から2026年第3四半期16.32％へ3.59％p低下 — 資産上位行の中でも下げ幅が大きい方（中央日報の分析）。",
 "BIS비율은 6월 말 16.72% → 9월 말 16.31%로 하락. 9월 16일 이사회에서 모회사(웰컴크레디라인대부)에 300억원 중간배당 결의, 10월 2일 지급(3분기 단독 순익의 98.1%).": "BIS比率は6月末16.72％ → 9月末16.31％へ低下。9月16日の取締役会で親会社（ウェルカムクレジットライン貸付）に300億ウォンの中間配当を決議し、10月2日に支払った（第3四半期単独純利益の98.1％）。",
 "BIS비율은 9월 말 19.06%로 6월 말(19.48%)보다 0.42%p 하락했으나 당국 권고치(11%)를 크게 상회. 11월 이사회에서 지주(한국투자금융)에 1,800억원 현금배당 결의.": "BIS比率は9月末19.06％で6月末（19.48％）より0.42％p低下したが、当局勧告値（11％）を大きく上回る。11月の取締役会で持株会社（韓国投資金融）への1,800億ウォンの現金配当を決議。",
+"BIS비율이 가장 높은 저축은행은?": "BIS比率が最も高い貯蓄銀行は？",
 "BNK저축은행": "BNK貯蓄銀行",
 "C 해임 소식이 긴급속보로 전해졌습니다.": "C解任のニュースが緊急速報で伝えられました。",
 "CEO스코어데일리 2026-12-23 · 금융감독원": "CEOスコアデイリー 2026-12-23 · 金融監督院",
@@ -5156,6 +5257,7 @@ var SB_JA_DICT = {
 "고정이하여신비율 9.72%(1년 전 10.78%), 연체율 7.40%.": "固定以下与信比率9.72％（1年前10.78％）、延滞率7.40％。",
 "고정이하여신비율 — 14개사 순위 보기": "固定以下与信比率 — 14社の順位を見る",
 "고정이하여신비율(NPL)": "固定以下与信比率（NPL）",
+"고정이하여신비율(NPL) 뜻은?": "固定以下与信比率（NPL）の意味は？",
 "고정이하여신비율은 9.68%→8.24%로 1.44%p 개선.": "固定以下与信比率は9.68％→8.24％へ1.44％p改善。",
 "공개 자료 정리본이며 투자 권유가 아닙니다.": "公開資料の整理版であり、投資勧誘ではありません。",
 "공개 제재 85건 중": "公開制裁85件中",
@@ -5525,6 +5627,8 @@ var SB_JA_DICT = {
 "다시만난예금(모바일전용)": "また会えた預金（モバイル専用）",
 "다올": "ダオル",
 "다올저축은행": "ダオル貯蓄銀行",
+"다올저축은행 정기예금 금리 및 순위는?": "ダオル貯蓄銀行の定期預金金利と順位は？",
+"다올저축은행 최근 9분기 순이익 추이는?": "ダオル貯蓄銀行の直近9四半期の純利益推移は？",
 "다올저축은행, 유진그룹으로 재편입…4년 만에 배당 재개": "ダオル貯蓄銀行、ユジングループへ再編入…4年ぶりに配当再開",
 "다우존스": "ダウ・ジョーンズ",
 "다운로드": "ダウンロード",
@@ -5555,6 +5659,7 @@ var SB_JA_DICT = {
 "담보별 대출금 비중": "担保別の貸出金比率",
 "담보별 대출금: 부동산": "担保別貸出金：不動産",
 "담보의 실재성·가치 확인과 사후관리를 했는가": "担保の実在性・価値確認と事後管理を行ったか",
+"답변": "回答",
 "당기순이익 (억원)": "当期純利益 (億ウォン)",
 "대기중": "待機中",
 "대명": "テミョン",
@@ -5586,6 +5691,7 @@ var SB_JA_DICT = {
 "대시보드 링크 복사": "ダッシュボードのリンクをコピー",
 "대시보드 링크를 복사했어요!": "ダッシュボードのリンクをコピーしました！",
 "대시보드 자료를 불러오는 중…": "ダッシュボード資料を読み込み中…",
+"대시보드에 담긴 공시·금리 데이터에서 바로 찾아 답해요 · 외부 AI 호출 없음": "ダッシュボードの開示・金利データからすぐに探して回答します · 外部AI呼び出しなし",
 "대시보드에 추가했으면 하는 금리·지표·화면·기능을 자유롭게 적어 주세요. 등록한 요청은 아래 목록에 바로 표시되고, 관리자가 확인해 상태와 메모를 남깁니다.": "ダッシュボードに追加してほしい金利・指標・画面・機能を自由に書いてください。登録した要望は下の一覧にすぐ表示され、管理者が確認して状態とメモを残します。",
 "대신": "大信",
 "대신저축은행": "大信貯蓄銀行",
@@ -5624,6 +5730,10 @@ var SB_JA_DICT = {
 "더비즈 2026-12-03": "ザ・ビズ 2026-12-03",
 "더케이": "ザ・K",
 "더케이저축은행": "ザ・K貯蓄銀行",
+"데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "データを読み込めませんでした。しばらくしてから再度お試しください。",
+"데이터에 질문하기": "データに質問する",
+"데이터에 질문할 내용 입력": "データへの質問を入力",
+"데이터에서 찾는 중…": "データから検索中…",
 "데이터처 보도자료 ↗": "データ処 報道資料 ↗",
 "데일리안 — JT친애저축은행 신임 대표, 김태훈 채권관리본부장 내정": "デイリアン — JTチンエ貯蓄銀行の新任代表、キム・テフン債権管理本部長が内定",
 "데일리안·블로터 2026-12-24": "デイリアン・ブロッター 2026-12-24",
@@ -5695,6 +5805,7 @@ var SB_JA_DICT = {
 "모아": "モア",
 "모아저축은행": "モア貯蓄銀行",
 "물가·성장": "物価・成長",
+"물어볼 수 있는 것": "質問できること",
 "미 10년−2년 스프레드는 +0.19%p(전일 +0.17%p)로 벌어졌고, 한국은 2년(3.596%)이 10년(3.573%)보다 높은 장단기 역전이 이어지고 있습니다(10년−3년 +0.098%p).": "米10年−2年のスプレッドは+0.19％p（前日+0.17％p）に拡大し、韓国は2年（3.596％）が10年（3.573％）を上回る長短金利の逆転が続いています（10年−3年 +0.098％p）。",
 "미 10년−2년 스프레드는 12-16 기준 +0.19%p(전일 +0.17%p)이고, 한국은 2년(3.615%)이 3년(3.510%)보다 높은 단기 역전이 남아 있지만 10년(3.645%)이 2년보다 높아져 장단기 역전은 해소됐습니다(10년−3년 +0.135%p).": "米10年−2年のスプレッドは12-16時点で+0.19％p（前日+0.17％p）で、韓国は2年（3.615％）が3年（3.510％）を上回る短期の逆転は残っていますが、10年（3.645％）が2年を上回り長短金利の逆転は解消しました（10年−3年 +0.135％p）。",
 "미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p": "米 4.00〜4.25％ · 韓 3.25％ · 金利差の上限 1.00％p",
@@ -6108,6 +6219,7 @@ var SB_JA_DICT = {
 "업권 평균": "業界平均",
 "업권 평균 15.5%": "業界平均 15.5％",
 "업권 평균 6.2%": "業界平均 6.2％",
+"업권 평균 BIS비율·연체율은?": "業界平均のBIS比率・延滞率は？",
 "업권 합계": "業界合計",
 "업권 핵심 요약": "業界の核心要約",
 "업권·은행별 이슈": "業界・銀行別イシュー",
@@ -6227,6 +6339,7 @@ var SB_JA_DICT = {
 "영업행위 규제": "営業行為規制",
 "영진": "ヨンジン",
 "영진저축은행": "ヨンジン貯蓄銀行",
+"예: 다올저축은행 정기예금 금리 및 순위는?": "例：ダオル貯蓄銀行の定期預金金利と順位は？",
 "예: 수신 탭에 OO 기능을 추가해 주세요 (5~1000자)": "例：預金タブに〇〇機能を追加してください（5〜1000文字）",
 "예가람": "イェガラム",
 "예가람·웰컴·DB·OK·하나·한국투자저축은행 6개사에서 발생. 한국투자저축은행은 두 차례에 걸쳐 8만6,611명의 정보가 유출된 것으로 보도됐다.": "イェガラム・ウェルカム・DB・OK・ハナ・韓国投資貯蓄銀行の6社で発生。韓国投資貯蓄銀行は2回にわたり8万6,611名の情報が流出したと報道された。",
@@ -6252,6 +6365,7 @@ var SB_JA_DICT = {
 "예수금 평균잔액 가중(2026 1~3분기) · 단순평균": "預貯金平均残高で加重（2026 1〜3月期）· 単純平均",
 "예수금 형태별": "預貯金の形態別",
 "예수부채 (억원)": "預受負債 (億ウォン)",
+"예시": "例",
 "예치금 증가": "預け金増加",
 "오늘 금리 바뀐 곳": "本日の金利変動",
 "오늘 금리 바뀐 곳 접기": "本日の金利変動を閉じる",
@@ -6762,6 +6876,9 @@ var SB_JA_DICT = {
 "직전 회의": "直近の会合",
 "진주": "晋州",
 "진주저축은행": "晋州貯蓄銀行",
+"질문": "質問",
+"질문하기": "質問する",
+"질문하기 닫기": "質問を閉じる",
 "질의 요지": "質問の要旨",
 "차이": "差",
 "차입부채 (억원)": "借入負債 (億ウォン)",
@@ -6809,6 +6926,7 @@ var SB_JA_DICT = {
 "최근 고시": "直近公示",
 "최근 동향·이슈": "最近の動向・イシュー",
 "최근 월별 금리": "直近の月次金利",
+"최근 저축은행 제재 내역은?": "最近の貯蓄銀行の制裁内訳は？",
 "최근 제재 공개": "最近の制裁公開",
 "최다 위반 조문": "最多違反条文",
 "최대 3개사": "最大3社",
@@ -6828,6 +6946,7 @@ var SB_JA_DICT = {
 "추가·변경된 부분": "追加・変更された部分",
 "추정 판관비 기준 (기본 0.0% · −15.0 ~ +15.0%)": "推定販管費の基準（基本 0.0％ · −15.0〜+15.0％）",
 "추진중": "推進中",
+"추천 질문": "おすすめの質問",
 "축을 누르면 값이 보입니다": "軸を押すと値が表示されます",
 "출처": "出所",
 "출처 및 유의사항": "出所および留意事項",
@@ -7070,6 +7189,7 @@ var SB_JA_DICT = {
 "횡령·배임·위조 등 금융사고 예방대책을 운영했는가": "横領・背任・偽造などの金融事故予防策を運営したか",
 "흥국": "興国",
 "흥국저축은행": "興国貯蓄銀行",
+"💬 데이터에 질문하기": "💬 データに質問する",
 "📈 5년 추이 보기 ›": "📈 5年推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
@@ -14673,6 +14793,1163 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   setTimeout(function(){ rebuildIndex(); refreshOpenResults(); }, 1300);
   S.lastY = clampScrollY();
   applyVisibility();
+})();
+</script>
+<script id="ask-engine">
+/* =========================================================================
+   v76: 데이터에 질문하기 — 외부 API 호출 0건, 대시보드 내장 데이터 규칙 기반 Q&A
+   기능 요청 rmy41uyh8e504adc7(와봐) "외부 api 연동없이 가능할까요? 아래의 질문하기 처럼요"
+   · 푸터 [💬 질문하기](요청 옆) → 데스크톱 우측 드로어 / 모바일 바텀 시트
+   · 데이터: 79개사 재무·건전성(banks79-data.json) · 12개월 정기예금 DEP79(중앙회 79개사)과
+     만기별 상품금리(funding-data.json) · 제재(compliance-data.json) · 이슈(ISSUES) ·
+     용어(risk-phase2.json) · 기준금리·시장금리(fin-rates.json · market-rates.json)
+   · 외부 LLM·외부 API를 부르지 않고 브라우저 안의 데이터만 읽어 계산합니다.
+   ========================================================================= */
+(function initAskDrawer(){
+  'use strict';
+  var BG = document.getElementById('ask-bg');
+  if (!BG) return;
+  var CLOSE_BTN = document.getElementById('ask-close');
+  var CHIPS = document.getElementById('ask-chips');
+  var BODY = document.getElementById('ask-body');
+  var THREAD = document.getElementById('ask-thread');
+  var FORM = document.getElementById('ask-form');
+  var INPUT = document.getElementById('ask-input');
+  var SEND = document.getElementById('ask-send');
+  var OPEN_BTN = document.getElementById('ask-open-btn');
+
+  var CHIPS_MAIN = [
+    '다올저축은행 정기예금 금리 및 순위는?',
+    '79개사 중 총자산 상위 5곳은?',
+    '업권 평균 BIS비율·연체율은?',
+    '최근 저축은행 제재 내역은?',
+    '다올저축은행 최근 9분기 순이익 추이는?',
+    'BIS비율이 가장 높은 저축은행은?',
+    '고정이하여신비율(NPL) 뜻은?'
+  ];
+
+  var ST = { open:false, busy:false, prevFocus:null, started:false };
+
+  /* ---------- 공통 포맷 ---------- */
+  function esc(s){ return escHtml(s == null ? '' : String(s)); }
+  function unsp(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function isNum(v){ return v !== null && v !== undefined && v !== '' && isFinite(v); }
+  function f2(v){ return isNum(v) ? Number(v).toFixed(2) : '–'; }
+  function nfmt(v, dec){ return isNum(v) ? Number(v).toLocaleString('ko-KR', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }) : '–'; }
+  function pct2(v){ return isNum(v) ? f2(v) + '%' : '–'; }
+  function pp(v){ if (!isNum(v)) return '–'; if (Math.abs(v) < 0.005) return '변동 없음'; return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%p'; }
+  function amtEok(v){
+    if (!isNum(v)) return '–';
+    var sign = v < 0 ? '−' : '';
+    var a = Math.abs(Math.round(v));
+    if (a >= 10000) {
+      var jo = Math.floor(a / 10000), rest = a % 10000;
+      return sign + jo.toLocaleString('ko-KR') + '조' + (rest ? ' ' + rest.toLocaleString('ko-KR') + '억' : '') + '원';
+    }
+    return sign + a.toLocaleString('ko-KR') + '억원';
+  }
+  function sAmt(v){ if (!isNum(v)) return '–'; if (Math.abs(v) < 0.5) return '변동 없음'; return (v > 0 ? '+' : '−') + amtEok(Math.abs(v)); }
+  function amtShort(v){
+    if (!isNum(v)) return '–';
+    var sign = v < 0 ? '−' : '';
+    var a = Math.abs(v);
+    if (a >= 10000) return sign + (a / 10000).toFixed(1) + '조';
+    if (a >= 1000) return sign + Math.round(a).toLocaleString('ko-KR');
+    return sign + Math.round(a);
+  }
+  function shortBank(name){ return String(name || '').replace(/저축은행$/, ''); }
+  function mean(a){ return a.length ? a.reduce(function(s, v){ return s + v; }, 0) / a.length : null; }
+  function statArr(vals){
+    var a = vals.filter(isNum).slice().sort(function(x, y){ return x - y; });
+    var n = a.length;
+    if (!n) return null;
+    var med = (n % 2) ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+    return { n: n, avg: mean(a), med: med, min: a[0], max: a[n - 1] };
+  }
+
+  /* ---------- 지표 정의 (79개사 스냅숏 + 9분기 시계열) ---------- */
+  var M = {
+    q3:       { label:'3분기 순이익', unit:'억원', kind:'amt', dir:'high', snap:'q3', series:'netIncomeQ', kw:['3분기당기순이익','3분기순이익','분기순이익','당기순이익(3분기)','3분기실적','분기실적','3q'] },
+    ytd:      { label:'1~3분기 누적 당기순이익', unit:'억원', kind:'amt', dir:'high', snap:'ytd', series:'netIncomeYtd', kw:['1~3분기누적당기순이익','누적당기순이익','누적순이익','누적순익','당기순이익','순이익','순익','이익'] },
+    bis:      { label:'BIS비율', unit:'%', kind:'pct', dir:'high', snap:'bis', series:'bis', kw:['bis기준자기자본비율','bis자기자본비율','bis비율','bis','자기자본비율','자본비율','국제결제은행'] },
+    npl:      { label:'고정이하여신비율(NPL)', unit:'%', kind:'pct', dir:'low', snap:'npl', series:'nplRate', kw:['고정이하여신비율','고정이하여신','npl비율','npl','부실채권비율','부실채권'] },
+    delinq:   { label:'연체율', unit:'%', kind:'pct', dir:'low', snap:'delinq', series:'delinqRate', kw:['연체율'] },
+    liq:      { label:'유동성비율', unit:'%', kind:'pct', dir:'high', snap:'liq', series:'liquidityRatio', kw:['유동성비율','유동성'] },
+    ldr:      { label:'예대율', unit:'%', kind:'pct', dir:'high', snap:'ldr', series:'loanDepositRatio', kw:['예대율','예대비율'] },
+    roa:      { label:'ROA', unit:'%', kind:'pct', dir:'high', snap:'roa', series:'roaCumulative', kw:['roa','총자산이익률','자산이익률'] },
+    roe:      { label:'ROE', unit:'%', kind:'pct', dir:'high', snap:'roe', series:'roeCumulative', kw:['roe','자기자본이익률'] },
+    assets:   { label:'총자산', unit:'억원', kind:'amt', dir:'high', snap:'assets', series:'assets', kw:['총자산','자산규모','자산규모','자산'] },
+    deposits: { label:'총수신', unit:'억원', kind:'amt', dir:'high', snap:'deposits', series:'deposits', kw:['총수신','수신잔액','예수금','수신'] },
+    loans:    { label:'총여신', unit:'억원', kind:'amt', dir:'high', snap:'loans', series:'loans', kw:['총여신','대출잔액','여신'] },
+    equity:   { label:'자기자본', unit:'억원', kind:'amt', dir:'high', snap:'equity', series:'equity', kw:['자기자본','자본총계'] }
+  };
+  var M_ORDER = ['q3', 'ytd', 'bis', 'npl', 'delinq', 'liq', 'ldr', 'roa', 'roe', 'assets', 'deposits', 'loans', 'equity'];
+  function kwSorted(list){ return list.slice().sort(function(a, b){ return b.length - a.length; }); }
+  function detectMetrics(flat){
+    var hits = {};
+    M_ORDER.forEach(function(k){
+      var kw = kwSorted(M[k].kw);
+      for (var i = 0; i < kw.length; i++) {
+        if (flat.indexOf(kw[i]) >= 0) { hits[k] = kw[i]; break; }
+      }
+    });
+    if (hits.bis && hits.equity && hits.equity === '자기자본') delete hits.equity;
+    if (hits.roa && hits.assets && hits.assets === '자산') delete hits.assets;
+    if (hits.npl && hits.loans && hits.loans === '여신') delete hits.loans;
+    if (hits.q3 === '분기순이익' && /9분기|분기별|최근\d+분기|누적/.test(flat)) delete hits.q3;
+    if (hits.delinq && hits.npl) { /* '고정이하여신비율'에는 연체율 단어가 없으므로 둘 다 의도된 것 */ }
+    return M_ORDER.filter(function(k){ return !!hits[k]; });
+  }
+  function fmtM(k, v){
+    if (!isNum(v)) return '–';
+    return M[k].kind === 'amt' ? amtEok(v) : f2(v) + '%';
+  }
+  function compactM(k, v){
+    if (!isNum(v)) return '';
+    return M[k].kind === 'amt' ? amtShort(v) : f2(v);
+  }
+
+  /* ---------- 내장 데이터 로딩 (1회 캐시 · 외부 API 없음) ---------- */
+  var STORE = {}, DATA = {};
+  var URLS = { funding:'funding-data.json', fin:'fin-rates.json', market:'market-rates.json', compliance:'compliance-data.json', phase2:'risk-phase2.json' };
+  function fetchJson(url){
+    return fetch(url, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function loadKey(key){
+    if (STORE[key]) return STORE[key];
+    if (key === 'banks') {
+      if (window.SB79 && Array.isArray(window.SB79.banks)) { STORE[key] = Promise.resolve(window.SB79); return STORE[key]; }
+      STORE[key] = fetchJson('banks79-data.json').then(function(d){
+        try { if (typeof window.initBanks79 === 'function') window.initBanks79(d); } catch (e) {}
+        return d;
+      }).catch(function(){ return null; });
+      return STORE[key];
+    }
+    STORE[key] = fetchJson(URLS[key]).catch(function(){ return null; });
+    return STORE[key];
+  }
+  function ensure(keys){
+    var uniq = [];
+    keys.forEach(function(k){ if (uniq.indexOf(k) < 0) uniq.push(k); });
+    return Promise.all(uniq.map(loadKey)).then(function(arr){
+      var out = {};
+      uniq.forEach(function(k, i){ out[k] = arr[i]; DATA[k] = arr[i]; });
+      out.banks79 = out.banks || null;
+      return out;
+    });
+  }
+  function keysForQuestion(q){
+    var flat = unsp(q);
+    var keys = ['banks', 'funding', 'phase2', 'fin'];
+    if (/제재|징계|제재내역|처분|위반|과태료|문책|벌점/.test(flat)) keys.push('compliance');
+    if (/기준금리|국고채|시장금리|연준|한국은행|한은|금통위|fomc|은행채|cd금리|수익률|회사채|시장/.test(flat)) keys.push('market');
+    return keys;
+  }
+
+  /* ---------- 은행명 별칭 → 실제 은행 ---------- */
+  var RISKY_SB_SHORT = { '우리':1, '하나':1, '대신':1, '참':1, '드림':1, '스타':1, '동양':1, '국제':1, '스마트':1, '한성':1, '대원':1, '대한':1 };
+  var SB_EXTRA = { '한투':'한국투자저축은행', 'sbi':'교보SBI저축은행', '에스비아이':'교보SBI저축은행', '교보':'교보SBI저축은행', '케이비':'KB저축은행', '아이비케이':'IBK저축은행', '비엔케이':'BNK저축은행', '엔에이치':'NH저축은행', '오에스비':'OSB저축은행', '에스앤티':'SNT저축은행', '디비':'DB저축은행', '제이티친애':'JT친애저축은행', '제이티':'JT저축은행', '더블':'라인저축은행', '엠에스':'MS저축은행', '디에이치':'DH저축은행', '에이치비':'HB저축은행', '키움예스':'키움YES저축은행', '한국투자':'한국투자저축은행', '우리금융':'우리금융저축은행' };
+  var BAD_FOLLOW = ['증권', '카드', '캐피탈', '생명', '화재', '자산운용', '투자증권', '지주', '금융지주', '은행'];
+  function buildAliases(D){
+    var list = [], seen = {};
+    function add(alias, kind, name){
+      var a = unsp(alias);
+      if (!a || a.length < 2) return;
+      var k = kind + '|' + a + '|' + name;
+      if (seen[k]) return;
+      seen[k] = 1;
+      list.push({ a:a, kind:kind, name:name });
+    }
+    var banks = (D.banks79 && D.banks79.banks) || [];
+    var byName = {};
+    banks.forEach(function(b){ byName[b.name] = b; });
+    banks.forEach(function(b){
+      add(b.name, 'sb', b.name);
+      if (RISKY_SB_SHORT[b.short]) { if (b.fisisName) add(b.fisisName, 'sb', b.name); return; }
+      add(b.short, 'sb', b.name);
+      if (b.fisisName) add(b.fisisName, 'sb', b.name);
+    });
+    Object.keys(SB_EXTRA).forEach(function(k){ if (byName[SB_EXTRA[k]]) add(k, 'sb', SB_EXTRA[k]); });
+    banks.forEach(function(b){ var s = unsp(b.short); if (/^[a-z0-9]+$/.test(s)) add(s, 'sb', b.name); });
+    /* 일반은행(금융상품 한눈에 18개사) — 이름이 겹치는 저축은행 약칭(신한·하나·우리·국민 등) 오인 방지 */
+    var comm = {};
+    if (D.funding && D.funding.product && D.funding.product.companies && D.funding.product.companies['12']) {
+      (D.funding.product.companies['12'].bank || []).forEach(function(x){ comm[x.n] = 1; });
+    }
+    Object.keys(comm).forEach(function(n){ add(n, 'bank', n); });
+    var commAlias = { 'kb국민은행':'국민은행', 'nh농협은행':'농협은행', 'bnk부산은행':'부산은행', 'ibk기업은행':'IBK기업은행', '기업은행':'IBK기업은행', '산업은행':'KDB산업은행', '제일은행':'SC제일은행', '아이엠뱅크':'iM뱅크', 'sc은행':'SC제일은행' };
+    Object.keys(commAlias).forEach(function(k){ if (comm[commAlias[k]]) add(k, 'bank', commAlias[k]); });
+    list.sort(function(x, y){ return y.a.length - x.a.length; });
+    return list;
+  }
+  function resolveEntities(q, aliases){
+    var flat = unsp(q);
+    var taken = [];
+    for (var t = 0; t < flat.length; t++) taken.push(false);
+    var hits = [];
+    aliases.forEach(function(al){
+      var from = 0, idx;
+      while ((idx = flat.indexOf(al.a, from)) >= 0) {
+        from = idx + 1;
+        var end = idx + al.a.length;
+        var first = al.a.charAt(0), last = al.a.charAt(al.a.length - 1);
+        if (/[a-z0-9]/.test(first) && idx > 0 && /[a-z0-9]/.test(flat.charAt(idx - 1))) continue;
+        if (/[a-z0-9]/.test(last) && end < flat.length && /[a-z0-9]/.test(flat.charAt(end))) continue;
+        var overlap = false;
+        for (var j = idx; j < end; j++) { if (taken[j]) { overlap = true; break; } }
+        if (overlap) continue;
+        if (!/저축은행$/.test(al.a)) {
+          var after = flat.slice(end, end + 6), bad = false;
+          for (var f = 0; f < BAD_FOLLOW.length; f++) { if (after.indexOf(BAD_FOLLOW[f]) === 0) { bad = true; break; } }
+          if (bad) continue;
+        }
+        for (var k = idx; k < end; k++) taken[k] = true;
+        hits.push({ kind:al.kind, name:al.name, idx:idx });
+      }
+    });
+    hits.sort(function(a, b){ return a.idx - b.idx; });
+    var out = [], seen = {};
+    hits.forEach(function(h){ var k = h.kind + '|' + h.name; if (!seen[k]) { seen[k] = 1; out.push(h); } });
+    return out;
+  }
+
+  /* ---------- 데이터 풀·통계 헬퍼 ---------- */
+  function pool(D){ return (D && D.banks79 && D.banks79.banks) || []; }
+  function bankByName(D, name){
+    var a = pool(D);
+    for (var i = 0; i < a.length; i++) if (a[i].name === name) return a[i];
+    return null;
+  }
+  function snapVar(b, k){ return (b && b.snapshot) ? b.snapshot[M[k].snap] : null; }
+  function seriesVar(b, k){ return (b && Array.isArray(b.series)) ? b.series.map(function(p){ return p[M[k].series]; }) : []; }
+  function valsOf(D, k){ return pool(D).map(function(b){ return { name:b.name, v:snapVar(b, k) }; }).filter(function(x){ return isNum(x.v); }); }
+  function rankOf(D, k, name){
+    var def = M[k], arr = valsOf(D, k);
+    var mine = arr.filter(function(x){ return x.name === name; })[0];
+    if (!mine) return null;
+    var sorted = arr.slice().sort(function(a, b){ return def.dir === 'low' ? a.v - b.v : b.v - a.v; });
+    var r = 0, pv = null, rank = null;
+    for (var i = 0; i < sorted.length; i++) {
+      if (pv === null || sorted[i].v !== pv) { r = i + 1; pv = sorted[i].v; }
+      if (sorted[i].name === name) { rank = r; break; }
+    }
+    var tie = arr.filter(function(x){ return Math.abs(x.v - mine.v) < 1e-9; }).length;
+    return { rank:rank, n:arr.length, tie:tie, value:mine.v, sorted:sorted };
+  }
+
+  /* ---------- 답변 카드 렌더 ---------- */
+  function chipsHtml(list, cls){
+    return (list || []).map(function(q){
+      return '<button type="button" class="ask-chip' + (cls ? ' ' + cls : '') + '" data-ask-q="' + esc(q) + '">' + esc(q) + '</button>';
+    }).join('');
+  }
+  function chartHtml(c){
+    if (!c) return '';
+    if (c.type === 'hbars' && c.rows && c.rows.length) {
+      var vals = c.rows.map(function(r){ return r.value; }).filter(isNum);
+      if (!vals.length) return '';
+      var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+      var useLo = lo > 0 && (hi - lo) / hi < 0.32;
+      var pad = (hi - lo) || Math.abs(hi) * 0.1 || 1;
+      var base = useLo ? lo - pad * 0.25 : Math.min(0, lo);
+      var top = useLo ? hi + pad * 0.25 : Math.max(hi, 0) || 1;
+      var span = (top - base) || 1;
+      var out = '<div class="ask-chart">' + (c.title ? '<div class="ask-chart-t">' + esc(c.title) + '</div>' : '');
+      c.rows.forEach(function(r){
+        if (!isNum(r.value)) return;
+        var w = Math.max(0, Math.min(100, (r.value - base) / span * 100));
+        out += '<div class="ask-hbar' + (r.hl ? ' hl' : '') + '"><span class="lb" title="' + esc(r.label) + '">' + esc(r.label) + '</span>' +
+          '<span class="tr"><span class="fl" style="width:' + w.toFixed(1) + '%"></span></span>' +
+          '<span class="vl">' + esc(r.text != null ? r.text : f2(r.value)) + '</span></div>';
+      });
+      return out + '</div>';
+    }
+    if (c.type === 'vbars' && c.items && c.items.length) {
+      var items = c.items;
+      var vals2 = items.map(function(x){ return x.value; }).filter(isNum);
+      if (!vals2.length) return '';
+      var lo2 = Math.min(0, Math.min.apply(null, vals2)), hi2 = Math.max(0, Math.max.apply(null, vals2));
+      var sp2 = (hi2 - lo2) || 1;
+      var zero = (0 - lo2) / sp2 * 100;
+      var out2 = '<div class="ask-chart">' + (c.title ? '<div class="ask-chart-t">' + esc(c.title) + '</div>' : '') + '<div class="ask-vbars">';
+      items.forEach(function(it){
+        var h = 0, b = zero;
+        if (isNum(it.value)) {
+          if (it.value >= 0) { h = it.value / sp2 * 100; b = zero; }
+          else { h = -it.value / sp2 * 100; b = zero - h; }
+        }
+        out2 += '<div class="ask-vcol" title="' + esc(it.label + ' ' + (it.text || '')) + '">' +
+          '<span class="ask-vval">' + esc(it.text != null ? it.text : '') + '</span>' +
+          '<span class="ask-vtrack"><span class="ask-vbar' + (isNum(it.value) && it.value < 0 ? ' neg' : '') + '" style="bottom:' + b.toFixed(2) + '%;height:' + h.toFixed(2) + '%"></span></span>' +
+          '<span class="ask-vlab">' + esc(it.label) + '</span></div>';
+      });
+      return out2 + '</div></div>';
+    }
+    return '';
+  }
+  function answerInnerHtml(a){
+    var h = '<div class="ask-a-t">답변</div>';
+    if (a.lead) h += '<p class="ask-lead">' + a.lead + '</p>';
+    if (a.table && a.table.rows && a.table.rows.length) {
+      var al = a.table.align || [];
+      h += '<div class="ask-tbl-wrap"><table class="ask-tbl' + (a.table.cls ? ' ' + a.table.cls : '') + '"><thead><tr>' + a.table.head.map(function(x, i){
+        return '<th' + (al[i] === 'num' || (al[i] || '').indexOf('num') >= 0 ? ' class="num"' : '') + '>' + esc(x) + '</th>';
+      }).join('') + '</tr></thead><tbody>';
+      a.table.rows.forEach(function(r, ri){
+        var isHl = Array.isArray(a.table.hl) ? a.table.hl.indexOf(ri) >= 0 : a.table.hl === ri;
+        h += '<tr' + (isHl ? ' class="hl"' : '') + '>';
+        r.forEach(function(c, ci){
+          var cls = al[ci] || (ci === 0 ? 'l' : '');
+          h += '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(c == null ? '–' : c) + '</td>';
+        });
+        h += '</tr>';
+      });
+      h += '</tbody></table></div>';
+    }
+    if (a.chart) h += chartHtml(a.chart);
+    if (a.note) h += '<p class="ask-note">' + esc(a.note) + '</p>';
+    if (a.chips && a.chips.length) h += '<div class="ask-chips-in">' + chipsHtml(a.chips, 'ask-chip-in') + '</div>';
+    return h;
+  }
+
+  /* ---------- 12개월 정기예금 (저축은행중앙회 79개사 · DEP79 2026-12-25) ---------- */
+  function dep12Info(name){
+    if (typeof DEP79 === 'undefined' || !DEP79 || !Array.isArray(DEP79.banks)) return null;
+    var bs = DEP79.banks, b = null;
+    for (var i = 0; i < bs.length; i++) if (bs[i].n === name) { b = bs[i]; break; }
+    if (!b) return null;
+    function rankedAt(idx){
+      return bs.map(function(x){ return { b:x, top:x.t[idx], base:x.b[idx] }; })
+        .filter(function(x){ return isNum(x.top); })
+        .sort(function(x, y){ return y.top - x.top || (isNum(y.base) ? y.base : 0) - (isNum(x.base) ? x.base : 0) || x.b.n.localeCompare(y.b.n, 'ko'); });
+    }
+    function rankIn(arr, nm){
+      var r = 0, pv = null;
+      for (var k = 0; k < arr.length; k++) {
+        if (pv === null || arr[k].top !== pv) { r = k + 1; pv = arr[k].top; }
+        if (arr[k].b.n === nm) return r;
+      }
+      return null;
+    }
+    var cur = rankedAt(12), prev = rankedAt(11);
+    var top = b.t[12], base = b.b[12];
+    var tie = cur.filter(function(x){ return x.top === top; }).length;
+    return {
+      b:b, top:top, base:base, rank:rankIn(cur, name), tie:tie, n:cur.length, ranked:cur,
+      prevTop:isNum(b.t[11]) ? b.t[11] : null, prevBase:isNum(b.b[11]) ? b.b[11] : null, prevRank:rankIn(prev, name),
+      topName:cur[0].b.n, topVal:cur[0].top, topBase:cur[0].base,
+      avg:mean(cur.map(function(x){ return x.top; })),
+      asOf:(DEP79.asOf || '')
+    };
+  }
+  function depChartTop(info, N){
+    var rows = [];
+    var shown = [];
+    info.ranked.slice(0, N).forEach(function(x){
+      shown.push(x.b.n);
+      rows.push({ label:shortBank(x.b.n), value:x.top, text:f2(x.top) + '%', hl:x.b.n === info.b.n });
+    });
+    if (shown.indexOf(info.b.n) < 0) rows.push({ label:shortBank(info.b.n), value:info.top, text:f2(info.top) + '%', hl:true });
+    rows.push({ label:'업권 평균', value:info.avg, text:f2(info.avg) + '%' });
+    return { type:'hbars', title:'12개월 정기예금 최고 우대금리 상위 ' + N + '곳 대비 (' + info.asOf + ')', rows:rows };
+  }
+  function ansDepositBank(name, flat){
+    var mat = 12;
+    if (/36개월|3년/.test(flat)) mat = 36;
+    else if (/24개월|2년/.test(flat)) mat = 24;
+    else if (/6개월|반년/.test(flat)) mat = 6;
+    if (mat !== 12) return ansDepositMaturity(name, mat);
+    var info = dep12Info(name);
+    if (!info) return null;
+    var diff = info.top - info.avg, diffTop = info.top - info.topVal;
+    var lead = '<b>' + esc(info.b.n) + '</b>의 12개월 정기예금 <b>최고 우대금리 ' + f2(info.top) + '%</b>(기본금리 ' + (isNum(info.base) ? f2(info.base) + '%' : '미공시') + ')로, 저축은행 79개사 공시 중 <b>' +
+      (info.tie > 1 ? '공동 ' : '') + info.rank + '위</b>입니다. 업권 평균 ' + f2(info.avg) + '%보다 ' + (diff >= 0 ? '높은 ' : '낮은 ') + Math.abs(diff).toFixed(2) + '%p, ' +
+      '1위 ' + esc(info.topName) + '(' + f2(info.topVal) + '%)와는 ' + Math.abs(diffTop).toFixed(2) + '%p 차이입니다.';
+    var rows = [
+      ['12개월 정기예금 최고 우대금리', f2(info.top) + '%'],
+      ['기본금리', isNum(info.base) ? f2(info.base) + '%' : '미공시'],
+      ['대표 상품', info.b.p || '–'],
+      ['79개사 순위', (info.tie > 1 ? '공동 ' : '') + info.rank + '위 / ' + info.n + '개사' + (info.tie > 1 ? ' (동순위 ' + info.tie + '개사)' : '')],
+      ['업권 평균(79개사) 대비', (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '%p (평균 ' + f2(info.avg) + '%)'],
+      ['1위', info.topName + ' ' + f2(info.topVal) + '% (기본 ' + f2(info.topBase) + '%)'],
+      ['전월(26.11) 대비', isNum(info.prevTop) ? f2(info.prevTop) + '% → ' + f2(info.top) + '% (' + pp(info.top - info.prevTop) + ', ' + info.prevRank + '위 → ' + info.rank + '위)' : '–']
+    ];
+    var note = '기준일 ' + info.asOf + ' · 저축은행중앙회 소비자포털 79개사 12개월 정기예금 공시(최고 우대금리 · 같은 금리는 같은 순위) · 최고금리는 우대조건(거래실적·자동이체 등)을 채워야 적용되므로 기본금리와 함께 보세요.';
+    /* 금융감독원 금융상품 한눈에(67개사 공시) 값이 있으면 참고로 병기 */
+    if (DATA.funding && DATA.funding.product && DATA.funding.product.companies && DATA.funding.product.companies['12']) {
+      var arr = DATA.funding.product.companies['12'].sb || [];
+      for (var i = 0; i < arr.length; i++) {
+        if (arr[i].n === info.b.n) {
+          var x = arr[i];
+          note += ' 참고로 금융감독원 금융상품 한눈에(12개월 공시 ' + arr.length + '개사, 2026-12-23)에서는 최고 ' + f2(x.max) + '%(기본 ' + f2(x.base) + '%, ' + (x.method || '') + ')으로 공시됐습니다. 기준일·대상이 달라 이 답변(수신 탭 순위와 같은 중앙회 79개사 기준)과 차이가 있습니다.';
+          break;
+        }
+      }
+    }
+    return { lead:lead, table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:rows }, chart:depChartTop(info, 10), note:note };
+  }
+
+  /* 6·24·36개월 — 금융감독원 금융상품 한눈에(funding-data.json) */
+  function ansDepositMaturity(name, mat){
+    var f = DATA.funding;
+    if (!f || !f.product || !f.product.companies) return null;
+    var arr = (f.product.companies[String(mat)] && f.product.companies[String(mat)].sb) || [];
+    var st = f.product.stats && f.product.stats[String(mat)] && f.product.stats[String(mat)].sb && f.product.stats[String(mat)].sb.company;
+    var sorted = arr.filter(function(x){ return isNum(x.max); }).slice().sort(function(a, b){ return b.max - a.max || (b.base || 0) - (a.base || 0) || a.n.localeCompare(b.n, 'ko'); });
+    var mine = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].n === name) { mine = arr[i]; break; }
+    var asOf = (f.productAsOf || f.meta && f.productAsOf || '2026-12-23');
+    var mLabel = mat + '개월';
+    if (!mine) {
+      return {
+        lead: '<b>' + esc(name) + '</b>은(는) 금융감독원 금융상품 한눈에의 ' + mLabel + ' 정기예금 공시(' + sorted.length + '개사)에 상품을 내지 않았습니다. 12개월은 저축은행중앙회 79개사 공시로 확인할 수 있어요.',
+        note:'금융감독원 금융상품 한눈에(funding-data.json, ' + asOf + ') · 12개월 질문 예: “' + name + ' 정기예금 금리 및 순위는?”',
+        chips: [name + ' 정기예금 금리 및 순위는?']
+      };
+    }
+    var r = 0, pv = null, rank = null;
+    for (var k = 0; k < sorted.length; k++) {
+      if (pv === null || sorted[k].max !== pv) { r = k + 1; pv = sorted[k].max; }
+      if (sorted[k].n === name) { rank = r; break; }
+    }
+    var tie = sorted.filter(function(x){ return x.max === mine.max; }).length;
+    var meanMax = st ? st.meanMax : mean(sorted.map(function(x){ return x.max; }));
+    var diff = mine.max - meanMax;
+    var lead = '<b>' + esc(name) + '</b>의 ' + mLabel + ' 정기예금은 금융감독원 금융상품 한눈에 공시(' + asOf + ', ' + mLabel + ' 공시 ' + sorted.length + '개사)에서 <b>최고 우대금리 ' + f2(mine.max) + '%</b>(기본 ' + f2(mine.base) + '%)로 <b>' +
+      (tie > 1 ? '공동 ' : '') + rank + '위</b>입니다. 공시 평균 ' + f2(meanMax) + '%보다 ' + (diff >= 0 ? '높은 ' : '낮은 ') + Math.abs(diff).toFixed(2) + '%p, 1위 ' + esc(sorted[0].n) + '(' + f2(sorted[0].max) + '%)와는 ' + Math.abs(mine.max - sorted[0].max).toFixed(2) + '%p 차이입니다.';
+    var rows = [
+      [mLabel + ' 최고 우대금리', f2(mine.max) + '%'],
+      ['기본금리', f2(mine.base) + '%'],
+      ['대표 상품', (mine.prod || '–') + (mine.nprod > 1 ? ' 외 ' + mine.nprod + '개' : '')],
+      ['공시 개사 수 대비 순위', (tie > 1 ? '공동 ' : '') + rank + '위 / ' + sorted.length + '개사' + (tie > 1 ? ' (동순위 ' + tie + '개사)' : '')],
+      ['공시 평균 대비', (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '%p (평균 ' + f2(meanMax) + '%)'],
+      ['1위', sorted[0].n + ' ' + f2(sorted[0].max) + '% (기본 ' + f2(sorted[0].base) + '%)']
+    ];
+    var chartRows = sorted.slice(0, 10).map(function(x){ return { label:shortBank(x.n), value:x.max, text:f2(x.max) + '%', hl:x.n === name }; });
+    if (chartRows.every(function(x){ return !x.hl; })) chartRows.push({ label:shortBank(name), value:mine.max, text:f2(mine.max) + '%', hl:true });
+    return {
+      lead:lead,
+      table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:rows },
+      chart:{ type:'hbars', title:mLabel + ' 정기예금 최고 우대금리 상위 10곳 (' + asOf + ')', rows:chartRows },
+      note:'금융감독원 금융상품 한눈에(단리·복리 전체 · ' + asOf + ') · ' + mLabel + ' 공시 ' + sorted.length + '개사 기준 · 12개월은 저축은행중앙회 79개사 공시(수신 탭 순위)가 따로 있습니다.'
+    };
+  }
+
+  /* 보통예금·파킹통장·요구불 — 상품금리는 수집하지 않음, 요구불 비중(14개사 상세공시)만 안내 */
+  function ansDemandDeposit(name){
+    var lb = null;
+    if (typeof BANKS !== 'undefined') {
+      for (var i = 0; i < BANKS.length; i++) {
+        if (BANKS[i].name === name && BANKS[i].fund && BANKS[i].fund.dep && isNum(BANKS[i].fund.dep.tot) && BANKS[i].fund.dep.tot) { lb = BANKS[i]; break; }
+      }
+    }
+    var chips = [name + ' 정기예금 금리 및 순위는?'];
+    if (lb) {
+      var dep = lb.fund.dep, share = dep.d / dep.tot * 100;
+      return {
+        lead: '보통예금·파킹통장 <b>상품별 금리</b>는 이 대시보드가 수집하는 데이터에 없습니다(수집 중인 수신 상품금리는 정기예금입니다). 대신 <b>' + esc(name) + '</b>의 요구불예금(파킹통장 등 수시입출금) 잔액은 <b>' + amtEok(dep.d) + '</b>으로 총수신의 <b>' + share.toFixed(1) + '%</b>입니다.',
+        table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:[
+          ['요구불예금 (억원)', nfmt(Math.round(dep.d))],
+          ['거치식 예금 (억원)', nfmt(Math.round(dep.t))],
+          ['적립식 예금 (억원)', isNum(dep.s) ? nfmt(Math.round(dep.s)) : '–'],
+          ['총수신 (억원)', nfmt(Math.round(dep.tot))],
+          ['요구불 비중', share.toFixed(1) + '%']
+        ] },
+        note:'2026-09-30 통일경영공시 상세 항목(형태별 예수금)이 공개된 14개 비교대상사 기준 · 보통예금·파킹통장 금리는 수신 탭의 정기예금 추이로 확인하세요.',
+        chips: chips
+      };
+    }
+    return {
+      lead: '보통예금·파킹통장 <b>상품별 금리</b>는 이 대시보드가 수집하는 데이터에 없습니다(수집 중인 수신 상품금리는 정기예금입니다). 요구불예금(파킹통장 등 수시입출금) 잔액·비중도 14개 비교대상사 상세공시에만 있어 ' + esc(name) + ' 값은 확인할 수 없습니다.',
+      note:'수신 탭에서 79개사 12개월 정기예금 금리·순위를 확인할 수 있습니다.',
+      chips: chips
+    };
+  }
+
+  /* 업권 전체 정기예금 */
+  function ansDepositIndustry(flat){
+    if (typeof DEP79 === 'undefined' || !DEP79 || !Array.isArray(DEP79.banks)) return null;
+    var bs = DEP79.banks;
+    var tops = bs.map(function(b){ return b.t[12]; }).filter(isNum);
+    var bases = bs.map(function(b){ return b.b[12]; }).filter(isNum);
+    var st = statArr(tops);
+    var topV = st.max, botV = st.min;
+    var topNames = bs.filter(function(b){ return b.t[12] === topV; }).map(function(b){ return shortBank(b.n); }).join('·');
+    var botNames = bs.filter(function(b){ return b.t[12] === botV; }).map(function(b){ return shortBank(b.n); }).join('·');
+    var asOf = DEP79.asOf || '';
+    if (/바뀐|변동|인상|인하|올린|내린|올랐|내렸|조정|개편/.test(flat)) {
+      var chAns = ansDepositChanges();
+      if (chAns) return chAns;
+    }
+    if (/평균|업권|전체|중앙값|4%|몇개|얼마/.test(flat) && !/상위|최고|1위|top|톱|높은|낮은|최저|하위/.test(flat)) {
+      var n4 = tops.filter(function(v){ return v >= 4.0; }).length;
+      var rows = [
+        ['최고 우대금리 평균', f2(st.avg) + '%'],
+        ['최고 우대금리 중앙값', f2(st.med) + '%'],
+        ['기본금리 평균', pct2(mean(bases))],
+        ['최고', f2(topV) + '% (' + topNames + ')'],
+        ['최저', f2(botV) + '% (' + botNames + ')'],
+        ['4% 이상 금리 개사', n4 + '개사 / ' + st.n + '개사'],
+        ['공시 개사 수', st.n + '개사']
+      ];
+      return {
+        lead: '저축은행 79개사 12개월 정기예금 <b>최고 우대금리 평균은 ' + f2(st.avg) + '%</b>(중앙값 ' + f2(st.med) + '%)입니다. 최고 ' + f2(topV) + '%(' + esc(topNames) + '), 최저 ' + f2(botV) + '%(' + esc(botNames) + ')이고, 4% 이상 금리를 주는 곳은 ' + n4 + '개사입니다.',
+        table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:rows },
+        chart:{ type:'hbars', title:'12개월 정기예금 최고 우대금리 상위 5곳 (' + asOf + ')', rows:bs.slice().sort(function(a, b){ return b.t[12] - a.t[12]; }).slice(0, 5).map(function(b){ return { label:shortBank(b.n), value:b.t[12], text:f2(b.t[12]) + '%' }; }) },
+        note:'기준일 ' + asOf + ' · 저축은행중앙회 소비자포털 79개사 12개월 정기예금 공시(최고 우대금리) · 평균은 79개사 단순평균.'
+      };
+    }
+    /* 상위/최저 순위 */
+    var low = /최저|낮은|하위|낮게/.test(flat) && !/높은|최고|상위/.test(flat);
+    var sorted = bs.slice().sort(function(a, b){ return low ? a.t[12] - b.t[12] : b.t[12] - a.t[12]; });
+    var N = parseTopN(flat, 10);
+    var list = sorted.slice(0, N);
+    var r = 0, pv = null;
+    var rows2 = list.map(function(b, i){
+      if (pv === null || b.t[12] !== pv) { r = i + 1; pv = b.t[12]; }
+      var d = b.t[12] - st.avg;
+      return [ r + '위', b.n, f2(b.t[12]) + '%', isNum(b.b[12]) ? f2(b.b[12]) + '%' : '–', (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(2) + '%p' ];
+    });
+    return {
+      lead: '저축은행 79개사 12개월 정기예금 최고 우대금리 ' + (low ? '낮은 ' : '상위 ') + N + '곳입니다(' + asOf + '). 1위 ' + esc(list[0].n) + ' ' + f2(list[0].t[12]) + '%(기본 ' + f2(list[0].b[12]) + '%), ' + (low ? '최저 ' : '') + '업권 평균은 ' + f2(st.avg) + '%입니다.',
+      table:{ head:['순위','은행','최고금리','기본금리','평균 대비'], align:['num','l','num','num','num'], rows:rows2 },
+      chart:{ type:'hbars', title:'12개월 정기예금 최고 우대금리 ' + (low ? '하위 ' : '상위 ') + N + '곳 (' + asOf + ')', rows:list.map(function(b, i){ return { label:shortBank(b.n), value:b.t[12], text:f2(b.t[12]) + '%', hl:i === 0 }; }) },
+      note:'기준일 ' + asOf + ' · 저축은행중앙회 79개사 12개월 정기예금 공시(최고 우대금리 · 같은 금리는 같은 순위) · 최고금리는 우대조건 충족 시 적용 · 대표 상품명은 각 은행을 지정해 물어보면 알려 드려요.'
+    };
+  }
+  function ansDepositChanges(){
+    var f = DATA.funding;
+    if (!f || !f.snapshots || !Array.isArray(f.snapshots.days) || f.snapshots.days.length < 2) return null;
+    var days = f.snapshots.days.slice().sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
+    var prev = days[days.length - 2], cur = days[days.length - 1];
+    var bs = DEP79.banks, ch = [];
+    for (var i = 0; i < bs.length; i++) {
+      var pt = prev.t ? prev.t[i] : null, ct = cur.t ? cur.t[i] : null;
+      var pb = prev.b ? prev.b[i] : null, cb = cur.b ? cur.b[i] : null;
+      var dt = (isNum(pt) && isNum(ct)) ? ct - pt : 0;
+      var db = (isNum(pb) && isNum(cb)) ? cb - pb : 0;
+      if (Math.abs(dt) >= 0.005 || Math.abs(db) >= 0.005) ch.push({ name:bs[i].n, pt:pt, ct:ct, pb:pb, cb:cb, dt:dt, db:db });
+    }
+    if (ch.length) {
+      ch.sort(function(a, b){ return Math.abs(b.dt) - Math.abs(a.dt) || Math.abs(b.db) - Math.abs(a.db); });
+      var rows = ch.slice(0, 12).map(function(c){
+        var hasT = Math.abs(c.dt) >= 0.005;
+        return [ c.name, f2(c.pt) + '%', f2(c.ct) + '%', hasT ? pp(c.dt) : pp(c.db) ];
+      });
+      return {
+        lead: '<b>' + esc(cur.date) + '</b> 12개월 정기예금 최고금리(79개사)가 직전 영업일(' + esc(prev.date) + ') 대비 바뀐 곳은 <b>' + ch.length + '개사</b>입니다. ' +
+          ch.slice(0, 3).map(function(c){ return esc(c.name) + ' ' + f2(c.pt) + '% → ' + f2(c.ct) + '%'; }).join(', ') + (ch.length > 3 ? ' …' : ''),
+        table:{ head:['은행','직전 ' + String(prev.date).slice(5),'현재 ' + String(cur.date).slice(5),'변동'], align:['l','num','num','num'], rows:rows },
+        note:'저축은행중앙회 79개사 12개월 정기예금 최고 우대금리 일별 스냅샷(funding-data.json) · 최고금리 기준, 기본금리만 바뀐 경우도 포함.'
+      };
+    }
+    /* 일별 변동이 없으면 가장 최근 월별 변동 */
+    var mv = f.history && Array.isArray(f.history.movesByMonth) ? f.history.movesByMonth[f.history.movesByMonth.length - 1] : null;
+    if (!mv) return null;
+    var up = (mv.up || []).slice(0, 5), down = (mv.down || []).slice(0, 5);
+    var rows2 = up.concat(down).map(function(x){ return [ x.n, f2(x.from) + '%', f2(x.to) + '%', pp(x.pp) ]; });
+    return {
+      lead: '최근 영업일 변동은 없고, 가장 최근 월별 스냅샷(<b>' + esc(mv.d) + '</b>)에서 전월 대비 <b>' + (mv.nChanged || (up.length + down.length)) + '개사</b>가 12개월 정기예금 최고금리를 바꿨습니다. 가장 큰 인상은 ' + (up[0] ? esc(up[0].n) + ' ' + pp(up[0].pp) : '–') + ', 가장 큰 인하는 ' + (down[0] ? esc(down[0].n) + ' ' + pp(down[0].pp) : '–') + '입니다.',
+      table:{ head:['은행','전월','당월','변동'], align:['l','num','num','num'], rows:rows2 },
+      note:'저축은행중앙회 79개사 12개월 정기예금 최고 우대금리 월별 스냅샷 · 상승·하락 상위 5개사씩.'
+    };
+  }
+
+  /* 일반은행 정기예금 (금융상품 한눈에 18개사) */
+  function ansCommercialDeposit(name, flat){
+    var f = DATA.funding;
+    if (!f || !f.product || !f.product.companies) return null;
+    var mat = 12;
+    if (/36개월|3년/.test(flat)) mat = 36;
+    else if (/24개월|2년/.test(flat)) mat = 24;
+    else if (/6개월|반년/.test(flat)) mat = 6;
+    var arr = (f.product.companies[String(mat)] && f.product.companies[String(mat)].bank) || [];
+    var st = f.product.stats && f.product.stats[String(mat)] && f.product.stats[String(mat)].bank && f.product.stats[String(mat)].bank.company;
+    var sorted = arr.filter(function(x){ return isNum(x.max); }).slice().sort(function(a, b){ return b.max - a.max || (b.base || 0) - (a.base || 0) || a.n.localeCompare(b.n, 'ko'); });
+    var mine = null;
+    for (var i = 0; i < arr.length; i++) if (arr[i].n === name) { mine = arr[i]; break; }
+    if (!mine) {
+      return { lead:'<b>' + esc(name) + '</b>의 ' + mat + '개월 정기예금은 금융감독원 금융상품 한눈에 은행 공시(' + sorted.length + '개사)에 없습니다.', note:'금융감독원 금융상품 한눈에(funding-data.json) 기준 · 은행 정기예금은 18개사의 일부 만기만 공시됩니다.' };
+    }
+    var r = 0, pv = null, rank = null;
+    for (var k = 0; k < sorted.length; k++) {
+      if (pv === null || sorted[k].max !== pv) { r = k + 1; pv = sorted[k].max; }
+      if (sorted[k].n === name) { rank = r; break; }
+    }
+    var tie = sorted.filter(function(x){ return x.max === mine.max; }).length;
+    var meanMax = st ? st.meanMax : mean(sorted.map(function(x){ return x.max; }));
+    var diff = mine.max - meanMax;
+    return {
+      lead: '은행 <b>' + esc(name) + '</b>의 ' + mat + '개월 정기예금은 금융감독원 금융상품 한눈에 공시(' + (f.productAsOf || '2026-12-23') + ')에서 <b>최고 우대금리 ' + f2(mine.max) + '%</b>(기본 ' + f2(mine.base) + '%)로 은행 ' + sorted.length + '개사 중 <b>' + (tie > 1 ? '공동 ' : '') + rank + '위</b>입니다. 은행 평균 ' + f2(meanMax) + '% 대비 ' + (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '%p입니다.',
+      table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:[
+        [mat + '개월 최고 우대금리', f2(mine.max) + '%'],
+        ['기본금리', f2(mine.base) + '%'],
+        ['대표 상품', (mine.prod || '–') + (mine.nprod > 1 ? ' 외 ' + mine.nprod + '개' : '')],
+        ['은행 공시 개사 수 대비 순위', (tie > 1 ? '공동 ' : '') + rank + '위 / ' + sorted.length + '개사'],
+        ['은행 평균 대비', (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(2) + '%p (평균 ' + f2(meanMax) + '%)']
+      ] },
+      note:'금융감독원 금융상품 한눈에(funding-data.json, ' + (f.productAsOf || '2026-12-23') + ') · 은행 ' + sorted.length + '개사 공시 · 이 대시보드의 79개사 재무·건전성 데이터는 저축은행만 다룹니다.'
+    };
+  }
+
+  /* ---------- 9분기 시계열 ---------- */
+  function ansSeriesBank(name, mk, D){
+    var b = bankByName(D, name);
+    if (!b) return null;
+    var k = M[mk], sr = Array.isArray(b.series) ? b.series : [];
+    var items = sr.map(function(p){ return { period:p.period, v:p[k.series] }; });
+    var have = items.filter(function(x){ return isNum(x.v); });
+    if (!have.length) return { lead:'<b>' + esc(name) + '</b>의 ' + esc(k.label) + ' 9분기 시계열 값이 이 데이터에 없습니다.', note:'2024-09~2026-09 분기 시계열.' };
+    var last = items[items.length - 1], prev = items[items.length - 2], yoy = items.length >= 5 ? items[items.length - 5] : null;
+    function dv(a, c){ return isNum(a) && isNum(c) ? (k.kind === 'amt' ? sAmt(a - c) : pp(a - c)) : '–'; }
+    var rk = rankOf(D, mk, name);
+    var lead = '<b>' + esc(name) + '</b>의 ' + esc(k.label) + ' 최근 ' + items.length + '분기 추이입니다. 가장 최근 <b>' + esc(last.period) + '</b> 값은 <b>' + fmtM(mk, last.v) + '</b>이고, ' +
+      (prev ? '전분기(' + esc(prev.period) + ') ' + fmtM(mk, prev.v) + ' 대비 ' + dv(last.v, prev.v) : '') +
+      (yoy ? ', 전년 동기(' + esc(yoy.period) + ') ' + fmtM(mk, yoy.v) + ' 대비 ' + dv(last.v, yoy.v) : '') + '입니다.' +
+      (rk ? ' 2026-09 기준 저축은행 ' + rk.n + '개사 중 ' + (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위입니다.' : '');
+    var rows = items.map(function(it, i){
+      var p = items[i - 1];
+      return [ it.period, fmtM(mk, it.v), p ? dv(it.v, p.v) : '–' ];
+    });
+    var chart = {
+      type:'vbars',
+      title:k.label + (k.unit === '%' ? ' (%, 분기별)' : ' (억원, 분기별)'),
+      items: items.map(function(it){
+        return { label:String(it.period).replace(/^20/, '').replace('-', '.'), value:isNum(it.v) ? it.v : null, text:compactM(mk, it.v) };
+      })
+    };
+    var note = '2024-09~2026-06 금융감독원 FISIS 금융통계정보 · 2026-09 저축은행중앙회 통일경영공시(2026.09.30)';
+    if (mk === 'delinq') note += ' · 연체율 2026-09은 공시 엑셀에 항목이 없어 보도로 확인된 14개사만 값이 있습니다';
+    note += ' · 확인되지 않는 값은 비워 두었습니다(임의 추정·보간 없음).';
+    if (mk === 'ytd' || mk === 'q3') note += ' 누적 당기순이익은 분기 말 누적값, 분기 순이익은 해당 분기 단독값입니다.';
+    return { lead:lead, table:{ head:['분기','값','전분기 대비'], align:['l','num','num'], rows:rows, hl:rows.length - 1 }, chart:chart, note:note };
+  }
+
+  /* ---------- 은행 한 지표(또는 여러 지표) ---------- */
+  function ansMetricBank(name, ms, D){
+    var b = bankByName(D, name);
+    if (!b) return ansBankSummary(name, D);
+    var asOf = (D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
+    if (ms.length === 1) {
+      var k = ms[0], v = snapVar(b, k), rk = rankOf(D, k, name);
+      if (!isNum(v) || !rk) return { lead:'<b>' + esc(name) + '</b>의 ' + esc(M[k].label) + ' 값은 이 데이터에 확인되지 않습니다.' + (k === 'delinq' ? ' 2026-09 연체율은 보도로 확인된 14개사만 값이 있습니다.' : ''), note:'2026-09-30 통일경영공시 기준.' };
+      var st = statArr(rk.sorted.map(function(x){ return x.v; }));
+      var best = rk.sorted[0], worst = rk.sorted[rk.sorted.length - 1];
+      var diff = v - st.avg;
+      var sv = seriesVar(b, k);
+      var q1 = sv.length ? sv[sv.length - 1] : null, q0 = sv.length > 1 ? sv[sv.length - 2] : null;
+      var diffTxt = M[k].kind === 'amt' ? sAmt(diff) : pp(diff);
+      var gapTxt = M[k].kind === 'amt' ? amtEok(Math.abs(v - best.v)) : Math.abs(v - best.v).toFixed(2) + '%p';
+      var lead = '<b>' + esc(name) + '</b>의 ' + esc(M[k].label) + '(' + asOf + ' 기준)은 <b>' + fmtM(k, v) + '</b>로, 저축은행 ' + rk.n + '개사 중 <b>' +
+        (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위</b>입니다. 업권 평균 ' + fmtM(k, st.avg) + ' 대비 ' + diffTxt + ', ' +
+        (M[k].dir === 'low' ? '가장 낮은 ' : '1위 ') + esc(best.name) + ' ' + fmtM(k, best.v) + '과는 ' + gapTxt + ' 차이입니다.' +
+        (isNum(q1) && isNum(q0) ? ' 전분기(' + f2(q0).replace(/%$/, '') + (M[k].kind === 'pct' ? '%' : '') + ') 대비 ' + (M[k].kind === 'amt' ? sAmt(q1 - q0) : pp(q1 - q0)) + '.' : '');
+      var rows = [
+        ['값', fmtM(k, v)],
+        [rk.n === 79 ? '79개사 순위' : rk.n + '개사 중 순위', (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위' + (rk.tie > 1 ? ' (동순위 ' + rk.tie + '개사)' : '')],
+        ['업권 평균', fmtM(k, st.avg) + ' (' + (diff >= 0 ? '+' : '−') + (M[k].kind === 'amt' ? amtEok(Math.abs(diff)) : Math.abs(diff).toFixed(2) + '%p') + ')'],
+        ['업권 중앙값', fmtM(k, st.med)],
+        [M[k].dir === 'low' ? '가장 낮은 곳' : '최고', best.name + ' ' + fmtM(k, best.v)],
+        [M[k].dir === 'low' ? '최고' : '최저', worst.name + ' ' + fmtM(k, worst.v)],
+        ['전분기 대비', (isNum(q1) && isNum(q0)) ? ((M[k].kind === 'amt' ? sAmt(q1 - q0) : pp(q1 - q0)) + ' (전분기 ' + fmtM(k, q0) + ')') : '–']
+      ];
+      var chartRows = rk.sorted.slice(0, 5).map(function(x){ return { label:shortBank(x.name), value:x.v, text:fmtM(k, x.v), hl:x.name === name }; });
+      if (chartRows.every(function(x){ return !x.hl; })) chartRows.push({ label:shortBank(name), value:v, text:fmtM(k, v), hl:true });
+      chartRows.push({ label:'업권 평균', value:st.avg, text:fmtM(k, st.avg) });
+      var note = '2026-09-30 저축은행중앙회 통일경영공시 · FISIS 분기 시계열' + (k === 'delinq' ? ' · 연체율 2026-09은 보도로 확인된 14개사만 값이 있음' : '') + ' · BIS 법정 최소 8%·당국 권고 11%, 고정이하여신비율 감독 기준선 8%.';
+      if (k === 'bis' || k === 'npl' || k === 'delinq' || k === 'liq') note = '2026-09-30 저축은행중앙회 통일경영공시' + (k === 'delinq' ? ' · 연체율 2026-09은 보도로 확인된 14개사만 값이 있음' : '') + (k === 'bis' ? ' · BIS 법정 최소 8%·당국 권고 11%' : '') + (k === 'npl' ? ' · 고정이하여신비율 감독 기준선 8%' : '') + (k === 'liq' ? ' · 유동성비율 100% 이상 권고' : '');
+      return { lead:lead, table:{ head:['항목','값'], align:['l','num'], cls:'kv', rows:rows }, chart:{ type:'hbars', title:M[k].label + ' 상위 5곳 + ' + shortBank(name) + ' (' + asOf + ')', rows:chartRows }, note:note };
+    }
+    var rows2 = [], leads = [];
+    ms.forEach(function(k){
+      var v = snapVar(b, k), rk = rankOf(D, k, name);
+      var st2 = rk ? statArr(rk.sorted.map(function(x){ return x.v; })) : null;
+      rows2.push([ M[k].label, fmtM(k, v), rk ? ((rk.tie > 1 ? '공동 ' : '') + rk.rank + '위 / ' + rk.n + '개사') : '–', st2 ? fmtM(k, st2.avg) : '–' ]);
+      if (rk && st2) leads.push(esc(M[k].label) + ' ' + fmtM(k, v) + ' (' + (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위, 평균 ' + fmtM(k, st2.avg) + ')');
+    });
+    return {
+      lead: '<b>' + esc(name) + '</b>의 2026-09-30 기준 지표입니다. ' + leads.join(', ') + '.',
+      table:{ head:['지표','값','79개사 순위','업권 평균'], align:['l','num','num','num'], rows:rows2 },
+      note:'2026-09-30 저축은행중앙회 통일경영공시 · 연체율 2026-09은 보도로 확인된 14개사만 값이 있음.',
+      chips: [name + ' 정기예금 금리 및 순위는?', name + ' 최근 9분기 순이익 추이는?']
+    };
+  }
+
+  /* ---------- 은행 요약 ---------- */
+  function ansBankSummary(name, D){
+    var b = bankByName(D, name);
+    if (!b) return null;
+    var sn = b.snapshot || {}, info = dep12Info(name);
+    var rkA = rankOf(D, 'assets', name);
+    var rkY = rankOf(D, 'ytd', name);
+    var lead = '<b>' + esc(name) + '</b>은 ' + esc(b.tier || '') + ' 저축은행입니다. 2026-09 말 총자산 <b>' + amtEok(sn.assets) + '</b>' + (rkA ? '(' + rkA.n + '개사 중 ' + (rkA.tie > 1 ? '공동 ' : '') + rkA.rank + '위)' : '') +
+      ', 1~3분기 누적 당기순이익 <b>' + amtEok(sn.ytd) + '</b>' + (rkY ? '(' + rkY.n + '개사 중 ' + rkY.rank + '위)' : '') +
+      ', BIS비율 <b>' + f2(sn.bis) + '%</b>, 고정이하여신비율 <b>' + f2(sn.npl) + '%</b>' +
+      (isNum(sn.delinq) ? ', 연체율 <b>' + f2(sn.delinq) + '%</b>' : '') + '입니다.' +
+      (info ? ' 12개월 정기예금 최고 우대금리는 <b>' + f2(info.top) + '%</b>(' + (info.tie > 1 ? '공동 ' : '') + info.rank + '위)입니다.' : '');
+    var keys = ['assets', 'deposits', 'loans', 'ytd', 'q3', 'bis', 'npl', 'delinq', 'liq', 'equity'];
+    var rows = [];
+    keys.forEach(function(k){
+      var v = snapVar(b, k);
+      if (!isNum(v)) return;
+      var rk = rankOf(D, k, name);
+      rows.push([ M[k].label, fmtM(k, v), rk ? ((rk.tie > 1 ? '공동 ' : '') + rk.rank + '위 / ' + rk.n + '개사') : '–' ]);
+    });
+    if (info) rows.push(['12개월 정기예금 최고 우대금리', f2(info.top) + '%', (info.tie > 1 ? '공동 ' : '') + info.rank + '위 / ' + info.n + '개사' + (isNum(info.base) ? ' (기본 ' + f2(info.base) + '%)' : '')]);
+    var chartRows = rkA ? rkA.sorted.slice(0, 5).map(function(x){ return { label:shortBank(x.name), value:x.v, text:amtShort(x.v), hl:x.name === name }; }) : [];
+    if (rkA && chartRows.every(function(x){ return !x.hl; })) chartRows.push({ label:shortBank(name), value:sn.assets, text:amtShort(sn.assets), hl:true });
+    return {
+      lead:lead,
+      table:{ head:['지표','값','79개사 순위'], align:['l','num','num'], rows:rows },
+      chart:chartRows.length ? { type:'hbars', title:'총자산 상위 5곳 대비 ' + shortBank(name) + ' (억원)', rows:chartRows } : null,
+      note:'2026-09-30 저축은행중앙회 통일경영공시(3분기)·금융감독원 FISIS · 금리는 2026-12-25 중앙회 79개사 공시 · 연체율 2026-09은 14개사만 값이 있음.',
+      chips: [name + ' 정기예금 금리 및 순위는?', name + ' 최근 9분기 순이익 추이는?']
+    };
+  }
+
+  /* ---------- 업권 평균 ---------- */
+  function ansIndustryAvg(D, ms, flat){
+    var asOf = (D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
+    var rows = [], leads = [];
+    ms.forEach(function(k){
+      var arr = valsOf(D, k);
+      var st = statArr(arr.map(function(x){ return x.v; }));
+      if (!st) return;
+      var asc = arr.slice().sort(function(a, b){ return a.v - b.v; });
+      var loRow = asc[0], hiRow = asc[asc.length - 1];
+      rows.push([ M[k].label, '평균 ' + fmtM(k, st.avg) + ' · 중앙값 ' + fmtM(k, st.med) + ' · 최대 ' + hiRow.name + ' ' + fmtM(k, hiRow.v) + ' · 최소 ' + loRow.name + ' ' + fmtM(k, loRow.v) + ' (' + st.n + '개사)' ]);
+      var extra = '';
+      if (k === 'delinq' && st.n < 79) {
+        var s6 = pool(D).map(function(b){ var s = b.series || []; for (var i = s.length - 1; i >= 0; i--) if (s[i].period === '2026-06') return s[i].delinqRate; return null; }).filter(isNum);
+        if (s6.length) extra = ' · 2026-06은 ' + s6.length + '개사 평균 ' + f2(mean(s6)) + '%';
+      }
+      leads.push(esc(M[k].label) + ' 평균 <b>' + fmtM(k, st.avg) + '</b>(중앙값 ' + fmtM(k, st.med) + extra + ')');
+    });
+    var lead = '저축은행 79개사 ' + asOf + ' 통일경영공시 기준 단순평균입니다. ' + leads.join(', ') + '.';
+    var note = '79개사 단순평균(비율 지표는 합산하지 않음)';
+    var ag = D.banks79 && D.banks79.aggregate79 && Array.isArray(D.banks79.aggregate79.series) ? D.banks79.aggregate79.series[D.banks79.aggregate79.series.length - 1] : null;
+    if (ag) {
+      var sums = [];
+      if (ms.indexOf('assets') >= 0) sums.push('총자산 합계 ' + amtEok(ag.assets));
+      if (ms.indexOf('deposits') >= 0) sums.push('총수신 합계 ' + amtEok(ag.deposits));
+      if (ms.indexOf('loans') >= 0) sums.push('총여신 합계 ' + amtEok(ag.loans));
+      if (ms.indexOf('ytd') >= 0) sums.push('누적 당기순이익 합계 ' + amtEok(ag.netIncomeYtd));
+      if (ms.indexOf('q3') >= 0) sums.push('3분기 순이익 합계 ' + amtEok(ag.netIncomeQ));
+      if (sums.length) note += ' · ' + sums.join(' · ');
+    }
+    if (ms.indexOf('delinq') >= 0) note += ' · 연체율 2026-09은 공시 엑셀에 항목이 없어 보도로 확인된 14개사만 값이 있음(79개사 전체 아님)';
+    note += ' · BIS 법정 최소 8%·당국 권고 11%, 고정이하여신비율 감독 기준선 8%, 유동성비율 100% 이상 권고.';
+    var chart = null;
+    if (ms.length === 1) {
+      var k0 = ms[0], arr0 = valsOf(D, k0), st0 = statArr(arr0.map(function(x){ return x.v; }));
+      var s0 = arr0.slice().sort(function(a, b){ return a.v - b.v; });
+      var s0lo = s0[0], s0hi = s0[s0.length - 1];
+      chart = { type:'hbars', title:M[k0].label + ' — 최대 · 평균 · 중앙값 · 최소 (' + asOf + ')', rows:[
+        { label:'최대 ' + shortBank(s0hi.name), value:s0hi.v, text:fmtM(k0, s0hi.v) },
+        { label:'업권 평균', value:st0.avg, text:fmtM(k0, st0.avg), hl:true },
+        { label:'중앙값', value:st0.med, text:fmtM(k0, st0.med) },
+        { label:'최소 ' + shortBank(s0lo.name), value:s0lo.v, text:fmtM(k0, s0lo.v) }
+      ] };
+    }
+    return { lead:lead, table:{ head:['지표','업권 평균 · 중앙값 · 최대 / 최소'], align:['l','l'], cls:'kv left', rows:rows }, chart:chart, note:note };
+  }
+
+  /* ---------- 업권 순위 ---------- */
+  function parseTopN(flat, dflt){
+    var m = flat.match(/(?:상위|top|톱|앞의)\s*(\d+)/) || flat.match(/(\d+)\s*(?:곳|군데|개사)/);
+    var n = m ? parseInt(m[1], 10) : dflt;
+    if (!isFinite(n) || n <= 0 || n >= 79) n = dflt;
+    return Math.min(n, 20);
+  }
+  function ansIndustryRank(D, flat, mk, dir){
+    var k = M[mk], arr = valsOf(D, mk);
+    if (!arr.length) return null;
+    var N = parseTopN(flat, 5);
+    var sorted = arr.slice().sort(function(a, b){ return dir === 'low' ? a.v - b.v : b.v - a.v; });
+    var list = sorted.slice(0, N);
+    var r = 0, pv = null;
+    var ranked = list.map(function(x, i){
+      if (pv === null || x.v !== pv) { r = i + 1; pv = x.v; }
+      return { name:x.name, v:x.v, rank:r };
+    });
+    var st = statArr(arr.map(function(x){ return x.v; }));
+    var asOf = (D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
+    var rows = ranked.map(function(x){
+      return [ x.rank + '위', x.name, fmtM(mk, x.v), k.kind === 'amt' ? (x.v / st.avg).toFixed(2) + '배' : (x.v - st.avg >= 0 ? '+' : '−') + Math.abs(x.v - st.avg).toFixed(2) + '%p' ];
+    });
+    var lead = '저축은행 ' + st.n + '개사 중 ' + esc(k.label) + (dir === 'low' ? ' 낮은 ' : ' 상위 ') + N + '곳입니다(' + asOf + '). 1위 ' + esc(ranked[0].name) + ' <b>' + fmtM(mk, ranked[0].v) + '</b>' +
+      (ranked.length > 1 ? ', ' + ranked[ranked.length - 1].rank + '위 ' + esc(ranked[ranked.length - 1].name) + ' ' + fmtM(mk, ranked[ranked.length - 1].v) : '') +
+      '. 업권 평균은 ' + fmtM(mk, st.avg) + '입니다.' + (k.kind === 'amt' ? ' 상위 ' + N + '곳 합계는 ' + amtEok(list.reduce(function(s, x){ return s + x.v; }, 0)) + '입니다.' : '');
+    var note = '기준 ' + asOf + ' 저축은행중앙회 통일경영공시(79개사)' + (mk === 'delinq' ? ' · 연체율 2026-09은 보도로 확인된 14개사만 값이 있음' : '') +
+      (k.dir === 'low' ? ' · 낮을수록 양호한 지표라 낮은 순으로 보여 드립니다.' : '') + (mk === 'bis' ? ' · BIS 법정 최소 8%·당국 권고 11%.' : '') + (mk === 'npl' ? ' · 감독 기준선 8%.' : '');
+    return {
+      lead:lead,
+      table:{ head:['순위','은행','값', k.kind === 'amt' ? '평균 대비' : '평균과 차이'], align:['num','l','num','num'], rows:rows },
+      chart:{ type:'hbars', title:k.label + ' ' + (dir === 'low' ? '하위 ' : '상위 ') + N + '곳 (' + asOf + ')', rows:ranked.map(function(x, i){ return { label:shortBank(x.name), value:x.v, text:fmtM(mk, x.v), hl:i === 0 }; }) },
+      note:note
+    };
+  }
+
+  /* ---------- 제재 ---------- */
+  function sanctionsAction(x){
+    var s = x && x.sanctions; if (!s) return '–';
+    var parts = [];
+    ['institution', 'executives', 'employees', 'fine', 'penalty'].forEach(function(k){
+      var v = s[k]; if (v && v !== '해당사항 없음') parts.push(v);
+    });
+    return parts.length ? parts.join(' / ') : '해당사항 없음';
+  }
+  function ansSanctions(D, bankName){
+    var c = D.compliance;
+    if (!c || !Array.isArray(c.sanctions)) return { lead:'제재 데이터(compliance-data.json)를 불러오지 못해 지금은 답할 수 없어요. 잠시 후 다시 시도해 주세요.' };
+    var all = c.sanctions.slice().sort(function(a, b){ return String(b.sanctionDate || '').localeCompare(String(a.sanctionDate || '')); });
+    var list = all;
+    if (bankName) {
+      var b = bankByName(D, bankName);
+      var keys = [bankName, shortBank(bankName)];
+      if (b && b.fisisName) keys.push(b.fisisName);
+      keys = keys.map(unsp).filter(function(k){ return k.length >= 2; });
+      list = all.filter(function(x){
+        var comp = unsp(x.company || ''), raw = unsp(x.companyRaw || ''), sm = unsp(x.summary || '');
+        for (var i = 0; i < keys.length; i++) if (comp.indexOf(keys[i]) >= 0 || raw.indexOf(keys[i]) >= 0) return true;
+        for (var j = 0; j < keys.length; j++) if (sm.indexOf(keys[j] + '저축은행') >= 0) return true;
+        return false;
+      });
+    }
+    if (bankName && !list.length) {
+      return {
+        lead: '<b>' + esc(bankName) + '</b>은(는) 금감원 제재 공개 데이터(' + all.length + '건)에서 확인되는 제재가 없습니다.',
+        note:'금융감독원 검사제재현황 공개 중 이 대시보드가 수집한 제재사례(2020~2026년) 기준 · 최신 공개 2026-12-17.',
+        chips: [bankName + ' 최근 이슈는?', '최근 저축은행 제재 내역은?']
+      };
+    }
+    var top = list.slice(0, 5);
+    var rows = top.map(function(x){
+      var sm = String(x.summary || '');
+      return [ (x.sanctionDate || '–') + ' · ' + (x.company || '–'), (sm.length > 80 ? sm.slice(0, 80) + '…' : sm) + ' · 조치: ' + sanctionsAction(x) ];
+    });
+    var lead;
+    if (bankName) {
+      var t0 = top[0], s0 = String(t0.summary || '');
+      lead = '<b>' + esc(bankName) + '</b> 관련 금감원 제재 공개는 모두 <b>' + list.length + '건</b>입니다. 가장 최근은 <b>' + esc(t0.sanctionDate || '–') + '</b> ' + esc(s0.length > 70 ? s0.slice(0, 70) + '…' : s0) + '입니다.';
+    } else {
+      var f0 = top[0];
+      lead = '금감원 제재 공개 데이터(<b>' + all.length + '건</b>) 기준 최근 제재 내역입니다. 가장 최근은 <b>' + esc(f0.sanctionDate || '–') + '</b> ' + esc(f0.company || '') + '(' + esc((f0.types || []).join('·')) + ')입니다.';
+    }
+    return {
+      lead:lead,
+      table:{ head:['제재일 · 은행','위반 사유 · 조치'], align:['l','l'], cls:'kv left', rows:rows },
+      note:'금융감독원 검사제재현황 공개(제재조치일 기준 · 최근 5건' + (list.length > 5 ? ' · 모두 ' + list.length + '건' : '') + ') · 위반 사유는 요약본이며 전체는 준법감시 탭 ⑤ 제재사례 분석에서 확인하세요.'
+    };
+  }
+
+  /* ---------- 이슈 ---------- */
+  function ansIssues(D, bankName){
+    var all = (typeof ISSUES !== 'undefined' && Array.isArray(ISSUES) ? ISSUES : []).slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+    if (!all.length) return { lead:'이슈 데이터를 불러오지 못했어요.' };
+    var list = all;
+    if (bankName) {
+      var b = bankByName(D, bankName);
+      var keys = [bankName, shortBank(bankName)];
+      if (b && b.fisisName) keys.push(b.fisisName);
+      keys = keys.map(unsp).filter(function(k){ return k.length >= 2; });
+      list = all.filter(function(x){
+        var t = unsp((x.title || '') + ' ' + (x.body || ''));
+        for (var i = 0; i < keys.length; i++) if (t.indexOf(keys[i]) >= 0) return true;
+        return false;
+      });
+    }
+    if (bankName && !list.length) {
+      var top0 = all.slice(0, 3);
+      return {
+        lead: '<b>' + esc(bankName) + '</b> 관련 개별 이슈 카드는 없어요. 대신 최신 업권 이슈를 보여 드립니다.',
+        table:{ head:['날짜','분류','제목'], align:['l','l','wrap'], rows:top0.map(function(x){ return [ x.date || '–', x.cat || '–', x.title || '' ]; }) },
+        note:'이슈 탭 카드 기준(전체 ' + all.length + '건) · 원문·인용 리포트 링크는 이슈 탭에서 확인하세요.'
+      };
+    }
+    var top = list.slice(0, 5);
+    var rows = top.map(function(x){ return [ x.date || '–', x.cat || '–', x.title || '' ]; });
+    var lead = bankName
+      ? '<b>' + esc(bankName) + '</b> 관련 이슈 카드는 <b>' + list.length + '건</b>입니다. 가장 최근은 <b>' + esc(top[0].date || '') + '</b> “' + esc(top[0].title || '') + '”입니다.'
+      : '최신 이슈 <b>' + top.length + '건</b>입니다(전체 ' + all.length + '건). 가장 최근은 <b>' + esc(top[0].date || '') + '</b> “' + esc(top[0].title || '') + '”입니다.';
+    return {
+      lead:lead,
+      table:{ head:['날짜','분류','제목'], align:['l','l','wrap'], rows:rows },
+      note:'이슈 탭에 정리된 카드 기준(최신순) · 원문 보기·인용 리포트 링크는 이슈 탭 각 카드에서 확인하세요.'
+    };
+  }
+
+  /* ---------- 용어 ---------- */
+  function termAliases(t){
+    var s = t.term || '', out = [s];
+    var m = s.match(/^(.+?)\s*\((.+?)\)\s*$/);
+    if (m) { out.push(m[1]); out.push(m[2]); }
+    out.push(s.replace(/\s*\(.*?\)\s*/g, ''));
+    return out.map(unsp).filter(function(x){ return x.length >= 2; });
+  }
+  function ansGlossary(D, flat){
+    var terms = D.phase2 && D.phase2.academy && Array.isArray(D.phase2.academy.terms) ? D.phase2.academy.terms : [];
+    var best = null, bestLen = 0;
+    terms.forEach(function(t){
+      termAliases(t).forEach(function(a){
+        if (flat.indexOf(a) >= 0 && a.length > bestLen) { best = t; bestLen = a.length; }
+      });
+    });
+    if (!best) return null;
+    var cats = (D.phase2 && D.phase2.academy && D.phase2.academy.termCats) || [];
+    var cat = null;
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === best.cat) { cat = cats[i]; break; }
+    var rows = [];
+    if (cat) rows.push(['분류', cat.ko]);
+    if (best.basis) rows.push(['근거', best.basis]);
+    var std = best.standard === 'fss' ? '금융감독원 감독규정·실무기준' : (best.standard === 'ifrs' ? 'K-IFRS 제1109호' : (best.standard || '–'));
+    rows.push(['기준', std]);
+    return {
+      lead: '<b>' + esc(best.term) + '</b> — ' + esc(best.def || ''),
+      table:{ head:['구분','내용'], align:['l','l'], cls:'kv', rows:rows },
+      note:'건전성 탭 › 실무 아카데미 용어 사전 기준 · 전체 용어는 건전성 탭에서 볼 수 있습니다.'
+    };
+  }
+  function isGlossaryQ(flat){ return /뜻|의미|정의|설명|뭐야|뭔가요|무엇|머야|뭔지|란\?|이란|란이다|란\b/.test(flat); }
+
+  /* ---------- 시장·기준금리 ---------- */
+  function ansMarket(D, flat){
+    var fin = D.fin, mk = D.market;
+    if (!fin || !fin.latest) return { lead:'시장금리 데이터를 불러오지 못해 지금은 답할 수 없어요.' };
+    var rates = fin.latest.rates || {};
+    var prList = Array.isArray(fin.policyRecent) ? fin.policyRecent : [];
+    var pr = prList.length ? prList[prList.length - 1] : null;
+    var prev = prList.length > 1 ? prList[prList.length - 2] : null;
+    var fed = (mk && mk.policy && mk.policy.fed && Array.isArray(mk.policy.fed.events)) ? mk.policy.fed.events : [];
+    var fedLast = fed.length ? fed[fed.length - 1] : null;
+    var fedPrev = fed.length > 1 ? fed[fed.length - 2] : null;
+    var p12 = fin.latest.productSb12m || null;
+    if (/기준금리|한국은행|한은|금통위|연준|fed|fomc/.test(flat)) {
+      var rows = [];
+      function chgBp(r){ return isNum(r && r.chg1mBp) ? (r.chg1mBp > 0 ? '+' : '−') + Math.abs(r.chg1mBp).toFixed(1) + 'bp' : '–'; }
+      if (pr) rows.push(['한국은행 기준금리', f2(pr.rate) + '% · ' + (pr.date || '–') + ' · ' + (prev ? pp(pr.rate - prev.rate) : '–') + ' · 금융통화위원회']);
+      if (fedLast) rows.push(['미국 연준 연방기금금리 목표', f2(fedLast[1]) + '~' + f2(fedLast[2]) + '% · ' + (fedLast[0] || '–') + ' · ' + (fedPrev ? pp(fedLast[2] - fedPrev[2]) : '–') + ' · FOMC']);
+      if (rates.sb_dep12m) rows.push(['저축은행 12개월 정기예금 평균(신규취급액)', f2(rates.sb_dep12m.value) + '% · ' + (rates.sb_dep12m.date || '–') + ' · ' + chgBp(rates.sb_dep12m) + ' · 한국은행 ECOS 월별']);
+      if (rates.bank_dep12m) rows.push(['은행 12개월 정기예금 평균(신규취급액)', f2(rates.bank_dep12m.value) + '% · ' + (rates.bank_dep12m.date || '–') + ' · ' + chgBp(rates.bank_dep12m) + ' · 한국은행 ECOS 월별']);
+      if (p12) rows.push(['저축은행 12개월 정기예금 최고금리 평균(79개사)', f2(p12.avg) + '% · ' + (p12.date || '–') + ' · 저축은행중앙회 상품공시']);
+      var lead = (pr ? '한국은행 기준금리는 <b>' + f2(pr.rate) + '%</b>(' + esc(pr.date || '') + ' 결정)' : '') +
+        (fedLast ? (pr ? '이고, ' : '') + '미국 연준 연방기금금리 목표 범위는 <b>' + f2(fedLast[1]) + '~' + f2(fedLast[2]) + '%</b>(' + esc(fedLast[0] || '') + ' 결정)입니다.' : '.');
+      var chartRows = [];
+      if (pr) chartRows.push({ label:'한국은행 기준금리', value:pr.rate, text:f2(pr.rate) + '%' });
+      if (rates.bank_dep12m) chartRows.push({ label:'은행 12M 평균', value:rates.bank_dep12m.value, text:f2(rates.bank_dep12m.value) + '%' });
+      if (rates.sb_dep12m) chartRows.push({ label:'저축은행 12M 평균', value:rates.sb_dep12m.value, text:f2(rates.sb_dep12m.value) + '%' });
+      if (p12) chartRows.push({ label:'저축은행 12M 최고평균', value:p12.avg, text:f2(p12.avg) + '%' });
+      return {
+        lead:lead,
+        table:{ head:['구분','금리 · 기준일 · 변동'], align:['l','l'], cls:'kv left', rows:rows },
+        chart:chartRows.length > 1 ? { type:'hbars', title:'기준금리 vs 수신금리 (%)', rows:chartRows } : null,
+        note:'한국은행 ECOS(월별 12개월 정기예금 신규취급액 가중평균) · 저축은행중앙회 상품공시(최고 우대금리 평균, 79개사) · 시장금리 기준일 ' + (fin.latest.date || '') + '.'
+      };
+    }
+    /* 국고채·시장금리 */
+    var defs = [
+      ['ktb3', '국고채 3년'], ['ktb10', '국고채 10년'], ['bank_aaa1', '은행채 AAA 1년'], ['bank_aaa3', '은행채 AAA 3년'],
+      ['cd91', 'CD 91일물'], ['bank_dep12m', '은행 12개월 정기예금 평균'], ['sb_dep12m', '저축은행 12개월 정기예금 평균']
+    ];
+    var rows2 = [], chart2 = [];
+    defs.forEach(function(d){
+      var r = rates[d[0]]; if (!r) return;
+      rows2.push([ d[1], f2(r.value) + '% · ' + (r.date || '–') + ' · ' + (isNum(r.chg1mBp) ? (r.chg1mBp > 0 ? '+' : '−') + Math.abs(r.chg1mBp).toFixed(1) + 'bp' : '–') ]);
+      chart2.push({ label:d[1], value:r.value, text:f2(r.value) + '%' });
+    });
+    return {
+      lead: '시장금리 기준일 <b>' + esc(fin.latest.date || '') + '</b>입니다. 국고채 3년 ' + f2(rates.ktb3 && rates.ktb3.value) + '%, 10년 ' + f2(rates.ktb10 && rates.ktb10.value) + '%, CD 91일물 ' + f2(rates.cd91 && rates.cd91.value) + '%이고, 2026년 10월 신규취급액 기준 12개월 정기예금 평균금리는 은행 ' + f2(rates.bank_dep12m && rates.bank_dep12m.value) + '%, 저축은행 ' + f2(rates.sb_dep12m && rates.sb_dep12m.value) + '%입니다.',
+      table:{ head:['지표','금리 · 기준일 · 1개월 전 대비'], align:['l','l'], cls:'kv left', rows:rows2 },
+      chart:chart2.length > 1 ? { type:'hbars', title:'주요 금리 비교 (%)', rows:chart2 } : null,
+      note:'한국은행 ECOS 시장금리·금융투자협회 금융채 · 기준일 ' + (fin.latest.date || '') + ' · 월별 수신금리는 2026-10 기준.'
+    };
+  }
+
+  /* ---------- 도움말·범위 밖 안내 ---------- */
+  function helpAns(){
+    return {
+      lead: '저축은행 <b>79개사</b>의 공시·금리·제재 데이터에서 궁금한 수치를 찾아 답해 드려요. 외부 AI·외부 API를 부르지 않고 이 화면에 들어 있는 데이터만 계산합니다.',
+      table:{ head:['물어볼 수 있는 것','예시'], align:['l','wrap'], rows:[
+        ['정기예금 금리·순위', '다올저축은행 정기예금 금리 및 순위는?'],
+        ['재무·건전성 지표', 'OK저축은행 BIS비율·연체율은?'],
+        ['79개사 순위·평균', '79개사 중 총자산 상위 5곳은?, 업권 평균 BIS비율·연체율은?'],
+        ['분기 시계열(9분기)', '다올저축은행 최근 9분기 순이익 추이는?'],
+        ['제재·이슈', '최근 저축은행 제재 내역은?, 다올저축은행 이슈는?'],
+        ['용어 뜻', '고정이하여신비율(NPL) 뜻은?']
+      ] },
+      note: '데이터 기준: 2026-09-30 3분기 통일경영공시 · 12개월 정기예금 2026-12-25 · 제재는 금감원 공개분 · 위 추천 질문을 눌러 바로 물어볼 수 있어요.'
+    };
+  }
+  function outOfScopeAns(){
+    return {
+      lead: '이 질문은 대시보드에 담긴 데이터만으로는 답할 수 없어요. 이 기능은 외부 AI·API 없이 <b>저축은행 79개사 공시·정기예금 금리·시장금리·제재·이슈·용어</b> 데이터 안에서만 답합니다.',
+      note: '은행명과 지표를 함께 적어 주세요. 예: “다올저축은행 정기예금 금리 및 순위는?” · “업권 평균 BIS비율·연체율은?” · “고정이하여신비율(NPL) 뜻은?”',
+      chips: CHIPS_MAIN.slice(0, 5)
+    };
+  }
+
+  /* ---------- 질문 분기 ---------- */
+  function answerBank(q, flat, D, name){
+    if (/제재|징계|처분|위반|과태료|문책|벌점/.test(flat)) return ansSanctions(D, name);
+    if (/이슈|뉴스|최근소식|동향|무슨일|속보/.test(flat)) return ansIssues(D, name);
+    if (/파킹|보통예금|요구불|수시입출|입출금/.test(flat)) return ansDemandDeposit(name);
+    if (/정기예금|예금금리|금리순위|최고금리|기본금리|우대금리|상품금리|수신금리|금리|예금/.test(flat)) {
+      var depAns = ansDepositBank(name, flat);
+      if (depAns) return depAns;
+    }
+    var seriesKw = /추이|시계열|흐름|변화|최근9분기|9분기|분기별|2년|트렌드|증감|추세|어떻게변|역대/.test(flat);
+    var ms = detectMetrics(flat);
+    if (seriesKw) {
+      var mk = ms[0] || (/실적|순이익|이익|영업|수익/.test(flat) ? 'ytd' : 'assets');
+      var sAns = ansSeriesBank(name, mk, D);
+      if (sAns) return sAns;
+    }
+    if (ms.length) return ansMetricBank(name, ms, D);
+    return ansBankSummary(name, D);
+  }
+  function answerIndustry(q, flat, D){
+    if (/제재|징계|제재내역|처분|위반|과태료|문책|벌점/.test(flat)) return ansSanctions(D, null);
+    if (/이슈|뉴스|최근소식|동향|무슨일|속보/.test(flat)) return ansIssues(D, null);
+    if (/기준금리|국고채|시장금리|연준|한국은행|한은|금통위|fomc|은행채|cd금리|수익률|회사채|시장금리|시장/.test(flat)) return ansMarket(D, flat);
+    if (/정기예금|예금금리|금리순위|최고금리|기본금리|우대금리|상품금리|수신금리|금리|예금|파킹|보통예금|요구불/.test(flat)) {
+      var dAns = ansDepositIndustry(flat);
+      if (dAns) return dAns;
+    }
+    var ms = detectMetrics(flat);
+    if (ms.length) {
+      var dir = /낮은|최저|하위|적은|작은|낮게/.test(flat) ? 'low' : (/높은|최고|상위|많은|큰|높게/.test(flat) ? 'high' : null);
+      var wantRank = /상위|순위|톱|top|가장높|가장낮|최고|최저|1위|낮은|높은|큰|많은|적은|작은/.test(flat);
+      if (/평균|업권|전체|중앙값|평균적/.test(flat) && !/상위|1위|최고|최저|가장/.test(flat)) return ansIndustryAvg(D, ms, flat);
+      if (wantRank) return ansIndustryRank(D, flat, ms[0], dir || M[ms[0]].dir);
+      return ansIndustryAvg(D, ms, flat);
+    }
+    if (/가장큰|가장많은|덩치|규모가가장|자산가장/.test(flat)) return ansIndustryRank(D, flat, 'assets', 'high');
+    return null;
+  }
+  function answerQuestion(q, D){
+    var flat = unsp(q);
+    var aliases = buildAliases(D);
+    var ents = resolveEntities(q, aliases);
+    var sbHits = ents.filter(function(e){ return e.kind === 'sb'; });
+    var commHits = ents.filter(function(e){ return e.kind === 'bank'; });
+    var bankName = sbHits.length ? sbHits[0].name : null;
+    if (/^(안녕|하이|hello|hi|도움|도움말|사용법|어떻게질문|뭐할수있|뭘물어봐|질문방법|기능)/.test(String(q).trim().toLowerCase()) || /도움말|사용법|어떤질문|뭐물어/.test(flat)) return helpAns();
+    if (isGlossaryQ(flat)) {
+      var g = ansGlossary(D, flat);
+      if (g) return g;
+    }
+    if (!D.banks79 && !/제재|징계|제재내역|처분|위반|과태료|문책|벌점/.test(flat) && !bankName && !commHits.length) {
+      return { lead:'저축은행 데이터(banks79-data.json)를 불러오지 못해 답할 수 없어요. 잠시 후 다시 시도해 주세요.' };
+    }
+    if (bankName) return answerBank(q, flat, D, bankName);
+    if (commHits.length) {
+      var cn = commHits[0].name;
+      if (/정기예금|예금|금리|상품/.test(flat)) return ansCommercialDeposit(cn, flat) || outOfScopeAns();
+      return { lead:'<b>' + esc(cn) + '</b>은 은행이라 이 대시보드의 저축은행 79개사 재무·건전성 데이터에는 들어 있지 않습니다. 은행 정기예금 금리는 금융감독원 금융상품 한눈에 공시(18개사)로 답할 수 있어요.', note:'예: “' + esc(cn) + ' 정기예금 금리” · “다올저축은행 정기예금 금리 및 순위는?”', chips:[cn + ' 정기예금 금리', '다올저축은행 정기예금 금리 및 순위는?'] };
+    }
+    var ans = answerIndustry(q, flat, D);
+    return ans || outOfScopeAns();
+  }
+
+  /* ---------- 스레드 렌더 ---------- */
+  function scrollBottom(){ try { BODY.scrollTop = BODY.scrollHeight; } catch (e) {} }
+  function addQNode(q){
+    var div = document.createElement('div');
+    div.className = 'ask-q'; div.textContent = q;
+    THREAD.appendChild(div);
+  }
+  function addLoadingNode(){
+    var div = document.createElement('div');
+    div.className = 'ask-a ask-loading';
+    div.innerHTML = '<div class="ask-a-t">답변</div><p class="ask-lead">데이터에서 찾는 중…</p>';
+    THREAD.appendChild(div);
+    return div;
+  }
+  function addAnsNode(a){
+    var div = document.createElement('div');
+    div.className = 'ask-a';
+    div.innerHTML = answerInnerHtml(a);
+    THREAD.appendChild(div);
+    scrollBottom();
+    return div;
+  }
+  function askQuestion(qRaw){
+    var q = String(qRaw == null ? '' : qRaw).trim();
+    if (!q || ST.busy) return;
+    ST.busy = true;
+    if (SEND) SEND.disabled = true;
+    addQNode(q);
+    var ld = addLoadingNode();
+    scrollBottom();
+    ensure(keysForQuestion(q)).then(function(D){
+      var ans = null;
+      try { ans = answerQuestion(q, D); } catch (e) {
+        try { console.warn('SBAsk error', e); } catch (e2) {}
+        ans = null;
+      }
+      if (!ans) ans = outOfScopeAns();
+      if (ld && ld.parentNode) ld.parentNode.removeChild(ld);
+      addAnsNode(ans);
+    }).catch(function(){
+      if (ld && ld.parentNode) ld.parentNode.removeChild(ld);
+      addAnsNode({ lead:'데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.', note:'이 기능은 대시보드에 포함된 공시·금리 파일만 사용합니다.' });
+    }).then(function(){
+      ST.busy = false;
+      if (SEND) SEND.disabled = false;
+      try { if (INPUT) INPUT.focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
+
+  /* ---------- 드로어 열기/닫기 ---------- */
+  function openDrawer(){
+    if (ST.open) return;
+    ST.open = true;
+    ST.prevFocus = document.activeElement;
+    BG.hidden = false;
+    void BG.offsetWidth;
+    BG.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (!ST.started) {
+      ST.started = true;
+      if (CHIPS) CHIPS.innerHTML = chipsHtml(CHIPS_MAIN);
+      addAnsNode(helpAns());
+      loadKey('banks'); loadKey('funding'); loadKey('phase2'); loadKey('fin'); loadKey('market');
+      setTimeout(function(){ loadKey('compliance'); }, 450);
+    } else {
+      loadKey('compliance');
+    }
+    setTimeout(function(){ try { if (INPUT) INPUT.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  }
+  function closeDrawer(){
+    if (!ST.open) return;
+    ST.open = false;
+    BG.classList.remove('open');
+    BG.hidden = true;
+    var anyModal = document.querySelector('.modal-bg.open, .modal-bg.on-top');
+    document.body.style.overflow = anyModal ? 'hidden' : '';
+    if (ST.prevFocus && ST.prevFocus.focus) { try { ST.prevFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  if (OPEN_BTN) OPEN_BTN.addEventListener('click', openDrawer);
+  if (CLOSE_BTN) CLOSE_BTN.addEventListener('click', closeDrawer);
+  BG.addEventListener('click', function(e){ if (e.target === BG) closeDrawer(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && ST.open) closeDrawer(); });
+  if (FORM) FORM.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = INPUT ? INPUT.value : '';
+    if (!String(v).trim()) { try { if (INPUT) INPUT.focus(); } catch (err) {} return; }
+    if (INPUT) INPUT.value = '';
+    askQuestion(v);
+  });
+  function chipDelegate(e){
+    var btn = e.target && e.target.closest ? e.target.closest('[data-ask-q]') : null;
+    if (!btn) return;
+    askQuestion(btn.getAttribute('data-ask-q'));
+  }
+  if (CHIPS) CHIPS.addEventListener('click', chipDelegate);
+  if (THREAD) THREAD.addEventListener('click', chipDelegate);
+
+  window.SBAsk = { open:openDrawer, close:closeDrawer, ask:askQuestion, _answer:answerQuestion, _ensure:ensure, _chips:CHIPS_MAIN };
 })();
 </script>
 <script>

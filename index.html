@@ -2671,6 +2671,10 @@
   body.brief-modal-open .sb-toast.show{transform:translate(-50%, 0)}
   /* ===== v86:brief:end ===== */
 </style>
+<!-- ===== v88: 카카오톡 공유 — Kakao JavaScript SDK v2.7.4 (공식 CDN, 지연 실행) =====
+     업권 브리핑 공유 버튼(#brief-share-btn)이 Kakao.Share 로 카드뉴스 이미지 + [모두의 저축은행 보기] 버튼을
+     보냅니다. 오프라인·차단 환경에서도 에러가 나지 않도록 모든 호출은 typeof Kakao 가드 안에서만 합니다. -->
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js" crossorigin="anonymous" defer data-kakao-sdk></script>
 </head>
 <body>
 
@@ -18801,7 +18805,7 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================================
-   ☀️ v87 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션)
+   ☀️ v88 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션 + 카카오톡 공유)
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
       ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
                      TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
@@ -18809,10 +18813,14 @@ setInterval(() => {
       ③ 감독·제재  — [제재]/[규제] 배지 + 핵심 키워드 1줄(최대 2줄)
       ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩(#…) + 1줄 요약 + 원문 보기 ↗
       (+ 📅 오늘 일정: 있을 때만)
-   · 공유 아이콘 버튼 1개:
-       ① 서비스 이름과 딥링크 2줄을 클립보드에 즉시 복사 (v87 — 카드뉴스 이미지와 함께 전송)
-       ② 카드뉴스 PNG(1080×1350)를 캔버스로 생성 → navigator.share({files:[png], title, text})
-     - 미지원(PC 등) 또는 오류: PNG 자동 다운로드 + 미리보기 모달 + 토스트
+   · 공유 아이콘 버튼 1개 (v88: 카카오톡 공유 우선):
+       ① Kakao JS SDK(v2.7.4) 있음 → 카드뉴스 PNG(1080×1350)를 Kakao.Share.uploadImage 로 올려 CDN URL 을
+          state.kakaoImg[lang] 에 미리 받아 두고(브리핑 로드·언어 전환 시 백그라운드), 공유 클릭 시
+          Kakao.Share.sendDefault(feed 템플릿: 이미지 + '모두의 저축은행 보기' 버튼)를 동기 호출.
+          카카오 공유는 말풍선에 링크가 내장되므로 클립보드는 복사하지 않음(성공 토스트만).
+       ② 카카오 SDK 없음(오프라인·차단)·업로드/호출 실패 → 폴백: 서비스 이름과 딥링크 2줄을
+          클립보드에 복사 + 카드뉴스 PNG → navigator.share({files:[png], title, text}),
+          미지원(PC 등) 또는 오류는 PNG 자동 다운로드 + 미리보기 모달 + 토스트
    · 딥링크: ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
    · 검색: 통합 검색 '업권 브리핑 / 카드뉴스' → window.sbGoBriefing()
    ========================================================================= */
@@ -18824,7 +18832,9 @@ setInterval(() => {
   var DEEP_LINK_FALLBACK = 'https://sbdashboard-black.vercel.app/?tab=issues#briefing';
   var PNG_PREFIX = '모두의저축은행_업권브리핑_';
   var SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
-  var state = { data: null, lang: null, ready: null, pending: null, modalOpen: false, objUrl: '' };
+  var state = { data: null, lang: null, ready: null, pending: null, modalOpen: false, objUrl: '',
+    kakaoImg: { ko: '', ja: '' }, kakaoUp: { ko: null, ja: null }, kakaoWaiters: null, kakaoBound: false };
+  var KAKAO_JS_KEY = '235ce4ba4cd83c66633173e4b3b26755';
 
   var T = {
     ko: {
@@ -18847,6 +18857,7 @@ setInterval(() => {
       copyFail: '링크를 복사하지 못했어요. 길게 눌러 직접 복사해 주세요.',
       shareAgain: '한 번 더 누르면 공유 시트가 열립니다',
       shareDone: '공유 완료! 링크도 클립보드에 복사됐어요',
+      kakaoShare: '카카오톡으로 공유할게요!',
       modalTitle: '카드뉴스 미리보기',
       modalSub: '단톡방에 바로 보낼 수 있는 카드뉴스 이미지(PNG)',
       modalHint: '길게 눌러 저장하거나 아래 [PNG 저장]을 누르세요.',
@@ -18878,6 +18889,7 @@ setInterval(() => {
       copyFail: 'リンクをコピーできませんでした。長押しで直接コピーしてください。',
       shareAgain: 'もう一度押すと共有シートが開きます',
       shareDone: '共有完了！リンクもクリップボードにコピー済みです',
+      kakaoShare: 'KakaoTalkで共有します！',
       modalTitle: 'カードニュースのプレビュー',
       modalSub: 'トークルームにそのまま送れるカードニュース画像（PNG）',
       modalHint: '長押しで保存、または下の［PNG 保存］を押してください。',
@@ -19761,31 +19773,139 @@ setInterval(() => {
     }, 4000);
   }
 
-  /* ---------- 공유 버튼 1개: 복사 + 공유/저장 ---------- */
-  function fallbackFlow(file, d, ja, t) {
-    state.pending = null;
-    if (file) {
-      try { triggerDownload(file); } catch (e) {}
-      try { showModal(file, d, ja); } catch (e) {}
-    }
-    if (typeof sbToast === 'function') sbToast(t.copiedFallback, 5600);
+  /* ---------- v88: 카카오톡 공유 (Kakao JS SDK v2.7.4) ---------- */
+  function kakaoReady() {
+    try {
+      if (typeof Kakao === 'undefined' || !Kakao) return null;
+      /* Kakao.Share 는 Kakao.init() 이후에만 생깁니다 — isInitialized() 체크 후 한 번만 init */
+      if (typeof Kakao.isInitialized === 'function' && !Kakao.isInitialized()) {
+        if (typeof Kakao.init !== 'function') return null;
+        Kakao.init(KAKAO_JS_KEY);
+      }
+      if (typeof Kakao.isInitialized === 'function' && !Kakao.isInitialized()) return null;
+      if (!Kakao.Share) return null;
+      return Kakao;
+    } catch (e) { return null; }
   }
-  function handleShareError(err, file, d, ja, t) {
-    var name = (err && err.name) || '';
-    if (name === 'AbortError') { state.pending = null; return; }   /* 사용자가 공유 시트를 닫음 — 조용히 끝 */
-    if (name === 'NotAllowedError') {                              /* 제스처 만료 등 — 한 번 더 누르게 안내 */
-      state.pending = { file: file, ja: ja };
-      if (typeof sbToast === 'function') sbToast(t.shareAgain, 4600);
-      return;
-    }
-    fallbackFlow(file, d, ja, t);
+  function flushKakaoWaiters() {
+    var list = state.kakaoWaiters;
+    if (!list || !list.length) return;
+    var K = kakaoReady();
+    if (!K) return;
+    state.kakaoWaiters = null;
+    for (var i = 0; i < list.length; i++) { try { list[i](K); } catch (e) {} }
   }
+  function whenKakaoReady(cb) {
+    var K = kakaoReady();
+    if (K) { cb(K); return; }
+    if (typeof Kakao !== 'undefined') return;   /* SDK 는 있는데 초기화 실패 — 건너뜀 */
+    if (!state.kakaoWaiters) state.kakaoWaiters = [];
+    state.kakaoWaiters.push(cb);
+    if (!state.kakaoBound) {
+      state.kakaoBound = true;
+      var sdk = document.querySelector('script[data-kakao-sdk]');
+      if (sdk) sdk.addEventListener('load', flushKakaoWaiters);
+      window.addEventListener('load', flushKakaoWaiters);
+      setTimeout(flushKakaoWaiters, 1200);
+      setTimeout(flushKakaoWaiters, 3200);
+    }
+  }
+  function briefMMDD(d) {
+    var m = /(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(String((d && d.date) || ''));
+    if (!m) return '';
+    return ('0' + m[2]).slice(-2) + '.' + ('0' + m[3]).slice(-2);
+  }
+  function buildKakaoTemplate(d, ja, imageUrl) {
+    var mmdd = briefMMDD(d);
+    var deepLink = (d && d.deepLink) || DEEP_LINK_FALLBACK;
+    var title = (ja ? '本日の貯蓄銀行業界ブリーフィング' : '오늘의 저축은행 업권 브리핑') + (mmdd ? ' (' + mmdd + ')' : '');
+    var desc = ja ? '79社金利・国債為替・監督制裁・主要イシュー' : '79개사 수신금리 · 국채·환율 · 감독제재 · 핵심이슈';
+    var btn = ja ? 'みんなの貯蓄銀行を見る' : '모두의 저축은행 보기';
+    var link = { mobileWebUrl: deepLink, webUrl: deepLink };
+    return {
+      objectType: 'feed',
+      content: { title: title, description: desc, imageUrl: imageUrl, imageWidth: 1080, imageHeight: 1350, link: link },
+      buttons: [{ title: btn, link: link }]
+    };
+  }
+  /* 카드뉴스 PNG 를 카카오 CDN 에 올려 URL 을 state.kakaoImg[lang] 에 캐시 (진행 중 요청은 재사용) */
+  function uploadKakaoCard(d, ja) {
+    var key = ja ? 'ja' : 'ko';
+    if (state.kakaoImg[key]) return Promise.resolve(state.kakaoImg[key]);
+    if (state.kakaoUp[key]) return state.kakaoUp[key];
+    var K = kakaoReady();
+    if (!K) return Promise.resolve(null);
+    var file;
+    try {
+      var cv = buildCardCanvas(d, ja);
+      file = canvasToFile(cv, d);
+    } catch (e) { return Promise.resolve(null); }
+    var raw;
+    try { raw = K.Share.uploadImage({ file: [file] }); }
+    catch (e) { return Promise.resolve(null); }
+    var p = Promise.resolve(raw).then(function (res) {
+      var url = res && res.infos && res.infos.original && res.infos.original.url;
+      if (url) state.kakaoImg[key] = url;
+      return url || null;
+    }).catch(function () { return null; }).then(function (u) {
+      state.kakaoUp[key] = null;
+      return u;
+    });
+    state.kakaoUp[key] = p;
+    return p;
+  }
+  function prefetchKakao(d, ja) {
+    if (!d) return;
+    var key = ja ? 'ja' : 'ko';
+    if (state.kakaoImg[key] || state.kakaoUp[key]) return;
+    var run = function () { whenKakaoReady(function () { uploadKakaoCard(d, ja); }); };
+    try {
+      if (document.fonts && document.fonts.ready) {
+        var done = false;
+        document.fonts.ready.then(function () { if (!done) { done = true; run(); } });
+        setTimeout(function () { if (!done) { done = true; run(); } }, 1200);
+      } else run();
+    } catch (e) { run(); }
+  }
+  function sendKakaoShare(d, ja, imageUrl) {
+    var K = kakaoReady();
+    if (!K || !imageUrl) return false;
+    try { K.Share.sendDefault(buildKakaoTemplate(d, ja, imageUrl)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* ---------- 공유 버튼 1개: (v88) 카카오톡 공유 → 폴백 복사 + 공유/저장 ---------- */
   function onShareClick() {
     var d = state.data;
     if (!d) return;
     var ja = curLang() === 'ja';
     var t = T[ja ? 'ja' : 'ko'];
+    var key = ja ? 'ja' : 'ko';
 
+    /* ① 카카오톡 공유 — 말풍선(이미지 + [모두의 저축은행 보기] 버튼)에 링크가 내장되므로 클립보드는 복사하지 않음.
+       이미지 URL 이 캐시돼 있으면 클릭(user gesture) 안에서 동기적으로 바로 sendDefault 호출. */
+    if (kakaoReady()) {
+      var cached = state.kakaoImg[key];
+      if (cached) {
+        if (sendKakaoShare(d, ja, cached)) {
+          if (typeof sbToast === 'function') sbToast(t.kakaoShare, 3000);
+          return;
+        }
+      } else {
+        uploadKakaoCard(d, ja).then(function (url) {
+          if (sendKakaoShare(d, ja, url)) {
+            if (typeof sbToast === 'function') sbToast(t.kakaoShare, 3000);
+            return;
+          }
+          fallbackShare(d, ja, t);   /* 업로드 실패·차단 → 기존 폴백(링크 복사 + 공유 시트/모달) */
+        });
+        return;
+      }
+    }
+    /* ② 카카오 SDK 없음(오프라인·차단·초기화 실패) → 기존 폴백 */
+    fallbackShare(d, ja, t);
+  }
+  function fallbackShare(d, ja, t) {
     /* ① 서비스 이름 + 딥링크(2줄)를 클립보드에 즉시 복사 */
     var text = buildShareText(d, ja);
     var copied = copyText(text);
@@ -19823,6 +19943,24 @@ setInterval(() => {
       return;
     }
     /* 미지원 환경(PC 등): PNG 다운로드 + 미리보기 모달 + 토스트 */
+    fallbackFlow(file, d, ja, t);
+  }
+  function fallbackFlow(file, d, ja, t) {
+    state.pending = null;
+    if (file) {
+      try { triggerDownload(file); } catch (e) {}
+      try { showModal(file, d, ja); } catch (e) {}
+    }
+    if (typeof sbToast === 'function') sbToast(t.copiedFallback, 5600);
+  }
+  function handleShareError(err, file, d, ja, t) {
+    var name = (err && err.name) || '';
+    if (name === 'AbortError') { state.pending = null; return; }   /* 사용자가 공유 시트를 닫음 — 조용히 끝 */
+    if (name === 'NotAllowedError') {                              /* 제스처 만료 등 — 한 번 더 누르게 안내 */
+      state.pending = { file: file, ja: ja };
+      if (typeof sbToast === 'function') sbToast(t.shareAgain, 4600);
+      return;
+    }
     fallbackFlow(file, d, ja, t);
   }
 
@@ -19900,6 +20038,7 @@ setInterval(() => {
     html += '</article>';
     host.innerHTML = html;
     state.lang = ja ? 'ja' : 'ko';
+    prefetchKakao(d, ja);   /* v88: 카드뉴스 PNG 를 백그라운드에서 카카오 CDN 에 미리 업로드 */
   }
 
   /* ---------- 데이터 로드 ---------- */
@@ -19988,6 +20127,14 @@ setInterval(() => {
     });
   };
   window.renderDailyBriefing = function () { if (state.data) render(); };
+  /* v88: 카카오 공유 상태 확인용(읽기 전용) — 업로드된 카드뉴스 이미지 URL·SDK 초기화 여부 */
+  window.sbBriefKakao = {
+    ready: function () { return !!kakaoReady(); },
+    imgUrl: function (lang) {
+      var key = (lang === 'ja' || lang === 'ko') ? lang : curLang();
+      return state.kakaoImg[key] || null;
+    }
+  };
 
   /* ---------- 이벤트 ---------- */
   host.addEventListener('click', function (e) {
@@ -22927,7 +23074,9 @@ var YIELD_SER = {
     var html = rawHtml
       .replace(/\s*<link\b[^>]*\brel=["']manifest["'][^>]*>/i, '')
       .replace(/\s*<link\b[^>]*\brel=["'](?:apple-touch-icon|icon)["'][^>]*>/gi, '')
-      .replace(/\s*<link\b[^>]*\brel=["'](?:preconnect|dns-prefetch)["'][^>]*>/gi, '');
+      .replace(/\s*<link\b[^>]*\brel=["'](?:preconnect|dns-prefetch)["'][^>]*>/gi, '')
+      /* v88: 오프라인 저장본은 외부 카카오 SDK 를 불러오지 않아도 되게 스크립트 태그를 걷어냅니다(공유는 기존 폴백). */
+      .replace(/\s*<script\b[^>]*kakao_js_sdk[^>]*>\s*<\/script>/gi, '');
     if (fonts) {
       Object.keys(fonts).forEach(function (w) {
         var dataUrl = fonts[w];

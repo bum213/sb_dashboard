@@ -358,8 +358,19 @@
  * v87: 업권 브리핑 공유 텍스트를 서비스 이름 + 딥링크 2줄만 남기고 요약 6줄 삭제
  *      ('모두의 저축은행' / 'みんなの貯蓄銀行' + https://sbdashboard-black.vercel.app/?tab=issues#briefing).
  *      카드 UI·카드뉴스 PNG(1080×1350)·daily-briefing.json은 v86 그대로, 토스트 문구를 '링크가 복사되었어요!'로.
+ * v88: 업권 브리핑 공유 버튼에 카카오 JavaScript SDK(Kakao.Share) 연동 — 카카오톡 공유 시
+ *      1080×1350 카드뉴스 이미지 + [모두의 저축은행 보기] 버튼이 한 말풍선으로 전송.
+ *      · <head> 에 Kakao JS SDK v2.7.4(defer, crossorigin) 로드 — typeof Kakao 가드, isInitialized() 체크 후 init.
+ *      · 브리핑 로드·언어 전환 시 buildCardCanvas() → canvasToFile() → Kakao.Share.uploadImage 로
+ *        카카오 CDN URL(state.kakaoImg[ko|ja])을 백그라운드 프리페치(실패는 조용히 무시, 클릭 시 재시도).
+ *      · 공유 클릭: 캐시된 URL 이 있으면 동기적으로 즉시 Kakao.Share.sendDefault(objectType 'feed',
+ *        제목 '오늘의 저축은행 업권 브리핑 (MM.DD)', 설명 '79개사 수신금리 · 국채·환율 · 감독제재 · 핵심이슈',
+ *        imageWidth 1080·imageHeight 1350, 딥링크 ?tab=issues#briefing, 버튼 '모두의 저축은행 보기'/JA 번역).
+ *        없으면 uploadImage 후 호출. 카카오 공유는 말풍선에 링크가 내장되므로 클립보드는 복사하지 않음(성공 토스트만).
+ *      · 카카오 SDK 없음(오프라인·차단)·업로드/호출 실패 시 기존 폴백(링크 복사 + navigator.share / PNG 미리보기 모달).
+ *      · 오프라인 저장본(HTML)은 카카오 SDK 스크립트 태그를 빼고 묶음.
  */
-const VERSION = 'v87';
+const VERSION = 'v88';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

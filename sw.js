@@ -369,8 +369,16 @@
  *        없으면 uploadImage 후 호출. 카카오 공유는 말풍선에 링크가 내장되므로 클립보드는 복사하지 않음(성공 토스트만).
  *      · 카카오 SDK 없음(오프라인·차단)·업로드/호출 실패 시 기존 폴백(링크 복사 + navigator.share / PNG 미리보기 모달).
  *      · 오프라인 저장본(HTML)은 카카오 SDK 스크립트 태그를 빼고 묶음.
+ * v89: 업권 브리핑 딥링크(?tab=issues#briefing) 스크롤 고정 — 카카오톡 공유 링크로 열면 긴급 이슈(#urgent-issues)에
+ *      머무르던 문제 수정. /api/banner(동적 긴급 이슈 카드)가 늦게 DOM에 들어오며 #briefing 이 아래로 밀리는데,
+ *      기존 settleBriefScroll(약 1.1초)이 끝난 뒤라 보정이 안 됐음.
+ *      · scrollToBriefing(instant) 는 ScrollToOptions({behavior:'instant'}) 대신 window.scrollTo(0, y) 로 직접 이동
+ *        (iOS·카카오 인앱 구형 WebView 호환, html{scroll-behavior:smooth} 는 잠시 auto 로 두고 복원).
+ *      · 딥링크(window.__sbBriefDeepLink) 진입 시 사용자가 직접 터치·휠·포인터·키 입력을 하기 전까지(최대 6초)
+ *        #urgent-issues · #urgent-banner · #sb-daily-briefing · body 를 MutationObserver·ResizeObserver 로 감시하고
+ *        250ms 간격 확인을 더해 #briefing 상단이 .tabbar 바로 아래(+10px)에 오도록 즉시 재정렬, 사용자 조작 시 즉시 해제.
  */
-const VERSION = 'v88';
+const VERSION = 'v89';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

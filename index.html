@@ -20069,14 +20069,28 @@ setInterval(() => {
   }
 
   /* ---------- 딥링크 · 스크롤 ---------- */
+  function briefOffset() {
+    var tb = document.querySelector('.tabbar');
+    return (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + 10;
+  }
   function scrollToBriefing(instant, quiet) {
     var el = document.getElementById('briefing');
     if (!el) return false;
-    var tb = document.querySelector('.tabbar');
-    var off = (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + 10;
+    var off = briefOffset();
     var top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
-    try { window.scrollTo({ top: Math.max(0, top), behavior: instant ? 'instant' : 'smooth' }); }
-    catch (e) { window.scrollTo(0, Math.max(0, top)); }
+    var y = Math.max(0, top);
+    if (instant) {
+      /* v89: iOS·카카오톡 인앱 WebView 호환 — ScrollToOptions({ behavior:'instant' }) 대신 좌표 인자로 직접.
+         html{scroll-behavior:smooth} 가 즉시 이동을 애니메이션으로 바꾸지 않도록 잠시 auto 로 둡니다. */
+      var root = document.documentElement;
+      var prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      try { window.scrollTo(0, y); } catch (e) {}
+      root.style.scrollBehavior = prev;
+    } else {
+      try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, y); }
+    }
     if (!quiet) {
       try {
         el.classList.remove('ss-flash'); void el.offsetWidth; el.classList.add('ss-flash');
@@ -20092,17 +20106,92 @@ setInterval(() => {
     if (!el) return;
     var selBtn = document.getElementById('tab-issues');
     if (!selBtn || selBtn.getAttribute('aria-selected') !== 'true') return;
-    var tb = document.querySelector('.tabbar');
-    var off = (tb ? Math.round(tb.getBoundingClientRect().height) : 0) + 10;
     var top = el.getBoundingClientRect().top;
-    if (Math.abs(top - off) > 28) scrollToBriefing(true, true);
+    if (Math.abs(top - briefOffset()) > 28) scrollToBriefing(true, true);
     if (tries > 0) setTimeout(function () { settleBriefScroll(tries - 1); }, 280);
+  }
+  /* v89: 딥링크(?tab=issues#briefing) 직후에는 /api/banner(긴급 이슈 카드)·브리핑 카드·폰트 로드 등이
+     늦게 DOM에 들어오며 #briefing 이 아래로 밀립니다(약 1.1초만 보던 settleBriefScroll 이 끝난 뒤에 밀려
+     화면이 긴급 이슈에 머무름). 그래서 window.__sbBriefDeepLink 가 켜져 있고 사용자가 직접 스크롤을
+     시작(touchstart·touchmove·wheel·pointerdown·mousedown·keydown)하기 전까지 — 최대 6초 —
+     #urgent-issues · #urgent-banner · #sb-daily-briefing · body 의 변화를 MutationObserver·ResizeObserver 로
+     감시하고 250ms 간격으로 한 번 더 확인해, #briefing 상단이 .tabbar 바로 아래(briefOffset)에 오도록
+     즉시 다시 맞춥니다. 사용자가 손을 대면 곧바로 감시를 풉니다. */
+  var briefKeep = { obs: null, ro: null, timer: null, raf: 0, kill: null, active: false };
+  function briefNeedsAlign() {
+    if (!window.__sbBriefDeepLink) return false;
+    var el = document.getElementById('briefing');
+    var selBtn = document.getElementById('tab-issues');
+    if (!el || !selBtn || selBtn.getAttribute('aria-selected') !== 'true') return false;
+    return Math.abs(el.getBoundingClientRect().top - briefOffset()) > 8;
+  }
+  function alignBriefNow() {
+    if (briefNeedsAlign()) scrollToBriefing(true, true);
+  }
+  function stopBriefKeep() {
+    briefKeep.active = false;
+    if (briefKeep.obs) { try { briefKeep.obs.disconnect(); } catch (e) {} briefKeep.obs = null; }
+    if (briefKeep.ro) { try { briefKeep.ro.disconnect(); } catch (e) {} briefKeep.ro = null; }
+    if (briefKeep.timer) { clearInterval(briefKeep.timer); briefKeep.timer = null; }
+    if (briefKeep.raf) { try { cancelAnimationFrame(briefKeep.raf); } catch (e) {} briefKeep.raf = 0; }
+    if (briefKeep.kill) { try { briefKeep.kill(); } catch (e) {} briefKeep.kill = null; }
+  }
+  function startBriefKeep() {
+    if (!window.__sbBriefDeepLink) return;
+    stopBriefKeep();
+    briefKeep.active = true;
+    var queueAlign = function () {
+      if (!briefKeep.active || briefKeep.raf) return;
+      briefKeep.raf = requestAnimationFrame(function () {
+        briefKeep.raf = 0;
+        if (briefKeep.active) alignBriefNow();
+      });
+    };
+    try {
+      var mo = new MutationObserver(queueAlign);
+      ['urgent-issues', 'urgent-banner', 'sb-daily-briefing'].forEach(function (id) {
+        var host = document.getElementById(id);
+        if (host) mo.observe(host, { childList: true, subtree: true, characterData: true });
+      });
+      briefKeep.obs = mo;
+    } catch (e) {}
+    try {
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(queueAlign);
+        ['urgent-issues', 'urgent-banner', 'sb-daily-briefing'].forEach(function (id) {
+          var host = document.getElementById(id);
+          if (host) { try { ro.observe(host); } catch (e) {} }
+        });
+        if (document.body) { try { ro.observe(document.body); } catch (e) {} }
+        briefKeep.ro = ro;
+      }
+    } catch (e) {}
+    /* 옵저버가 없는 구형 WebView 대비 — 6초 동안 250ms 간격으로 한 번 더 확인 */
+    briefKeep.timer = setInterval(function () {
+      if (briefKeep.active) alignBriefNow();
+    }, 250);
+    /* 사용자가 직접 터치·휠·포인터·키로 스크롤을 시작하면 즉시 감시 해제 */
+    var release = function () { if (briefKeep.active) stopBriefKeep(); };
+    var evs = ['touchstart', 'touchmove', 'wheel', 'pointerdown', 'mousedown', 'keydown'];
+    var addOpt = { passive: true, capture: true };
+    evs.forEach(function (n) {
+      try { window.addEventListener(n, release, addOpt); } catch (e) { window.addEventListener(n, release, true); }
+    });
+    briefKeep.kill = function () {
+      evs.forEach(function (n) {
+        try { window.removeEventListener(n, release, addOpt); } catch (e) { window.removeEventListener(n, release, true); }
+      });
+    };
+    /* 최대 6초 */
+    setTimeout(function () { if (briefKeep.active) stopBriefKeep(); }, 6000);
+    queueAlign();
   }
   function handleDeepLink() {
     var want = !!window.__sbBriefDeepLink;
     var h = '';
     try { h = (location.hash || '').replace('#', ''); } catch (e) {}
     if (!want && h !== 'briefing') return;
+    if (h === 'briefing') window.__sbBriefDeepLink = true;
     setTimeout(function () {
       var selBtn = document.getElementById('tab-issues');
       if (selBtn && selBtn.getAttribute('aria-selected') !== 'true') {
@@ -20110,6 +20199,7 @@ setInterval(() => {
       }
       scrollToBriefing(true);
       settleBriefScroll(4);
+      startBriefKeep();   /* v89: 늦게 들어오는 긴급 이슈 카드 등으로 밀려도 6초까지 다시 맞춤 */
       try {
         var u = new URL(location.href);
         if ((u.searchParams.get('tab') || 'issues') === 'issues') {

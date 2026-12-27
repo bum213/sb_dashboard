@@ -313,8 +313,13 @@
  *      질문으로 물어보면 최신 수치·전일/전월 대비 변동·최근 추이 미니 차트·기준일·출처 각주로 답합니다.
  *      market-rates.json·fin-rates.json은 질문 시 자동 지연 로드하고, 화면에 그려진 시장현황 값(환율·증시 카드·국채금리·
  *      점도표)은 같은 화면에서 읽어 오프라인 저장본에서도 동작합니다. 추천 칩 '시장금리·환율 현황은?' 추가, 도움말 보강.
+ * v81: 주요 증시 추이 모달 — 시장현황 › 주요 증시 7개 카드(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율)를
+ *      누르면 최근 1개월·3개월·1년 일별 종가 추이 차트 모달이 열립니다. /api/market-quotes?history=1&symbol=…&range=…
+ *      (네이버 금융 일별 시세·환율, 업비트 일봉, 실패 시 Yahoo Finance 폴백 · CDN 5분 캐시)로 그리고,
+ *      현재가·기간 최고/최저/변동률 요약, 마우스 호버·모바일 탭·키보드 툴팁, 로딩·실패 재시도·오프라인 안내,
+ *      일본어 번역을 포함합니다. 카드에는 '📈 추이 보기 ›' 힌트와 role=button·tabindex 를 넣었습니다.
  */
-const VERSION = 'v80';
+const VERSION = 'v81';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

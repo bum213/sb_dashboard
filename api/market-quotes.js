@@ -478,6 +478,278 @@ async function build(mode) {
   };
 }
 
+/* ================================================================
+   일별 시계열(추이 차트) — GET /api/market-quotes?history=1&symbol=kospi&range=1m|3m|1y
+   · 국내 지수(KOSPI·KOSDAQ): 네이버 금융 일별 시세(siseJson.naver) → Yahoo Finance 폴백
+   · 해외 지수(S&P 500·나스닥·다우): 네이버 금융 해외지수 일별(api.stock.naver.com, 60건씩) → Yahoo 폴백
+   · 비트코인: 업비트 일봉(KRW-BTC, 200개씩 이어 붙이기) → Yahoo BTC-KRW 폴백
+   · 원/달러 환율: 네이버 금융 환율 일별(front-api marketIndex) → Yahoo KRW=X 폴백
+   · 종료된 거래일만 포함하고 오름차순 [['YYYY-MM-DD', 종가], ...] 로 돌려줍니다.
+   ================================================================ */
+const HISTORY_SYMBOLS = {
+  kospi:  { name: '코스피',       kind: 'kr',  code: 'KOSPI',   yahoo: '^KS11',  dp: 2, unit: '' },
+  kosdaq: { name: '코스닥',       kind: 'kr',  code: 'KOSDAQ',  yahoo: '^KQ11',  dp: 2, unit: '' },
+  sp500:  { name: 'S&P 500',      kind: 'us',  code: '.INX',    yahoo: '^GSPC',  dp: 2, unit: '' },
+  nasdaq: { name: '나스닥 종합',  kind: 'us',  code: '.IXIC',   yahoo: '^IXIC',  dp: 2, unit: '' },
+  dow:    { name: '다우존스',     kind: 'us',  code: '.DJI',    yahoo: '^DJI',   dp: 2, unit: '' },
+  btc:    { name: '비트코인',     kind: 'btc', market: 'KRW-BTC', yahoo: 'BTC-KRW', dp: 0, unit: '원' },
+  usdkrw: { name: '원/달러 환율', kind: 'fx',  code: 'FX_USDKRW', yahoo: 'KRW=X',  dp: 2, unit: '원' }
+};
+const HISTORY_ALIASES = {
+  's&p500': 'sp500', 's&p 500': 'sp500', 'snp500': 'sp500', 'us500': 'sp500',
+  'usd/krw': 'usdkrw', 'usdkrw': 'usdkrw', 'usd-krw': 'usdkrw', 'fx': 'usdkrw',
+  'btc/krw': 'btc', 'btckrw': 'btc', 'bitcoin': 'btc',
+  's&p': 'sp500', 'dji': 'dow', 'dowjones': 'dow', 'ixic': 'nasdaq'
+};
+const HISTORY_RANGES = {
+  '1m': { days: 31,  yahoo: '1mo', pages: 1 },
+  '3m': { days: 92,  yahoo: '3mo', pages: 2 },
+  '1y': { days: 366, yahoo: '1y',  pages: 5 }
+};
+const HISTORY_TTL = 5 * 60 * 1000;
+const HISTORY_CACHE = new Map();
+
+/** KST 기준 오늘 'YYYY-MM-DD' */
+function kstIsoToday(now) {
+  const p = kstParts(now);
+  return `${p.y}-${pad2(p.m)}-${pad2(p.d)}`;
+}
+/** 기간 시작일 'YYYY-MM-DD' — 1개월/3개월/1년 전 같은 날(달력 기준) */
+function historyStartYmd(range, now) {
+  const p = kstParts(now);
+  let y = p.y, m = p.m;
+  if (range === '1m') m -= 1;
+  else if (range === '3m') m -= 3;
+  else y -= 1;
+  while (m <= 0) { m += 12; y -= 1; }
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const d = Math.min(p.d, lastDay);
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+function roundN(v, dp) {
+  const n = Number(v);
+  if (!isFinite(n)) return NaN;
+  return Number(n.toFixed(dp == null ? 2 : dp));
+}
+/** { 'YYYY-MM-DD': 종가 } → 기간 안의 오름차순 [[날짜, 종가], ...] */
+function pointsFromMap(out, startYmd, endYmd, dp) {
+  return Object.keys(out || {})
+    .filter((d) => d >= startYmd && d <= endYmd && out[d] > 0)
+    .sort()
+    .map((d) => [d, roundN(out[d], dp)]);
+}
+function summarizePoints(pts, dp) {
+  const n = pts.length;
+  const first = pts[0], last = pts[n - 1];
+  let hi = pts[0], lo = pts[0];
+  for (let i = 1; i < n; i++) {
+    if (pts[i][1] > hi[1]) hi = pts[i];
+    if (pts[i][1] < lo[1]) lo = pts[i];
+  }
+  const ch = last[1] - first[1];
+  const pct = first[1] ? (ch / first[1]) * 100 : 0;
+  return {
+    count: n,
+    start: { d: first[0], c: first[1] },
+    end: { d: last[0], c: last[1] },
+    high: { d: hi[0], c: hi[1] },
+    low: { d: lo[0], c: lo[1] },
+    change: roundN(ch, dp),
+    changePct: roundN(pct, 2)
+  };
+}
+
+/* ---- 국내 지수: 네이버 일별 시세 ---- */
+async function histKrNaver(code, startYmd, endYmd, now) {
+  const s = startYmd.replace(/-/g, ''), e = endYmd.replace(/-/g, '');
+  const txt = await httpText(
+    `https://api.finance.naver.com/siseJson.naver?symbol=${encodeURIComponent(code)}&requestType=1` +
+    `&startTime=${s}&endTime=${e}&timeframe=day`
+  );
+  const out = {};
+  const re = /\[\s*"(\d{8})"\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*-?[\d.]+\s*,\s*(-?[\d.]+)/g;
+  let m;
+  while ((m = re.exec(txt)) !== null) {
+    const close = Number(m[2]);
+    const ymd = m[1];
+    const d = `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}`;
+    const at = ymdEpoch(ymd, 15 * 60 + 30);   /* 장 마감 15:30 KST 이후만 확정 종가 */
+    if (close > 0 && at <= now) out[d] = close;
+  }
+  return out;
+}
+
+/* ---- 해외 지수: 네이버 해외지수 일별(60건씩 page) ---- */
+async function histUsNaver(code, startYmd, endYmd, now, pages) {
+  const reqs = [];
+  for (let p = 1; p <= (pages || 1); p++) {
+    reqs.push(httpJson(`https://api.stock.naver.com/index/${encodeURIComponent(code)}/price?pageSize=60&page=${p}`));
+  }
+  const lists = await Promise.all(reqs);
+  const out = {};
+  for (const list of lists) {
+    for (const it of (Array.isArray(list) ? list : [])) {
+      const iso = String(it.localTradedAt || '');
+      const d = iso.slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const zone = iso.length >= 25 ? iso.slice(19) : '';
+      const end = zone ? Date.parse(`${d}T16:00:00${zone}`) : NaN;
+      const close = num(it.closePriceRaw != null ? it.closePriceRaw : it.closePrice);
+      if (!(close > 0) || !isFinite(end) || end > now) continue;   /* 진행 중인 세션 제외 */
+      if (out[d] == null) out[d] = close;
+    }
+  }
+  return out;
+}
+
+/* ---- 원/달러 환율: 네이버 금융 환율 일별(하나은행 고시, 60건씩 page) ---- */
+async function histFxNaver(code, startYmd, endYmd, now, pages) {
+  const reqs = [];
+  for (let p = 1; p <= (pages || 1); p++) {
+    reqs.push(httpJson(`https://m.stock.naver.com/front-api/marketIndex/prices?category=exchange&reutersCode=${encodeURIComponent(code)}&page=${p}&pageSize=60`));
+  }
+  const lists = await Promise.all(reqs);
+  const out = {};
+  for (const j of lists) {
+    const arr = (j && Array.isArray(j.result)) ? j.result : [];
+    for (const it of arr) {
+      const d = String(it.localTradedAt || '').slice(0, 10);
+      const close = num(it.closePrice);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(close > 0)) continue;
+      if (out[d] == null) out[d] = close;
+    }
+  }
+  return out;
+}
+
+/* ---- 비트코인: 업비트 일봉(KRW-BTC, 200개씩 to 커서로 이어 붙이기) ---- */
+async function histBtcUpbit(market, startYmd, endYmd, now, maxPages) {
+  const out = {};
+  let to = '';
+  for (let p = 0; p < (maxPages || 1); p++) {
+    const arr = await httpJson(
+      `https://api.upbit.com/v1/candles/days?market=${encodeURIComponent(market)}&count=200` +
+      (to ? '&to=' + encodeURIComponent(to) : '')
+    );
+    if (!Array.isArray(arr) || !arr.length) break;
+    for (const c of arr) {
+      const d = String(c.candle_date_time_kst || '').slice(0, 10);
+      const start = Date.parse(String(c.candle_date_time_utc || '') + 'Z');
+      const close = num(c.trade_price);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !(close > 0) || !isFinite(start)) continue;
+      if (start + DAY > now) continue;   /* 진행 중인 오늘 일봉 제외 */
+      out[d] = close;
+    }
+    const oldest = arr[arr.length - 1] || {};
+    const oldestD = String(oldest.candle_date_time_kst || '').slice(0, 10);
+    if (!oldestD || oldestD <= startYmd) break;
+    const nextTo = String(oldest.candle_date_time_utc || '');
+    if (!nextTo || nextTo === to) break;
+    to = nextTo;
+  }
+  return out;
+}
+
+/* ---- 폴백: Yahoo Finance 일봉 ---- */
+async function histYahoo(sym, startYmd, endYmd, now, yahooRange, kind) {
+  const j = await httpJson(
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yahooRange}&interval=1d`
+  );
+  const r = (j.chart && j.chart.result && j.chart.result[0]) || null;
+  if (!r) throw new Error('yahoo_empty');
+  const meta = r.meta || {};
+  const off = Number(meta.gmtoffset || 0) * 1000;
+  const ts = r.timestamp || [];
+  const closes = ((r.indicators && r.indicators.quote && r.indicators.quote[0] && r.indicators.quote[0].close) || []);
+  const today = kstIsoToday(now);
+  const out = {};
+  for (let i = 0; i < ts.length; i++) {
+    const close = Number(closes[i]);
+    if (!(close > 0) || !isFinite(ts[i])) continue;
+    const tms = ts[i] * 1000;
+    const d = new Date(tms + off).toISOString().slice(0, 10);
+    if (d < startYmd || d > endYmd) continue;
+    if (kind === 'kr' || kind === 'us') {
+      if (tms + 6.5 * 3600 * 1000 > now) continue;   /* 진행 중인 세션 제외 */
+    } else if (d === today) {
+      continue;   /* 환율·비트코인은 오늘 일봉을 확정 종가로 쓰지 않음 */
+    }
+    out[d] = close;
+  }
+  return out;
+}
+
+async function buildHistory(symbol, range) {
+  const spec = HISTORY_SYMBOLS[symbol];
+  const rspec = HISTORY_RANGES[range];
+  const now = Date.now();
+  const startYmd = historyStartYmd(range, now);
+  const endYmd = kstIsoToday(now);
+  const errors = [];
+  const msgOf = (e) => String((e && e.message) || e);
+  let pts = [];
+  let source = '';
+
+  try {
+    let out;
+    if (spec.kind === 'kr') out = await histKrNaver(spec.code, startYmd, endYmd, now);
+    else if (spec.kind === 'us') out = await histUsNaver(spec.code, startYmd, endYmd, now, rspec.pages);
+    else if (spec.kind === 'fx') out = await histFxNaver(spec.code, startYmd, endYmd, now, rspec.pages);
+    else out = await histBtcUpbit(spec.market, startYmd, endYmd, now, range === '1y' ? 2 : 1);
+    pts = pointsFromMap(out, startYmd, endYmd, spec.dp);
+    source = spec.kind === 'btc' ? 'upbit' : 'naver';
+    if (pts.length < 2) errors.push('primary: short ' + pts.length);
+  } catch (e) {
+    errors.push('primary: ' + msgOf(e));
+    pts = [];
+  }
+
+  if (pts.length < 2) {
+    try {
+      const out = await histYahoo(spec.yahoo, startYmd, endYmd, now, rspec.yahoo, spec.kind);
+      pts = pointsFromMap(out, startYmd, endYmd, spec.dp);
+      source = 'yahoo';
+      if (pts.length < 2) errors.push('fallback: short ' + pts.length);
+    } catch (e2) {
+      errors.push('fallback: ' + msgOf(e2));
+    }
+  }
+
+  if (pts.length < 2) {
+    const err = new Error('history_unavailable');
+    err.errors = errors;
+    throw err;
+  }
+
+  return {
+    ok: true,
+    symbol,
+    name: spec.name,
+    range,
+    unit: spec.unit,
+    dp: spec.dp,
+    from: startYmd,
+    to: endYmd,
+    points: pts,
+    summary: summarizePoints(pts, spec.dp),
+    source,
+    asOf: pts[pts.length - 1][0],
+    generatedAt: new Date(now).toISOString(),
+    generatedLabel: fmtKst(now),
+    errors
+  };
+}
+
+async function getHistory(symbol, range) {
+  const key = symbol + '|' + range;
+  const hit = HISTORY_CACHE.get(key);
+  const now = Date.now();
+  if (hit && now - hit.at < HISTORY_TTL) return hit.body;
+  const body = await buildHistory(symbol, range);
+  HISTORY_CACHE.set(key, { at: now, body });
+  return body;
+}
+
 /* 대표 함수 — 실시간은 15초, 기준값은 90초 캐시 */
 const CACHE = new Map();
 const TTL = { baseline: 90000, live: 15000 };
@@ -493,10 +765,37 @@ async function getQuotes(mode) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed(res, 'GET');
+  let u = null;
+  try { u = new URL(req.url || '/api/market-quotes', 'http://localhost'); } catch (e) { /* 기본값 유지 */ }
+
+  /* 일별 시계열(추이 차트): ?history=1&symbol=kospi&range=1m|3m|1y */
+  const histFlag = u ? u.searchParams.get('history') : null;
+  if (histFlag && histFlag !== '0' && histFlag !== 'false') {
+    const symRaw = String((u && u.searchParams.get('symbol')) || '').trim().toLowerCase();
+    const symbol = HISTORY_ALIASES[symRaw] || symRaw;
+    const rangeRaw = String((u && u.searchParams.get('range')) || '3m').trim().toLowerCase();
+    const range = rangeRaw === '1mo' ? '1m' : (rangeRaw === '3mo' ? '3m' : (rangeRaw === '1yr' || rangeRaw === '12m' ? '1y' : rangeRaw));
+    if (!HISTORY_SYMBOLS[symbol]) {
+      return send(res, 400, { ok: false, error: 'invalid_symbol', symbols: Object.keys(HISTORY_SYMBOLS) });
+    }
+    if (!HISTORY_RANGES[range]) {
+      return send(res, 400, { ok: false, error: 'invalid_range', ranges: Object.keys(HISTORY_RANGES) });
+    }
+    try {
+      const body = await getHistory(symbol, range);
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      /* 일별 종가는 하루에 몇 번만 바뀌므로 CDN 5분 캐시 + 10분 stale 허용 */
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      return res.end(JSON.stringify(body));
+    } catch (e) {
+      return send(res, 502, { ok: false, symbol, range, error: String((e && e.message) || e), errors: (e && e.errors) || [] });
+    }
+  }
+
   let mode = 'baseline';
   try {
-    const u = new URL(req.url || '/api/market-quotes', 'http://localhost');
-    if (u.searchParams.get('mode') === 'live') mode = 'live';
+    if (u && u.searchParams.get('mode') === 'live') mode = 'live';
   } catch (e) { /* 기본값 유지 */ }
   try {
     const body = await getQuotes(mode);
@@ -506,4 +805,9 @@ module.exports = async (req, res) => {
   }
 };
 
-module.exports.__test = { build, getQuotes, fmtNum, fmtKst, kstAt, ymdEpoch, compactEpoch, offsetMinutes, krFromNaverDaily, usBaseline, btcBaseline, usdkrwNaver, usdkrwYahoo };
+module.exports.__test = {
+  build, getQuotes, getHistory, buildHistory, fmtNum, fmtKst, kstAt, ymdEpoch, compactEpoch, offsetMinutes,
+  krFromNaverDaily, usBaseline, btcBaseline, usdkrwNaver, usdkrwYahoo,
+  HISTORY_SYMBOLS, HISTORY_RANGES, historyStartYmd, summarizePoints, pointsFromMap,
+  histKrNaver, histUsNaver, histFxNaver, histBtcUpbit, histYahoo
+};

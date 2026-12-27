@@ -1124,6 +1124,62 @@
   }
   @media (max-width:420px){ .mkt{padding:12px 12px 11px} .mkt .as{font-size:11.5px} .mkt .chg{font-size:12px} }
 
+  /* ---------- 주요 증시 추이 모달 (v81) ---------- */
+  .mkt{cursor:pointer; transition:border-color .15s, box-shadow .15s}
+  .mkt:hover{border-color:#9fb3cf; box-shadow:0 8px 22px rgba(18,38,78,.10)}
+  .mkt:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mkt-more{display:flex; justify-content:flex-end; margin-top:8px}
+  .mkt-more-pill{display:inline-flex; align-items:center; background:#eef4ff; color:var(--navy); border:1px solid #d5e2ff; border-radius:999px;
+    padding:3px 9px; font-size:11.5px; font-weight:800; letter-spacing:-.01em; line-height:1.3; white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s}
+  .mkt:hover .mkt-more-pill{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .modal.mkt-modal{max-width:740px}
+  @media (min-width:641px){ .modal.mkt-modal{max-height:calc(100vh - 48px); display:flex; flex-direction:column} }
+  .mkt-modal .modal-head{padding:16px 24px 10px; flex:0 0 auto}
+  .mkt-modal .modal-head h3{font-size:21px; margin-bottom:2px}
+  .mkt-modal .sub2 .mkt-nw{white-space:nowrap}
+  .mkt-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-top:12px}
+  .mkt-modal .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom))}
+  .mkt-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mkt-stats .rate-stat.main .v{font-size:clamp(17px,3.4vw,24px); white-space:nowrap}
+  .mkt-stats .rate-stat .s .up{color:#b42318}
+  .mkt-stats .rate-stat .s .down{color:#1d4ed8}
+  .mkt-chart-wrap{position:relative; border:1px solid var(--line); border-radius:14px; background:#fff; padding:6px 2px 0; overflow:hidden}
+  .mkt-svg{display:block; width:100%; height:auto; touch-action:pan-y; cursor:crosshair; outline:none;
+    -webkit-user-select:none; user-select:none}
+  .mkt-svg:focus-visible{outline:3px solid #93c5fd; outline-offset:-3px}
+  .mkt-svg text{font-family:inherit}
+  .mkt-grid-l{stroke:#e2e8f0; stroke-width:1}
+  .mkt-grid-v{stroke:#f1f5f9; stroke-width:1}
+  .mkt-tick{font-size:11px; fill:#64748b; font-weight:700}
+  .mkt-area{stroke:none}
+  .mkt-line{fill:none; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round}
+  .mkt-lastdot{stroke:#fff; stroke-width:1.6}
+  .mkt-guide{stroke:#94a3b8; stroke-width:1; stroke-dasharray:4 3; pointer-events:none}
+  .mkt-hl{stroke:#fff; stroke-width:2; pointer-events:none}
+  .mkt-tip{white-space:normal; width:max-content; max-width:min(250px, 82vw)}
+  .mkt-tip .pt-row{display:flex; justify-content:space-between; gap:12px}
+  .mkt-tip .pt-k{color:#cbd5e1}
+  .mkt-tip b.up{color:#fca5a5}
+  .mkt-tip b.down{color:#93c5fd}
+  .mkt-loading{padding:34px 16px; text-align:center; color:var(--ink-3); font-weight:700; font-size:14px}
+  .mkt-msg{padding:26px 16px; text-align:center; border:1px dashed var(--line); border-radius:14px; background:#f8fafc;
+    color:var(--ink-2); font-size:14px; line-height:1.65; font-weight:600; word-break:keep-all}
+  .mkt-msg b{display:block; font-size:15px; color:var(--ink); margin-bottom:4px}
+  .mkt-msg .rm-act{margin-top:12px}
+  @media (max-width:640px){
+    .mkt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .mkt-stats .rate-stat.main{grid-column:1 / -1}
+    .mkt-stats .rate-stat:nth-child(4){grid-column:1 / -1}
+    .mkt-stats .rate-stat.main .v{font-size:19px}
+    .mkt-modal .modal-head{padding:14px 18px 8px}
+    .mkt-modal .modal-head h3{font-size:19px}
+    .mkt-modal .modal-body{padding-left:18px; padding-right:18px}
+    .mkt-modal .modal-foot{padding-left:18px; padding-right:18px}
+    .mkt-more{margin-top:6px}
+    .mkt-more-pill{font-size:11px; padding:2px 8px}
+  }
+
   .rate-cards{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:900px){ .rate-cards{grid-template-columns:1fr} }
   .rc-card{cursor:pointer; transition:border-color .15s, box-shadow .15s}
@@ -3226,48 +3282,55 @@
     <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 증시 시세 새로고침" title="그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
   </h3>
   <div class="mkt-grid">
-    <div class="mkt up" data-q="kospi">
+    <div class="mkt up" data-q="kospi" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">코스피 <span class="cc">KR</span></div>
       <div class="v">5,246.43</div>
       <div class="chg up">▲ 22.99 (+0.44%)</div>
       <div class="as"><span class="as-t">2026-12-24 15:30 KST</span> <span class="as-l">장 마감</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt dn" data-q="kosdaq">
+    <div class="mkt dn" data-q="kosdaq" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">코스닥 <span class="cc">KR</span></div>
       <div class="v">737.23</div>
       <div class="chg down">▼ 3.30 (-0.45%)</div>
       <div class="as"><span class="as-t">2026-12-24 15:30 KST</span> <span class="as-l">장 마감</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt up" data-q="sp500">
+    <div class="mkt up" data-q="sp500" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">S&amp;P 500 <span class="cc">US</span></div>
       <div class="v">7,430.93</div>
       <div class="chg up">▲ 52.49 (+0.71%)</div>
       <div class="as"><span class="as-t">2026-12-25 07:00 KST</span> <span class="as-l">기준</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt up" data-q="nasdaq">
+    <div class="mkt up" data-q="nasdaq" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">나스닥 종합 <span class="cc">US</span></div>
       <div class="v">25,187.15</div>
       <div class="chg up">▲ 158.19 (+0.63%)</div>
       <div class="as"><span class="as-t">2026-12-25 07:00 KST</span> <span class="as-l">기준</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt up" data-q="dow">
+    <div class="mkt up" data-q="dow" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">다우존스 <span class="cc">US</span></div>
       <div class="v">50,539.15</div>
       <div class="chg up">▲ 432.69 (+0.86%)</div>
       <div class="as"><span class="as-t">2026-12-25 07:00 KST</span> <span class="as-l">기준</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt up" data-q="btc">
+    <div class="mkt up" data-q="btc" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">비트코인 <span class="cc">BTC</span></div>
       <div class="v">66,164,000<small>원</small></div>
       <div class="chg up">▲ 2,575,000 (+4.05%)</div>
       <div class="as"><span class="as-t">2026-12-25 09:00 KST</span> <span class="as-l">일봉</span></div>
       <div class="usd">≈ $49,834</div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
-    <div class="mkt dn" data-q="usdkrw">
+    <div class="mkt dn" data-q="usdkrw" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">원/달러 환율 <span class="cc">USD/KRW</span></div>
       <div class="v">1,337.00<small>원</small></div>
       <div class="chg down">▼ 1.50 (-0.11%)</div>
       <div class="as"><span class="as-t">2026-12-25 16:15 KST</span> <span class="as-l">최근 고시</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
   </div>
   <p class="mkt-note">
@@ -3950,7 +4013,7 @@
     items.forEach(function (it) {
       var el = it.el;
       if (!el || !el.isConnected) return;
-      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
+      if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('#mkt-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
       if (coveredByAncestor(el, it.t)) return;
       if (!isVisible(el)) return;
       for (var i = list.length - 1; i >= 0; i--) {
@@ -3965,7 +4028,7 @@
   function queueScope(el, t) {
     if (!el || el.nodeType !== 1) return;
     /* v69: 통합 검색 영역(#sbsearch)의 변경은 다시 그리지 않습니다 — 입력 중 커서 튐 방지 */
-    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
+    if (el.closest && (el.closest('#pol-modal-bg') || el.closest('#yield-modal-bg') || el.closest('#mkt-modal-bg') || el.closest('.tooltip') || el.closest('#sb-toast') || el.closest('#sbsearch'))) return;
     /* 세그먼트·칩 같은 선택 컨트롤 줄 자체가 다시 그려져도 등장·팝 효과를 재생하지 않습니다. */
     if (el.matches) { try { if (el.matches(CTRL_BAR_SEL) || el.matches('button, select, input, textarea')) return; } catch (e) {} }
     var ae = document.activeElement;
@@ -4157,6 +4220,28 @@
     <div class="modal-body" id="yield-modal-body"></div>
     <div class="modal-foot" id="yield-modal-foot">
       <div class="rm-actions"><button type="button" class="rm-act primary" id="yield-close-btn">닫기</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 주요 증시 추이 모달 (시장현황 주요 증시 카드 → 일별 종가 추이 차트) ============ -->
+<div class="modal-bg" id="mkt-modal-bg" role="dialog" aria-modal="true" aria-labelledby="mkt-modal-title">
+  <div class="modal pol-modal mkt-modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="mkt-modal-title">주요 증시 추이</h3>
+        <div class="sub2" id="mkt-modal-sub">—</div>
+      </div>
+      <button class="x" id="mkt-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="pol-tabs mkt-tabs" id="mkt-tabs" role="tablist" aria-label="기간 선택">
+      <button type="button" role="tab" class="pol-tab" data-mkt-range="1m" aria-selected="false">1개월</button>
+      <button type="button" role="tab" class="pol-tab" data-mkt-range="3m" aria-selected="true">3개월</button>
+      <button type="button" role="tab" class="pol-tab" data-mkt-range="1y" aria-selected="false">1년</button>
+    </div>
+    <div class="modal-body" id="mkt-modal-body"></div>
+    <div class="modal-foot" id="mkt-modal-foot">
+      <div class="rm-actions"><button type="button" class="rm-act primary" id="mkt-close-btn">닫기</button></div>
     </div>
   </div>
 </div>
@@ -5034,6 +5119,7 @@ var SB_JA_DICT = {
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 12개월 정기예금 최고금리는 2026-12-24 기준 최고 우대금리이며, 총자산·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。12か月定期預金の最高金利は2026-12-24基準の最高優待金利で、総資産・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。",
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 14개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。総資産・純利益・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。六角形レーダーは6指標の14社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。",
 "ROA는 1~3분기 누적 순이익을 연환산(×4/3)해 계산했습니다. 총자산·순이익·BIS·연체율·고정이하여신비율은 2026.09.30 분기공시 기준입니다. 육각형 레이더는 6개 지표의 79개사 최소~최대 범위를 20~100 상대점수로 정규화(방향 통일: 바깥쪽일수록 우위)한 값입니다. 피어 평균은 '유사 4개사 · 동일 체급 · 79개사 전체' 중에서 고를 수 있습니다.": "ROAは第1〜3四半期の累計純利益を年換算（×4/3）して算出しました。総資産・純利益・BIS・延滞率・固定以下与信比率は2026.09.30の四半期開示基準です。六角形レーダーは6指標の79社の最小〜最大の範囲を20〜100の相対スコアに正規化（方向を統一：外側ほど優位）した値です。 ピア平均は「類似4社・同一規模・79社全体」から選べます。",
+"S&P 500 추이": "S&P 500の推移",
 "SBS Biz 2026-12-22 · 금융감독원": "SBS Biz 2026-12-22 · 金融監督院",
 "SBS Biz — 은행 대손충당금 적립률 170.5%→139.8%…금감원 연말 계획 점검": "SBS Biz — 銀行の貸倒引当金積立率170.5％→139.8％…金監院が年末計画を点検",
 "SC제일은행 해킹 해커가 미리 얻은 주민등록번호로 본인인증 없는 부가서비스를 호출해 고객 236명의 계좌정보를 빼내고 출금을 시도했다. 실제 이체는 차단됐고, 금융위는 12월 22일 5대 금융지주·은행 보안 점검 회의를 열었다.": "SC第一銀行のハッキングでは、攻撃者が事前に得た住民登録番号で本人認証のない付加サービスを呼び出し、顧客236人の口座情報を取得して出金まで試みた。実際の送金は遮断され、金融委は12月22日に5大金融持株・銀行のセキュリティ点検会議を開いた。",
@@ -5044,6 +5130,7 @@ var SB_JA_DICT = {
 "Safari에서 열어 홈 화면에 추가해 주세요.": "Safariで開いてホーム画面に追加してください。",
 "Top 15 + 내 기준": "Top 15 + マイ基準",
 "X축 지표": "X軸指標",
+"Yahoo Finance 일별 시세(폴백)": "Yahoo Finance 日次相場（フォールバック）",
 "Y축 지표": "Y軸指標",
 "asiae.co.kr 2026-12-23": "asiae.co.kr 2026-12-23",
 "better.fsc.go.kr 금융규제민원 — 비조치의견서 회신": "better.fsc.go.kr 金融規制民願 — 非措置意見書の回答",
@@ -5123,6 +5210,7 @@ var SB_JA_DICT = {
 "‘우수 대부업’ 3곳, 5,574억 대출채권 ‘중복담보’…저축은행 신규대출 중단·만기연장 거부 조짐": "「優良貸付業」3社、5,574億ウォンの貸付債権が「重複担保」…貯蓄銀行の新規貸出停止・満期延長拒否の兆し",
 "“추가 인상의 시기 등을 결정” (11월 의결문)": "「追加利上げの時期などを決定」（11月の議決文）",
 "※ 2025.12는 저축은행중앙회 과거금리 공시값(기본·우대 구분 없음)이라 최고금리만 표시했습니다. 2026.01~12월은 현재금리 공시를 각 월 마지막 영업일(12월은 2026-12-22)에 조회한 값이고, 단리·복리 중 각 은행의 최고 우대금리가 높은 상품을 기준으로 했습니다(같은 금리면 기본금리가 높은 순).": "※ 2025.12は貯蓄銀行中央会の過去金利開示値（基本・優遇の区分なし）のため最高金利のみ表示しました。2026.01〜12月は現在金利開示を各月の最終営業日（12月は2026-12-22）に照会した値で、単利・複利のうち各銀行の最高優遇金利が高い商品を基準にしました（同じ金利なら基本金利が高い順）。",
+"※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. 최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.": "※ 選択した期間の日次終値（取引終了日）基準です。チャートを押すかマウスを重ねるとその日の終値を表示します。最高・最安・変動率は選択期間の最初と最後の終値で計算します。",
 "※ 용도별·담보별 대출금, 부동산업종별 신용공여, 중소기업대출 비율은 각사 2026년 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다.": "※ 用途別・担保別貸出金、不動産業種別与信供与、中小企業貸出比率は各社の2026年第3四半期定期開示（統一経営開示、2026.09.30基準）の原文で確認しました。",
 "※ 지표는 각사 3분기 통일경영공시(저축은행중앙회 소비자포털 분기공시, 일반기업회계기준) 기준이며 잠정치입니다. 연체율은 공시 기반 보도를 참고했습니다.": "※ 指標は各社の第3四半期統一経営開示（貯蓄銀行中央会消費者ポータルの四半期開示、一般企業会計基準）基準で、暫定値です。延滞率は開示に基づく報道を参照しました。",
 "※ 총수신·형태별·예금자별 예수금, 예수금 평균 이자율은 각사 2026년 3분기 정기공시(통일경영공시, 2026.09.30 기준) 원문에서 확인했습니다. ‘평균수신금리’는 공시의 예수금 평균 이자율(2026년 1~9월 누적, 연환산)이고, ‘12M 최고·기본’은 저축은행중앙회 소비자포털 상품공시(2026-12-16 조회)의 12개월 만기 정기예금 금리입니다(최고금리는 우대조건이 붙은 상품이 있습니다). 비중(%)은 공시 금액으로 계산해 반올림한 값이라 공시에 표기된 구성비와 0.01%p 차이가 날 수 있으며, KB저축은행의 개인·법인 구분은 공시표대로 개인사업자를 포함합니다.": "※ 総受信・形態別・預金者別預貯金、預貯金の平均金利は各社の2026年第3四半期定期開示（統一経営開示、2026.09.30基準）の原文で確認しました。「平均受信金利」は開示の預貯金平均金利（2026年1〜9月累計、年換算）で、「12M最高・基本」は貯蓄銀行中央会消費者ポータルの商品開示（2026-12-16照会）による12か月満期定期預金の金利です（最高金利には優遇条件付きの商品があります）。比率（％）は開示金額から計算して四捨五入した値のため、開示に記載された構成比と0.01％p程度異なる場合があり、KB貯蓄銀行の個人・法人の区分は開示表どおり個人事業主を含みます。",
@@ -5572,7 +5660,10 @@ var SB_JA_DICT = {
 "금통위원의 6개월 후 기준금리 전망": "金融通貨委員の6か月後の政策金利見通し",
 "금화": "クムファ",
 "금화저축은행": "クムファ貯蓄銀行",
+"기간 변동률": "期間変動率",
 "기간 선택": "期間選択",
+"기간 최고": "期間最高",
+"기간 최저": "期間最安",
 "기관": "機関",
 "기능 요청": "機能の要望",
 "기능·내용 요청": "機能・内容の要望",
@@ -5628,6 +5719,7 @@ var SB_JA_DICT = {
 "긴급 이슈": "緊急イシュー",
 "긴급속보 C 해임": "緊急速報 C 解任",
 "나스닥 종합": "ナスダック総合",
+"나스닥 종합 추이": "ナスダック総合の推移",
 "날짜": "日付",
 "남양": "ナムヤン",
 "남양저축은행": "ナムヤン貯蓄銀行",
@@ -5656,7 +5748,10 @@ var SB_JA_DICT = {
 "내부통제·준법감시": "内部統制・コンプライアンス",
 "내부통제·지배구조·대주주": "内部統制・支配構造・大株主",
 "내부통제기준과 금융사고 보고 절차를 지켰는가": "内部統制基準と金融事故の報告手続きを守ったか",
+"네이버 금융 일별 시세": "Naver金融 日次相場",
 "네이버 금융 해외지수": "ネイバー金融 海外指数",
+"네이버 금융 해외지수 일별": "Naver金融 海外指数 日次",
+"네이버 금융 환율 일별(하나은행 고시)": "Naver金融 為替レート日次（ハナ銀行公示）",
 "노드": "ノード",
 "노드를 누르면 상세가 열리고, ‘중심으로 재구성’으로 그 조항을 중심으로 다시 그립니다.": "ノードを押すと詳細が開き、「中心に再構成」でその条文を中心に描き直します。",
 "노드를 누르면 해당 조문·제재사례의 상세가 여기에 표시됩니다. 가운데 원을 누른 뒤 ‘중심으로 재구성’을 누르면 그 조항을 중심으로 그래프를 다시 그립니다.": "ノードを押すと該当条文・制裁事例の詳細がここに表示されます。中央の円を押した後に「中心に再構成」を押すと、その条文を中心にグラフを描き直します。",
@@ -5721,6 +5816,7 @@ var SB_JA_DICT = {
 "다올저축은행 최근 9분기 순이익 추이는?": "ダオル貯蓄銀行の直近9四半期の純利益推移は？",
 "다올저축은행, 유진그룹으로 재편입…4년 만에 배당 재개": "ダオル貯蓄銀行、ユジングループへ再編入…4年ぶりに配当再開",
 "다우존스": "ダウ・ジョーンズ",
+"다우존스 추이": "ダウ・ジョーンズの推移",
 "다운로드": "ダウンロード",
 "다음 FOMC": "次回FOMC",
 "다음 FOMC 일정": "次回FOMCの日程",
@@ -5745,6 +5841,8 @@ var SB_JA_DICT = {
 "단위: 연 % · 결정일 계단형": "単位：年％ · 決定日ステップ型",
 "단위: 연 % · 마지막 점은 종가": "単位：年％・最後の点は終値",
 "단위: 연 % · 최근 1년 월별(13개 시점)": "単位：年％ · 直近1年の月別（13時点）",
+"단위: 원": "単位：ウォン",
+"단위: 포인트": "単位：ポイント",
 "닫기": "閉じる",
 "담보 회수율 하락": "担保回収率の低下",
 "담보 회수율 하락(%p)": "担保回収率の低下（%p）",
@@ -6056,6 +6154,7 @@ var SB_JA_DICT = {
 "비중": "比率",
 "비트코인": "ビットコイン",
 "비트코인 일봉": "ビットコイン 日足",
+"비트코인 추이": "ビットコインの推移",
 "빈발 위반 조항 TOP": "頻出違反条文 TOP",
 "사분면은 평균을 기준으로 나눈 상대적 위치이며, 지표별로 유리한 방향이 다릅니다(연체율·NPL·부동산 관련 비중은 낮을수록, BIS·유동성·규모·수익성 지표는 높을수록 양호).": "象限は平均を基準に分けた相対的な位置で、指標ごとに有利な方向が異なります（延滞率・NPL・不動産関連比率は低いほど、BIS・流動性・規模・収益性指標は高いほど良好）。",
 "사안": "事案",
@@ -6340,6 +6439,7 @@ var SB_JA_DICT = {
 "업무별 자가점검": "業務別セルフチェック",
 "업무주제": "業務テーマ",
 "업비트 KRW-BTC": "Upbit KRW-BTC",
+"업비트 일봉(KRW-BTC)": "Upbit 日足（KRW-BTC）",
 "없음": "なし",
 "여러 곳을 눌러 함께 볼 수 있어요 · ‘전체’를 누르면 해제됩니다": "複数の行を押して一緒に表示できます · 「全体」を押すと解除されます",
 "여러분의 아이디어를 들려주세요": "皆さんのアイデアをお聞かせください",
@@ -6492,6 +6592,7 @@ var SB_JA_DICT = {
 "오프라인 저장본": "オフライン保存版",
 "오프라인 저장본에서는 요청 등록·목록을 불러올 수 없습니다. 인터넷 연결 후 이용해 주세요.": "オフライン保存版では要望の登録・一覧を読み込めません。インターネット接続後にご利用ください。",
 "오프라인 저장본에서는 요청 목록을 불러올 수 없습니다.": "オフライン保存版では要望一覧を読み込めません。",
+"오프라인 저장본에서는 일별 시세를 불러올 수 없습니다. 인터넷에 연결된 대시보드의 시장현황 탭에서 최신 추이를 확인해 주세요.": "オフライン保存版では日次相場を読み込めません。インターネット接続済みのダッシュボードの市場状況タブで最新の推移をご確認ください。",
 "오프라인 파일 만드는 중…": "オフラインファイルを作成中…",
 "오프라인 파일 저장": "オフライン保存",
 "오프라인 파일을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.": "オフラインファイルを作成できませんでした。しばらくしてからもう一度お試しください。",
@@ -6545,6 +6646,7 @@ var SB_JA_DICT = {
 "운영 중 (2026년 3분기 기준)": "運用中（2026年第3四半期基準）",
 "원": "ウォン",
 "원/달러 환율": "ウォン・ドル為替レート",
+"원/달러 환율 추이": "ウォン・ドル為替レートの推移",
 "원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.": "ウォン・ドル為替レートはネイバー金融（ハナ銀行公示）の直近の公示レートを表示します。",
 "원달러 환율은?": "ウォン・ドル為替レートは？",
 "원문": "原文",
@@ -6702,7 +6804,9 @@ var SB_JA_DICT = {
 "일반기업회계기준(K-GAAP)": "一般企業会計基準（K-GAAP）",
 "일반여신 연체 전이율": "一般与信の延滞移転率",
 "일반여신 연체 전이율(%p)": "一般与信の延滞移転率（%p）",
+"일별 종가": "日次終値",
 "일봉": "日足",
+"일시적으로 추이 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.": "一時的に推移データを読み込めませんでした。しばらくしてから再試行してください。",
 "읽는 법": "読み方",
 "임원": "役員",
 "임원·보수·겸직": "役員・報酬・兼職",
@@ -6932,6 +7036,7 @@ var SB_JA_DICT = {
 "주요 저축은행 순위 비교": "主要貯蓄銀行の順位比較",
 "주요 증시": "主要株式市場",
 "주요 증시 시세 새로고침": "主要株式市場の相場を更新",
+"주요 증시 추이": "主要株式市場の推移",
 "주요 증시(코스피·S&P 500)는?": "主要株式市場（KOSPI・S&P 500）は？",
 "주요 출처": "主要出所",
 "주주총회 종료 · 새 행동강령 [비밀발설 의무] 안내": "株主総会終了 · 新行動規範［守秘義務］のお知らせ",
@@ -7016,6 +7121,7 @@ var SB_JA_DICT = {
 "차이": "差",
 "차입부채 (억원)": "借入負債 (億ウォン)",
 "차주(용도)별 대출금과 담보별 대출금 비중입니다. 각사 ‘대출금 운용’ 표의 합계를 100%로 계산했습니다. 막대에 올리거나 누르면 금액과 비중이 나오고, 한 번 더 누르면 은행 상세가 열립니다.": "借り手（用途）別の貸出金と担保別の貸出金の比率です。各社の「貸出金運用」表の合計を100％として計算しました。バーにカーソルを合わせるか押すと金額と比率が出て、もう一度押すと銀行の詳細が開きます。",
+"차트": "チャート",
 "참": "チャム",
 "참고/해석": "参考・解釈",
 "참저축은행": "チャム貯蓄銀行",
@@ -7078,6 +7184,9 @@ var SB_JA_DICT = {
 "추가 인상 열어둠": "追加利上げの余地を残す",
 "추가 충당금": "追加引当金",
 "추가·변경된 부분": "追加・変更された部分",
+"추이": "推移",
+"추이 데이터를 불러오는 중…": "推移データを読み込んでいます…",
+"추이 데이터를 불러오지 못했어요": "推移データを読み込めませんでした",
 "추정 판관비 기준 (기본 0.0% · −15.0 ~ +15.0%)": "推定販管費の基準（基本 0.0％ · −15.0〜+15.0％）",
 "추진중": "推進中",
 "추천 질문": "おすすめの質問",
@@ -7113,10 +7222,12 @@ var SB_JA_DICT = {
 "캐피탈업계 확산": "キャピタル業界へ拡大",
 "캘린더": "カレンダー",
 "코스닥": "KOSDAQ",
+"코스닥 추이": "KOSDAQの推移",
 "코스피": "KOSPI",
 "코스피 5,039.69 ▲0.59% · 코스닥 732.52 ▼1.08%": "KOSPI 5,039.69 ▲0.59％ · KOSDAQ 732.52 ▼1.08％",
 "코스피 5,153.66 ▲2.26% · 코스닥 743.46 ▲1.49%": "KOSPI 5,153.66 ▲2.26％ · KOSDAQ 743.46 ▲1.49％",
 "코스피 지수는?": "KOSPI指数は？",
+"코스피 추이": "KOSPIの推移",
 "코스피·코스닥 종가": "KOSPI・KOSDAQ終値",
 "코스피는 미국 반도체주 강세에 힘입어 2.26% 오르며 5,100대를 3거래일 만에 회복했고, 코스닥도 1.49% 올라 743.46으로 마감했습니다. 전일(12-16) 미국 3대 지수는 AI 반도체주 반등으로 일제히 올랐고 다우는 5거래일 연속 하락을 끊었습니다.": "KOSPIは米国の半導体株高に支えられ2.26％上昇して5,100台を3営業日ぶりに回復し、KOSDAQも1.49％上昇して743.46で引けました。前日（12-16）の米国3大指数はAI半導体株の反発でそろって上昇し、ダウは5営業日連続の下落を止めました。",
 "코스피는 전일 2.36% 하락 뒤 1거래일 만에 반등해 5,000선을 지켰고, 코스닥은 장중 약세를 이어가며 732.52로 마감했습니다. 미국 3대 지수는 AI 반도체주 반등으로 일제히 올랐고 다우는 5거래일 연속 하락을 끊었습니다.": "KOSPIは前日2.36％下落のあと1営業日で反発し5,000台を維持し、KOSDAQは取引時間中の軟調が続き732.52で引けました。米国3大指数はAI半導体株の反発でそろって上昇し、ダウは5営業日連続の下落を止めました。",
@@ -7309,6 +7420,7 @@ var SB_JA_DICT = {
 "현재 기준금리 범위": "現在の政策金利レンジ",
 "현재 최고 우대금리": "現在の最高優遇金利",
 "현재 환율 (USD/KRW)": "現在の為替レート（USD/KRW）",
+"현재가": "現在値",
 "현행 조문 ② 검색에서 보기": "現行条文を②検索で見る",
 "형태별 · 예금자별": "形態別 · 預金者別",
 "형태별 예수금 · 2026.09.30": "形態別預貯金 · 2026.09.30",
@@ -7346,6 +7458,7 @@ var SB_JA_DICT = {
 "흥국저축은행": "興国貯蓄銀行",
 "💬 데이터에 질문하기": "💬 データに質問する",
 "📈 5년 추이 보기 ›": "📈 5年推移を見る ›",
+"📈 추이 보기 ›": "📈 推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
 "🔔 알림 받기": "🔔 通知を受け取る"
@@ -18752,6 +18865,7 @@ setInterval(() => {
   }
   function applyCard(el, c) {
     if (!el || !c || !c.ok) return;
+    el.__quote = c;   /* 추이 모달이 숫자 카운트업 애니메이션 중에도 확정 값을 읽도록 보관 */
     el.classList.toggle('dn', c.dir === 'dn');
 
     var v = el.querySelector('.v');
@@ -18858,6 +18972,527 @@ setInterval(() => {
   }
   if (document.readyState === 'complete') setTimeout(boot, 300);
   else window.addEventListener('load', function () { setTimeout(boot, 300); });
+})();
+</script>
+<script>
+/* =========================================================
+   주요 증시 추이 모달 (v81) — 시장현황 › 주요 증시 7개 카드 클릭
+   · 카드 7개(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율)를 누르면
+     /api/market-quotes?history=1&symbol=…&range=1m|3m|1y 로 일별 종가 시계열을 받아
+     1개월·3개월·1년 추이 차트를 보여 줍니다(기본 3개월).
+   · 요약: 현재가(카드 값) · 기간 최고 · 기간 최저 · 기간 변동률
+   · 차트: 반응형 SVG 라인·영역. 마우스 호버, 모바일 탭(다시 탭하면 닫힘), ←/→ 키로 툴팁.
+     iOS Safari 터치 hover 고정을 피하려고 pointerenter/leave 대신 pointerdown·up·move 만 씁니다.
+   · 오프라인 저장본: 안내 문구. 실패: 다시 시도 버튼.
+   ========================================================= */
+(function () {
+  'use strict';
+  var BG = document.getElementById('mkt-modal-bg');
+  var BODY = document.getElementById('mkt-modal-body');
+  var TITLE = document.getElementById('mkt-modal-title');
+  var SUB = document.getElementById('mkt-modal-sub');
+  if (!BG || !BODY) return;
+
+  var grid = document.querySelector('#view-market .mkt-grid');
+  var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.mkt[data-q]')) : [];
+  var TABS = Array.prototype.slice.call(document.querySelectorAll('#mkt-tabs .pol-tab'));
+  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw'];
+  var RANGES = { '1m': '1개월', '3m': '3개월', '1y': '1년' };
+  var DEFAULT_RANGE = '3m';
+  var API = '/api/market-quotes?history=1';
+
+  var MEM = {};          /* symbol|range → 응답 데이터(세션 동안 재사용) */
+  var lastFocus = null;
+  var cur = null;        /* { symbol, card, range, data, geo, X, Y } */
+  var seq = 0;
+  var pinned = false;    /* 터치·키보드로 고정한 툴팁 */
+  var pinIdx = -1;
+  var hoverIdx = -1;
+  var touch = null;
+  var rszTimer = null;
+  var lastGeoKey = '';
+
+  function isOffline() {
+    return !!(window.__SB_OFFLINE__ === true || document.documentElement.classList.contains('sb-offline'));
+  }
+  function isJa() {
+    try { return !!(window.SB_I18N && window.SB_I18N.current && window.SB_I18N.current() === 'ja'); } catch (e) { return false; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+  function cardData(el) {
+    var nmEl = el.querySelector('.nm');
+    var name = '';
+    if (nmEl) {
+      for (var i = 0; i < nmEl.childNodes.length; i++) {
+        var n = nmEl.childNodes[i];
+        if (n.nodeType === 3 && String(n.nodeValue).trim()) { name = String(n.nodeValue).trim(); break; }
+      }
+      if (!name) name = String(nmEl.textContent || '').trim();
+    }
+    /* /api/market-quotes 로 받은 확정 값(카운트업 애니메이션 중간값이 아닌 값)을 우선 사용 */
+    var q = el.__quote;
+    if (q && q.value) {
+      var qsign = q.dir === 'up' ? '+' : (q.dir === 'dn' ? '-' : '');
+      return {
+        name: name || el.getAttribute('data-q'),
+        value: String(q.value), unit: q.unit ? String(q.unit) : '',
+        chg: (q.dir === 'up' ? '▲' : (q.dir === 'dn' ? '▼' : '–')) + ' ' + q.change + ' (' + qsign + q.changePct + '%)',
+        dir: q.dir === 'up' ? 'up' : (q.dir === 'dn' ? 'dn' : 'flat'),
+        asOf: String(q.asOf || ''), state: String(q.state || '')
+      };
+    }
+    var vEl = el.querySelector('.v');
+    var value = '', unit = '';
+    if (vEl) {
+      var sm = vEl.querySelector('small');
+      unit = sm ? String(sm.textContent || '').replace(/\s+/g, '') : '';
+      var f = vEl.firstChild;
+      value = f && f.nodeType === 3 ? String(f.nodeValue).trim() : String(vEl.textContent || '').trim();
+    }
+    var chgEl = el.querySelector('.chg');
+    var chg = chgEl ? String(chgEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var dir = chgEl && chgEl.classList.contains('up') ? 'up' : (chgEl && chgEl.classList.contains('down') ? 'dn' : 'flat');
+    return {
+      name: name || el.getAttribute('data-q'),
+      value: value, unit: unit, chg: chg, dir: dir,
+      asOf: String((el.querySelector('.as-t') || {}).textContent || '').trim(),
+      state: String((el.querySelector('.as-l') || {}).textContent || '').trim()
+    };
+  }
+  function fmt(v, dp) {
+    var n = Number(v);
+    if (!isFinite(n)) return '–';
+    var d = dp == null ? 2 : dp;
+    var s = Math.abs(n).toFixed(d);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (n < 0 ? '-' : '') + parts[0] + (parts[1] ? '.' + parts[1] : '');
+  }
+  function longDate(d) { return String(d || '').replace(/-/g, '.'); }
+  function shortDate(d, range) {
+    if (!d) return '';
+    return range === '1y' ? d.slice(0, 7).replace('-', '.') : (+d.slice(5, 7)) + '.' + d.slice(8, 10);
+  }
+  function compactNum(x) {
+    var s = x.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+  /* y축 눈금 라벨 — 비트코인처럼 큰 수는 만/억 단위로 줄여 표시 */
+  function axisLabel(v, step) {
+    var a = Math.abs(v);
+    var ja = isJa();
+    if (a >= 1e8) return compactNum(v / 1e8) + (ja ? '億' : '억');
+    if (a >= 1e5) return Math.round(v / 1e4).toLocaleString('en-US') + (ja ? '万' : '만');
+    var dec = step >= 1 ? 0 : (step >= 0.1 ? 1 : (step >= 0.01 ? 2 : 3));
+    return Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function niceDomain(mn, mx) {
+    if (!(mx > mn)) {
+      var d = Math.abs(mx) * 0.01 || 1;
+      mn -= d; mx += d;
+    }
+    var pad = (mx - mn) * 0.08;
+    var lo = mn - pad, hi = mx + pad;
+    var raw = (hi - lo) / 4;
+    var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var norm = raw / mag;
+    var step = (norm <= 1 ? 1 : (norm <= 2 ? 2 : (norm <= 2.5 ? 2.5 : (norm <= 5 ? 5 : 10)))) * mag;
+    lo = Math.floor(lo / step) * step;
+    hi = Math.ceil(hi / step) * step;
+    if (hi <= mx) hi += step;
+    return { lo: lo, hi: hi, step: step };
+  }
+  function geo() {
+    var small = window.innerWidth <= 640;
+    return small ? { W: 360, H: 248, l: 40, r: 12, t: 16, b: 28, small: true }
+                 : { W: 680, H: 300, l: 54, r: 18, t: 18, b: 32, small: false };
+  }
+  function geoKey() { return window.innerWidth <= 640 ? 'sm' : 'lg'; }
+
+  function hideTip() {
+    var tip = BODY.querySelector('#mkt-tip');
+    if (tip) tip.hidden = true;
+    var svg = BODY.querySelector('#mkt-chart');
+    if (svg) {
+      var gd = svg.querySelector('#mkt-guide'); if (gd) gd.setAttribute('visibility', 'hidden');
+      var hl = svg.querySelector('#mkt-hl'); if (hl) hl.setAttribute('visibility', 'hidden');
+    }
+    pinned = false; pinIdx = -1; hoverIdx = -1; touch = null;
+  }
+  if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideTip);
+  BODY.addEventListener('scroll', function () { if (!pinned) hideTip(); }, { passive: true });
+  BODY.addEventListener('pointerdown', function (e) {
+    var svg = BODY.querySelector('#mkt-chart');
+    if (!svg) return;
+    if (e.target === svg || (svg.contains && svg.contains(e.target))) return;
+    hideTip();
+  });
+
+  function nearestIdx(clientX) {
+    var svg = BODY.querySelector('#mkt-chart');
+    if (!svg || !cur || !cur.geo || !cur.data) return -1;
+    var r = svg.getBoundingClientRect();
+    if (!r.width) return -1;
+    var sx = (clientX - r.left) * (cur.geo.W / r.width);
+    var g = cur.geo, n = cur.data.points.length;
+    var pw = g.W - g.l - g.r;
+    var i = Math.round((sx - g.l) / pw * (n - 1));
+    return Math.max(0, Math.min(n - 1, i));
+  }
+  function showTip(i) {
+    if (!cur || !cur.data || !cur.geo) return;
+    var pts = cur.data.points, n = pts.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    var svg = BODY.querySelector('#mkt-chart');
+    var wrap = BODY.querySelector('.mkt-chart-wrap');
+    var tip = BODY.querySelector('#mkt-tip');
+    if (!svg || !wrap || !tip) return;
+    var g = cur.geo, dp = cur.data.dp == null ? 2 : cur.data.dp;
+    var p = pts[i], c = p[1];
+    var prev = i > 0 ? pts[i - 1][1] : null;
+    var delta = prev != null ? c - prev : null;
+    var pct = prev ? (delta / prev) * 100 : null;
+    var cls = delta > 0.00001 ? 'up' : (delta < -0.00001 ? 'down' : '');
+    var sign = delta > 0 ? '+' : (delta < 0 ? '−' : '');
+    var html = '<b>' + esc(longDate(p[0])) + '</b>' +
+      '<div class="pt-row"><span class="pt-k">종가</span><b>' + fmt(c, dp) + (cur.data.unit ? esc(cur.data.unit) : '') + '</b></div>';
+    if (delta != null) {
+      html += '<div class="pt-row"><span class="pt-k">전일 대비</span><b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
+        ' (' + sign + Math.abs(pct).toFixed(2) + '%)</b></div>';
+    }
+    tip.innerHTML = html;
+    tip.hidden = false;
+    var px = cur.X(i), py = cur.Y(c);
+    var r = svg.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+    var sx = r.left - wr.left + px * (r.width / g.W);
+    var sy = r.top - wr.top + py * (r.height / g.H);
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = sx - tw / 2;
+    left = Math.max(4, Math.min(left, Math.max(4, wr.width - tw - 4)));
+    var top = sy - th - 14;
+    if (top < 4) top = sy + 16;
+    if (top + th > wr.height - 2) top = Math.max(4, wr.height - th - 4);
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+    var gd = svg.querySelector('#mkt-guide');
+    if (gd) { gd.setAttribute('x1', px.toFixed(1)); gd.setAttribute('x2', px.toFixed(1)); gd.setAttribute('visibility', 'visible'); }
+    var hl = svg.querySelector('#mkt-hl');
+    if (hl) { hl.setAttribute('cx', px.toFixed(1)); hl.setAttribute('cy', py.toFixed(1)); hl.setAttribute('visibility', 'visible'); }
+    hoverIdx = i;
+  }
+
+  function drawChart() {
+    if (!cur || !cur.data) return;
+    var svg = BODY.querySelector('#mkt-chart');
+    if (!svg) return;
+    var pts = cur.data.points, n = pts.length;
+    if (n < 2) return;
+    var g = geo();
+    var mn = Infinity, mx = -Infinity;
+    for (var m = 0; m < n; m++) { if (pts[m][1] < mn) mn = pts[m][1]; if (pts[m][1] > mx) mx = pts[m][1]; }
+    var dom = niceDomain(mn, mx);
+    var ticks = [], guard = 0;
+    for (var tv = dom.lo; tv <= dom.hi + dom.step * 1e-6 && guard < 14; tv += dom.step, guard++) ticks.push(Number(tv.toFixed(6)));
+    var labels = ticks.map(function (v) { return axisLabel(v, dom.step); });
+    var maxLen = 0;
+    labels.forEach(function (s) { if (s.length > maxLen) maxLen = s.length; });
+    g.l = Math.max(g.l, Math.ceil(maxLen * (g.small ? 6.0 : 6.4) + 14));
+    var pw = g.W - g.l - g.r, ph = g.H - g.t - g.b;
+    var X = function (i) { return g.l + pw * (i / (n - 1)); };
+    var Y = function (v) { return g.t + ph * (dom.hi - v) / (dom.hi - dom.lo); };
+
+    var sum = cur.data.summary || {};
+    var chg = Number(sum.change);
+    if (!isFinite(chg)) chg = pts[n - 1][1] - pts[0][1];
+    var color = chg > 0.00001 ? '#b42318' : (chg < -0.00001 ? '#1d4ed8' : '#475569');
+    var s = '';
+    ticks.forEach(function (t, k) {
+      var py = Y(t);
+      s += '<line class="mkt-grid-l" x1="' + g.l + '" y1="' + py.toFixed(1) + '" x2="' + (g.l + pw).toFixed(1) + '" y2="' + py.toFixed(1) + '"/>';
+      s += '<text class="mkt-tick" x="' + (g.l - 6) + '" y="' + (py + 3.6).toFixed(1) + '" text-anchor="end">' + esc(labels[k]) + '</text>';
+    });
+    var xCount = g.small ? (n >= 20 ? 4 : Math.min(4, n)) : (n >= 20 ? 5 : Math.min(5, n));
+    var xIdx = [];
+    for (var xi = 0; xi < xCount; xi++) {
+      var idx = Math.round(xi * (n - 1) / (xCount - 1));
+      if (xIdx.indexOf(idx) < 0) xIdx.push(idx);
+    }
+    xIdx.forEach(function (idx, k) {
+      var px = X(idx);
+      if (k > 0 && k < xIdx.length - 1) {
+        s += '<line class="mkt-grid-v" x1="' + px.toFixed(1) + '" y1="' + g.t + '" x2="' + px.toFixed(1) + '" y2="' + (g.t + ph).toFixed(1) + '"/>';
+      }
+      var anchor = k === 0 ? 'start' : (k === xIdx.length - 1 ? 'end' : 'middle');
+      s += '<text class="mkt-tick" x="' + px.toFixed(1) + '" y="' + (g.H - 8) + '" text-anchor="' + anchor + '">' +
+        esc(shortDate(pts[idx][0], cur.range)) + '</text>';
+    });
+    var line = '';
+    for (var i = 0; i < n; i++) line += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(pts[i][1]).toFixed(1) + ' ';
+    var baseY = (g.t + ph).toFixed(1);
+    var area = line + 'L' + X(n - 1).toFixed(1) + ' ' + baseY + ' L' + X(0).toFixed(1) + ' ' + baseY + ' Z';
+    s += '<path class="mkt-area" fill="' + color + '" fill-opacity=".14" d="' + area + '"/>';
+    s += '<path class="mkt-line" stroke="' + color + '" d="' + line.replace(/\s+$/, '') + '"/>';
+    s += '<circle class="mkt-lastdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(pts[n - 1][1]).toFixed(1) + '" r="3.6" fill="' + color + '"/>';
+    s += '<line id="mkt-guide" class="mkt-guide" x1="0" y1="' + g.t + '" x2="0" y2="' + (g.t + ph).toFixed(1) + '" visibility="hidden"/>';
+    s += '<circle id="mkt-hl" class="mkt-hl" cx="0" cy="0" r="5" fill="' + color + '" visibility="hidden"/>';
+    s += '<rect id="mkt-hit" x="' + g.l + '" y="' + g.t + '" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="transparent"/>';
+    svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
+    svg.setAttribute('aria-label', (cur.card ? cur.card.name : '') + ' ' + (RANGES[cur.range] || '') + ' 일별 종가 추이 차트');
+    svg.innerHTML = s;
+    cur.geo = g;
+    cur.X = X;
+    cur.Y = Y;
+    lastGeoKey = geoKey();
+    hideTip();
+  }
+
+  function bindChart() {
+    var svg = BODY.querySelector('#mkt-chart');
+    if (!svg) return;
+    svg.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'touch') return;   /* 데스크톱은 pointermove 호버로 보여 줌 */
+      var i = nearestIdx(e.clientX);
+      if (i < 0) return;
+      var toggling = pinned && pinIdx === i;
+      touch = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, startIdx: i, toggling: toggling };
+      if (!toggling) { pinned = true; pinIdx = i; showTip(i); }
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    svg.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') {
+        if (!touch || touch.id !== e.pointerId) return;
+        if (!touch.moved && (Math.abs(e.clientX - touch.x) > 6 || Math.abs(e.clientY - touch.y) > 6)) {
+          touch.moved = true;
+          touch.toggling = false;
+        }
+        if (touch.moved) {
+          var i = nearestIdx(e.clientX);
+          if (i >= 0) { pinned = true; pinIdx = i; showTip(i); }
+        }
+        return;
+      }
+      var j = nearestIdx(e.clientX);
+      if (j >= 0) showTip(j);
+    });
+    function endTouch(e) {
+      if (!touch || touch.id !== e.pointerId) return;
+      var td = touch;
+      touch = null;
+      if (td.toggling && !td.moved) { hideTip(); return; }
+      pinned = true;
+      pinIdx = td.moved ? pinIdx : td.startIdx;
+      showTip(pinIdx);
+    }
+    svg.addEventListener('pointerup', endTouch);
+    svg.addEventListener('pointercancel', function (e) {
+      if (touch && touch.id === e.pointerId) touch = null;
+    });
+    svg.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (pinned) { showTip(pinIdx); return; }
+      hideTip();
+    });
+    svg.addEventListener('blur', function () { if (touch == null && !pinned) hideTip(); });
+    svg.addEventListener('keydown', function (e) {
+      if (!cur || !cur.data) return;
+      var n = cur.data.points.length;
+      var base = hoverIdx >= 0 ? hoverIdx : n - 1;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); pinned = true; pinIdx = Math.max(0, base - 1); showTip(pinIdx); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); pinned = true; pinIdx = Math.min(n - 1, base + 1); showTip(pinIdx); }
+      else if (e.key === 'Home') { e.preventDefault(); pinned = true; pinIdx = 0; showTip(0); }
+      else if (e.key === 'End') { e.preventDefault(); pinned = true; pinIdx = n - 1; showTip(pinIdx); }
+      else if (e.key === 'Escape') { e.preventDefault(); hideTip(); }
+    });
+  }
+
+  function sourceNote(data) {
+    if (data.source === 'upbit') return '업비트 일봉(KRW-BTC)';
+    if (data.source === 'yahoo') return 'Yahoo Finance 일별 시세(폴백)';
+    if (data.symbol === 'usdkrw') return '네이버 금융 환율 일별(하나은행 고시)';
+    if (data.symbol === 'sp500' || data.symbol === 'nasdaq' || data.symbol === 'dow') return '네이버 금융 해외지수 일별';
+    return '네이버 금융 일별 시세';
+  }
+
+  function renderOffline() {
+    if (!cur) return;
+    cur.data = null;
+    BODY.innerHTML = '<div class="mkt-msg"><b>오프라인 저장본</b>' +
+      '오프라인 저장본에서는 일별 시세를 불러올 수 없습니다. 인터넷에 연결된 대시보드의 시장현황 탭에서 최신 추이를 확인해 주세요.</div>';
+  }
+  function renderError() {
+    if (!cur) return;
+    cur.data = null;
+    BODY.innerHTML = '<div class="mkt-msg"><b>추이 데이터를 불러오지 못했어요</b>' +
+      '일시적으로 추이 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.' +
+      '<br><button type="button" class="rm-act" id="mkt-retry">다시 시도</button></div>';
+    var btn = BODY.querySelector('#mkt-retry');
+    if (btn) btn.addEventListener('click', function () { if (cur) loadRange(cur.range, { force: true }); });
+  }
+
+  function renderData(data) {
+    if (!cur) return;
+    cur.data = data;
+    var d = cur.card || {};
+    var sum = data.summary || {};
+    var dp = data.dp == null ? 2 : data.dp;
+    var unit = data.unit || '';
+    var change = Number(sum.change);
+    var pct = Number(sum.changePct);
+    if (!isFinite(change)) change = 0;
+    if (!isFinite(pct)) pct = 0;
+    var cls = change > 0.00001 ? 'up' : (change < -0.00001 ? 'down' : '');
+    var signPct = pct > 0 ? '+' : (pct < 0 ? '−' : '');
+    var chgCls = d.dir === 'up' ? 'up' : (d.dir === 'dn' ? 'down' : '');
+    var valHtml = d.value ? esc(d.value) + (d.unit ? '<small>' + esc(d.unit) + '</small>' : '') : '–';
+    var color = cls === 'up' ? '#b42318' : (cls === 'down' ? '#1d4ed8' : '#475569');
+    var rangeLabel = RANGES[cur.range] || '';
+    BODY.innerHTML =
+      '<div class="rate-stats mkt-stats">' +
+        '<div class="rate-stat main"><div class="l">현재가</div><div class="v">' + valHtml + '</div>' +
+          '<div class="s">' + (d.chg ? '<span class="' + chgCls + '">' + esc(d.chg) + '</span>' : '') +
+          (d.asOf || d.state ? ((d.chg ? ' · ' : '') + esc(d.asOf) + (d.state ? ' ' + esc(d.state) : '')) : '') + '</div></div>' +
+        '<div class="rate-stat"><div class="l">기간 최고</div><div class="v sm">' + fmt(sum.high && sum.high.c, dp) + '</div>' +
+          '<div class="s">' + esc(longDate(sum.high && sum.high.d)) + '</div></div>' +
+        '<div class="rate-stat"><div class="l">기간 최저</div><div class="v sm">' + fmt(sum.low && sum.low.c, dp) + '</div>' +
+          '<div class="s">' + esc(longDate(sum.low && sum.low.d)) + '</div></div>' +
+        '<div class="rate-stat"><div class="l">기간 변동률</div><div class="v sm ' + cls + '">' + signPct + Math.abs(pct).toFixed(2) + '%</div>' +
+          '<div class="s">' + esc(longDate(sum.start && sum.start.d)) + ' ' + fmt(sum.start && sum.start.c, dp) + ' → ' +
+          esc(longDate(sum.end && sum.end.d)) + ' ' + fmt(sum.end && sum.end.c, dp) + '</div></div>' +
+      '</div>' +
+      '<div class="rate-legend mkt-legend">' +
+        '<span class="lg"><i class="sw" style="background:' + color + '"></i>' + rangeLabel + ' 일별 종가</span>' +
+        '<span class="lg">단위: ' + esc(unit || '포인트') + '</span>' +
+      '</div>' +
+      '<div class="mkt-chart-wrap">' +
+        '<svg id="mkt-chart" class="mkt-svg" role="img" tabindex="0"></svg>' +
+        '<div class="rate-tip pol-tip mkt-tip" id="mkt-tip" hidden></div>' +
+      '</div>' +
+      '<p class="rate-note">※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. ' +
+        '최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.</p>' +
+      '<p class="rate-note">출처: ' + esc(sourceNote(data)) + ' · ' + esc(data.asOf || '') + ' 종가 · 조회 ' + esc(data.generatedLabel || '') + '</p>';
+    drawChart();
+    bindChart();
+    try {
+      if (window.__sbAnimateScope) requestAnimationFrame(function () { try { window.__sbAnimateScope(BODY); } catch (e) {} });
+    } catch (e) {}
+  }
+
+  function setTabs(range) {
+    TABS.forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-mkt-range') === range ? 'true' : 'false');
+    });
+  }
+
+  function loadRange(range, opts) {
+    opts = opts || {};
+    if (!cur) return;
+    cur.range = range;
+    setTabs(range);
+    hideTip();
+    if (isOffline()) { renderOffline(); return; }
+    var key = cur.symbol + '|' + range;
+    var mySeq = ++seq;
+    if (!opts.force && MEM[key]) { renderData(MEM[key]); return; }
+    BODY.innerHTML = '<div class="mkt-loading">추이 데이터를 불러오는 중…</div>';
+    fetch(API + '&symbol=' + encodeURIComponent(cur.symbol) + '&range=' + encodeURIComponent(range))
+      .then(function (res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (mySeq !== seq || !cur) return;
+        if (!data || !data.ok || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
+        MEM[key] = data;
+        renderData(data);
+      })
+      .catch(function () {
+        if (mySeq !== seq || !cur) return;
+        renderError();
+      });
+  }
+
+  function openModal(symbol) {
+    if (KEYS.indexOf(symbol) < 0) return;
+    var el = null;
+    for (var i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-q') === symbol) el = cards[i];
+    if (!el) return;
+    lastFocus = document.activeElement;
+    try { if (typeof hideAllChartTips === 'function') hideAllChartTips(); } catch (e) {}
+    cur = { symbol: symbol, card: cardData(el), range: DEFAULT_RANGE, data: null, geo: null };
+    hideTip();
+    TITLE.textContent = cur.card.name + ' 추이';
+    var valTxt = cur.card.value ? cur.card.value + (cur.card.unit || '') : '–';
+    var asTxt = ((cur.card.asOf || '') + (cur.card.state ? ' ' + cur.card.state : '')).trim();
+    var subParts = ['현재 ' + valTxt];
+    if (cur.card.chg) subParts.push(cur.card.chg);
+    if (asTxt) subParts.push(asTxt);
+    SUB.innerHTML = subParts.map(function (t) { return '<span class="mkt-nw">' + esc(t) + '</span>'; }).join(' · ');
+    BG.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    BG.scrollTop = 0;
+    loadRange(DEFAULT_RANGE);
+    try { document.getElementById('mkt-modal-close').focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeModal() {
+    if (!BG.classList.contains('open')) return;
+    hideTip();
+    BG.classList.remove('open');
+    if (!document.querySelector('.modal-bg.open, .modal-bg.on-top')) document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+    cur = null;
+    seq++;
+  }
+
+  cards.forEach(function (el) {
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.addEventListener('click', function () { openModal(el.getAttribute('data-q')); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        openModal(el.getAttribute('data-q'));
+      }
+    });
+  });
+
+  TABS.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var rg = b.getAttribute('data-mkt-range');
+      if (!cur || rg === cur.range) return;
+      loadRange(rg);
+    });
+    b.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var i = TABS.indexOf(b);
+      var next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+      if (next) { next.focus(); var rg = next.getAttribute('data-mkt-range'); if (cur && rg !== cur.range) loadRange(rg); }
+    });
+  });
+
+  var closeX = document.getElementById('mkt-modal-close');
+  var closeBtn = document.getElementById('mkt-close-btn');
+  if (closeX) closeX.addEventListener('click', closeModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  BG.addEventListener('click', function (e) { if (e.target === BG) closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && BG.classList.contains('open')) { e.preventDefault(); closeModal(); }
+  });
+
+  window.addEventListener('resize', function () {
+    if (!BG.classList.contains('open') || !cur || !cur.data) return;
+    clearTimeout(rszTimer);
+    rszTimer = setTimeout(function () {
+      if (!BG.classList.contains('open') || !cur || !cur.data) return;
+      if (geoKey() === lastGeoKey) return;
+      drawChart();
+    }, 150);
+  });
 })();
 </script>
 <script>

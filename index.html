@@ -18801,7 +18801,7 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================================
-   ☀️ v86 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션)
+   ☀️ v87 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션)
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
       ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
                      TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
@@ -18810,7 +18810,7 @@ setInterval(() => {
       ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩(#…) + 1줄 요약 + 원문 보기 ↗
       (+ 📅 오늘 일정: 있을 때만)
    · 공유 아이콘 버튼 1개:
-       ① 단톡방용 요약(핵심 5~6줄)을 클립보드에 즉시 복사 — 맨 끝은 서비스 이름과 링크만
+       ① 서비스 이름과 딥링크 2줄을 클립보드에 즉시 복사 (v87 — 카드뉴스 이미지와 함께 전송)
        ② 카드뉴스 PNG(1080×1350)를 캔버스로 생성 → navigator.share({files:[png], title, text})
      - 미지원(PC 등) 또는 오류: PNG 자동 다운로드 + 미리보기 모달 + 토스트
    · 딥링크: ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
@@ -18830,7 +18830,7 @@ setInterval(() => {
     ko: {
       badge: '☀️ 업권 브리핑',
       share: '공유',
-      shareAria: '단톡방 요약 복사 · 카드뉴스 공유',
+      shareAria: '카드뉴스 이미지 공유 · 링크 복사',
       schedTag: '오늘 일정',
       sec1: '① 수신·금리', sec2: '② 조달·시장', sec3: '③ 감독·제재', sec4: '④ 업권 핵심 이슈',
       sec1Tag: '수신·금리', sec2Tag: '조달·시장', sec3Tag: '감독·제재', sec4Tag: '업권 핵심 이슈',
@@ -18842,11 +18842,11 @@ setInterval(() => {
       bondChartAria: '한·미 국채 금리 비교 막대 그래프 — 국고 3년·30년, 미 10년·30년',
       flat: '보합',
       readMore: '원문 보기 ↗',
-      copiedShare: '요약을 복사했어요! 공유 시트에서 바로 보내세요',
-      copiedFallback: '요약이 복사되었어요! 바로 공유하거나 이미지를 저장하세요',
-      copyFail: '요약을 복사하지 못했어요. 길게 눌러 직접 복사해 주세요.',
+      copiedShare: '링크가 복사되었어요! 공유 시트에서 바로 보내세요',
+      copiedFallback: '링크가 복사되었어요! 바로 공유하거나 이미지를 저장하세요',
+      copyFail: '링크를 복사하지 못했어요. 길게 눌러 직접 복사해 주세요.',
       shareAgain: '한 번 더 누르면 공유 시트가 열립니다',
-      shareDone: '공유 완료! 요약도 클립보드에 복사됐어요',
+      shareDone: '공유 완료! 링크도 클립보드에 복사됐어요',
       modalTitle: '카드뉴스 미리보기',
       modalSub: '단톡방에 바로 보낼 수 있는 카드뉴스 이미지(PNG)',
       modalHint: '길게 눌러 저장하거나 아래 [PNG 저장]을 누르세요.',
@@ -18861,7 +18861,7 @@ setInterval(() => {
     ja: {
       badge: '☀️ 業界ブリーフィング',
       share: '共有',
-      shareAria: 'トークルーム用要約をコピー・カードニュースを共有',
+      shareAria: 'カードニュースを共有・リンクをコピー',
       schedTag: '本日の予定',
       sec1: '① 受信・金利', sec2: '② 調達・市場', sec3: '③ 監督・制裁', sec4: '④ 業界核心イシュー',
       sec1Tag: '受信・金利', sec2Tag: '調達・市場', sec3Tag: '監督・制裁', sec4Tag: '業界核心イシュー',
@@ -18873,11 +18873,11 @@ setInterval(() => {
       bondChartAria: '韓・米 国債金利 比較 棒グラフ — 国債3年・30年、米10年・30年',
       flat: '横ばい',
       readMore: '原文を見る ↗',
-      copiedShare: '要約をコピーしました！共有シートからそのまま送信できます',
-      copiedFallback: '要約をコピーしました！そのまま共有するか画像を保存してください',
-      copyFail: '要約をコピーできませんでした。長押しで直接コピーしてください。',
+      copiedShare: 'リンクをコピーしました！共有シートからそのまま送信できます',
+      copiedFallback: 'リンクをコピーしました！そのまま共有するか画像を保存してください',
+      copyFail: 'リンクをコピーできませんでした。長押しで直接コピーしてください。',
       shareAgain: 'もう一度押すと共有シートが開きます',
-      shareDone: '共有完了！要約もクリップボードにコピー済みです',
+      shareDone: '共有完了！リンクもクリップボードにコピー済みです',
       modalTitle: 'カードニュースのプレビュー',
       modalSub: 'トークルームにそのまま送れるカードニュース画像（PNG）',
       modalHint: '長押しで保存、または下の［PNG 保存］を押してください。',
@@ -19196,144 +19196,10 @@ setInterval(() => {
     return s;
   }
 
-  /* ---------- 단톡방 공유 텍스트 (v86: 핵심 5~6줄 요약 + 서비스 이름·링크만) ---------- */
+  /* ---------- 단톡방 공유 텍스트 (v87: 카드뉴스 이미지 + 서비스 이름·딥링크 2줄만) ---------- */
   function buildShareText(d, ja) {
     var t = T[ja ? 'ja' : 'ko'];
-    var p = buildPack(d, ja);
-    var lines = [];
-
-    /* 1) 제목: 날짜는 연도 없이 MM.DD */
-    var dm = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(String(d.date || ''));
-    var dateLabel = dm ? (('0' + dm[2]).slice(-2) + '.' + ('0' + dm[3]).slice(-2)) : p.asOf;
-    lines.push('☀️ ' + p.title + (dateLabel ? ' (' + dateLabel + ')' : ''));
-    lines.push('');
-
-    /* 2) 오늘 일정: 한 줄 키워드 (있을 때만) */
-    if (p.sched) {
-      var sched = clip(p.sched, 46);
-      if (sched) lines.push('📅 ' + sched);
-    }
-
-    /* 3) 수신: 79개사 평균 + 금리 변동 한 줄 */
-    var r = d.rates || {};
-    var avg = Number(r.avg);
-    if (r.avg != null && r.avg !== '' && isFinite(avg)) {
-      var n = Number(r.n);
-      if (!isFinite(n) || n <= 0) n = 79;
-      var money = (ja ? n + '社平均 ' : n + '개사 평균 ') + avg.toFixed(2) + '%';
-      var changes = Array.isArray(r.changes) ? r.changes : [];
-      var changedCount = (r.changedCount != null && r.changedCount !== '' && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : changes.length;
-      if (changedCount > 0) {
-        money += ja ? ' · 変動 ' + changedCount + '社' : ' · 변동 ' + changedCount + '개사';
-        if (changedCount === 1 && changes.length) {
-          var c = changes[0] || {};
-          var shortBank = shortBankName(ja ? (c.bank_ja || bankJa(c.bank)) : c.bank);
-          var dd = Number(c.delta);
-          var delta = (!isFinite(dd) || dd === 0) ? (ja ? '横ばい' : '보합') : ((dd > 0 ? '▲' : '▼') + Math.abs(dd).toFixed(2) + '%p');
-          if (shortBank) money += ' (' + shortBank + ' ' + delta + ')';
-        }
-      } else {
-        money += ja ? ' · 変動なし' : ' · 변동 없음';
-      }
-      lines.push('💰 ' + money);
-    }
-
-    /* 4) 조달·시장: 국고3년·환율·나스닥(없으면 앞 3개)만 핵심 한 줄 */
-    var rt = Array.isArray(d.market) ? d.market : [];
-    var picked = [];
-    function addMarketItem(it) {
-      if (!it || picked.length >= 3 || picked.indexOf(it) >= 0) return;
-      picked.push(it);
-    }
-    var wanted = ['ktb3', 'usdkrw', 'nasdaq'];
-    for (var wi = 0; wi < wanted.length; wi++) {
-      for (var mi = 0; mi < rt.length; mi++) {
-        if (rt[mi] && rt[mi].id === wanted[wi]) { addMarketItem(rt[mi]); break; }
-      }
-    }
-    for (var fi = 0; fi < rt.length && picked.length < 3; fi++) addMarketItem(rt[fi]);
-
-    var shortLabels = ja ? {
-      ktb3: '国債3年', ktb30: '国債30年', ust10: '米国債10年', ust30: '米国債30年', cd91: 'CD 91日',
-      usdkrw: '為替', sp500: 'S&P 500', nasdaq: 'ナスダック', btc: 'ビットコイン'
-    } : {
-      ktb3: '국고3년', ktb30: '국고30년', ust10: '미국채10년', ust30: '미국채30년', cd91: 'CD 91일',
-      usdkrw: '환율', sp500: 'S&P 500', nasdaq: '나스닥', btc: '비트코인'
-    };
-    function compactNum(v) {
-      var s = oneLine(v);
-      var m = /^([+-]?[\d,]+(?:\.\d+)?)(.*)$/.exec(s);
-      if (!m) return s;
-      var hasComma = m[1].indexOf(',') >= 0;
-      var num = Number(m[1].replace(/,/g, ''));
-      if (!isFinite(num)) return s;
-      var fixed = num.toFixed(2);
-      if (fixed.indexOf('.') >= 0) fixed = fixed.replace(/0+$/, '').replace(/\.$/, '');
-      if (hasComma) {
-        var seg = fixed.split('.');
-        seg[0] = Number(seg[0]).toLocaleString('en-US');
-        fixed = seg.join('.');
-      }
-      return fixed + m[2];
-    }
-    function compactChg(v) {
-      var s = oneLine(v);
-      if (!s) return '';
-      s = s.replace(/[▲△]/g, '+').replace(/[▼▽]/g, '-');
-      var m = /[+-]?\d+(?:\.\d+)?%/.exec(s);
-      if (m) {
-        var tok = m[0];
-        if (!/^[+-]/.test(tok)) tok = '+' + tok;
-        return tok;
-      }
-      if (/보합|横ばい|변동\s*없음|変動なし|flat/i.test(s)) return ja ? '横ばい' : '보합';
-      return s;
-    }
-    var mktParts = [];
-    for (var pi = 0; pi < picked.length; pi++) {
-      var it = picked[pi];
-      var id = String(it.id || '');
-      var lab = shortLabels[id] || oneLine(ja ? (it.label_ja || it.label || '') : (it.label || ''));
-      var rawVal = ja ? (it.value_ja || it.value || '') : (it.value || '');
-      var rawChg = ja ? (it.chg_ja || it.chg || '') : (it.chg || '');
-      var stockLike = (id === 'nasdaq' || id === 'sp500' || id === 'kospi' || id === 'kosdaq' || id === 'dow' || id === 'ndx' || id === 'btc');
-      var val = (stockLike && compactChg(rawChg)) ? compactChg(rawChg) : compactNum(rawVal);
-      if (lab && val) mktParts.push(lab + ' ' + val);
-    }
-    if (mktParts.length) lines.push('📊 ' + mktParts.join(' · '));
-
-    /* 5) 감독·제재: 키워드만 — 괄호 부연은 생략하고, 길면 항목별 앞 절만 (총 50자 안) */
-    var supOut = [];
-    var SUP_BUDGET = 50;
-    for (var si = 0; si < p.sup.length; si++) {
-      var rawSup = oneLine(p.sup[si].text || '');
-      if (!rawSup) continue;
-      var slim = oneLine(stripParens(rawSup)) || rawSup;
-      var segs = slim.split(' · ');
-      var joined = supOut.join(' · ');
-      var best = '';
-      for (var k = 1; k <= segs.length; k++) {
-        var cand = segs.slice(0, k).join(' · ');
-        var total = (supOut.length ? joined.length + 3 : 0) + cand.length;
-        if (total <= SUP_BUDGET) best = cand; else break;
-      }
-      if (!best) {
-        if (!supOut.length) best = clip(slim, SUP_BUDGET);
-        else break;
-      }
-      supOut.push(best);
-    }
-    if (supOut.length) lines.push('⚖️ ' + supOut.join(' · '));
-
-    /* 6) 업권 핵심 이슈: 제목 한 줄만 */
-    var issueTitle = oneLine(p.issue && p.issue.title);
-    if (issueTitle) lines.push('🔥 ' + clip(issueTitle, 50));
-
-    /* 7) 서비스 이름과 링크만 (CTA 문구 없음) */
-    lines.push('');
-    lines.push(t.brand);
-    lines.push(d.deepLink || DEEP_LINK_FALLBACK);
-    return lines.join('\n');
+    return t.brand + '\n' + (d.deepLink || DEEP_LINK_FALLBACK);
   }
 
   /* ---------- 클립보드 ---------- */
@@ -19920,7 +19786,7 @@ setInterval(() => {
     var ja = curLang() === 'ja';
     var t = T[ja ? 'ja' : 'ko'];
 
-    /* ① 단톡방 요약 + 딥링크를 클립보드에 즉시 복사 */
+    /* ① 서비스 이름 + 딥링크(2줄)를 클립보드에 즉시 복사 */
     var text = buildShareText(d, ja);
     var copied = copyText(text);
     if (!copied && typeof sbToast === 'function') sbToast(t.copyFail, 4600);

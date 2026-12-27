@@ -355,8 +355,11 @@
  *      · daily-briefing.json 텍스트 다이어트(한·국어 *_ja 모두 1줄 키워드, issue.keywords/keywords_ja 추가)
  *      · 공유 텍스트: 맨 끝 CTA 문구를 없애고 '모두의 저축은행'(JA みんなの貯蓄銀行) + 딥링크만 출력
  *      · PNG 카드뉴스(1080×1350): 같은 차트·키워드 4섹션 + 푸터 '모두의 저축은행 · sbdashboard-black.vercel.app'
+ * v87: 업권 브리핑 공유 텍스트를 서비스 이름 + 딥링크 2줄만 남기고 요약 6줄 삭제
+ *      ('모두의 저축은행' / 'みんなの貯蓄銀行' + https://sbdashboard-black.vercel.app/?tab=issues#briefing).
+ *      카드 UI·카드뉴스 PNG(1080×1350)·daily-briefing.json은 v86 그대로, 토스트 문구를 '링크가 복사되었어요!'로.
  */
-const VERSION = 'v86';
+const VERSION = 'v87';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

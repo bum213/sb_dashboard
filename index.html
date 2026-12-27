@@ -2563,7 +2563,7 @@
     .ask-hbar{grid-template-columns:minmax(62px, 96px) 1fr auto}
   }
   /* ===== v76:ask:end ===== */
-  /* ===== v84: 업권 실무 브리핑 (① 수신·금리 ② 조달·시장 ③ 감독·제재 ④ 업권 핵심 이슈 + 오늘 일정) ===== */
+  /* ===== v86: 업권 브리핑 — 차트·키워드 중심 (① 수신금리 가로 막대 ② 한·미 국채 막대+5타일 ③ 제재 키워드 ④ 이슈 키워드 칩) ===== */
   .brief-host{position:relative}
   .brief-host:empty{display:none}
   .brief-card{position:relative; overflow:hidden; overflow:clip; margin:0 0 18px; padding:16px 16px 14px; border-radius:18px; color:#fff;
@@ -2593,46 +2593,61 @@
   .brief-sched .bs-txt{flex:1 1 auto; min-width:0; word-break:keep-all}
   /* 섹션 공통 */
   .brief-sec{position:relative; z-index:1; margin-top:10px; padding-top:9px; border-top:1px solid rgba(255,255,255,.13)}
-  .brief-sh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 5px}
+  .brief-sh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px}
   .bp-tag{display:inline-flex; align-items:center; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:800; line-height:1.55; color:#0c1d42; background:#9ec5ff; white-space:nowrap}
   .bp-tag.t2{background:#7dd3fc}
   .bp-tag.t3{background:#fecaca}
   .bp-tag.t4{background:#fcd34d}
   .bs-meta{font-size:10.5px; font-weight:600; color:#9fb6dc; font-variant-numeric:tabular-nums}
-  /* ① 수신·금리 */
-  .brief-rows{display:grid; gap:3px}
-  .brow{display:flex; align-items:flex-start; gap:6px; font-size:12.5px; font-weight:500; line-height:1.5; color:#ecf3ff; letter-spacing:-.01em}
-  .brow .bk{flex:0 0 74px; color:#9fb6dc; font-size:11px; font-weight:700; padding-top:1px; line-height:1.7}
-  .brow .bv{flex:1 1 auto; min-width:0; word-break:keep-all}
-  .brow .bv b{font-weight:800; color:#fff}
   .bnote{font-size:11px; font-weight:600; color:#9fb6dc}
-  .sup-k{flex:0 0 auto; padding:0 5px; border-radius:5px; font-size:10px; font-weight:800; line-height:1.65; color:#0c1d42; white-space:nowrap; margin-top:1px}
-  .sup-k.k-san{background:#fecaca}
-  .sup-k.k-reg{background:#fcd34d}
-  /* ② 조달·시장 — 3열 미니 지표 박스 */
-  .brief-mkt{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:5px}
+  /* ① 수신·금리 — 핵심 배지 2개 + 가로 막대 그래프(SVG) */
+  .br-badges{display:flex; flex-wrap:wrap; gap:5px 6px; margin:0 0 8px}
+  .br-badge{display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.5; color:#eaf2ff;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.20); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .br-badge .bnote{font-size:inherit; color:#b4c7e8; font-weight:600}
+  .br-badge b{font-weight:800}
+  .br-svg{display:block; width:100%; height:auto; max-width:560px; margin:0; font-family:inherit}
+  .br-svg text{font-family:inherit; font-variant-numeric:tabular-nums}
+  /* ② 조달·시장 — 한·미 국채 비교 막대 + 핵심 5타일 */
+  .br-svg-bonds{margin-bottom:7px}
+  .brief-mkt{display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:5px}
+  .brief-mkt .bmk{grid-column:span 2}
+  .brief-mkt .bmk:nth-child(n+4){grid-column:span 3}
   .bmk{min-width:0; padding:6px 8px; border-radius:9px; background:rgba(255,255,255,.085); border:1px solid rgba(255,255,255,.14)}
   .bmk-l{display:block; font-size:9.5px; font-weight:700; color:#a9bfe6; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .bmk-v{display:block; margin-top:1px; font-size:12.5px; font-weight:800; color:#fff; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap}
   .bmk-c{display:block; margin-top:1px; font-size:10px; font-weight:700; line-height:1.3; font-variant-numeric:tabular-nums; white-space:nowrap}
   .brief-fn{margin:5px 0 0; font-size:9.5px; font-weight:600; line-height:1.45; color:#9fb6dc; word-break:keep-all}
-  /* ④ 업권 핵심 이슈 */
+  /* ③ 감독·제재 — [제재]/[규제] 배지 + 핵심 키워드 1~2줄 */
+  .brief-rows{display:grid; gap:4px}
+  .brow{display:flex; align-items:flex-start; gap:6px; font-size:12.5px; font-weight:600; line-height:1.5; color:#ecf3ff; letter-spacing:-.01em}
+  .brow .bv{flex:1 1 auto; min-width:0; word-break:keep-all}
+  .sup-k{flex:0 0 auto; padding:0 5px; border-radius:5px; font-size:10px; font-weight:800; line-height:1.65; color:#0c1d42; white-space:nowrap; margin-top:1px}
+  .sup-k.k-san{background:#fecaca}
+  .sup-k.k-reg{background:#fcd34d}
+  /* ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩 + 1줄 요약 + 원문 보기 */
   .brief-issue-t{display:block; margin:0; font-size:13.5px; font-weight:800; line-height:1.45; color:#fff; text-decoration:none; word-break:keep-all}
   .brief-issue-t:hover{text-decoration:underline}
-  .brief-issue-s{margin:4px 0 0; font-size:12px; font-weight:500; line-height:1.55; color:#dbe8ff; word-break:keep-all}
+  .bkw-row{display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 0}
+  .bkw{display:inline-flex; align-items:center; padding:1px 8px; border-radius:999px; font-size:10.5px; font-weight:800; line-height:1.55; color:#cfe3ff;
+    background:rgba(96,165,250,.18); border:1px solid rgba(147,197,253,.40); white-space:nowrap}
+  .brief-issue-s{margin:5px 0 0; font-size:12px; font-weight:500; line-height:1.55; color:#dbe8ff; word-break:keep-all}
   .brief-issue-src{margin:4px 0 0; font-size:10.5px; font-weight:600; color:#9fb6dc}
   .brief-issue-src a{color:#9ec5ff; text-decoration:none}
   .brief-issue-src a:hover{text-decoration:underline}
   .brief-src{margin:10px 0 0; font-size:10.5px; font-weight:600; line-height:1.5; color:#9fb6dc; position:relative; z-index:1; word-break:keep-all}
-  html[lang="ja"] .brief-sched .bs-txt, html[lang="ja"] .brow .bv, html[lang="ja"] .brief-issue-t, html[lang="ja"] .brief-issue-s, html[lang="ja"] .brief-fn, html[lang="ja"] .brief-src{word-break:normal}
+  html[lang="ja"] .brief-sched .bs-txt, html[lang="ja"] .brow .bv, html[lang="ja"] .brief-issue-t, html[lang="ja"] .brief-issue-s, html[lang="ja"] .brief-fn, html[lang="ja"] .brief-src, html[lang="ja"] .br-badge, html[lang="ja"] .bkw{word-break:normal}
+  @media (min-width:760px){
+    .brief-mkt{grid-template-columns:repeat(5, minmax(0,1fr))}
+    .brief-mkt .bmk, .brief-mkt .bmk:nth-child(n+4){grid-column:auto}
+  }
   @media (max-width:400px){
     .brief-card{padding:14px 13px 12px}
     .brief-title{font-size:18px}
     .brow{font-size:12px; gap:5px}
-    .brow .bk{flex-basis:66px; font-size:10.5px}
     .bmk{padding:5px 6px}
     .bmk-l{font-size:9px}
-    .bmk-v{font-size:11.5px}
+    .bmk-v{font-size:12px}
     .bmk-c{font-size:9.5px}
     .brief-issue-t{font-size:13px}
     .brief-issue-s{font-size:11.5px}
@@ -2654,7 +2669,7 @@
   /* 미리보기 모달이 열려 있는 동안 토스트는 모달 버튼을 가리지 않게 화면 위쪽에 띄웁니다 */
   body.brief-modal-open .sb-toast{bottom:auto; top:14px; width:max-content; max-width:min(360px, calc(100vw - 28px)); transform:translate(-50%, -14px)}
   body.brief-modal-open .sb-toast.show{transform:translate(-50%, 0)}
-  /* ===== v84:brief:end ===== */
+  /* ===== v86:brief:end ===== */
 </style>
 </head>
 <body>
@@ -18786,11 +18801,16 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================================
-   ☀️ v84 — 매일 아침 8시 저축은행 업권 브리핑 (업권 실무 4섹션 + 오늘 일정)
+   ☀️ v86 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션)
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
-      ① 수신·금리  ② 조달·시장  ③ 감독·제재  ④ 업권 핵심 이슈  (+ 📅 오늘 일정: 있을 때만)
+      ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
+                     TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
+      ② 조달·시장  — 한·미 국채 금리 비교 막대 4개(국고 3·30년 / 미 10·30년) + 핵심 5타일(1~2줄 그리드)
+      ③ 감독·제재  — [제재]/[규제] 배지 + 핵심 키워드 1줄(최대 2줄)
+      ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩(#…) + 1줄 요약 + 원문 보기 ↗
+      (+ 📅 오늘 일정: 있을 때만)
    · 공유 아이콘 버튼 1개:
-       ① 단톡방용 요약(4섹션+오늘 일정+딥링크)을 클립보드에 즉시 복사
+       ① 단톡방용 요약(핵심 5~6줄)을 클립보드에 즉시 복사 — 맨 끝은 서비스 이름과 링크만
        ② 카드뉴스 PNG(1080×1350)를 캔버스로 생성 → navigator.share({files:[png], title, text})
      - 미지원(PC 등) 또는 오류: PNG 자동 다운로드 + 미리보기 모달 + 토스트
    · 딥링크: ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
@@ -18814,14 +18834,13 @@ setInterval(() => {
       schedTag: '오늘 일정',
       sec1: '① 수신·금리', sec2: '② 조달·시장', sec3: '③ 감독·제재', sec4: '④ 업권 핵심 이슈',
       sec1Tag: '수신·금리', sec2Tag: '조달·시장', sec3Tag: '감독·제재', sec4Tag: '업권 핵심 이슈',
-      rChg: '금리 변동', rAvg: '79개사 평균', rTop: 'TOP 3', rSpread: '시중은행 대비',
-      avgBase: function (v) { return '기본 ' + v; },
-      chgCount: function (n) { return n + '개사 변동'; },
-      prevDay: function (n) { return '전일 ' + n + '개사 인하'; },
+      chgPrefix: '변동:', chgMany: function (n) { return '변동 ' + n + '개사:'; },
+      vsBank: '시중은행 대비',
+      avgMain: '저축은행 평균', bankMain: '시중은행 평균',
       noChange: '최근 영업일 금리 변동 없음',
-      spreadNote: function (n, v, d) { return n + '개사 평균 ' + v + ' · ' + d; },
-      ecosNote: function (m, g) { return 'ECOS ' + m + ' ' + g; },
-      san: '제재', reg: '규제', flat: '보합',
+      rateChartAria: '수신금리 비교 막대 그래프 — 상위 3개사와 저축은행·시중은행 평균',
+      bondChartAria: '한·미 국채 금리 비교 막대 그래프 — 국고 3년·30년, 미 10년·30년',
+      flat: '보합',
       readMore: '원문 보기 ↗',
       copiedShare: '요약을 복사했어요! 공유 시트에서 바로 보내세요',
       copiedFallback: '요약이 복사되었어요! 바로 공유하거나 이미지를 저장하세요',
@@ -18834,10 +18853,10 @@ setInterval(() => {
       modalSave: 'PNG 저장',
       modalClose: '닫기',
       imgAlt: '오늘의 저축은행 업권 브리핑 카드뉴스',
-      cta: '79개사 금리·차트·원문 전체 보기',
+      brand: '모두의 저축은행',
       canvasBrand: '모두의 저축은행',
-      canvasCaption: '조달·시장',
-      canvasFooter: '전체 보기 · sbdashboard-black.vercel.app'
+      canvasFooter: '모두의 저축은행 · sbdashboard-black.vercel.app',
+      bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' }
     },
     ja: {
       badge: '☀️ 業界ブリーフィング',
@@ -18846,14 +18865,13 @@ setInterval(() => {
       schedTag: '本日の予定',
       sec1: '① 受信・金利', sec2: '② 調達・市場', sec3: '③ 監督・制裁', sec4: '④ 業界核心イシュー',
       sec1Tag: '受信・金利', sec2Tag: '調達・市場', sec3Tag: '監督・制裁', sec4Tag: '業界核心イシュー',
-      rChg: '金利変動', rAvg: '79社平均', rTop: 'TOP 3', rSpread: '市中銀行対比',
-      avgBase: function (v) { return '基本 ' + v; },
-      chgCount: function (n) { return n + '社変動'; },
-      prevDay: function (n) { return '前日 ' + n + '社引き下げ'; },
+      chgPrefix: '変動:', chgMany: function (n) { return '変動 ' + n + '社:'; },
+      vsBank: '市中銀行対比',
+      avgMain: '貯蓄銀行 平均', bankMain: '市中銀行 平均',
       noChange: '直近営業日の金利変動なし',
-      spreadNote: function (n, v, d) { return n + '社平均 ' + v + ' · ' + d; },
-      ecosNote: function (m, g) { return 'ECOS ' + m + ' ' + g; },
-      san: '制裁', reg: '規制', flat: '横ばい',
+      rateChartAria: '受信金利 比較 棒グラフ — 上位3社と貯蓄銀行・市中銀行平均',
+      bondChartAria: '韓・米 国債金利 比較 棒グラフ — 国債3年・30年、米10年・30年',
+      flat: '横ばい',
       readMore: '原文を見る ↗',
       copiedShare: '要約をコピーしました！共有シートからそのまま送信できます',
       copiedFallback: '要約をコピーしました！そのまま共有するか画像を保存してください',
@@ -18866,10 +18884,10 @@ setInterval(() => {
       modalSave: 'PNG 保存',
       modalClose: '閉じる',
       imgAlt: '本日の貯蓄銀行業界ブリーフィング カードニュース',
-      cta: '79社の金利・チャート・原文をまとめて見る',
+      brand: 'みんなの貯蓄銀行',
       canvasBrand: 'みんなの貯蓄銀行',
-      canvasCaption: '調達・市場',
-      canvasFooter: '全体を見る · sbdashboard-black.vercel.app'
+      canvasFooter: 'みんなの貯蓄銀行 · sbdashboard-black.vercel.app',
+      bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' }
     }
   };
 
@@ -18890,18 +18908,33 @@ setInterval(() => {
     return d[key] || '';
   }
   function bankJa(b) { return String(b == null ? '' : b).replace(/저축은행/g, '貯蓄銀行'); }
-  function bankName(b, ja) { return ja ? bankJa(b) : String(b == null ? '' : b); }
+  function shortBankName(b) { return String(b == null ? '' : b).replace(/\s*(저축은행|貯蓄銀行)\s*$/, '').trim(); }
   function fmtFixed(v, dp) {
     var n = Number(v);
-    return isFinite(n) ? n.toFixed(dp) : '–';
+    return (v === null || v === undefined || v === '' || !isFinite(n)) ? '–' : n.toFixed(dp);
   }
-  function shortDate(iso, ja) {
-    var m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || ''));
-    return m ? (Number(m[1]) + (ja ? '・' : '·') + Number(m[2])) : '';
+  function parsePct(v) {
+    var m = /-?\d+(?:\.\d+)?/.exec(String(v == null ? '' : v).replace(/,/g, ''));
+    return m ? Number(m[0]) : NaN;
   }
-  function localMonth(ym, ja) {
-    var m = /^\d{4}-(\d{2})/.exec(String(ym || ''));
-    return m ? (Number(m[1]) + (ja ? '月' : '월')) : '';
+  function oneLine(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function clip(s, max) {
+    s = oneLine(s);
+    if (s.length <= max) return s;
+    var cut = s.slice(0, max - 1);
+    var sp = cut.lastIndexOf(' ');
+    if (sp >= Math.floor((max - 1) * 0.6)) cut = cut.slice(0, sp);
+    return cut.replace(/[\s·,、;:]+$/, '') + '…';
+  }
+  /* 요약 줄에 필요한 괄호 속 부연( (…) · （…） )은 걷어냅니다. */
+  function stripParens(s) {
+    s = oneLine(s);
+    var prev;
+    do {
+      prev = s;
+      s = oneLine(s.replace(/\([^()]*\)/g, '').replace(/（[^（）]*）/g, ''));
+    } while (s !== prev);
+    return s;
   }
   function deltaText(delta, t) {
     var n = Number(delta);
@@ -18930,80 +18963,134 @@ setInterval(() => {
     return out;
   }
 
+  /* ---------- ① 수신·금리 모델 (배지 2개 + 가로 막대 5행) ---------- */
+  function buildRateBadges(r, ja, t) {
+    var out = [];
+    var chg = Array.isArray(r.changes) ? r.changes : [];
+    var cnt = (r.changedCount != null && r.changedCount !== '' && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : chg.length;
+    if (cnt > 0 && chg.length) {
+      var c = chg[0] || {};
+      var nm = shortBankName(ja ? (c.bank_ja || bankJa(c.bank)) : c.bank);
+      var dd = Number(c.delta);
+      var parts = [];
+      parts.push({ s: (cnt > 1 ? t.chgMany(cnt) : t.chgPrefix) + ' ', c: 'bnote' });
+      if (nm) parts.push({ s: nm + ' ', c: '' });
+      parts.push({ s: deltaText(dd, t), c: deltaCls(dd) });
+      parts.push({ s: ' (' + fmtFixed(c.from, 2) + '→' + fmtFixed(c.to, 2) + '%)', c: 'bnote' });
+      out.push({ cls: deltaCls(dd), parts: parts });
+    } else {
+      out.push({ cls: 'flat', parts: [{ s: t.noChange, c: 'bnote' }] });
+    }
+    var sp = (r.spreadPp != null && r.spreadPp !== '') ? Number(r.spreadPp) : NaN;
+    if (!isFinite(sp) && r.avg != null && r.bankAvg != null) sp = Number(r.avg) - Number(r.bankAvg);
+    if (isFinite(sp)) {
+      var cls = sp > 0 ? 'up' : (sp < 0 ? 'down' : 'flat');
+      out.push({ cls: cls, parts: [
+        { s: t.vsBank + ' ', c: 'bnote' },
+        { s: (sp > 0 ? '+' : sp < 0 ? '−' : '') + Math.abs(sp).toFixed(2) + '%p', c: cls }
+      ] });
+    }
+    return out;
+  }
+  function buildRateBars(r, ja, t) {
+    var top = Array.isArray(r.top) ? r.top : [];
+    var items = [];
+    for (var i = 0; i < Math.min(top.length, 3); i++) {
+      var it0 = top[i] || {};
+      var v = Number(it0.rate);
+      if (it0.rate == null || it0.rate === '' || !isFinite(v) || !it0.bank) continue;
+      items.push({ cls: 'top', rank: i + 1, main: ja ? bankJa(it0.bank) : String(it0.bank), sub: '', val: v });
+    }
+    if (r.avg != null && r.avg !== '' && isFinite(Number(r.avg))) {
+      items.push({ cls: 'avg', rank: 0, main: t.avgMain, sub: '(' + (Number(r.n) || 79) + ')', val: Number(r.avg) });
+    }
+    if (r.bankAvg != null && r.bankAvg !== '' && isFinite(Number(r.bankAvg))) {
+      items.push({ cls: 'bank', rank: 0, main: t.bankMain, sub: '(' + (Number(r.bankN) || 18) + ')', val: Number(r.bankAvg) });
+    }
+    if (!items.length) return null;
+    var vals = items.map(function (x) { return x.val; });
+    var lo = Math.floor((Math.min.apply(null, vals) - 0.15) * 10 + 1e-9) / 10;
+    var hi = Math.ceil((Math.max.apply(null, vals) + 0.15) * 10 - 1e-9) / 10;
+    if (hi - lo < 0.4) hi = Math.round((lo + 0.4) * 10) / 10;
+    for (var j = 0; j < items.length; j++) {
+      var it = items[j];
+      it.pct = Math.max(2, Math.min(100, ((it.val - lo) / (hi - lo)) * 100));
+      it.label = it.val.toFixed(2) + '%';
+    }
+    return { items: items, lo: lo, hi: hi };
+  }
+
+  /* ---------- ② 조달·시장 모델 (한·미 국채 막대 4개 + 핵심 타일 5개) ---------- */
+  function buildBondBars(rt, ja, t) {
+    var ids = ['ktb3', 'ktb30', 'ust10', 'ust30'];
+    var out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var it = null;
+      for (var k = 0; k < rt.length; k++) { if (rt[k] && rt[k].id === ids[i]) { it = rt[k]; break; } }
+      if (!it) continue;
+      var v = parsePct(ja ? (it.value_ja || it.value) : it.value);
+      if (!isFinite(v)) continue;
+      out.push({
+        id: ids[i],
+        name: (t.bondNames && t.bondNames[ids[i]]) || (ja ? (it.label_ja || it.label) : it.label) || ids[i],
+        val: v,
+        label: v.toFixed(2) + '%',
+        chg: ja ? (it.chg_ja || it.chg || '') : (it.chg || ''),
+        dir: it.dir === 'up' ? 'up' : ((it.dir === 'dn' || it.dir === 'down') ? 'down' : 'flat'),
+        us: ids[i].indexOf('ust') === 0
+      });
+    }
+    if (!out.length) return null;
+    var maxV = 0;
+    for (var j = 0; j < out.length; j++) maxV = Math.max(maxV, out[j].val);
+    var top = Math.ceil((maxV + 0.3) * 2 - 1e-9) / 2;
+    if (!(top > 0)) top = 1;
+    for (var q = 0; q < out.length; q++) out[q].frac = Math.max(0.02, Math.min(1, out[q].val / top));
+    return { items: out, top: top };
+  }
+  function buildTiles(rt, ja) {
+    var want = ['cd91', 'usdkrw', 'sp500', 'nasdaq', 'btc'];
+    var out = [], used = {};
+    function take(it) {
+      if (!it || used[it.id] || out.length >= 5) return;
+      used[it.id] = 1;
+      out.push({
+        id: it.id,
+        label: ja ? (it.label_ja || it.label) : it.label,
+        value: ja ? (it.value_ja || it.value) : it.value,
+        chg: ja ? (it.chg_ja || it.chg) : it.chg,
+        dir: it.dir === 'up' ? 'up' : ((it.dir === 'dn' || it.dir === 'down') ? 'down' : 'flat')
+      });
+    }
+    for (var i = 0; i < want.length; i++) {
+      for (var k = 0; k < rt.length; k++) { if (rt[k] && rt[k].id === want[i]) { take(rt[k]); break; } }
+    }
+    for (var j = 0; j < rt.length && out.length < 5; j++) {
+      var idj = String((rt[j] && rt[j].id) || '');
+      if (/^ktb/.test(idj) || /^ust/.test(idj)) continue;
+      take(rt[j]);
+    }
+    return out;
+  }
+
   /* ---------- 데이터 → 표시용 묶음 ---------- */
   function buildPack(d, ja) {
     var t = T[ja ? 'ja' : 'ko'];
     t.flat = t.flat || (ja ? '横ばい' : '보합');
     var r = d.rates || {};
     var rt = Array.isArray(d.market) ? d.market : [];
-    var chg = Array.isArray(r.changes) ? r.changes : [];
-    var top = Array.isArray(r.top) ? r.top : [];
     var sup = Array.isArray(d.supervision) ? d.supervision : [];
     var iss = d.issue || {};
 
-    function bankOf(x) { return ja ? (x.bank_ja || bankJa(x.bank)) : x.bank; }
+    var rateBadges = buildRateBadges(r, ja, t);
+    var rateBars = buildRateBars(r, ja, t);
+    var bondBars = buildBondBars(rt, ja, t);
+    var tiles = buildTiles(rt, ja);
 
-    /* ① 수신·금리 — 행(라벨 + 조각) */
-    var rows = [];
-    var chgParts = [];
-    if (chg.length) {
-      for (var i = 0; i < Math.min(chg.length, 3); i++) {
-        var c = chg[i], dd = Number(c.delta);
-        if (i > 0) chgParts.push({ s: ' · ', c: 'bnote' });
-        chgParts.push({ s: bankOf(c) + ' ' + fmtFixed(c.from, 2) + '→' + fmtFixed(c.to, 2) + '% ', c: '' });
-        chgParts.push({ s: deltaText(dd, t), c: deltaCls(dd) });
-      }
-      var cnt = (r.changedCount != null) ? r.changedCount : chg.length;
-      var note = ' · ' + t.chgCount(cnt);
-      if (r.prevDayChangedCount) note += ' (' + t.prevDay(r.prevDayChangedCount) + ')';
-      chgParts.push({ s: note, c: 'bnote' });
-    } else {
-      chgParts.push({ s: t.noChange, c: 'bnote' });
-    }
-    rows.push({ k: t.rChg, parts: chgParts });
-
-    var avgParts = [
-      { s: fmtFixed(r.avg, 3) + '%', c: 'hi' },
-      { s: ' (' + t.avgBase(fmtFixed(r.avgBase, 3) + '%') + ')', c: 'bnote' }
-    ];
-    rows.push({ k: t.rAvg, parts: avgParts });
-
-    var topParts = [];
-    for (var j = 0; j < top.length; j++) {
-      if (j > 0) topParts.push({ s: ' · ', c: 'bnote' });
-      topParts.push({ s: bankOf(top[j]) + ' ', c: '' });
-      topParts.push({ s: fmtFixed(top[j].rate, 2) + '%', c: 'hi' });
-    }
-    rows.push({ k: t.rTop, parts: topParts });
-
-    var spParts = [];
-    var sp = Number(r.spreadPp);
-    if (isFinite(sp)) {
-      spParts.push({ s: (sp > 0 ? '+' : '') + sp.toFixed(2) + '%p', c: sp >= 0 ? 'up' : 'down' });
-      spParts.push({ s: ' (' + t.spreadNote(r.bankN, fmtFixed(r.bankAvg, 3) + '%', shortDate(r.bankAsOf, ja)) + ')', c: 'bnote' });
-    }
-    if (r.ecos && isFinite(Number(r.ecos.gapPp))) {
-      var eg = Number(r.ecos.gapPp);
-      spParts.push({ s: ' · ' + t.ecosNote(localMonth(r.ecos.month, ja), (eg > 0 ? '+' : '') + eg.toFixed(2) + '%p'), c: 'bnote' });
-    }
-    rows.push({ k: t.rSpread, parts: spParts });
-
-    /* ② 조달·시장 — 미니 지표 박스 */
-    var mkt = [];
-    for (var k = 0; k < rt.length; k++) {
-      var it = rt[k];
-      mkt.push({
-        label: ja ? (it.label_ja || it.label) : it.label,
-        value: ja ? (it.value_ja || it.value) : it.value,
-        chg: ja ? (it.chg_ja || it.chg) : it.chg,
-        dir: it.dir === 'up' ? 'up' : (it.dir === 'dn' || it.dir === 'down') ? 'down' : 'flat'
-      });
-    }
-
-    /* ③ 감독·제재 */
+    /* ③ 감독·제재 — [제재]/[규제] 배지 + 키워드 1줄 */
     var supList = [];
     for (var s = 0; s < sup.length; s++) {
-      var x = sup[s];
+      var x = sup[s] || {};
       supList.push({
         kind: ja ? (x.kind_ja || x.kind) : x.kind,
         cls: (x.kind === '제재') ? 'k-san' : 'k-reg',
@@ -19011,7 +19098,15 @@ setInterval(() => {
       });
     }
 
-    /* ④ 업권 핵심 이슈 */
+    /* ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩 + 1줄 요약 */
+    var kwRaw = ja ? ((Array.isArray(iss.keywords_ja) && iss.keywords_ja.length) ? iss.keywords_ja : iss.keywords) : iss.keywords;
+    var keywords = [];
+    if (Array.isArray(kwRaw)) {
+      for (var ki = 0; ki < kwRaw.length && keywords.length < 4; ki++) {
+        var kk = String(kwRaw[ki] == null ? '' : kwRaw[ki]).replace(/^#+/, '').trim();
+        if (kk) keywords.push(kk);
+      }
+    }
     var issue = {
       tag: ja ? (iss.tag_ja || iss.tag || '') : (iss.tag || ''),
       title: ja ? (iss.title_ja || iss.title || '') : (iss.title || ''),
@@ -19029,72 +19124,110 @@ setInterval(() => {
       supervisionMeta: d.supervisionMeta || '',
       marketFootnote: pickStr(d, 'marketFootnote', ja),
       src: pickStr(d, 'src', ja),
-      rows: rows,
-      mkt: mkt,
+      rateBadges: rateBadges,
+      rateBars: rateBars,
+      bondBars: bondBars,
+      tiles: tiles,
       sup: supList,
-      issue: issue,
-      issueSrcLine: issue.src + (t.readMore ? ' · ' + t.readMore : '')
+      keywords: keywords,
+      issue: issue
     };
     return pack;
   }
 
-  /* ---------- 단톡방 공유 텍스트 (v85: 핵심 5~6줄 요약) ---------- */
+  /* ---------- SVG 차트 (웹카드) ---------- */
+  function rateChartSvg(model, t) {
+    if (!model || !model.items.length) return '';
+    var RH = 26, N = model.items.length, H = N * RH + 17;
+    var TX = 100, TW = 172, VX = 336;
+    var s = '<svg class="br-svg br-svg-rates" viewBox="0 0 336 ' + H + '" role="img" aria-label="' + esc(t.rateChartAria) + '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<defs>'
+      + '<linearGradient id="brg-top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#93c5fd"/></linearGradient>'
+      + '<linearGradient id="brg-avg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient>'
+      + '</defs>';
+    for (var i = 0; i < N; i++) {
+      var it = model.items[i], top = i * RH, cy = top + RH / 2;
+      var fill = it.cls === 'avg' ? 'url(#brg-avg)' : (it.cls === 'bank' ? '#8fa3bf' : 'url(#brg-top)');
+      var vFill = it.cls === 'avg' ? '#6ee7b7' : (it.cls === 'bank' ? '#cbd5e1' : '#ffffff');
+      var lFill = it.cls === 'avg' ? '#d1fae5' : (it.cls === 'bank' ? '#cbd5e1' : '#eef4ff');
+      s += '<rect x="' + TX + '" y="' + (top + 8.5) + '" width="' + TW + '" height="9" rx="4.5" fill="rgba(255,255,255,.09)"/>';
+      var w = Math.max(10, TW * it.pct / 100);
+      s += '<rect x="' + TX + '" y="' + (top + 8.5) + '" width="' + w.toFixed(1) + '" height="9" rx="4.5" fill="' + fill + '"/>';
+      if (it.cls === 'top') {
+        s += '<circle cx="8" cy="' + cy + '" r="7.5" fill="rgba(147,197,253,.24)" stroke="rgba(147,197,253,.7)" stroke-width="1"/>';
+        s += '<text x="8" y="' + (cy + 0.5) + '" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="800" fill="#dbeafe">' + it.rank + '</text>';
+        s += '<text x="21" y="' + cy + '" dominant-baseline="central" font-size="11" font-weight="700" fill="' + lFill + '">' + esc(it.main) + '</text>';
+      } else {
+        s += '<text x="0" y="' + cy + '" dominant-baseline="central" font-size="10.5" font-weight="700" fill="' + lFill + '">' + esc(it.main) + '<tspan dx="2" font-size="8.5" font-weight="600" fill="#9fb6dc">' + esc(it.sub) + '</tspan></text>';
+      }
+      s += '<text x="' + VX + '" y="' + cy + '" text-anchor="end" dominant-baseline="central" font-size="12" font-weight="800" fill="' + vFill + '">' + esc(it.label) + '</text>';
+    }
+    var ay = N * RH + 10;
+    s += '<text x="' + TX + '" y="' + ay + '" font-size="9" font-weight="600" fill="#8fa8d2">' + model.lo.toFixed(1) + '%</text>';
+    s += '<text x="' + (TX + TW) + '" y="' + ay + '" text-anchor="end" font-size="9" font-weight="600" fill="#8fa8d2">' + model.hi.toFixed(1) + '%</text>';
+    s += '</svg>';
+    return s;
+  }
+  function bondChartSvg(model, t) {
+    if (!model || !model.items.length) return '';
+    var W = 336, H = 124, AX = 34, topY = 36, baseY = 108, maxH = baseY - topY, n = model.items.length;
+    var colW = (W - AX) / n;
+    var s = '<svg class="br-svg br-svg-bonds" viewBox="0 0 336 124" role="img" aria-label="' + esc(t.bondChartAria) + '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<defs>'
+      + '<linearGradient id="brg-ktb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>'
+      + '<linearGradient id="brg-ust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/></linearGradient>'
+      + '</defs>';
+    s += '<line x1="' + (AX - 5) + '" y1="' + (baseY + 0.5) + '" x2="' + W + '" y2="' + (baseY + 0.5) + '" stroke="rgba(255,255,255,.22)" stroke-width="1"/>';
+    s += '<text x="' + (AX - 8) + '" y="' + topY + '" text-anchor="end" font-size="8.5" font-weight="600" fill="#8fa8d2">' + model.top.toFixed(1) + '%</text>';
+    s += '<text x="' + (AX - 8) + '" y="' + baseY + '" text-anchor="end" font-size="8.5" font-weight="600" fill="#8fa8d2">0</text>';
+    for (var i = 0; i < n; i++) {
+      var it = model.items[i];
+      var cx = AX + colW * (i + 0.5);
+      var bw = Math.min(38, colW * 0.5);
+      var bh = Math.max(4, maxH * it.frac);
+      var by = baseY - bh;
+      var chgFill = it.dir === 'up' ? '#fca5a5' : (it.dir === 'down' ? '#93c5fd' : '#cbd5e1');
+      s += '<text x="' + cx.toFixed(1) + '" y="9" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a9bfe6">' + esc(it.name) + '</text>';
+      s += '<text x="' + cx.toFixed(1) + '" y="23" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">' + esc(it.label) + '</text>';
+      s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="4" fill="' + (it.us ? 'url(#brg-ust)' : 'url(#brg-ktb)') + '"/>';
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (baseY + 12) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + chgFill + '">' + esc(it.chg) + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------- 단톡방 공유 텍스트 (v86: 핵심 5~6줄 요약 + 서비스 이름·링크만) ---------- */
   function buildShareText(d, ja) {
     var t = T[ja ? 'ja' : 'ko'];
     var p = buildPack(d, ja);
     var lines = [];
 
-    function oneLine(s) {
-      return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
-    }
-    function clip(s, max) {
-      s = oneLine(s);
-      if (s.length <= max) return s;
-      var cut = s.slice(0, max - 1);
-      var sp = cut.lastIndexOf(' ');
-      if (sp >= Math.floor((max - 1) * 0.6)) cut = cut.slice(0, sp);
-      return cut.replace(/[\s·,、;:]+$/, '') + '…';
-    }
-    /* 요약 줄에 필요한 괄호 속 부연은 걷어내고, 긴 꼬리(— 이후)는 자릅니다. */
-    function stripParens(s) {
-      s = oneLine(s);
-      var prev;
-      do {
-        prev = s;
-        s = s.replace(/\([^()]*\)/g, '').replace(/（[^（）]*）/g, '');
-        s = oneLine(s);
-      } while (s !== prev);
-      return s;
-    }
-
-    /* 1) 제목: 날짜는 연도 없이 MM.DD, 없으면 기준시각 라벨 */
+    /* 1) 제목: 날짜는 연도 없이 MM.DD */
     var dm = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(String(d.date || ''));
     var dateLabel = dm ? (('0' + dm[2]).slice(-2) + '.' + ('0' + dm[3]).slice(-2)) : p.asOf;
     lines.push('☀️ ' + p.title + (dateLabel ? ' (' + dateLabel + ')' : ''));
     lines.push('');
 
-    /* 2) 오늘 일정: 있을 때만 한 줄, 괄호·대시 뒤 부연은 생략 */
+    /* 2) 오늘 일정: 한 줄 키워드 (있을 때만) */
     if (p.sched) {
-      var sched = stripParens(p.sched).split(/\s*[—–]\s*|\s+-\s+/)[0];
-      sched = oneLine(sched).replace(/[\s.,;:]+$/, '');
-      if (sched) lines.push('📅 ' + clip(sched, 40));
+      var sched = clip(p.sched, 46);
+      if (sched) lines.push('📅 ' + sched);
     }
 
     /* 3) 수신: 79개사 평균 + 금리 변동 한 줄 */
     var r = d.rates || {};
     var avg = Number(r.avg);
-    if (isFinite(avg)) {
+    if (r.avg != null && r.avg !== '' && isFinite(avg)) {
       var n = Number(r.n);
       if (!isFinite(n) || n <= 0) n = 79;
       var money = (ja ? n + '社平均 ' : n + '개사 평균 ') + avg.toFixed(2) + '%';
       var changes = Array.isArray(r.changes) ? r.changes : [];
-      var changedCount = (r.changedCount != null && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : changes.length;
+      var changedCount = (r.changedCount != null && r.changedCount !== '' && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : changes.length;
       if (changedCount > 0) {
         money += ja ? ' · 変動 ' + changedCount + '社' : ' · 변동 ' + changedCount + '개사';
         if (changedCount === 1 && changes.length) {
-          var c = changes[0];
-          var rawBank = ja ? (c.bank_ja || c.bank || '') : (c.bank || '');
-          var shortBank = oneLine(rawBank).replace(/\s*(저축은행|貯蓄銀行)\s*$/, '').trim();
+          var c = changes[0] || {};
+          var shortBank = shortBankName(ja ? (c.bank_ja || bankJa(c.bank)) : c.bank);
           var dd = Number(c.delta);
           var delta = (!isFinite(dd) || dd === 0) ? (ja ? '横ばい' : '보합') : ((dd > 0 ? '▲' : '▼') + Math.abs(dd).toFixed(2) + '%p');
           if (shortBank) money += ' (' + shortBank + ' ' + delta + ')';
@@ -19169,53 +19302,36 @@ setInterval(() => {
     }
     if (mktParts.length) lines.push('📊 ' + mktParts.join(' · '));
 
-    /* 5) 감독·제재: 각 항목의 기관 + 종류(+ 제재 대상 수 / 규제 방향)만 한 줄 */
-    function countBanks(text) {
-      var suffix = ja ? '貯蓄銀行' : '저축은행';
-      var generic = ja ? /^(大手|大型|中小|地域|国内|業界|各行|全て|当該|一部|その他)$/ : /^(대형|중형|소형|지방|전국|국내|업계|각|모든|해당|일부|기타|타)$/;
-      var re = new RegExp('([^\\s:：(),]+)' + suffix, 'g');
-      var count = 0, m;
-      while ((m = re.exec(text))) {
-        var parts = m[1].split(/[·・]/).filter(function (x) { return !!x && !generic.test(x); });
-        count += parts.length;
+    /* 5) 감독·제재: 키워드만 — 괄호 부연은 생략하고, 길면 항목별 앞 절만 (총 50자 안) */
+    var supOut = [];
+    var SUP_BUDGET = 50;
+    for (var si = 0; si < p.sup.length; si++) {
+      var rawSup = oneLine(p.sup[si].text || '');
+      if (!rawSup) continue;
+      var slim = oneLine(stripParens(rawSup)) || rawSup;
+      var segs = slim.split(' · ');
+      var joined = supOut.join(' · ');
+      var best = '';
+      for (var k = 1; k <= segs.length; k++) {
+        var cand = segs.slice(0, k).join(' · ');
+        var total = (supOut.length ? joined.length + 3 : 0) + cand.length;
+        if (total <= SUP_BUDGET) best = cand; else break;
       }
-      return count;
-    }
-    function supSummary(x) {
-      if (!x) return '';
-      var raw = oneLine(x.text || '');
-      var clean = oneLine(stripParens(raw));
-      var ci = clean.search(/[:：]/);
-      var issuer = ci >= 0 ? oneLine(clean.slice(0, ci)) : '';
-      var body = ci >= 0 ? clean.slice(ci + 1) : clean;
-      var kind = oneLine(x.kind || '');
-      var isSan = (x.kind === '제재' || x.kind === '制裁');
-      var isReg = (x.kind === '규제' || x.kind === '規制');
-      var out = issuer ? issuer + ' ' : '';
-      if (isSan) {
-        var bankCount = countBanks(body);
-        out += kind + (bankCount > 0 ? ' ' + bankCount + (ja ? '社' : '사') : '');
-      } else if (isReg) {
-        var k = kind;
-        if (/완화|緩和|확대/.test(raw)) k = ja ? '規制緩和' : '규제완화';
-        else if (/강화|強化|축소|인상/.test(raw)) k = ja ? '規制強化' : '규제강화';
-        if (/예고|予告/.test(raw)) k += ja ? '予告' : ' 예고';
-        out += k;
-      } else {
-        out += kind;
+      if (!best) {
+        if (!supOut.length) best = clip(slim, SUP_BUDGET);
+        else break;
       }
-      return oneLine(out);
+      supOut.push(best);
     }
-    var supStr = p.sup.map(function (x) { return supSummary(x); }).filter(function (x) { return !!x; }).join(' · ');
-    if (supStr) lines.push('⚖️ ' + clip(supStr, 48));
+    if (supOut.length) lines.push('⚖️ ' + supOut.join(' · '));
 
-    /* 6) 업권 핵심 이슈: 제목 한 줄만 (요약·출처 생략) */
+    /* 6) 업권 핵심 이슈: 제목 한 줄만 */
     var issueTitle = oneLine(p.issue && p.issue.title);
     if (issueTitle) lines.push('🔥 ' + clip(issueTitle, 50));
 
-    /* 7) CTA + 딥링크 */
+    /* 7) 서비스 이름과 링크만 (CTA 문구 없음) */
     lines.push('');
-    lines.push('👉 ' + t.cta);
+    lines.push(t.brand);
     lines.push(d.deepLink || DEEP_LINK_FALLBACK);
     return lines.join('\n');
   }
@@ -19251,12 +19367,23 @@ setInterval(() => {
   function setFont(ctx, weight, px) { ctx.font = weight + ' ' + Math.max(8, Math.round(px)) + 'px ' + CANVAS_FONT; }
   function rrPath(ctx, x, y, w, h, r) {
     var rad = Math.max(0, Math.min(r, w / 2, h / 2));
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
+    ctx.beginPath(); ctx.moveTo(x + rad, y);
     ctx.arcTo(x + w, y, x + w, y + h, rad);
     ctx.arcTo(x + w, y + h, x, y + h, rad);
     ctx.arcTo(x, y + h, x, y, rad);
     ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+  /* 위 모서리만 둥근 막대 */
+  function rTopPath(ctx, x, y, w, h, r) {
+    var rad = Math.max(0, Math.min(r, w / 2, h));
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h);
     ctx.closePath();
   }
   function wrapLines(ctx, text, maxW) {
@@ -19282,108 +19409,145 @@ setInterval(() => {
     if (line) out.push(line);
     return out;
   }
+  function ellipsizeLine(ctx, s, maxW) {
+    var out = String(s || '');
+    if (ctx.measureText(out + '…').width <= maxW) return out + '…';
+    while (out.length > 1 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+    return out.replace(/\s+$/, '') + '…';
+  }
 
   function drawCard(ctx, W, H, PAD, CW, t, pack, sc, force) {
     ctx.clearRect(0, 0, W, H);
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
 
+    function px(v) { return Math.round(v * sc); }
+
     /* ---- 1) 측정 ---- */
-    var topY = Math.round(52 * sc), topH = Math.round(46 * sc);
-    var titleSize = 50 * sc, titleLH = Math.round(titleSize * 1.2);
+    var topY = px(52), pillH = px(46);
+    var titleSize = 48 * sc, titleLH = Math.round(titleSize * 1.2);
     setFont(ctx, 800, titleSize);
     var titleLines = wrapLines(ctx, pack.title, CW);
-    var accentY = topY + topH + Math.round(20 * sc) + titleLines.length * titleLH + Math.round(13 * sc);
     var accentH = Math.max(5, Math.round(6 * sc));
-    var cur = accentY + accentH + Math.round(18 * sc);
+    var accentY = topY + pillH + px(18) + titleLines.length * titleLH + px(12);
+    var cur = accentY + accentH + px(16);
 
     /* 📅 오늘 일정 (값이 있을 때만) */
     var sched = null;
     if (pack.sched) {
-      var scPad = Math.round(15 * sc);
-      var scLabelSize = 19 * sc, scLabelH = Math.round(scLabelSize * 1.4);
-      var scSize = 22 * sc, scLH = Math.round(scSize * 1.42);
-      setFont(ctx, 600, scSize);
+      var scPad = px(13);
+      var scLabelSize = 17.5 * sc, scLabelH = Math.round(scLabelSize * 1.35);
+      var scSize = 21 * sc, scLH = Math.round(scSize * 1.38);
+      setFont(ctx, 700, scSize);
       var scLines = wrapLines(ctx, pack.sched, CW - scPad * 2);
-      var scH = scPad * 2 + scLabelH + Math.round(3 * sc) + scLines.length * scLH;
+      var scH = scPad * 2 + scLabelH + px(2) + scLines.length * scLH;
       sched = { y: cur, h: scH, pad: scPad, labelSize: scLabelSize, labelH: scLabelH, size: scSize, lh: scLH, lines: scLines };
-      cur += scH + Math.round(11 * sc);
+      cur += scH + px(10);
     }
 
-    var tagH = Math.round(31 * sc), tagSize = 16.5 * sc, metaSize = 15 * sc;
-    var secTop = Math.round(11 * sc), secGap = Math.round(12 * sc);
-    var rowGap = Math.round(3.5 * sc);
-    var rowSize = 22 * sc, rowLH = Math.round(rowSize * 1.42);
-    var labW = Math.round(118 * sc);
-    var valW = CW - labW;
-    var headGap = Math.round(7 * sc);
+    var tagH = px(30), tagSize = 16 * sc, metaSize = 14.5 * sc;
+    var secTop = px(10), secGap = px(10), headGap = px(6);
 
-    /* ① 수신·금리 */
+    /* ① 수신·금리 — 배지 2개 + 가로 막대 5행 */
     var s1HeadY = cur + secTop;
-    var ry = s1HeadY + tagH + headGap;
-    var rateRows = [];
-    for (var i = 0; i < pack.rows.length; i++) {
-      setFont(ctx, 600, rowSize);
-      var vlines = wrapLines(ctx, plainParts(pack.rows[i].parts), valW);
-      rateRows.push({ k: pack.rows[i].k, lines: vlines, y: ry });
-      ry += vlines.length * rowLH + rowGap;
+    var badgesY = s1HeadY + tagH + headGap;
+    var badgeSize = 17 * sc, badgeH = px(30), badgeGap = px(8);
+    var badgeTxt = [], badgeW = [];
+    setFont(ctx, 700, badgeSize);
+    for (var bi = 0; bi < pack.rateBadges.length; bi++) {
+      var bt = plainParts(pack.rateBadges[bi].parts);
+      badgeTxt.push(bt);
+      badgeW.push(Math.round(ctx.measureText(bt).width) + px(26));
     }
-    cur = ry + secGap;
+    var rateRowH = px(36), rateBarH = px(14);
+    var rbItems = pack.rateBars ? pack.rateBars.items : [];
+    var axisH = pack.rateBars ? px(20) : 0;
+    var barsTop = badgesY + badgeH + px(9);
+    var chart1End = barsTop + rbItems.length * rateRowH + axisH;
+    cur = chart1End + secGap;
 
-    /* ② 조달·시장 3열 그리드 */
+    /* ② 조달·시장 — 국채 막대 4개 + 타일 5개 + 짧은 각주 */
     var s2HeadY = cur + secTop;
     var gTop = s2HeadY + tagH + headGap;
-    var cols = 3, gridRows = Math.ceil(pack.mkt.length / cols);
-    var cellGap = Math.round(7 * sc);
-    var cellW = Math.floor((CW - cellGap * (cols - 1)) / cols);
-    var cellH = Math.round(80 * sc);
-    var gBottom = gTop + gridRows * cellH + (gridRows - 1) * cellGap;
-    var fnSize = 14.5 * sc, fnLH = Math.round(fnSize * 1.45);
+    var bondMaxH = px(86);
+    var bondH = pack.bondBars ? (px(50) + bondMaxH + px(8) + px(22)) : 0;
+    var tilesTop = gTop + bondH + (bondH ? px(8) : 0);
+    var tileGap = px(10);
+    var tileN = pack.tiles.length;
+    var tileW = tileN ? Math.floor((CW - tileGap * (tileN - 1)) / tileN) : 0;
+    var tileH = tileN ? px(64) : 0;
+    var tilesBottom = tilesTop + tileH;
+    var fnSize = 14 * sc, fnLH = Math.round(fnSize * 1.45);
     setFont(ctx, 600, fnSize);
     var fnLines = pack.marketFootnote ? wrapLines(ctx, pack.marketFootnote, CW) : [];
-    var fnY = gBottom + Math.round(6 * sc);
+    var fnY = tilesBottom + px(6);
     cur = fnY + fnLines.length * fnLH + secGap;
 
-    /* ③ 감독·제재 */
+    /* ③ 감독·제재 — 배지 + 키워드 1~2줄 */
     var s3HeadY = cur + secTop;
     var sy = s3HeadY + tagH + headGap;
-    var supSize = 21 * sc, supLH = Math.round(supSize * 1.42);
-    var supChipW = Math.round(58 * sc);
-    var supW = CW - supChipW - Math.round(9 * sc);
+    var supSize = 19.5 * sc, supLH = Math.round(supSize * 1.42);
+    var supChipH = px(26), supChipPad = px(9);
     var supRows = [];
     for (var j = 0; j < pack.sup.length; j++) {
+      setFont(ctx, 800, 15.5 * sc);
+      var chipW = Math.round(ctx.measureText(pack.sup[j].kind || '').width) + supChipPad * 2 + px(4);
+      var textW = CW - chipW - px(10);
       setFont(ctx, 600, supSize);
-      var sl = wrapLines(ctx, pack.sup[j].text, supW);
-      supRows.push({ kind: pack.sup[j].kind, cls: pack.sup[j].cls, lines: sl, y: sy });
-      sy += sl.length * supLH + rowGap;
+      var sl = wrapLines(ctx, pack.sup[j].text, textW);
+      if (sl.length > 2) { sl = sl.slice(0, 2); sl[1] = ellipsizeLine(ctx, sl[1], textW); }
+      supRows.push({ kind: pack.sup[j].kind, cls: pack.sup[j].cls, lines: sl, y: sy, chipW: chipW });
+      sy += Math.max(sl.length * supLH, supChipH) + px(5);
     }
-    cur = sy + secGap;
+    cur = sy + secGap - px(5);
 
-    /* ④ 업권 핵심 이슈 */
+    /* ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩 + 요약 + 출처 */
     var s4HeadY = cur + secTop;
     var iy = s4HeadY + tagH + headGap;
-    var iTitleSize = 24 * sc, iTitleLH = Math.round(iTitleSize * 1.36);
+    var iTitleSize = 23.5 * sc, iTitleLH = Math.round(iTitleSize * 1.34);
     setFont(ctx, 800, iTitleSize);
     var itLines = wrapLines(ctx, pack.issue.title, CW);
-    var iTitleY = iy; iy += itLines.length * iTitleLH + Math.round(4 * sc);
-    var iSumSize = 20.5 * sc, iSumLH = Math.round(iSumSize * 1.42);
+    if (itLines.length > 2) { itLines = itLines.slice(0, 2); itLines[1] = ellipsizeLine(ctx, itLines[1], CW); }
+    var iTitleY = iy; iy += itLines.length * iTitleLH;
+
+    var kwSize = 15.5 * sc, kwH = px(28), kwGap = px(8), kwPad = px(13);
+    var kwChips = [], kwY0 = 0;
+    if (pack.keywords.length) {
+      kwY0 = iy + px(6);
+      setFont(ctx, 800, kwSize);
+      var kx = 0, krow = 0;
+      for (var ki = 0; ki < pack.keywords.length; ki++) {
+        var ktxt = '#' + pack.keywords[ki];
+        var kwd = Math.round(ctx.measureText(ktxt).width) + kwPad * 2;
+        if (kx > 0 && kx + kwd > CW) { kx = 0; krow++; }
+        kwChips.push({ txt: ktxt, x: kx, row: krow, w: kwd });
+        kx += kwd + kwGap;
+      }
+      iy = kwY0 + (krow + 1) * kwH + krow * px(6);
+    }
+
+    var iSumSize = 19 * sc, iSumLH = Math.round(iSumSize * 1.4);
     setFont(ctx, 600, iSumSize);
     var isLines = pack.issue.summary ? wrapLines(ctx, pack.issue.summary, CW) : [];
-    var iSumY = iy; iy += isLines.length * iSumLH + Math.round(4 * sc);
-    var iSrcSize = 15.5 * sc, iSrcLH = Math.round(iSrcSize * 1.45);
+    if (isLines.length > 2) { isLines = isLines.slice(0, 2); isLines[1] = ellipsizeLine(ctx, isLines[1], CW); }
+    var iSumY = iy + (isLines.length ? px(5) : 0);
+    iy = iSumY + isLines.length * iSumLH;
+    var iSrcSize = 14.5 * sc, iSrcLH = Math.round(iSrcSize * 1.45);
     setFont(ctx, 600, iSrcSize);
-    var isrcLines = pack.issueSrcLine ? wrapLines(ctx, pack.issueSrcLine, CW) : [];
-    var iSrcY = iy; iy += isrcLines.length * iSrcLH;
+    var isrcLines = pack.issue.src ? wrapLines(ctx, pack.issue.src, CW) : [];
+    var iSrcY = iy + (isrcLines.length ? px(4) : 0);
+    iy = iSrcY + isrcLines.length * iSrcLH;
     var s4End = iy;
 
-    /* 하단: 출처 + CTA */
-    var ctaH = Math.round(50 * sc);
-    var srcSize = 14.5 * sc, srcLH = Math.round(srcSize * 1.45);
+    /* 하단: 출처 + 브랜드 푸터 (모두의 저축은행 · sbdashboard-black.vercel.app) */
+    var brandSize = 22 * sc, brandH = Math.round(brandSize * 1.35);
+    var srcSize = 14 * sc, srcLH = Math.round(srcSize * 1.45);
     setFont(ctx, 600, srcSize);
     var srcLines = wrapLines(ctx, pack.src, CW);
-    var footH = srcLines.length * srcLH + Math.round(9 * sc) + ctaH;
-    var footY = H - Math.round(42 * sc) - footH;
+    var divGap = px(11);
+    var footH = px(1) + divGap + srcLines.length * srcLH + px(6) + brandH;
+    var footY = H - px(40) - footH;
 
-    if (!force && (s4End + Math.round(16 * sc) > footY || footY < 0)) return false;
+    if (!force && (s4End + px(14) > footY || footY < 0)) return false;
 
     /* ---- 2) 배경 ---- */
     var g = ctx.createLinearGradient(0, 0, W, H);
@@ -19400,7 +19564,6 @@ setInterval(() => {
     setFont(ctx, 600, 24 * sc);
     var pillTxt = pack.asOf;
     var pillW = Math.round(ctx.measureText(pillTxt).width + 42 * sc);
-    var pillH = Math.round(46 * sc);
     rrPath(ctx, PAD, topY, pillW, pillH, pillH / 2);
     ctx.fillStyle = 'rgba(255,255,255,.11)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -19413,107 +19576,204 @@ setInterval(() => {
 
     /* ---- 4) 제목 + 포인트 라인 ---- */
     setFont(ctx, 800, titleSize); ctx.fillStyle = '#ffffff';
-    var ty0 = topY + topH + Math.round(20 * sc);
+    var ty0 = topY + pillH + px(18);
     for (var ti = 0; ti < titleLines.length; ti++) ctx.fillText(titleLines[ti], PAD, ty0 + ti * titleLH);
-    var ab = ctx.createLinearGradient(PAD, 0, PAD + Math.round(110 * sc), 0);
+    var ab = ctx.createLinearGradient(PAD, 0, PAD + px(110), 0);
     ab.addColorStop(0, '#60a5fa'); ab.addColorStop(1, '#34d399');
-    rrPath(ctx, PAD, accentY, Math.round(110 * sc), accentH, accentH / 2);
+    rrPath(ctx, PAD, accentY, px(110), accentH, accentH / 2);
     ctx.fillStyle = ab; ctx.fill();
 
     /* ---- 5) 📅 오늘 일정 ---- */
     if (sched) {
-      rrPath(ctx, PAD, sched.y, CW, sched.h, Math.round(16 * sc));
+      rrPath(ctx, PAD, sched.y, CW, sched.h, px(16));
       ctx.fillStyle = 'rgba(250,204,21,.13)'; ctx.fill();
       ctx.strokeStyle = 'rgba(250,204,21,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
       setFont(ctx, 800, sched.labelSize); ctx.fillStyle = '#fde68a';
       ctx.fillText('📅 ' + t.schedTag, PAD + sched.pad, sched.y + sched.pad);
-      setFont(ctx, 600, sched.size); ctx.fillStyle = '#fef3c7';
-      var scy = sched.y + sched.pad + sched.labelH + Math.round(3 * sc);
+      setFont(ctx, 700, sched.size); ctx.fillStyle = '#fef3c7';
+      var scy = sched.y + sched.pad + sched.labelH + px(2);
       for (var si = 0; si < sched.lines.length; si++) { ctx.fillText(sched.lines[si], PAD + sched.pad, scy); scy += sched.lh; }
     }
 
-    /* ---- 6) 섹션 ① 수신·금리 ---- */
     function drawHead(y, tag, tagColor, meta) {
       setFont(ctx, 800, tagSize);
-      var tw = Math.round(ctx.measureText(tag).width + 26 * sc);
-      rrPath(ctx, PAD, y, tw, tagH, Math.round(9 * sc));
+      var tw = Math.round(ctx.measureText(tag).width + px(26));
+      rrPath(ctx, PAD, y, tw, tagH, px(9));
       ctx.fillStyle = tagColor; ctx.fill();
       ctx.fillStyle = '#0c1d42'; ctx.textBaseline = 'middle';
-      ctx.fillText(tag, PAD + Math.round(13 * sc), y + tagH / 2 + 1);
+      ctx.fillText(tag, PAD + px(13), y + tagH / 2 + 1);
       ctx.textBaseline = 'top';
       if (meta) {
         setFont(ctx, 600, metaSize); ctx.fillStyle = '#9fb6dc';
-        ctx.fillText(meta, PAD + tw + Math.round(10 * sc), y + (tagH - metaSize) / 2 + 1);
+        ctx.fillText(meta, PAD + tw + px(10), y + (tagH - metaSize) / 2 + 1);
       }
     }
+
+    /* ---- 6) 섹션 ① 수신·금리 (배지 + 가로 막대 5행) ---- */
     drawHead(s1HeadY, t.sec1, '#9ec5ff', pack.ratesMeta);
-    for (var ri = 0; ri < rateRows.length; ri++) {
-      var rr = rateRows[ri];
-      setFont(ctx, 700, 17 * sc); ctx.fillStyle = '#9fb6dc';
-      ctx.fillText(rr.k, PAD, rr.y + Math.round(4 * sc));
-      setFont(ctx, 600, rowSize); ctx.fillStyle = '#eef4ff';
-      for (var li = 0; li < rr.lines.length; li++) ctx.fillText(rr.lines[li], PAD + labW, rr.y + li * rowLH);
+    var bx = PAD;
+    for (var b2 = 0; b2 < badgeTxt.length; b2++) {
+      var bw2 = badgeW[b2];
+      if (bx > PAD && bx + bw2 > PAD + CW) break;
+      rrPath(ctx, bx, badgesY, bw2, badgeH, badgeH / 2);
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.20)'; ctx.lineWidth = 1.25; ctx.stroke();
+      setFont(ctx, 700, badgeSize); ctx.fillStyle = '#e6efff'; ctx.textBaseline = 'middle';
+      ctx.fillText(badgeTxt[b2], bx + px(13), badgesY + badgeH / 2 + 1);
+      ctx.textBaseline = 'top';
+      bx += bw2 + badgeGap;
+    }
+    if (pack.rateBars && rbItems.length) {
+      var trackX = PAD + px(212), trackW = CW - px(212) - px(104);
+      for (var ri = 0; ri < rbItems.length; ri++) {
+        var it = rbItems[ri], ry = barsTop + ri * rateRowH, rmid = ry + rateRowH / 2;
+        rrPath(ctx, trackX, rmid - rateBarH / 2, trackW, rateBarH, rateBarH / 2);
+        ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.fill();
+        var wv = Math.max(px(10), trackW * it.pct / 100);
+        rrPath(ctx, trackX, rmid - rateBarH / 2, wv, rateBarH, rateBarH / 2);
+        if (it.cls === 'avg') {
+          var g1 = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
+          g1.addColorStop(0, '#10b981'); g1.addColorStop(1, '#6ee7b7');
+          ctx.fillStyle = g1;
+        } else if (it.cls === 'bank') {
+          ctx.fillStyle = '#8fa3bf';
+        } else {
+          var g2 = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
+          g2.addColorStop(0, '#3b82f6'); g2.addColorStop(1, '#93c5fd');
+          ctx.fillStyle = g2;
+        }
+        ctx.fill();
+        ctx.textBaseline = 'middle';
+        if (it.cls === 'top') {
+          var cr = px(10.5);
+          ctx.beginPath(); ctx.arc(PAD + cr, rmid, cr, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(147,197,253,.24)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(147,197,253,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+          setFont(ctx, 800, 12.5 * sc); ctx.fillStyle = '#dbeafe'; ctx.textAlign = 'center';
+          ctx.fillText(String(it.rank), PAD + cr, rmid + 1);
+          ctx.textAlign = 'left';
+          setFont(ctx, 700, 20.5 * sc); ctx.fillStyle = '#eef4ff';
+          ctx.fillText(it.main, PAD + px(27), rmid);
+        } else {
+          setFont(ctx, 700, 19 * sc);
+          ctx.fillStyle = it.cls === 'avg' ? '#d1fae5' : '#cbd5e1';
+          ctx.fillText(it.main, PAD, rmid);
+          if (it.sub) {
+            var mw = ctx.measureText(it.main).width;
+            setFont(ctx, 600, 15 * sc); ctx.fillStyle = '#9fb6dc';
+            ctx.fillText(it.sub, PAD + mw + px(4), rmid + 1);
+          }
+        }
+        setFont(ctx, 800, 21.5 * sc);
+        ctx.fillStyle = it.cls === 'avg' ? '#6ee7b7' : (it.cls === 'bank' ? '#cbd5e1' : '#ffffff');
+        ctx.textAlign = 'right';
+        ctx.fillText(it.label, PAD + CW, rmid + 1);
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      }
+      setFont(ctx, 600, 13.5 * sc); ctx.fillStyle = '#8fa8d2';
+      var axY = barsTop + rbItems.length * rateRowH + px(3);
+      ctx.fillText(pack.rateBars.lo.toFixed(1) + '%', trackX, axY);
+      ctx.textAlign = 'right'; ctx.fillText(pack.rateBars.hi.toFixed(1) + '%', trackX + trackW, axY);
+      ctx.textAlign = 'left';
     }
 
-    /* ---- 7) 섹션 ② 조달·시장 (3열 미니 지표 박스) ---- */
+    /* ---- 7) 섹션 ② 조달·시장 (국채 막대 4개 + 타일 5개 + 각주) ---- */
     drawHead(s2HeadY, t.sec2, '#7dd3fc', pack.marketMeta);
-    for (var mi = 0; mi < pack.mkt.length; mi++) {
-      var col = mi % cols, gr = Math.floor(mi / cols);
-      var cx = PAD + col * (cellW + cellGap);
-      var cy = gTop + gr * (cellH + cellGap);
-      var m = pack.mkt[mi];
-      rrPath(ctx, cx, cy, cellW, cellH, Math.round(10 * sc));
+    if (pack.bondBars && pack.bondBars.items.length) {
+      var bItems = pack.bondBars.items, bn = bItems.length;
+      var axisW = px(40);
+      var colW = (CW - axisW) / bn;
+      var bTop = gTop + px(50), bBase = bTop + bondMaxH;
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(PAD + axisW - px(6), bBase + 0.5); ctx.lineTo(PAD + CW, bBase + 0.5); ctx.stroke();
+      setFont(ctx, 600, 13.5 * sc); ctx.fillStyle = '#8fa8d2';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText(pack.bondBars.top.toFixed(1) + '%', PAD + axisW - px(12), bTop - px(2));
+      ctx.fillText('0', PAD + axisW - px(12), bBase - px(8));
+      ctx.textAlign = 'left';
+      for (var bj = 0; bj < bn; bj++) {
+        var bit = bItems[bj];
+        var ccx = PAD + axisW + colW * (bj + 0.5);
+        var bwid = Math.min(px(64), colW * 0.5);
+        var bh = Math.max(px(4), bondMaxH * bit.frac);
+        var bby = bBase - bh;
+        setFont(ctx, 700, 18.5 * sc); ctx.fillStyle = '#a9bfe6'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(bit.name, ccx, gTop + px(1));
+        setFont(ctx, 800, 23 * sc); ctx.fillStyle = '#ffffff';
+        ctx.fillText(bit.label, ccx, gTop + px(23));
+        rTopPath(ctx, ccx - bwid / 2, bby, bwid, bh, px(8));
+        var bg = ctx.createLinearGradient(0, bby, 0, bBase);
+        if (bit.us) { bg.addColorStop(0, '#fcd34d'); bg.addColorStop(1, '#d97706'); }
+        else { bg.addColorStop(0, '#7dd3fc'); bg.addColorStop(1, '#2563eb'); }
+        ctx.fillStyle = bg; ctx.fill();
+        setFont(ctx, 700, 16.5 * sc);
+        ctx.fillStyle = bit.dir === 'up' ? '#fca5a5' : (bit.dir === 'down' ? '#93c5fd' : '#cbd5e1');
+        ctx.fillText(bit.chg, ccx, bBase + px(6));
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    }
+    for (var ti2 = 0; ti2 < pack.tiles.length; ti2++) {
+      var tile = pack.tiles[ti2];
+      var tx2 = PAD + ti2 * (tileW + tileGap);
+      rrPath(ctx, tx2, tilesTop, tileW, tileH, px(11));
       ctx.fillStyle = 'rgba(255,255,255,.085)'; ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.25; ctx.stroke();
-      var px = cx + Math.round(10 * sc);
-      setFont(ctx, 700, 16 * sc); ctx.fillStyle = '#a9bfe6';
-      ctx.fillText(m.label, px, cy + Math.round(7 * sc));
-      setFont(ctx, 800, 24 * sc); ctx.fillStyle = '#ffffff';
-      ctx.fillText(m.value, px, cy + Math.round(26 * sc));
-      setFont(ctx, 700, 17.5 * sc);
-      ctx.fillStyle = m.dir === 'up' ? '#fca5a5' : m.dir === 'down' ? '#93c5fd' : '#cbd5e1';
-      ctx.fillText(m.chg, px, cy + Math.round(54 * sc));
+      var tpx = tx2 + px(12), tInnerW = tileW - px(24);
+      setFont(ctx, 700, 14.5 * sc); ctx.fillStyle = '#a9bfe6';
+      ctx.fillText(tile.label, tpx, tilesTop + px(8));
+      var vsize = 21.5 * sc;
+      setFont(ctx, 800, vsize); ctx.fillStyle = '#ffffff';
+      while (vsize > 13 * sc && ctx.measureText(tile.value).width > tInnerW) { vsize -= 0.5; setFont(ctx, 800, vsize); }
+      ctx.fillText(tile.value, tpx, tilesTop + px(26));
+      var csize = 15.5 * sc;
+      setFont(ctx, 700, csize);
+      while (csize > 11 * sc && ctx.measureText(tile.chg).width > tInnerW) { csize -= 0.5; setFont(ctx, 700, csize); }
+      ctx.fillStyle = tile.dir === 'up' ? '#fca5a5' : (tile.dir === 'down' ? '#93c5fd' : '#cbd5e1');
+      ctx.fillText(tile.chg, tpx, tilesTop + px(49));
     }
     setFont(ctx, 600, fnSize); ctx.fillStyle = '#9fb6dc';
-    for (var fi = 0; fi < fnLines.length; fi++) ctx.fillText(fnLines[fi], PAD, fnY + fi * fnLH);
+    for (var fi2 = 0; fi2 < fnLines.length; fi2++) ctx.fillText(fnLines[fi2], PAD, fnY + fi2 * fnLH);
 
     /* ---- 8) 섹션 ③ 감독·제재 ---- */
     drawHead(s3HeadY, t.sec3, '#fecaca', pack.supervisionMeta);
     for (var sj = 0; sj < supRows.length; sj++) {
       var sr = supRows[sj];
-      setFont(ctx, 800, 16 * sc);
-      var chipH = Math.round(27 * sc), chipW = supChipW - Math.round(6 * sc);
-      rrPath(ctx, PAD, sr.y + Math.round(1 * sc), chipW, chipH, Math.round(7 * sc));
+      rrPath(ctx, PAD, sr.y, sr.chipW, supChipH, px(7));
       ctx.fillStyle = sr.cls === 'k-san' ? '#fecaca' : '#fcd34d'; ctx.fill();
-      ctx.fillStyle = '#0c1d42'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      ctx.fillText(sr.kind, PAD + chipW / 2, sr.y + Math.round(1 * sc) + chipH / 2 + 1);
+      setFont(ctx, 800, 15.5 * sc); ctx.fillStyle = '#0c1d42'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.fillText(sr.kind || '', PAD + sr.chipW / 2, sr.y + supChipH / 2 + 1);
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       setFont(ctx, 600, supSize); ctx.fillStyle = '#eef4ff';
-      for (var sli = 0; sli < sr.lines.length; sli++) ctx.fillText(sr.lines[sli], PAD + supChipW + Math.round(9 * sc), sr.y + sli * supLH);
+      for (var sli = 0; sli < sr.lines.length; sli++) ctx.fillText(sr.lines[sli], PAD + sr.chipW + px(10), sr.y + sli * supLH);
     }
 
-    /* ---- 9) 섹션 ④ 업권 핵심 이슈 ---- */
+    /* ---- 9) 섹션 ④ 업권 핵심 이슈 (헤드라인 + 키워드 칩 + 요약 + 출처) ---- */
     drawHead(s4HeadY, t.sec4, '#fcd34d', pack.issue.tag);
     setFont(ctx, 800, iTitleSize); ctx.fillStyle = '#ffffff';
     for (var iti = 0; iti < itLines.length; iti++) ctx.fillText(itLines[iti], PAD, iTitleY + iti * iTitleLH);
+    for (var kc = 0; kc < kwChips.length; kc++) {
+      var kcp = kwChips[kc];
+      var ky = kwY0 + kcp.row * (kwH + px(6));
+      rrPath(ctx, PAD + kcp.x, ky, kcp.w, kwH, kwH / 2);
+      ctx.fillStyle = 'rgba(96,165,250,.20)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(147,197,253,.42)'; ctx.lineWidth = 1.25; ctx.stroke();
+      setFont(ctx, 800, kwSize); ctx.fillStyle = '#cfe3ff'; ctx.textBaseline = 'middle';
+      ctx.fillText(kcp.txt, PAD + kcp.x + kwPad, ky + kwH / 2 + 1);
+      ctx.textBaseline = 'top';
+    }
     setFont(ctx, 600, iSumSize); ctx.fillStyle = '#dbe8ff';
     for (var isi = 0; isi < isLines.length; isi++) ctx.fillText(isLines[isi], PAD, iSumY + isi * iSumLH);
     setFont(ctx, 600, iSrcSize); ctx.fillStyle = '#9fb6dc';
     for (var isri = 0; isri < isrcLines.length; isri++) ctx.fillText(isrcLines[isri], PAD, iSrcY + isri * iSrcLH);
 
-    /* ---- 10) 하단: 출처 + 링크 ---- */
+    /* ---- 10) 하단: 출처 + 브랜드 푸터 ---- */
+    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD, footY + 0.5); ctx.lineTo(PAD + CW, footY + 0.5); ctx.stroke();
+    var fsY = footY + px(1) + divGap;
     setFont(ctx, 600, srcSize); ctx.fillStyle = '#8fa8d2'; ctx.textAlign = 'center';
-    for (var sri = 0; sri < srcLines.length; sri++) ctx.fillText(srcLines[sri], W / 2, footY + sri * srcLH);
-    setFont(ctx, 800, 23 * sc);
-    var ctaTxt = t.canvasFooter;
-    var ctaW = Math.min(CW, Math.round(ctx.measureText(ctaTxt).width + 60 * sc));
-    var ctaX = Math.round((W - ctaW) / 2);
-    var ctaY = footY + srcLines.length * srcLH + Math.round(9 * sc);
-    rrPath(ctx, ctaX, ctaY, ctaW, ctaH, ctaH / 2);
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#eaf2ff'; ctx.textBaseline = 'middle';
-    ctx.fillText(ctaTxt, W / 2, ctaY + ctaH / 2 + 1);
+    for (var sri = 0; sri < srcLines.length; sri++) ctx.fillText(srcLines[sri], W / 2, fsY + sri * srcLH);
+    setFont(ctx, 800, brandSize); ctx.fillStyle = '#eaf2ff'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.canvasFooter, W / 2, fsY + srcLines.length * srcLH + px(6) + brandH / 2 + 1);
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     return true;
   }
@@ -19721,27 +19981,31 @@ setInterval(() => {
     if (p.sched) {
       html += '<div class="brief-sched" id="brief-sched"><span class="bs-ico" aria-hidden="true">📅</span><span class="bs-tag">' + esc(t.schedTag) + '</span><span class="bs-txt">' + esc(p.sched) + '</span></div>';
     }
-    /* ① 수신·금리 */
+    /* ① 수신·금리 — 배지 2개 + 가로 막대 차트 */
     html += '<section class="brief-sec" data-sec="rates" aria-label="' + esc(t.sec1Tag) + '">';
     html +=   '<div class="brief-sh"><span class="bp-tag">' + esc(t.sec1) + '</span><span class="bs-meta">' + esc(p.ratesMeta) + '</span></div>';
-    html +=   '<div class="brief-rows">';
-    for (var i = 0; i < p.rows.length; i++) {
-      html += '<div class="brow"><span class="bk">' + esc(p.rows[i].k) + '</span><span class="bv">' + htmlParts(p.rows[i].parts) + '</span></div>';
+    if (p.rateBadges.length) {
+      html += '<div class="br-badges">';
+      for (var i = 0; i < p.rateBadges.length; i++) html += '<span class="br-badge">' + htmlParts(p.rateBadges[i].parts) + '</span>';
+      html += '</div>';
     }
-    html +=   '</div>';
+    if (p.rateBars) html += rateChartSvg(p.rateBars, t);
     html += '</section>';
-    /* ② 조달·시장 */
+    /* ② 조달·시장 — 한·미 국채 비교 막대 + 핵심 5타일 */
     html += '<section class="brief-sec" data-sec="market" aria-label="' + esc(t.sec2Tag) + '">';
     html +=   '<div class="brief-sh"><span class="bp-tag t2">' + esc(t.sec2) + '</span><span class="bs-meta">' + esc(p.marketMeta) + '</span></div>';
-    html +=   '<div class="brief-mkt" role="group" aria-label="' + esc(t.sec2Tag) + '">';
-    for (var m = 0; m < p.mkt.length; m++) {
-      var it = p.mkt[m];
-      html += '<div class="bmk"><span class="bmk-l">' + esc(it.label) + '</span><span class="bmk-v">' + esc(it.value) + '</span><span class="bmk-c ' + it.dir + '">' + esc(it.chg) + '</span></div>';
+    if (p.bondBars) html += bondChartSvg(p.bondBars, t);
+    if (p.tiles.length) {
+      html += '<div class="brief-mkt" role="group" aria-label="' + esc(t.sec2Tag) + '">';
+      for (var m = 0; m < p.tiles.length; m++) {
+        var it = p.tiles[m];
+        html += '<div class="bmk"><span class="bmk-l">' + esc(it.label) + '</span><span class="bmk-v">' + esc(it.value) + '</span><span class="bmk-c ' + it.dir + '">' + esc(it.chg) + '</span></div>';
+      }
+      html += '</div>';
     }
-    html +=   '</div>';
     if (p.marketFootnote) html += '<p class="brief-fn">' + esc(p.marketFootnote) + '</p>';
     html += '</section>';
-    /* ③ 감독·제재 */
+    /* ③ 감독·제재 — [제재]/[규제] 배지 + 핵심 키워드 1줄 */
     html += '<section class="brief-sec" data-sec="supervision" aria-label="' + esc(t.sec3Tag) + '">';
     html +=   '<div class="brief-sh"><span class="bp-tag t3">' + esc(t.sec3) + '</span>' + (p.supervisionMeta ? '<span class="bs-meta">' + esc(p.supervisionMeta) + '</span>' : '') + '</div>';
     html +=   '<div class="brief-rows">';
@@ -19750,7 +20014,7 @@ setInterval(() => {
     }
     html +=   '</div>';
     html += '</section>';
-    /* ④ 업권 핵심 이슈 */
+    /* ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩 + 1줄 요약 + 원문 보기 */
     html += '<section class="brief-sec" data-sec="issue" aria-label="' + esc(t.sec4Tag) + '">';
     html +=   '<div class="brief-sh"><span class="bp-tag t4">' + esc(t.sec4) + '</span>' + (p.issue.tag ? '<span class="bs-meta">' + esc(p.issue.tag) + '</span>' : '') + '</div>';
     if (p.issue.url) {
@@ -19758,10 +20022,14 @@ setInterval(() => {
     } else {
       html += '<div class="brief-issue-t">' + esc(p.issue.title) + '</div>';
     }
+    if (p.keywords.length) {
+      html += '<div class="bkw-row">';
+      for (var k = 0; k < p.keywords.length; k++) html += '<span class="bkw">#' + esc(p.keywords[k]) + '</span>';
+      html += '</div>';
+    }
     if (p.issue.summary) html += '<p class="brief-issue-s">' + esc(p.issue.summary) + '</p>';
     html +=   '<p class="brief-issue-src">' + esc(p.issue.src) + (p.issue.url ? ' · <a href="' + esc(p.issue.url) + '" target="_blank" rel="noopener">' + esc(t.readMore) + '</a>' : '') + '</p>';
     html += '</section>';
-    /* 출처 */
     html +=   '<p class="brief-src">' + esc(p.src) + '</p>';
     html += '</article>';
     host.innerHTML = html;

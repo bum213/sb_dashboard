@@ -377,8 +377,15 @@
  *      · 딥링크(window.__sbBriefDeepLink) 진입 시 사용자가 직접 터치·휠·포인터·키 입력을 하기 전까지(최대 6초)
  *        #urgent-issues · #urgent-banner · #sb-daily-briefing · body 를 MutationObserver·ResizeObserver 로 감시하고
  *        250ms 간격 확인을 더해 #briefing 상단이 .tabbar 바로 아래(+10px)에 오도록 즉시 재정렬, 사용자 조작 시 즉시 해제.
+ * v90: 새 창 딥링크 보강 — 카카오톡 인앱 브라우저의 '새 창으로 열기'(Safari)로 열었을 때도
+ *      업권 브리핑(#briefing)으로 바로 이동하도록 보강.
+ *      · 쿼리 파라미터 ?tab=briefing 또는 ?go=briefing(예: ?tab=issues&go=briefing)도 __sbBriefDeepLink 로 인정
+ *        → 해시가 없거나 잘려도 이슈 탭 + #briefing 스크롤이 동작.
+ *      · syncTabUrl(): 이슈 탭 && __sbBriefDeepLink 이면 주소 해시를 #issues 로 덮어쓰지 않고 #briefing 유지
+ *        (초기 진입 직후 주소가 #issues 로 바뀌어 새 창으로 넘길 때 #briefing 이 사라지던 문제). 다른 탭으로 이동하면 해제.
+ *      · DEEP_LINK_FALLBACK · daily-briefing.json deepLink = https://sbdashboard-black.vercel.app/?tab=issues&go=briefing#briefing
  */
-const VERSION = 'v89';
+const VERSION = 'v90';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

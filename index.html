@@ -11961,9 +11961,18 @@ function syncTabUrl(view, sub){
     } else {
       u.searchParams.delete('sub');
     }
+    /* v90: 업권 브리핑 딥링크로 들어온 이슈 탭은 해시를 #briefing 으로 유지합니다.
+       (초기 진입 직후 switchTab('issues') 가 주소를 #issues 로 덮어쓰면 카톡 '새 창으로 열기' 등으로
+        주소가 넘어갈 때 #briefing 이 사라져 브리핑으로 바로 이동하지 못했습니다.)
+       다른 탭으로 이동하면 딥링크 상태를 해제해 이후에는 평소처럼 #탭 해시를 씁니다. */
+    if (view === 'issues' && window.__sbBriefDeepLink) {
+      history.replaceState(null, '', u.pathname + (u.search || '') + '#briefing');
+      return;
+    }
+    if (view !== 'issues' && window.__sbBriefDeepLink) window.__sbBriefDeepLink = false;
     history.replaceState(null, '', u.pathname + (u.search || '') + '#' + view);
   } catch (e) {
-    try { history.replaceState(null, '', '#' + view); } catch (e2) {}
+    try { history.replaceState(null, '', (view === 'issues' && window.__sbBriefDeepLink) ? '#briefing' : '#' + view); } catch (e2) {}
   }
 }
 function applySubTab(view, sub, opts){
@@ -13736,12 +13745,15 @@ renderStress();
 try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sbAnimateInitial(); } catch (e) {}
 (function initFromHash(){
   const h = (location.hash || '').replace('#', '');
-  let q = '', sq = '';
-  try { const sp = new URLSearchParams(location.search); q = sp.get('tab') || ''; sq = sp.get('sub') || ''; } catch (e) {}
-  /* v84: 딥링크 — ?tab=issues#briefing 또는 #briefing → 이슈 탭을 연 뒤 briefing 카드로 스크롤 */
+  let q = '', sq = '', go = '';
+  try { const sp = new URLSearchParams(location.search); q = sp.get('tab') || ''; sq = sp.get('sub') || ''; go = sp.get('go') || ''; } catch (e) {}
+  /* v84: 딥링크 — ?tab=issues#briefing 또는 #briefing → 이슈 탭을 연 뒤 briefing 카드로 스크롤
+     v90: 해시가 잘리거나 카톡 '새 창으로 열기' 경로에서 해시가 사라져도 동작하도록
+          ?tab=briefing(q) 또는 ?go=briefing(예: ?tab=issues&go=briefing)도 같은 딥링크로 인정합니다. */
   const briefHash = (h === 'briefing');
-  if (briefHash) window.__sbBriefDeepLink = true;
-  const raw = briefHash ? 'issues' : (q || h);
+  const briefQuery = (q === 'briefing' || go === 'briefing');
+  if (briefHash || briefQuery) window.__sbBriefDeepLink = true;
+  const raw = (briefHash || briefQuery) ? 'issues' : (q || h);
   if (raw === 'sources' || raw === 'source') { openSourcesModal(); return; }
   if (!raw) return;
   const res = resolveTab(raw, sq);
@@ -18821,7 +18833,7 @@ setInterval(() => {
        ② 카카오 SDK 없음(오프라인·차단)·업로드/호출 실패 → 폴백: 서비스 이름과 딥링크 2줄을
           클립보드에 복사 + 카드뉴스 PNG → navigator.share({files:[png], title, text}),
           미지원(PC 등) 또는 오류는 PNG 자동 다운로드 + 미리보기 모달 + 토스트
-   · 딥링크: ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
+   · 딥링크: ?tab=issues&go=briefing#briefing / ?tab=issues#briefing / #briefing / ?go=briefing → 이슈 탭 활성화 + #briefing 스크롤
    · 검색: 통합 검색 '업권 브리핑 / 카드뉴스' → window.sbGoBriefing()
    ========================================================================= */
 (function () {
@@ -18829,7 +18841,8 @@ setInterval(() => {
   var host = document.getElementById('sb-daily-briefing');
   if (!host) return;
 
-  var DEEP_LINK_FALLBACK = 'https://sbdashboard-black.vercel.app/?tab=issues#briefing';
+  /* v90: 해시가 잘려도(해시 없이 주소만 넘어가도) go=briefing 으로 브리핑에 바로 연결됩니다. */
+  var DEEP_LINK_FALLBACK = 'https://sbdashboard-black.vercel.app/?tab=issues&go=briefing#briefing';
   var PNG_PREFIX = '모두의저축은행_업권브리핑_';
   var SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
   var state = { data: null, lang: null, ready: null, pending: null, modalOpen: false, objUrl: '',
@@ -20195,8 +20208,15 @@ setInterval(() => {
     var want = !!window.__sbBriefDeepLink;
     var h = '';
     try { h = (location.hash || '').replace('#', ''); } catch (e) {}
-    if (!want && h !== 'briefing') return;
-    if (h === 'briefing') window.__sbBriefDeepLink = true;
+    if (!want && h !== 'briefing') {
+      /* v90: 해시가 잘린 주소(예: ?tab=issues&go=briefing)도 딥링크로 처리 */
+      try {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get('go') === 'briefing' || sp.get('tab') === 'briefing') want = true;
+      } catch (e) {}
+    }
+    if (!want) return;
+    window.__sbBriefDeepLink = true;
     setTimeout(function () {
       var selBtn = document.getElementById('tab-issues');
       if (selBtn && selBtn.getAttribute('aria-selected') !== 'true') {

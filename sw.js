@@ -326,8 +326,16 @@
  *      끝나면, 새로고침 시에는 다시) 7개 지표 1y 를 백그라운드로 미리 받아 둡니다(동시성 3, requestIdleCallback).
  *      ③ api/market-quotes.js history=1 응답: HISTORY_TTL 15분, Cache-Control public, s-maxage=1800,
  *      stale-while-revalidate=3600.
+ * v83: 매일 아침 8시 '저축은행 업권 특화 브리핑' & 단톡방 공유·카드뉴스 — 이슈 탭 상단(#briefing)에
+ *      daily-briefing.json(한국어·일본어)으로 그리는 업권 브리핑 카드 1개를 추가했습니다.
+ *      · [공유] 아이콘 버튼 1개: ① 단톡방용 요약 3줄+대시보드 새 소식+핵심 지표+딥링크를 클립보드에 즉시 복사
+ *        ② 카드뉴스 PNG(1080×1350)를 캔버스로 생성 → navigator.share({files:[png], title, text})
+ *        · 미지원(PC 등) 또는 오류: PNG 다운로드 + 미리보기 모달 + 토스트
+ *      · 딥링크 ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
+ *      · 통합 검색 '업권 브리핑 / 카드뉴스' 바로가기, 일본어 카드·버튼·토스트·카드뉴스, 오프라인 HTML 인라인 포함
+ *      · /daily-briefing.json 은 네트워크 우선(실패 시 캐시)으로 매일 새 브리핑을 바로 받습니다.
  */
-const VERSION = 'v82';
+const VERSION = 'v83';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -401,6 +409,19 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || (await network) || Response.error();
 }
 
+// 매일 바뀌는 아침 브리핑(v83): 네트워크 우선 — 실패(오프라인) 시 캐시된 마지막 브리핑
+async function networkFirstAsset(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(request);
+    if (res && res.ok) cache.put(request, res.clone()).catch(() => {});
+    return res;
+  } catch (e) {
+    const hit = await cache.match(request);
+    return hit || Response.error();
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -454,6 +475,12 @@ self.addEventListener('fetch', (event) => {
   // 79개사 전체 데이터(v73) — 지연 로드 파일입니다.
   if (url.pathname === '/banks79-data.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 업권 아침 브리핑(v83) — 매일 아침 새 내용이 바로 보이도록 네트워크 우선(실패 시 캐시)
+  if (url.pathname === '/daily-briefing.json') {
+    event.respondWith(networkFirstAsset(request, ASSET_CACHE));
     return;
   }
 

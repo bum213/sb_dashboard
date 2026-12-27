@@ -318,8 +318,16 @@
  *      (네이버 금융 일별 시세·환율, 업비트 일봉, 실패 시 Yahoo Finance 폴백 · CDN 5분 캐시)로 그리고,
  *      현재가·기간 최고/최저/변동률 요약, 마우스 호버·모바일 탭·키보드 툴팁, 로딩·실패 재시도·오프라인 안내,
  *      일본어 번역을 포함합니다. 카드에는 '📈 추이 보기 ›' 힌트와 role=button·tabindex 를 넣었습니다.
+ * v82: 주요 증시 추이 버튼 위치 통일·속도 개선 — ① 시장현황 주요 증시 7개 카드(.mkt)와 기준금리 카드(.rc-card)를
+ *      flex column 으로 바꾸고 '📈 추이 보기 ›' 배지(.mkt-more·.rc-more)를 margin-top:auto 로 카드 맨 아래 오른쪽에
+ *      같은 높이로 정렬(비트코인 카드의 ≈$ 줄·기준 시각 줄바꿈 차이로 생기던 위아래 어긋남 해소).
+ *      ② 추이 모달은 1년(1y) 시계열 하나를 받아 클라이언트에서 1개월·3개월 points·summary 를 서버와 같은 기준으로
+ *      잘라 MEM[symbol|1m]·[symbol|3m]·[symbol|1y] 를 한 번에 채우고, 시장현황 탭이 열리면(또는 주요 증시 시세 로드가
+ *      끝나면, 새로고침 시에는 다시) 7개 지표 1y 를 백그라운드로 미리 받아 둡니다(동시성 3, requestIdleCallback).
+ *      ③ api/market-quotes.js history=1 응답: HISTORY_TTL 15분, Cache-Control public, s-maxage=1800,
+ *      stale-while-revalidate=3600.
  */
-const VERSION = 'v81';
+const VERSION = 'v82';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

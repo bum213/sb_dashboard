@@ -506,7 +506,7 @@ const HISTORY_RANGES = {
   '3m': { days: 92,  yahoo: '3mo', pages: 2 },
   '1y': { days: 366, yahoo: '1y',  pages: 5 }
 };
-const HISTORY_TTL = 5 * 60 * 1000;
+const HISTORY_TTL = 15 * 60 * 1000;   /* v82: 5분 → 15분(일별 종가는 하루 몇 번만 바뀜) */
 const HISTORY_CACHE = new Map();
 
 /** KST 기준 오늘 'YYYY-MM-DD' */
@@ -785,8 +785,8 @@ module.exports = async (req, res) => {
       const body = await getHistory(symbol, range);
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      /* 일별 종가는 하루에 몇 번만 바뀌므로 CDN 5분 캐시 + 10분 stale 허용 */
-      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      /* v82: 일별 종가는 하루에 몇 번만 바뀌므로 CDN 30분 캐시 + 1시간 stale 허용(서버 메모리 캐시 15분) */
+      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
       return res.end(JSON.stringify(body));
     } catch (e) {
       return send(res, 502, { ok: false, symbol, range, error: String((e && e.message) || e), errors: (e && e.errors) || [] });

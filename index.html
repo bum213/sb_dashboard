@@ -1089,7 +1089,7 @@
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
   /* 카드 수가 홀수(7개: 원/달러 환율 추가)일 때 모바일 마지막 카드는 한 줄을 가득 써 이름·배지·숫자가 줄바꿈 없이 들어간다 */
   @media (max-width:640px){ .mkt-grid > .mkt:last-child:nth-child(odd){grid-column:1 / -1} }
-  .mkt{background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 13px; box-shadow:var(--shadow); position:relative; overflow:hidden}
+  .mkt{display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 13px; box-shadow:var(--shadow); position:relative; overflow:hidden}
   .mkt:before{content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#b42318,#ef4444)}
   .mkt.dn:before{background:linear-gradient(90deg,#1c3d7a,#4f7ac7)}
   .mkt .nm{font-size:13.5px; font-weight:800; color:var(--ink-2); display:flex; align-items:center; gap:5px; flex-wrap:wrap}
@@ -1128,7 +1128,7 @@
   .mkt{cursor:pointer; transition:border-color .15s, box-shadow .15s}
   .mkt:hover{border-color:#9fb3cf; box-shadow:0 8px 22px rgba(18,38,78,.10)}
   .mkt:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .mkt-more{display:flex; justify-content:flex-end; margin-top:8px}
+  .mkt-more{display:flex; justify-content:flex-end; margin-top:auto; padding-top:8px}
   .mkt-more-pill{display:inline-flex; align-items:center; background:#eef4ff; color:var(--navy); border:1px solid #d5e2ff; border-radius:999px;
     padding:3px 9px; font-size:11.5px; font-weight:800; letter-spacing:-.01em; line-height:1.3; white-space:nowrap;
     transition:background .15s, color .15s, border-color .15s}
@@ -1176,16 +1176,16 @@
     .mkt-modal .modal-head h3{font-size:19px}
     .mkt-modal .modal-body{padding-left:18px; padding-right:18px}
     .mkt-modal .modal-foot{padding-left:18px; padding-right:18px}
-    .mkt-more{margin-top:6px}
+    .mkt-more{padding-top:6px}
     .mkt-more-pill{font-size:11px; padding:2px 8px}
   }
 
   .rate-cards{display:grid; grid-template-columns:1fr 1fr; gap:18px}
   @media (max-width:900px){ .rate-cards{grid-template-columns:1fr} }
-  .rc-card{cursor:pointer; transition:border-color .15s, box-shadow .15s}
+  .rc-card{display:flex; flex-direction:column; cursor:pointer; transition:border-color .15s, box-shadow .15s}
   .rc-card:hover{border-color:#9fb3cf; box-shadow:0 8px 22px rgba(18,38,78,.10)}
   .rc-card:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
-  .rc-more{display:flex; justify-content:flex-end; margin-top:12px}
+  .rc-more{display:flex; justify-content:flex-end; margin-top:auto; padding-top:12px}
   .rc-more-pill{display:inline-flex; align-items:center; background:#eef4ff; color:var(--navy); border:1px solid #d5e2ff; border-radius:999px;
     padding:5px 12px; font-size:12.5px; font-weight:800; letter-spacing:-.01em; line-height:1.3; white-space:nowrap;
     transition:background .15s, color .15s, border-color .15s}
@@ -18934,6 +18934,8 @@ setInterval(() => {
         var tag = document.getElementById('mkt-tag');
         if (tag && data.generatedLabel) setText(tag, data.generatedLabel + ' 조회');
         loaded = true;
+        /* v82: 시장현황 탭이 열려 있을 때 추이 모달 스크립트가 1년 시계열을 미리 받아 두도록 알립니다. */
+        try { document.dispatchEvent(new CustomEvent('sb-mkt-quotes', { detail: { mode: mode } })); } catch (e) {}
         return data;
       } catch (e) {
         if (!opts.silent && typeof sbToast === 'function') {
@@ -18976,7 +18978,9 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================
-   주요 증시 추이 모달 (v81) — 시장현황 › 주요 증시 7개 카드 클릭
+   주요 증시 추이 모달 (v81 · v82 프리페치/즉시 전환) — 시장현황 › 주요 증시 7개 카드 클릭
+   · v82: 시장현황 탭 진입 시 7개 지표의 1y 를 백그라운드로 미리 받아(동시성 3) 두고,
+     1개월·3개월 탭은 받아 둔 1y points 를 서버와 같은 기준으로 잘라 즉시 표시합니다.
    · 카드 7개(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율)를 누르면
      /api/market-quotes?history=1&symbol=…&range=1m|3m|1y 로 일별 종가 시계열을 받아
      1개월·3개월·1년 추이 차트를 보여 줍니다(기본 3개월).
@@ -19002,6 +19006,7 @@ setInterval(() => {
   var API = '/api/market-quotes?history=1';
 
   var MEM = {};          /* symbol|range → 응답 데이터(세션 동안 재사용) */
+  var FLIGHT = {};       /* symbol → 진행 중인 1년(1y) 요청 Promise */
   var lastFocus = null;
   var cur = null;        /* { symbol, card, range, data, geo, X, Y } */
   var seq = 0;
@@ -19022,6 +19027,121 @@ setInterval(() => {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
     });
+  }
+  /* ---------- v82: 1년(1y) 응답 한 번으로 1개월·3개월 즉시 계산 ----------
+     서버(api/market-quotes.js)의 historyStartYmd·summarizePoints 와 같은 기준(KST 오늘, 달력 기준 1/3/12개월 전)으로
+     points 를 잘라 summary 를 계산합니다. 1y 캐시만 있으면 1개월·3개월 탭 전환은 네트워크 없이 0ms 로 끝납니다. */
+  var KST_MS = 9 * 3600 * 1000;
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function kstParts(ms) { var d = new Date(ms + KST_MS); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function kstIsoToday(ms) { var p = kstParts(ms); return p.y + '-' + pad2(p.m) + '-' + pad2(p.d); }
+  function historyStartYmd(range, now) {
+    var p = kstParts(now), y = p.y, m = p.m;
+    if (range === '1m') m -= 1;
+    else if (range === '3m') m -= 3;
+    else y -= 1;
+    while (m <= 0) { m += 12; y -= 1; }
+    var lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return y + '-' + pad2(m) + '-' + pad2(Math.min(p.d, lastDay));
+  }
+  function roundN(v, dp) { var n = Number(v); return isFinite(n) ? Number(n.toFixed(dp == null ? 2 : dp)) : NaN; }
+  function summarizePoints(pts, dp) {
+    var n = pts.length, first = pts[0], last = pts[n - 1], hi = pts[0], lo = pts[0];
+    for (var i = 1; i < n; i++) {
+      if (pts[i][1] > hi[1]) hi = pts[i];
+      if (pts[i][1] < lo[1]) lo = pts[i];
+    }
+    var ch = last[1] - first[1];
+    var pct = first[1] ? (ch / first[1]) * 100 : 0;
+    return {
+      count: n,
+      start: { d: first[0], c: first[1] },
+      end: { d: last[0], c: last[1] },
+      high: { d: hi[0], c: hi[1] },
+      low: { d: lo[0], c: lo[1] },
+      change: roundN(ch, dp),
+      changePct: roundN(pct, 2)
+    };
+  }
+  /* 1y 응답(full)의 dp·unit·source·asOf·generatedLabel 을 그대로 두고 range 에 맞는 points·summary 를 계산 */
+  function sliceHistory(full, range) {
+    if (!full || !Array.isArray(full.points) || full.points.length < 2) return null;
+    var now = Date.now();
+    var startYmd = historyStartYmd(range, now);
+    var endYmd = kstIsoToday(now);
+    var dp = full.dp == null ? 2 : full.dp;
+    var pts = full.points.filter(function (p) { return p[0] >= startYmd && p[0] <= endYmd && p[1] > 0; });
+    if (pts.length < 2) return null;
+    return {
+      ok: true,
+      symbol: full.symbol,
+      name: full.name,
+      range: range,
+      unit: full.unit,
+      dp: dp,
+      from: startYmd,
+      to: endYmd,
+      points: pts,
+      summary: summarizePoints(pts, dp),
+      source: full.source,
+      asOf: pts[pts.length - 1][0],
+      generatedAt: full.generatedAt,
+      generatedLabel: full.generatedLabel,
+      errors: full.errors || []
+    };
+  }
+  /* 1y 응답 하나로 symbol|1y·symbol|3m·symbol|1m 세 캐시를 한 번에 채웁니다. */
+  function store1y(full) {
+    if (!full || !full.symbol || !Array.isArray(full.points)) return;
+    MEM[full.symbol + '|1y'] = full;
+    ['1m', '3m'].forEach(function (r) {
+      var s = sliceHistory(full, r);
+      if (s) MEM[full.symbol + '|' + r] = s;
+    });
+  }
+  function fetch1y(symbol, noStore) {
+    if (!noStore && FLIGHT[symbol]) return FLIGHT[symbol];
+    var p = fetch(API + '&symbol=' + encodeURIComponent(symbol) + '&range=1y', noStore ? { cache: 'no-store' } : undefined)
+      .then(function (res) {
+        if (!res.ok) throw new Error('http ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
+        store1y(data);
+        return data;
+      });
+    FLIGHT[symbol] = p;
+    function clear() { if (FLIGHT[symbol] === p) delete FLIGHT[symbol]; }
+    p.then(clear, clear);
+    return p;
+  }
+  /* 시장현황 탭이 열렸을 때 7개 지표의 1년 시계열을 조용히 미리 받아 둡니다(동시성 3개, 실패는 무시). */
+  function prefetchHistory(opts) {
+    opts = opts || {};
+    if (isOffline()) return;
+    if (opts.reset) { Object.keys(MEM).forEach(function (k) { delete MEM[k]; }); }
+    var queue = KEYS.filter(function (k) { return opts.reset || !MEM[k + '|1y']; });
+    var CONC = 3, idx = 0, active = 0;
+    function next() {
+      while (active < CONC && idx < queue.length) {
+        var k = queue[idx++];
+        active++;
+        fetch1y(k, !!opts.noStore).catch(function () {}).then(function () { active--; next(); });
+      }
+    }
+    next();
+  }
+  function prefetchSoon(opts) {
+    if (isOffline()) return;
+    if (window.requestIdleCallback) {
+      try { window.requestIdleCallback(function () { prefetchHistory(opts); }, { timeout: 1500 }); return; } catch (e) {}
+    }
+    setTimeout(function () { prefetchHistory(opts); }, 250);
+  }
+  function marketActive() {
+    var v = document.getElementById('view-market');
+    return !!(v && v.classList.contains('active'));
   }
   function cardData(el) {
     var nmEl = el.querySelector('.nm');
@@ -19394,24 +19514,44 @@ setInterval(() => {
     setTabs(range);
     hideTip();
     if (isOffline()) { renderOffline(); return; }
-    var key = cur.symbol + '|' + range;
+    var sym = cur.symbol;
+    var key = sym + '|' + range;
     var mySeq = ++seq;
-    if (!opts.force && MEM[key]) { renderData(MEM[key]); return; }
+    if (!opts.force) {
+      if (MEM[key]) { renderData(MEM[key]); return; }
+      /* 1년 캐시가 있으면 1개월·3개월은 클라이언트에서 잘라 즉시 표시(네트워크 대기 0) */
+      if (range !== '1y' && MEM[sym + '|1y']) {
+        var sliced = sliceHistory(MEM[sym + '|1y'], range);
+        if (sliced) { MEM[key] = sliced; renderData(sliced); return; }
+      }
+    }
     BODY.innerHTML = '<div class="mkt-loading">추이 데이터를 불러오는 중…</div>';
-    fetch(API + '&symbol=' + encodeURIComponent(cur.symbol) + '&range=' + encodeURIComponent(range))
-      .then(function (res) {
-        if (!res.ok) throw new Error('http ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
+    fetch1y(sym, !!opts.force)
+      .then(function (full) {
         if (mySeq !== seq || !cur) return;
-        if (!data || !data.ok || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
+        var data = range === '1y' ? full : sliceHistory(full, range);
+        if (!data || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
         MEM[key] = data;
         renderData(data);
       })
       .catch(function () {
         if (mySeq !== seq || !cur) return;
-        renderError();
+        /* 1년 시계열을 받지 못하면 요청한 기간만 직접 받아 봅니다(기존 동작) */
+        fetch(API + '&symbol=' + encodeURIComponent(sym) + '&range=' + encodeURIComponent(range), opts.force ? { cache: 'no-store' } : undefined)
+          .then(function (res) {
+            if (!res.ok) throw new Error('http ' + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            if (mySeq !== seq || !cur) return;
+            if (!data || !data.ok || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
+            MEM[key] = data;
+            renderData(data);
+          })
+          .catch(function () {
+            if (mySeq !== seq || !cur) return;
+            renderError();
+          });
       });
   }
 
@@ -19446,6 +19586,29 @@ setInterval(() => {
     cur = null;
     seq++;
   }
+
+  /* v82: 시장현황 탭이 열리면(또는 주요 증시 시세 로드가 끝나면) 7개 지표 1년 시계열을 백그라운드로 미리 받아 둡니다.
+     · 새로고침(live)으로 시세를 다시 받으면 MEM 을 비우고 1y 도 no-store 로 다시 받아 추이도 최신으로 맞춥니다.
+     · 시장현황 탭은 클릭·스와이프·통합 검색 이동 등 여러 경로로 열리므로 active 클래스 변화를 지켜봅니다. */
+  document.addEventListener('sb-mkt-quotes', function (e) {
+    if (!marketActive()) return;
+    var live = !!(e && e.detail && e.detail.mode === 'live');
+    prefetchSoon(live ? { reset: true, noStore: true } : undefined);
+  });
+  (function bindPrefetch() {
+    function quotesReady() { return cards.some(function (c) { return !!c.__quote; }); }
+    var tabBtn = document.getElementById('tab-market');
+    if (tabBtn) tabBtn.addEventListener('click', function () { if (quotesReady()) prefetchSoon(); });
+    var viewMarket = document.getElementById('view-market');
+    if (viewMarket && window.MutationObserver) {
+      try {
+        new MutationObserver(function () {
+          if (viewMarket.classList.contains('active') && quotesReady()) prefetchSoon();
+        }).observe(viewMarket, { attributes: true, attributeFilter: ['class'] });
+      } catch (e) {}
+    }
+    if (marketActive() && quotesReady()) prefetchSoon();
+  })();
 
   cards.forEach(function (el) {
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button');

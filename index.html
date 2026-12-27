@@ -18879,6 +18879,13 @@ setInterval(() => {
      (2) 이슈 탭 #briefing 바로 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드(#hot-issue) 추가 —
      daily-briefing.json hotIssue 객체(한국어 + *_ja)에서 ① 왜 이슈가 됐나(배경 + 소추 사유) ② 현재까지 경과
      (타임라인 + 각 측 공식 입장 + 결정 요건) + 출처 링크를 중립·팩트 중심으로 렌더. hotIssue 가 없으면 숨김.
+   · v93: (1) 카드뉴스 PNG 하단 파란 CTA 바('전체 차트·원문 바로 보기 →' / JA '全体チャート・原文を見る →')
+     제거 — 카톡 말풍선에 이미 [모두의 저축은행 보기] 버튼이 붙어 중복이고 눌리지 않는 가짜 버튼처럼 보였음.
+     그만큼 확보된 하단 여유(~110px)를 핵심 3카드·🔥 배너의 간격·여백에 배분(카드 안쪽 여백 확대·간격 확대·
+     세로 가운데 정렬)하고 카드 핵심 글씨 56→60px급(60→50px 자동 조절)·🔥 배너 주제 46→50px급(50→44px)·
+     보조줄 27→28px 로 키움(넘침 방지는 기존 ctx.measureText 안전장치 유지). JA·hotIssue 없음 동일.
+     (2) 카카오 share 템플릿(buildKakaoTemplate)에서 content.description 제거, content.title 도 뺌 —
+     [모두의 저축은행 보기] 버튼 위 설명줄 없이 이미지+버튼만(카카오 템플릿 검증 API에서 이미지·링크만으로 200 OK 확인).
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
       ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
                      TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
@@ -18889,7 +18896,7 @@ setInterval(() => {
    · 공유 아이콘 버튼 1개 (v88: 카카오톡 공유 우선):
        ① Kakao JS SDK(v2.7.4) 있음 → 카드뉴스 PNG(1080×1350)를 Kakao.Share.uploadImage 로 올려 CDN URL 을
           state.kakaoImg[lang] 에 미리 받아 두고(브리핑 로드·언어 전환 시 백그라운드), 공유 클릭 시
-          Kakao.Share.sendDefault(feed 템플릿: 이미지 + '모두의 저축은행 보기' 버튼)를 동기 호출.
+          Kakao.Share.sendDefault(feed 템플릿: 이미지 + '모두의 저축은행 보기' 버튼, v93부터 title·description 없음)를 동기 호출.
           카카오 공유는 말풍선에 링크가 내장되므로 클립보드는 복사하지 않음(성공 토스트만).
        ② 카카오 SDK 없음(오프라인·차단)·업로드/호출 실패 → 폴백: 서비스 이름과 딥링크 2줄을
           클립보드에 복사 + 카드뉴스 PNG → navigator.share({files:[png], title, text}),
@@ -18946,7 +18953,6 @@ setInterval(() => {
         brand: '모두의 저축은행',
         title: ['한눈에 보는', '출근길 체크'],
         tags: ['① 수신·금리', '② 조달·시장', '③ 감독·핵심 이슈'],
-        cta: '전체 차트·원문 바로 보기',
         hotBadge: '🔥 요즘 왜 이슈?',
         noChange: '금리 변동 0건',
         top: '최고',
@@ -19001,7 +19007,6 @@ setInterval(() => {
         brand: 'みんなの貯蓄銀行',
         title: ['ひと目でわかる', '朝の業界チェック'],
         tags: ['① 受信・金利', '② 調達・市場', '③ 監督・核心イシュー'],
-        cta: '全体チャート・原文を見る',
         hotBadge: '🔥 最近なぜ話題？',
         noChange: '金利変動 0件',
         top: '最高',
@@ -19621,7 +19626,6 @@ setInterval(() => {
       brand: ovr('brand') || tt.brand,
       badge: tt.badge,
       titleLines: titleLines,
-      cta: ovr('cta') || tt.cta,
       hot: hot,
       cards: [
         { tag: tt.tags[0], cls: 'green', main: ovr('c1Main') || c1MainAuto, sub: ovr('c1Sub') || c1SubAuto },
@@ -19654,10 +19658,10 @@ setInterval(() => {
   }
 
   /* ---------- v92: 티저형 카드뉴스 캔버스 (1080×1350) — 큰 글씨 우선 + 🔥 요즘 왜 이슈? 배너 ---------- */
-  /* 카드 핵심 1줄: 56px → 46px 사이에서 폭에 맞게 줄이고, 46px 에서도 길면 같은 크기로 2줄 줄바꿈 */
+  /* v93: 카드 핵심 1줄: 60px → 50px 사이에서 폭에 맞게 줄이고, 50px 에서도 길면 같은 크기로 2줄 줄바꿈 */
   function fitCardMain(ctx, text, maxW, sc) {
     var s = oneLine(text);
-    var maxS = 56 * sc, minS = 46 * sc, ratio = 1.2;
+    var maxS = 60 * sc, minS = 50 * sc, ratio = 1.2;
     if (!s) return { size: maxS, lines: [], lh: Math.round(maxS * ratio) };
     setFont(ctx, 800, maxS);
     if (ctx.measureText(s).width <= maxW) return { size: maxS, lines: [s], lh: Math.round(maxS * ratio) };
@@ -19675,10 +19679,10 @@ setInterval(() => {
     }
     return { size: minS, lines: lines, lh: Math.round(minS * ratio) };
   }
-  /* 🔥 요즘 왜 이슈? 배너 주제: 46px → 40px 사이 자동 조절, 40px 에서도 길면 2줄 */
+  /* v93: 🔥 요즘 왜 이슈? 배너 주제: 50px → 44px 사이 자동 조절, 44px 에서도 길면 2줄 */
   function fitHotLabel(ctx, text, maxW, sc) {
     var s = oneLine(text);
-    var maxS = 46 * sc, minS = 40 * sc, ratio = 1.2;
+    var maxS = 50 * sc, minS = 44 * sc, ratio = 1.2;
     if (!s) return { size: maxS, lines: [], lh: Math.round(maxS * ratio) };
     setFont(ctx, 800, maxS);
     if (ctx.measureText(s).width <= maxW) return { size: maxS, lines: [s], lh: Math.round(maxS * ratio) };
@@ -19705,8 +19709,8 @@ setInterval(() => {
     /* 헤더 기준 시각은 'MM.DD HH:MM' 만 컴팩트하게 */
     var stampText = String(pack.stamp || '').replace(/^\d{4}\.(\d{2}\.\d{2}\s+\d{2}:\d{2}).*$/, '$1');
 
-    /* ---- 1) 레이아웃 측정 (큰 글씨 우선) ---- */
-    var BOT = px(42), topY = px(46);
+    /* ---- 1) 레이아웃 측정 (v93: 하단 CTA 바 제거 — 여유 공간을 간격·여백·글씨 크기에 배분) ---- */
+    var BOT = px(56), topY = px(48);
     var pillFont = 30 * sc, pillPadX = px(22), pillPadY = px(10);
     setFont(ctx, 700, pillFont);
     var pillW = Math.round(ctx.measureText(tt.badge).width) + pillPadX * 2 + px(4);
@@ -19719,7 +19723,7 @@ setInterval(() => {
     while (dateFont > 16 * sc && dateW > maxDateW) { dateFont -= 1; setFont(ctx, 600, dateFont); dateW = ctx.measureText(dateText).width; }
     if (dateW > maxDateW && maxDateW > 20) dateText = ellipsizeLine(ctx, dateText, maxDateW);
 
-    var gap1 = px(16), gap2 = px(2), gap3 = px(22);
+    var gap1 = px(16), gap2 = px(2), gap3 = px(24);
     var brandFont = 32 * sc, brandH = Math.round(brandFont * 1.2);
     var titleFont = 62 * sc, titleLH = Math.round(titleFont * 1.12);
     var titleLines = pack.titleLines || [];
@@ -19727,18 +19731,18 @@ setInterval(() => {
     var titleY = brandY + brandH + gap2;
     var cardsTop = titleY + titleLines.length * titleLH + gap3;
 
-    var cardPadX = px(30), cardPadY = px(20), cardR = px(26), cardGap = px(16);
+    var cardPadX = px(32), cardPadY = px(26), cardR = px(26), cardGap = px(18);
     var borderW = Math.max(1, Math.round(2 * sc));
     var tagFont = 25 * sc, tagPadX = px(16), tagPadY = px(6);
     var tagH = Math.round(tagFont * 1.25) + tagPadY * 2;
     var innerW = CW - cardPadX * 2 - borderW * 2;
-    var gapTM = px(8), gapMS = px(5);
+    var gapTM = px(8), gapMS = px(6);
 
     var cards = [], ci;
     for (ci = 0; ci < pack.cards.length; ci++) {
       var cdef = pack.cards[ci];
       var mres = fitCardMain(ctx, cdef.main, innerW - px(10), sc);   /* 카드 오른쪽 안쪽 여백 10px 확보 */
-      var sres = fitLines(ctx, cdef.sub, 600, 27 * sc, 21 * sc, innerW, 2);
+      var sres = fitLines(ctx, cdef.sub, 600, 28 * sc, 21 * sc, innerW, 2);
       var ch = cardPadY * 2 + borderW * 2 + tagH
         + (mres.lines.length ? gapTM + mres.lines.length * mres.lh : 0)
         + (sres.lines.length ? gapMS + sres.lines.length * sres.lh : 0);
@@ -19746,9 +19750,9 @@ setInterval(() => {
     }
 
     /* 🔥 요즘 왜 이슈? 배너 (hotIssue 가 있을 때만) */
-    var hot = null, hotGap = px(16);
+    var hot = null, hotGap = px(18);
     if (pack.hot) {
-      var hotPadX = px(26), hotPadY = px(14), hotBadgeFont = 29 * sc;
+      var hotPadX = px(28), hotPadY = px(18), hotBadgeFont = 30 * sc;
       var hotBadgeH = Math.round(hotBadgeFont * 1.25);
       var hotLabelW = CW - hotPadX * 2 - px(8);
       var hres = fitHotLabel(ctx, pack.hot.label + ' ›', hotLabelW, sc);
@@ -19761,29 +19765,27 @@ setInterval(() => {
       for (var i = 0; i < cards.length; i++) tot += cards[i].h + (i ? gap : 0);
       return tot;
     }
-    var ctaGap = px(18), ctaFont = 40 * sc, ctaPadX = px(30), ctaPadY = px(22);
-    var ctaH = Math.round(ctaFont * 1.25) + ctaPadY * 2;
     var totalCards = sumCards(cardGap);
     var hotY = cardsTop + totalCards + hotGap;
-    var ctaY = cardsTop + totalCards + (hot ? hotGap + hot.h : 0) + ctaGap;
-    var bottomY = ctaY + ctaH;
+    var bottomY = cardsTop + totalCards + (hot ? hotGap + hot.h : 0);
     if (!force && bottomY > H - BOT) return false;
 
-    /* 남는 공간은 간격에 골고루 */
+    /* v93: CTA 바가 없어 남는 공간을 간격·여백에 먼저 배분(상한 있음)하고, 남은 만큼은 위·아래 균등하게 세로 가운데 정렬 */
     var extra = Math.max(0, (H - BOT) - bottomY);
     if (extra > 2) {
-      topY += Math.round(extra * 0.10);
-      gap1 += Math.round(extra * 0.08);
-      gap3 += Math.round(extra * 0.20);
-      cardGap += Math.round(extra * 0.13);
-      hotGap += Math.round(extra * 0.12);
-      ctaGap += Math.round(extra * 0.18);
+      var rem = extra, d;
+      d = Math.min(px(18), rem); rem -= d; topY += d;
+      d = Math.min(px(8), rem); rem -= d; gap1 += d;
+      d = Math.min(px(20), rem); rem -= d; gap3 += d;
+      var gapSlots = Math.max(1, cards.length - 1);
+      d = Math.min(px(18), Math.floor(rem / gapSlots)); rem -= d * gapSlots; cardGap += d;
+      if (hot) { d = Math.min(px(20), rem); rem -= d; hotGap += d; }
+      topY += Math.floor(rem / 2);
       brandY = topY + pillH + gap1;
       titleY = brandY + brandH + gap2;
       cardsTop = titleY + titleLines.length * titleLH + gap3;
       totalCards = sumCards(cardGap);
       hotY = cardsTop + totalCards + hotGap;
-      ctaY = cardsTop + totalCards + (hot ? hotGap + hot.h : 0) + ctaGap;
     }
     var cy = cardsTop;
     for (ci = 0; ci < cards.length; ci++) { cards[ci].y = cy; cy += cards[ci].h + cardGap; }
@@ -19872,31 +19874,7 @@ setInterval(() => {
       for (var hi = 0; hi < hot.label.lines.length; hi++) ctx.fillText(hot.label.lines[hi], hx, hy + hi * hot.label.lh);
     }
 
-    /* ---- 7) 하단 CTA 바 ---- */
-    ctx.save();
-    ctx.shadowColor = 'rgba(14,165,233,0.28)';
-    ctx.shadowBlur = Math.round(40 * sc);
-    ctx.shadowOffsetY = Math.round(18 * sc);
-    var cg = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
-    cg.addColorStop(0, '#2563eb'); cg.addColorStop(1, '#0ea5e9');
-    rrPath(ctx, PAD, ctaY, CW, ctaH, px(26));
-    ctx.fillStyle = cg; ctx.fill();
-    ctx.restore();
-
-    var arrow = '→', arrowSize = ctaFont * 1.12;
-    setFont(ctx, 800, arrowSize);
-    var arrowW = ctx.measureText(arrow).width;
-    var ctaMaxW = CW - ctaPadX * 2 - arrowW - px(18);
-    var ctaText = pack.cta || '', ctaSize = ctaFont;
-    setFont(ctx, 800, ctaSize);
-    while (ctaSize > 24 * sc && ctx.measureText(ctaText).width > ctaMaxW) { ctaSize -= 1; setFont(ctx, 800, ctaSize); }
-    if (ctx.measureText(ctaText).width > ctaMaxW) ctaText = ellipsizeLine(ctx, ctaText, ctaMaxW);
-    ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.fillText(ctaText, PAD + ctaPadX, ctaY + ctaH / 2 + 1);
-    setFont(ctx, 800, arrowSize);
-    ctx.textAlign = 'right';
-    ctx.fillText(arrow, PAD + CW - ctaPadX, ctaY + ctaH / 2 + 1);
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    /* v93: 하단 파란 CTA 바('전체 차트·원문 바로 보기 →') 제거 — 카톡 말풍선의 [모두의 저축은행 보기] 버튼과 중복 */
     return true;
   }
 
@@ -20054,21 +20032,17 @@ setInterval(() => {
       setTimeout(flushKakaoWaiters, 3200);
     }
   }
-  function briefMMDD(d) {
-    var m = /(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(String((d && d.date) || ''));
-    if (!m) return '';
-    return ('0' + m[2]).slice(-2) + '.' + ('0' + m[3]).slice(-2);
-  }
+  /* v93: 카톡 말풍선의 [모두의 저축은행 보기] 버튼 바로 위 설명줄 제거 — content.description 삭제,
+     content.title 도 넣지 않아 이미지 + 버튼만 남깁니다. 카카오 feed 템플릿은 title·image_url·description 중
+     하나만 있으면 되고(image_url 있음), 카카오 템플릿 검증 API(/v2/api/kakaolink/talk/template/default)도
+     title·description 없이 200 OK(템플릿 3139)를 반환하며 sharer.kakao.com/picker/link 도 short_key 로 302 리다이렉트됩니다. */
   function buildKakaoTemplate(d, ja, imageUrl) {
-    var mmdd = briefMMDD(d);
     var deepLink = (d && d.deepLink) || DEEP_LINK_FALLBACK;
-    var title = (ja ? '本日の貯蓄銀行業界ブリーフィング' : '오늘의 저축은행 업권 브리핑') + (mmdd ? ' (' + mmdd + ')' : '');
-    var desc = ja ? '79社金利・国債為替・監督制裁・主要イシュー' : '79개사 수신금리 · 국채·환율 · 감독제재 · 핵심이슈';
     var btn = ja ? 'みんなの貯蓄銀行を見る' : '모두의 저축은행 보기';
     var link = { mobileWebUrl: deepLink, webUrl: deepLink };
     return {
       objectType: 'feed',
-      content: { title: title, description: desc, imageUrl: imageUrl, imageWidth: 1080, imageHeight: 1350, link: link },
+      content: { imageUrl: imageUrl, imageWidth: 1080, imageHeight: 1350, link: link },
       buttons: [{ title: btn, link: link }]
     };
   }

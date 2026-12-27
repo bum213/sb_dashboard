@@ -401,8 +401,16 @@
  *        (타임라인 4 + 각 측 공식 입장 + 결정 요건) + 출처 링크를 렌더. hotIssue 가 없으면 섹션을 숨깁니다.
  *      · 첫 주제: 조희대 대법원장 탄핵심판(2026-12-27 23:00 기준) — 12·10 국회 가결, 12·29 헌재 첫 변론준비기일.
  *      · 카드뉴스 배너 주제는 hotIssue.teaser/_ja 에서 동적 생성.
+ * v93: 티저 이미지 하단 버튼 제거 +
+ *      · 카드뉴스 PNG(1080×1350)에서 하단 파란 CTA 바('전체 차트·원문 바로 보기 →' / JA '全体チャート・原文を見る →') 제거.
+ *        카톡 말풍선에는 이미지 바로 아래 [모두의 저축은행 보기] 버튼이 붙어 중복(눌리지 않는 가짜 버튼처럼 보임).
+ *      · 그로 생긴 하단 여유(~110px)를 핵심 3카드·🔥 요즘 왜 이슈? 배너의 간격과 여백에 배분(카드 안쪽 여백·카드 간격·
+ *        배너 간격 확대, 남는 만큼 세로 가운데 정렬)하고, 카드 핵심 글씨 56→60px급(60→50px 자동 조절),
+ *        🔥 배너 주제 46→50px급(50→44px), 보조줄 27→28px 로 키움(measureText 넘침 방지 안전장치 유지). JA·hotIssue 없음 동일.
+ *      · Kakao share 템플릿(buildKakaoTemplate): content.description 삭제, content.title 도 제거 — [모두의 저축은행 보기] 버튼 위
+ *        설명줄 없이 이미지 + 버튼만 전송(카카오 템플릿 검증 API 200 OK · sharer.kakao.com/picker/link 302 short_key 확인).
  */
-const VERSION = 'v92';
+const VERSION = 'v93';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

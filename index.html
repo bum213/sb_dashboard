@@ -2652,6 +2652,53 @@
     .brief-issue-t{font-size:13px}
     .brief-issue-s{font-size:11.5px}
   }
+  /* ===== v92: 이슈 탭 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (#hot-issue) ===== */
+  #hot-issue{margin:0 0 18px; padding:16px 16px 14px; border-radius:18px; color:#fff; position:relative; overflow:hidden; overflow:clip;
+    background:linear-gradient(140deg,#2a0f1a 0%, #57170f 55%, #8a2c0c 100%);
+    box-shadow:0 12px 30px rgba(87,23,15,.24); scroll-margin-top:64px}
+  #hot-issue::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%;
+    background:radial-gradient(circle, rgba(251,146,60,.32) 0%, rgba(251,146,60,0) 68%); pointer-events:none}
+  .hot-head{display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; position:relative; z-index:1}
+  .hot-badge{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; letter-spacing:.01em; color:#fff;
+    background:linear-gradient(100deg,#ef4444,#f97316); border:1px solid rgba(255,255,255,.30); border-radius:999px; padding:2px 10px; line-height:1.55; white-space:nowrap}
+  .hot-asof{font-size:11.5px; font-weight:600; color:#fecaca; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .hot-title{margin:9px 0 0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:#fff; position:relative; z-index:1}
+  .hot-sub{margin:5px 0 0; font-size:12px; font-weight:600; line-height:1.5; color:#fde2cf; position:relative; z-index:1; word-break:keep-all}
+  .hot-sec{position:relative; z-index:1; margin-top:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,.16)}
+  .hot-sh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px}
+  .hot-tag{display:inline-flex; align-items:center; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:800; line-height:1.55; color:#431407; background:#fdba74; white-space:nowrap}
+  .hot-tag.t2{background:#fecaca}
+  .hot-why{margin:0; padding:0 0 0 15px; list-style:disc; display:grid; gap:4px}
+  .hot-why li{font-size:12.5px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
+  .hot-rl{display:block; margin:8px 0 4px; font-size:10.5px; font-weight:800; color:#fdba74}
+  .hot-chips{display:flex; flex-wrap:wrap; gap:4px}
+  .hot-chip{display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; line-height:1.6; color:#ffedd5;
+    background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); white-space:normal}
+  .hot-tl{margin:0; padding:0; list-style:none; display:grid; gap:6px}
+  .hot-tl li{display:flex; align-items:flex-start; gap:7px; font-size:12.5px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
+  .hot-date{flex:0 0 auto; min-width:54px; text-align:center; padding:0 5px; border-radius:6px; font-size:10.5px; font-weight:800; line-height:1.75; color:#431407; background:#fed7aa; font-variant-numeric:tabular-nums; white-space:nowrap; margin-top:1px}
+  .hot-tl .ht{flex:1 1 auto; min-width:0}
+  .hot-pos{display:grid; gap:5px; margin:0}
+  .hot-pos-h{margin:9px 0 5px; font-size:10.5px; font-weight:800; color:#fecaca; letter-spacing:.01em}
+  .hot-pos-row{display:flex; align-items:flex-start; gap:6px; font-size:12px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
+  .hot-who{flex:0 0 auto; padding:0 6px; border-radius:5px; font-size:10px; font-weight:800; line-height:1.7; color:#fff;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28); white-space:nowrap; margin-top:1px}
+  .hot-pos-row.a .hot-who{background:#fecaca; border-color:#fecaca; color:#7f1d1d}
+  .hot-pos-row.b .hot-who{background:#bfdbfe; border-color:#bfdbfe; color:#1e3a8a}
+  .hot-pos-row.c .hot-who{background:#e2e8f0; border-color:#e2e8f0; color:#334155}
+  .hot-note{margin:8px 0 0; padding:7px 9px; border-radius:10px; font-size:11.5px; font-weight:600; line-height:1.5; color:#ffedd5;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.18); word-break:keep-all}
+  .hot-note b{font-weight:800; color:#fff}
+  .hot-src{margin:8px 0 0; font-size:10.5px; font-weight:600; line-height:1.55; color:#fecaca; word-break:keep-all}
+  .hot-src a{color:#fed7aa; text-decoration:none; border-bottom:1px dotted rgba(253,186,116,.65)}
+  .hot-src a:hover{text-decoration:underline}
+  @media (max-width:400px){
+    #hot-issue{padding:14px 13px 12px}
+    .hot-title{font-size:18px}
+    .hot-why li, .hot-tl li{font-size:12px}
+    .hot-pos-row{font-size:11.5px}
+  }
+  html[lang="ja"] .hot-title, html[lang="ja"] .hot-sub, html[lang="ja"] .hot-why li, html[lang="ja"] .hot-tl li, html[lang="ja"] .hot-pos-row, html[lang="ja"] .hot-note, html[lang="ja"] .hot-src, html[lang="ja"] .hot-rl{word-break:normal}
   /* 카드뉴스 미리보기 모달 */
   .brief-modal{max-width:560px}
   .brief-modal .modal-head{padding:16px 18px 10px}
@@ -3625,6 +3672,7 @@
   <div id="view-issues-main">
   <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
   <!-- v84: 매일 아침 8시 저축은행 업권 브리핑 카드 — 업권 실무 4섹션 + 오늘 일정 (daily-briefing.json → #briefing) -->
+  <!-- v92: 그 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드(#hot-issue)도 daily-briefing.json 의 hotIssue 로 함께 렌더 -->
   <div class="brief-host" id="sb-daily-briefing" aria-live="polite"></div>
   <h2 class="sec">업권·은행별 주요 이슈 <span class="tag">최신 5건부터</span></h2>
   <p class="sec-desc">카테고리와 월을 눌러 걸러 볼 수 있습니다. 최신 5건부터 보여 주고, ‘더 보기’를 누르면 더 펼쳐집니다. 카드의 ‘세부 내용 보기’를 누르면 전체 내용과 출처가 펼쳐집니다.</p>
@@ -18824,6 +18872,13 @@ setInterval(() => {
      웹 카드(#briefing) 안의 차트·표 UI 와 buildPack·render 는 그대로 유지하며,
      daily-briefing.json 의 선택 필드 teaser(c1Main·c1Sub·c2Main·c2Sub·c3Main·c3Sub·title1·title2·updatedAt, *_ja)가
      있으면 우선 사용하고 없으면 기존 필드에서 동적으로 만듭니다.
+   · v92: (1) 카드뉴스 PNG 를 '큰 글씨 우선'으로 재설계 — 상단 헤더 컴팩트(☀️ 오늘의 업권 브리핑 + 12.27 08:00),
+     히어로 제목 62px('한눈에 보는' / '출근길 체크'), 핵심 3카드 1줄 56→46px 자동 조절(46px 에서도 길면 2줄),
+     보조줄 27px, 3번 카드와 CTA 사이 '🔥 요즘 왜 이슈?' 레드·오렌지 배너(배지 + 주제 46→40px),
+     하단 CTA 40px '전체 차트·원문 바로 보기 →'. hotIssue.teaser 가 있으면 배너 주제로 사용.
+     (2) 이슈 탭 #briefing 바로 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드(#hot-issue) 추가 —
+     daily-briefing.json hotIssue 객체(한국어 + *_ja)에서 ① 왜 이슈가 됐나(배경 + 소추 사유) ② 현재까지 경과
+     (타임라인 + 각 측 공식 입장 + 결정 요건) + 출처 링크를 중립·팩트 중심으로 렌더. hotIssue 가 없으면 숨김.
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
       ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
                      TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
@@ -18891,13 +18946,23 @@ setInterval(() => {
         brand: '모두의 저축은행',
         title: ['한눈에 보는', '출근길 체크'],
         tags: ['① 수신·금리', '② 조달·시장', '③ 감독·핵심 이슈'],
-        cta: '79개사 금리·차트·원문 바로 보기',
+        cta: '전체 차트·원문 바로 보기',
+        hotBadge: '🔥 요즘 왜 이슈?',
         noChange: '금리 변동 0건',
         top: '최고',
         avg: function (n) { return n + '개사 평균'; },
         vsBank: '시중은행 대비',
         moreBanks: function (n) { return '외 ' + n + '곳'; },
         labels: { ktb3: '국고 3년', ktb30: '국고 30년', usdkrw: '환율', ust10: '미 10년', ust30: '미 30년', nasdaq: '나스닥', sp500: 'S&P 500' }
+      },
+      hot: {
+        badge: '🔥 요즘 왜 이슈?',
+        whyTag: '① 왜 이슈가 됐나',
+        tlTag: '② 현재까지 경과',
+        posLabel: '각 측 공식 입장',
+        reasonsLabel: '국회가 제시한 6가지 탄핵소추 사유',
+        noteLabel: '결정 요건',
+        srcLabel: '출처'
       },
       bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' }
     },
@@ -18936,13 +19001,23 @@ setInterval(() => {
         brand: 'みんなの貯蓄銀行',
         title: ['ひと目でわかる', '朝の業界チェック'],
         tags: ['① 受信・金利', '② 調達・市場', '③ 監督・核心イシュー'],
-        cta: '79社の金利・チャート・原文を見る',
+        cta: '全体チャート・原文を見る',
+        hotBadge: '🔥 最近なぜ話題？',
         noChange: '金利変動 0件',
         top: '最高',
         avg: function (n) { return n + '社 平均'; },
         vsBank: '市中銀行対比',
         moreBanks: function (n) { return '外' + n + '社'; },
         labels: { ktb3: '国債3年', ktb30: '国債30年', usdkrw: '為替', ust10: '米10年', ust30: '米30年', nasdaq: 'ナスダック', sp500: 'S&P 500' }
+      },
+      hot: {
+        badge: '🔥 最近なぜ話題？',
+        whyTag: '① なぜ話題になったか',
+        tlTag: '② これまでの経過',
+        posLabel: '各側の公式立場',
+        reasonsLabel: '国会が示した6つの弾劾訴追事由',
+        noteLabel: '決定要件',
+        srcLabel: '出典'
       },
       bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' }
     }
@@ -19481,7 +19556,8 @@ setInterval(() => {
       var c = chgs[0] || {};
       var nm = shortBankName(ja ? (c.bank_ja || bankJa(c.bank)) : c.bank);
       var dd = Number(c.delta);
-      var left = (nm || (ja ? chgCnt + '社' : chgCnt + '곳')) + (chgCnt > 1 ? ' ' + tt.moreBanks(chgCnt - 1) : '') + ' ' + deltaText(dd, t);
+      var dtxt = deltaText(dd, t).replace(/%p$/, '%');
+      var left = (nm || (ja ? chgCnt + '社' : chgCnt + '곳')) + (chgCnt > 1 ? ' ' + tt.moreBanks(chgCnt - 1) : '') + ' ' + dtxt;
       c1MainAuto = left + (topRate ? ' · ' + tt.top + ' ' + topRate : '');
     } else {
       c1MainAuto = tt.noChange + (topRate ? ' · ' + tt.top + ' ' + topRate : '');
@@ -19522,12 +19598,31 @@ setInterval(() => {
     var titleLines = [ovr('title1') || tt.title[0], ovr('title2') || tt.title[1]].filter(Boolean);
     if (!titleLines.length) titleLines = tt.title.slice();
 
+    /* v92: 🔥 요즘 왜 이슈? 배너 — hotIssue.teaser (없으면 hotIssue.title 에서 '왜 이슈?' 부분) */
+    var hot = null;
+    var hraw = (d && d.hotIssue && typeof d.hotIssue === 'object') ? d.hotIssue : null;
+    if (hraw) {
+      var hval = function (key) {
+        if (ja) { var hvj = hraw[key + '_ja']; if (typeof hvj === 'string' && hvj.trim()) return oneLine(hvj); }
+        var hv = hraw[key];
+        return (typeof hv === 'string' && hv.trim()) ? oneLine(hv) : '';
+      };
+      var hlabel = hval('teaser') || ovr('hotTeaser') || '';
+      if (!hlabel) {
+        var ht0 = hval('title');
+        if (ht0) hlabel = ht0.replace(/\s*,?\s*(왜 이슈\?|なぜ話題？)\s*$/, '').trim();
+      }
+      hlabel = hlabel.replace(/\s*›\s*$/, '');
+      if (hlabel) hot = { badge: hval('badge') || tt.hotBadge || '', label: hlabel };
+    }
+
     return {
       stamp: ovr('updatedAt') || briefStamp(d),
       brand: ovr('brand') || tt.brand,
       badge: tt.badge,
       titleLines: titleLines,
       cta: ovr('cta') || tt.cta,
+      hot: hot,
       cards: [
         { tag: tt.tags[0], cls: 'green', main: ovr('c1Main') || c1MainAuto, sub: ovr('c1Sub') || c1SubAuto },
         { tag: tt.tags[1], cls: 'blue', main: ovr('c2Main') || c2MainAuto, sub: ovr('c2Sub') || c2SubAuto },
@@ -19558,77 +19653,137 @@ setInterval(() => {
     return { size: maxSize, lines: lines, lh: Math.round(maxSize * lhRatio) };
   }
 
-  /* ---------- v91: 티저형 카드뉴스 캔버스 (1080×1350) ---------- */
+  /* ---------- v92: 티저형 카드뉴스 캔버스 (1080×1350) — 큰 글씨 우선 + 🔥 요즘 왜 이슈? 배너 ---------- */
+  /* 카드 핵심 1줄: 56px → 46px 사이에서 폭에 맞게 줄이고, 46px 에서도 길면 같은 크기로 2줄 줄바꿈 */
+  function fitCardMain(ctx, text, maxW, sc) {
+    var s = oneLine(text);
+    var maxS = 56 * sc, minS = 46 * sc, ratio = 1.2;
+    if (!s) return { size: maxS, lines: [], lh: Math.round(maxS * ratio) };
+    setFont(ctx, 800, maxS);
+    if (ctx.measureText(s).width <= maxW) return { size: maxS, lines: [s], lh: Math.round(maxS * ratio) };
+    var size = maxS;
+    while (size > minS + 0.01) {
+      size = Math.max(minS, size - 1);
+      setFont(ctx, 800, size);
+      if (ctx.measureText(s).width <= maxW) return { size: size, lines: [s], lh: Math.round(size * ratio) };
+    }
+    setFont(ctx, 800, minS);
+    var lines = wrapLines(ctx, s, maxW);
+    if (lines.length > 2) {
+      lines = lines.slice(0, 2);
+      lines[1] = ellipsizeLine(ctx, lines[1], maxW);
+    }
+    return { size: minS, lines: lines, lh: Math.round(minS * ratio) };
+  }
+  /* 🔥 요즘 왜 이슈? 배너 주제: 46px → 40px 사이 자동 조절, 40px 에서도 길면 2줄 */
+  function fitHotLabel(ctx, text, maxW, sc) {
+    var s = oneLine(text);
+    var maxS = 46 * sc, minS = 40 * sc, ratio = 1.2;
+    if (!s) return { size: maxS, lines: [], lh: Math.round(maxS * ratio) };
+    setFont(ctx, 800, maxS);
+    if (ctx.measureText(s).width <= maxW) return { size: maxS, lines: [s], lh: Math.round(maxS * ratio) };
+    var size = maxS;
+    while (size > minS + 0.01) {
+      size = Math.max(minS, size - 1);
+      setFont(ctx, 800, size);
+      if (ctx.measureText(s).width <= maxW) return { size: size, lines: [s], lh: Math.round(size * ratio) };
+    }
+    setFont(ctx, 800, minS);
+    var lines = wrapLines(ctx, s, maxW);
+    if (lines.length > 2) {
+      lines = lines.slice(0, 2);
+      lines[1] = ellipsizeLine(ctx, lines[1], maxW);
+    }
+    return { size: minS, lines: lines, lh: Math.round(minS * ratio) };
+  }
+
   function drawCard(ctx, W, H, PAD, CW, t, pack, sc, force) {
     ctx.clearRect(0, 0, W, H);
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     function px(v) { return Math.round(v * sc); }
     var tt = t.teaser;
+    /* 헤더 기준 시각은 'MM.DD HH:MM' 만 컴팩트하게 */
+    var stampText = String(pack.stamp || '').replace(/^\d{4}\.(\d{2}\.\d{2}\s+\d{2}:\d{2}).*$/, '$1');
 
-    /* ---- 1) 레이아웃 측정 ---- */
-    var BOT = px(52), topY = px(56);
-    var pillFont = 32 * sc, pillPadX = px(28), pillPadY = px(13);
+    /* ---- 1) 레이아웃 측정 (큰 글씨 우선) ---- */
+    var BOT = px(42), topY = px(46);
+    var pillFont = 30 * sc, pillPadX = px(22), pillPadY = px(10);
     setFont(ctx, 700, pillFont);
     var pillW = Math.round(ctx.measureText(tt.badge).width) + pillPadX * 2 + px(4);
     var pillH = Math.round(pillFont * 1.25) + pillPadY * 2;
-    var dateFont = 30 * sc;
-    var dateText = pack.stamp || '';
+    var dateFont = 28 * sc;
+    var dateText = stampText;
     setFont(ctx, 600, dateFont);
     var dateW = ctx.measureText(dateText).width;
-    var maxDateW = CW - pillW - px(24);
-    while (dateFont > 17 * sc && dateW > maxDateW) { dateFont -= 1; setFont(ctx, 600, dateFont); dateW = ctx.measureText(dateText).width; }
+    var maxDateW = CW - pillW - px(16);
+    while (dateFont > 16 * sc && dateW > maxDateW) { dateFont -= 1; setFont(ctx, 600, dateFont); dateW = ctx.measureText(dateText).width; }
     if (dateW > maxDateW && maxDateW > 20) dateText = ellipsizeLine(ctx, dateText, maxDateW);
 
-    var gap1 = px(28), gap2 = px(10), gap3 = px(36);
-    var brandFont = 34 * sc, brandH = Math.round(brandFont * 1.22);
-    var titleFont = 72 * sc, titleLH = Math.round(titleFont * 1.18);
+    var gap1 = px(16), gap2 = px(2), gap3 = px(22);
+    var brandFont = 32 * sc, brandH = Math.round(brandFont * 1.2);
+    var titleFont = 62 * sc, titleLH = Math.round(titleFont * 1.12);
     var titleLines = pack.titleLines || [];
     var brandY = topY + pillH + gap1;
     var titleY = brandY + brandH + gap2;
     var cardsTop = titleY + titleLines.length * titleLH + gap3;
 
-    var cardPadX = px(38), cardPadY = px(29), cardR = px(30), cardGap = px(26);
+    var cardPadX = px(30), cardPadY = px(20), cardR = px(26), cardGap = px(16);
     var borderW = Math.max(1, Math.round(2 * sc));
-    var tagFont = 26 * sc, tagPadX = px(20), tagPadY = px(8);
+    var tagFont = 25 * sc, tagPadX = px(16), tagPadY = px(6);
     var tagH = Math.round(tagFont * 1.25) + tagPadY * 2;
     var innerW = CW - cardPadX * 2 - borderW * 2;
-    var gapTM = px(11), gapMS = px(10);
+    var gapTM = px(8), gapMS = px(5);
 
     var cards = [], ci;
     for (ci = 0; ci < pack.cards.length; ci++) {
       var cdef = pack.cards[ci];
-      var mres = fitLines(ctx, cdef.main, 800, 44 * sc, 33 * sc, innerW, 2);
-      var sres = fitLines(ctx, cdef.sub, 600, 31 * sc, 23 * sc, innerW, 2);
+      var mres = fitCardMain(ctx, cdef.main, innerW - px(10), sc);   /* 카드 오른쪽 안쪽 여백 10px 확보 */
+      var sres = fitLines(ctx, cdef.sub, 600, 27 * sc, 21 * sc, innerW, 2);
       var ch = cardPadY * 2 + borderW * 2 + tagH
         + (mres.lines.length ? gapTM + mres.lines.length * mres.lh : 0)
         + (sres.lines.length ? gapMS + sres.lines.length * sres.lh : 0);
       cards.push({ def: cdef, main: mres, sub: sres, h: ch, y: 0 });
     }
+
+    /* 🔥 요즘 왜 이슈? 배너 (hotIssue 가 있을 때만) */
+    var hot = null, hotGap = px(16);
+    if (pack.hot) {
+      var hotPadX = px(26), hotPadY = px(14), hotBadgeFont = 29 * sc;
+      var hotBadgeH = Math.round(hotBadgeFont * 1.25);
+      var hotLabelW = CW - hotPadX * 2 - px(8);
+      var hres = fitHotLabel(ctx, pack.hot.label + ' ›', hotLabelW, sc);
+      var hh = hotPadY * 2 + (pack.hot.badge ? hotBadgeH + px(6) : 0) + hres.lines.length * hres.lh;
+      hot = { padX: hotPadX, padY: hotPadY, badgeFont: hotBadgeFont, badgeH: hotBadgeH, label: hres, h: hh };
+    }
+
     function sumCards(gap) {
       var tot = 0;
       for (var i = 0; i < cards.length; i++) tot += cards[i].h + (i ? gap : 0);
       return tot;
     }
-    var ctaGap = px(32), ctaFont = 36 * sc, ctaPadX = px(36), ctaPadY = px(27);
+    var ctaGap = px(18), ctaFont = 40 * sc, ctaPadX = px(30), ctaPadY = px(22);
     var ctaH = Math.round(ctaFont * 1.25) + ctaPadY * 2;
     var totalCards = sumCards(cardGap);
-    var ctaY = cardsTop + totalCards + ctaGap;
+    var hotY = cardsTop + totalCards + hotGap;
+    var ctaY = cardsTop + totalCards + (hot ? hotGap + hot.h : 0) + ctaGap;
     var bottomY = ctaY + ctaH;
     if (!force && bottomY > H - BOT) return false;
 
     /* 남는 공간은 간격에 골고루 */
     var extra = Math.max(0, (H - BOT) - bottomY);
     if (extra > 2) {
-      topY += Math.round(extra * 0.14);
-      gap1 += Math.round(extra * 0.10);
-      gap3 += Math.round(extra * 0.22);
+      topY += Math.round(extra * 0.10);
+      gap1 += Math.round(extra * 0.08);
+      gap3 += Math.round(extra * 0.20);
       cardGap += Math.round(extra * 0.13);
+      hotGap += Math.round(extra * 0.12);
       ctaGap += Math.round(extra * 0.18);
       brandY = topY + pillH + gap1;
       titleY = brandY + brandH + gap2;
       cardsTop = titleY + titleLines.length * titleLH + gap3;
       totalCards = sumCards(cardGap);
-      ctaY = cardsTop + totalCards + ctaGap;
+      hotY = cardsTop + totalCards + hotGap;
+      ctaY = cardsTop + totalCards + (hot ? hotGap + hot.h : 0) + ctaGap;
     }
     var cy = cardsTop;
     for (ci = 0; ci < cards.length; ci++) { cards[ci].y = cy; cy += cards[ci].h + cardGap; }
@@ -19644,7 +19799,7 @@ setInterval(() => {
     rg2.addColorStop(0, 'rgba(34,197,94,0.14)'); rg2.addColorStop(1, 'rgba(34,197,94,0)');
     ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
 
-    /* ---- 3) 상단: 알약 배지 + 기준 시각 ---- */
+    /* ---- 3) 상단: 알약 배지 + 기준 시각 (컴팩트) ---- */
     rrPath(ctx, PAD, topY, pillW, pillH, pillH / 2);
     ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.fill();
     ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = borderW; ctx.stroke();
@@ -19694,14 +19849,37 @@ setInterval(() => {
       }
     }
 
-    /* ---- 6) 하단 CTA 바 ---- */
+    /* ---- 6) 🔥 요즘 왜 이슈? 배너 (레드·오렌지) ---- */
+    if (hot) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(239,68,68,0.34)';
+      ctx.shadowBlur = Math.round(34 * sc);
+      ctx.shadowOffsetY = Math.round(14 * sc);
+      var hg = ctx.createLinearGradient(PAD, hotY, PAD + CW, hotY + hot.h);
+      hg.addColorStop(0, '#dc2626'); hg.addColorStop(0.5, '#ea580c'); hg.addColorStop(1, '#f59e0b');
+      rrPath(ctx, PAD, hotY, CW, hot.h, px(24));
+      ctx.fillStyle = hg; ctx.fill();
+      ctx.restore();
+      rrPath(ctx, PAD, hotY, CW, hot.h, px(24));
+      ctx.strokeStyle = 'rgba(255,255,255,0.30)'; ctx.lineWidth = borderW; ctx.stroke();
+      var hx = PAD + hot.padX, hy = hotY + hot.padY;
+      if (pack.hot.badge) {
+        setFont(ctx, 800, hot.badgeFont); ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.textBaseline = 'top';
+        ctx.fillText(pack.hot.badge, hx, hy);
+        hy += hot.badgeH + px(6);
+      }
+      setFont(ctx, 800, hot.label.size); ctx.fillStyle = '#ffffff';
+      for (var hi = 0; hi < hot.label.lines.length; hi++) ctx.fillText(hot.label.lines[hi], hx, hy + hi * hot.label.lh);
+    }
+
+    /* ---- 7) 하단 CTA 바 ---- */
     ctx.save();
     ctx.shadowColor = 'rgba(14,165,233,0.28)';
     ctx.shadowBlur = Math.round(40 * sc);
     ctx.shadowOffsetY = Math.round(18 * sc);
     var cg = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
     cg.addColorStop(0, '#2563eb'); cg.addColorStop(1, '#0ea5e9');
-    rrPath(ctx, PAD, ctaY, CW, ctaH, px(28));
+    rrPath(ctx, PAD, ctaY, CW, ctaH, px(26));
     ctx.fillStyle = cg; ctx.fill();
     ctx.restore();
 
@@ -19711,7 +19889,7 @@ setInterval(() => {
     var ctaMaxW = CW - ctaPadX * 2 - arrowW - px(18);
     var ctaText = pack.cta || '', ctaSize = ctaFont;
     setFont(ctx, 800, ctaSize);
-    while (ctaSize > 21 * sc && ctx.measureText(ctaText).width > ctaMaxW) { ctaSize -= 1; setFont(ctx, 800, ctaSize); }
+    while (ctaSize > 24 * sc && ctx.measureText(ctaText).width > ctaMaxW) { ctaSize -= 1; setFont(ctx, 800, ctaSize); }
     if (ctx.measureText(ctaText).width > ctaMaxW) ctaText = ellipsizeLine(ctx, ctaText, ctaMaxW);
     ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.fillText(ctaText, PAD + ctaPadX, ctaY + ctaH / 2 + 1);
@@ -19723,7 +19901,7 @@ setInterval(() => {
   }
 
   function buildCardCanvas(d, ja) {
-    var W = 1080, H = 1350, PAD = 68, CW = W - PAD * 2;
+    var W = 1080, H = 1350, PAD = 60, CW = W - PAD * 2;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
@@ -20030,6 +20208,129 @@ setInterval(() => {
     fallbackFlow(file, d, ja, t);
   }
 
+  /* ---------- v92: '🔥 요즘 왜 이슈?' 팩트 브리핑 데이터 (daily-briefing.json → hotIssue) ---------- */
+  function buildHotPack(d, ja) {
+    var h = (d && d.hotIssue && typeof d.hotIssue === 'object') ? d.hotIssue : null;
+    if (!h) return null;
+    var t = T[ja ? 'ja' : 'ko'];
+    var ht = t.hot || {};
+    function jv(key) {
+      if (ja) { var vj = h[key + '_ja']; if (typeof vj === 'string' && vj.trim()) return oneLine(vj); }
+      return (typeof h[key] === 'string' && h[key].trim()) ? oneLine(h[key]) : '';
+    }
+    function jarr(key) {
+      var v = h[key], vj = h[key + '_ja'];
+      if (ja && Array.isArray(vj) && vj.length) return vj;
+      return Array.isArray(v) ? v : [];
+    }
+    function strList(arr) {
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        var s = oneLine(arr[i]);
+        if (s) out.push(s);
+      }
+      return out;
+    }
+    var title = jv('title');
+    if (!title) return null;
+    var tlRaw = jarr('timeline'), tl = [];
+    for (var i = 0; i < tlRaw.length; i++) {
+      var x = tlRaw[i] || {};
+      if (typeof x === 'string') { if (oneLine(x)) tl.push({ date: '', text: oneLine(x) }); }
+      else if (x && (x.date || x.text)) tl.push({ date: oneLine(x.date || ''), text: oneLine(x.text || '') });
+    }
+    var posRaw = jarr('positions'), pos = [];
+    for (var k = 0; k < posRaw.length; k++) {
+      var p = posRaw[k] || {};
+      if (p && p.text) pos.push({ who: oneLine(p.who || ''), text: oneLine(p.text), tone: String(p.tone || '').replace(/[^abc]/g, '') || 'c' });
+    }
+    var srcRaw = jarr('sources'), src = [];
+    for (var s = 0; s < srcRaw.length; s++) {
+      var q = srcRaw[s] || {};
+      if (typeof q === 'string') { if (oneLine(q)) src.push({ label: oneLine(q), url: '' }); }
+      else if (q && q.url) src.push({ label: oneLine(q.label || q.url), url: String(q.url) });
+    }
+    return {
+      id: oneLine(jv('id')) || 'hot-issue',
+      badge: jv('badge') || ht.badge || '',
+      title: title,
+      asOf: jv('asOf'),
+      sub: jv('sub'),
+      why: strList(jarr('why')),
+      reasonsLabel: jv('reasonsLabel') || ht.reasonsLabel || '',
+      reasons: strList(jarr('reasons')),
+      timeline: tl,
+      posLabel: jv('posLabel') || ht.posLabel || '',
+      positions: pos,
+      noteLabel: jv('noteLabel') || ht.noteLabel || '',
+      note: jv('note'),
+      sources: src,
+      srcLabel: ht.srcLabel || ''
+    };
+  }
+  function hotIssueHtml(h, t) {
+    var ht = t.hot || {};
+    var s = '';
+    s += '<article id="hot-issue" class="hot-card" aria-labelledby="hot-title">';
+    s +=   '<div class="hot-head">';
+    s +=     '<span class="hot-badge">' + esc(h.badge || ht.badge || '🔥 요즘 왜 이슈?') + '</span>';
+    if (h.asOf) s += '<span class="hot-asof">' + esc(h.asOf) + '</span>';
+    s +=   '</div>';
+    s +=   '<h2 class="hot-title" id="hot-title">' + esc(h.title) + '</h2>';
+    if (h.sub) s += '<p class="hot-sub">' + esc(h.sub) + '</p>';
+    if (h.why.length || h.reasons.length) {
+      s += '<section class="hot-sec" data-sec="why" aria-label="' + esc(ht.whyTag || '왜 이슈가 됐나') + '">';
+      s +=   '<div class="hot-sh"><span class="hot-tag">' + esc(ht.whyTag || '① 왜 이슈가 됐나') + '</span></div>';
+      if (h.why.length) {
+        s += '<ul class="hot-why">';
+        for (var i = 0; i < h.why.length; i++) s += '<li>' + esc(h.why[i]) + '</li>';
+        s += '</ul>';
+      }
+      if (h.reasons.length) {
+        s += '<div class="hot-rl">' + esc(h.reasonsLabel || '') + '</div><div class="hot-chips">';
+        for (var ri = 0; ri < h.reasons.length; ri++) s += '<span class="hot-chip">' + esc(h.reasons[ri]) + '</span>';
+        s += '</div>';
+      }
+      s += '</section>';
+    }
+    if (h.timeline.length || h.positions.length || h.note) {
+      s += '<section class="hot-sec" data-sec="progress" aria-label="' + esc(ht.tlTag || '현재까지 경과') + '">';
+      s +=   '<div class="hot-sh"><span class="hot-tag t2">' + esc(ht.tlTag || '② 현재까지 경과') + '</span></div>';
+      if (h.timeline.length) {
+        s += '<ol class="hot-tl">';
+        for (var ti = 0; ti < h.timeline.length; ti++) {
+          var row = h.timeline[ti];
+          s += '<li>' + (row.date ? '<span class="hot-date">' + esc(row.date) + '</span>' : '') + '<span class="ht">' + esc(row.text) + '</span></li>';
+        }
+        s += '</ol>';
+      }
+      if (h.positions.length) {
+        s += '<div class="hot-pos-h">' + esc(h.posLabel || '') + '</div><div class="hot-pos">';
+        for (var pi = 0; pi < h.positions.length; pi++) {
+          var pr = h.positions[pi];
+          s += '<div class="hot-pos-row ' + pr.tone + '">' + (pr.who ? '<span class="hot-who">' + esc(pr.who) + '</span>' : '') + '<span class="hp-t">' + esc(pr.text) + '</span></div>';
+        }
+        s += '</div>';
+      }
+      if (h.note) {
+        s += '<p class="hot-note">' + (h.noteLabel ? '<b>' + esc(h.noteLabel) + '</b> · ' : '') + esc(h.note) + '</p>';
+      }
+      s += '</section>';
+    }
+    if (h.sources.length) {
+      s += '<p class="hot-src">' + esc(h.srcLabel || '출처') + ': ';
+      for (var si = 0; si < h.sources.length; si++) {
+        var sc0 = h.sources[si];
+        if (si) s += ' · ';
+        if (sc0.url) s += '<a href="' + esc(sc0.url) + '" target="_blank" rel="noopener">' + esc(sc0.label) + '</a>';
+        else s += esc(sc0.label);
+      }
+      s += '</p>';
+    }
+    s += '</article>';
+    return s;
+  }
+
   /* ---------- 카드 렌더 ---------- */
   function render() {
     var d = state.data;
@@ -20102,6 +20403,9 @@ setInterval(() => {
     html += '</section>';
     html +=   '<p class="brief-src">' + esc(p.src) + '</p>';
     html += '</article>';
+    /* v92: #briefing 바로 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (hotIssue 가 없으면 숨김) */
+    var hotPack = buildHotPack(d, ja);
+    if (hotPack) html += hotIssueHtml(hotPack, t);
     host.innerHTML = html;
     state.lang = ja ? 'ja' : 'ko';
     prefetchKakao(d, ja);   /* v88: 카드뉴스 PNG 를 백그라운드에서 카카오 CDN 에 미리 업로드 */

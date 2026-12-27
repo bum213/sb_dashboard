@@ -391,8 +391,18 @@
  *      · 문구는 daily-briefing.json 기존 필드에서 동적 생성하며, 선택 필드 teaser(c1Main·c1Sub·c2Main·c2Sub·c3Main·c3Sub·title1·title2·updatedAt, *_ja)가 있으면 우선 사용.
  *      · 텍스트 폭은 ctx.measureText 기반 크기 축소·2줄 줄바꿈·말줄임으로 카드 밖으로 넘치지 않게 보호(넘치면 전체 비율을 줄여 맞춤).
  *      · Kakao.Share.uploadImage 로 올라가는 PNG 와 폴백 미리보기 모달·다운로드 PNG 모두 이 티저형 이미지. 웹 카드(#briefing) 안의 차트·표 UI 는 그대로 유지.
+ * v92: 🔥 요즘 왜 이슈? + 큰 글씨 티저 v92 —
+ *      · 카드뉴스 PNG(1080×1350)를 '큰 글씨 우선'으로 재설계: 상단 헤더 컴팩트(☀️ 오늘의 업권 브리핑 + 12.27 08:00),
+ *        히어로 제목 62px('한눈에 보는' / '출근길 체크'), 핵심 3카드 1줄 56→46px 자동 조절(46px 에서도 길면 2줄),
+ *        보조줄 27px, 3번 카드와 CTA 사이 레드·오렌지 '🔥 요즘 왜 이슈?' 배너(배지 29px + 주제 46→40px),
+ *        하단 CTA 40px '전체 차트·원문 바로 보기 →'. 일본어 모드 동일. 카드 오른쪽에 10px 안전 여백.
+ *      · 이슈 탭 #briefing 바로 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드(#hot-issue) 추가 —
+ *        daily-briefing.json hotIssue 객체(한국어 + *_ja)로 ① 왜 이슈가 됐나(배경 + 소추 6사유 칩) ② 현재까지 경과
+ *        (타임라인 4 + 각 측 공식 입장 + 결정 요건) + 출처 링크를 렌더. hotIssue 가 없으면 섹션을 숨깁니다.
+ *      · 첫 주제: 조희대 대법원장 탄핵심판(2026-12-27 23:00 기준) — 12·10 국회 가결, 12·29 헌재 첫 변론준비기일.
+ *      · 카드뉴스 배너 주제는 hotIssue.teaser/_ja 에서 동적 생성.
  */
-const VERSION = 'v91';
+const VERSION = 'v92';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

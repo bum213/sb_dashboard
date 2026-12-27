@@ -18834,7 +18834,7 @@ setInterval(() => {
       modalSave: 'PNG 저장',
       modalClose: '닫기',
       imgAlt: '오늘의 저축은행 업권 브리핑 카드뉴스',
-      cta: '원문·전체 금리 순위·시장 추이 보기',
+      cta: '79개사 금리·차트·원문 전체 보기',
       canvasBrand: '모두의 저축은행',
       canvasCaption: '조달·시장',
       canvasFooter: '전체 보기 · sbdashboard-black.vercel.app'
@@ -18866,7 +18866,7 @@ setInterval(() => {
       modalSave: 'PNG 保存',
       modalClose: '閉じる',
       imgAlt: '本日の貯蓄銀行業界ブリーフィング カードニュース',
-      cta: '原文・金利ランキング全体・市場推移を見る',
+      cta: '79社の金利・チャート・原文をまとめて見る',
       canvasBrand: 'みんなの貯蓄銀行',
       canvasCaption: '調達・市場',
       canvasFooter: '全体を見る · sbdashboard-black.vercel.app'
@@ -19038,20 +19038,182 @@ setInterval(() => {
     return pack;
   }
 
-  /* ---------- 단톡방 공유 텍스트 ---------- */
+  /* ---------- 단톡방 공유 텍스트 (v85: 핵심 5~6줄 요약) ---------- */
   function buildShareText(d, ja) {
     var t = T[ja ? 'ja' : 'ko'];
     var p = buildPack(d, ja);
     var lines = [];
-    lines.push('☀️ ' + p.title + ' (' + p.asOf + ')');
-    if (p.sched) lines.push('📅 ' + t.schedTag + ': ' + p.sched);
-    var rateStr = p.rows.map(function (r) { return r.k + ' ' + plainParts(r.parts); }).join(' · ');
-    lines.push('1️⃣ [' + t.sec1Tag + '] ' + rateStr);
-    var mktStr = p.mkt.map(function (m) { return m.label + ' ' + m.value + '(' + m.chg + ')'; }).join(' · ');
-    lines.push('2️⃣ [' + t.sec2Tag + '] ' + mktStr);
-    var supStr = p.sup.map(function (s) { return '[' + s.kind + '] ' + s.text; }).join(' / ');
-    lines.push('3️⃣ [' + t.sec3Tag + '] ' + supStr);
-    lines.push('4️⃣ [' + t.sec4Tag + '] ' + p.issue.title + ' — ' + p.issue.summary + ' (' + p.issue.src + ')');
+
+    function oneLine(s) {
+      return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    }
+    function clip(s, max) {
+      s = oneLine(s);
+      if (s.length <= max) return s;
+      var cut = s.slice(0, max - 1);
+      var sp = cut.lastIndexOf(' ');
+      if (sp >= Math.floor((max - 1) * 0.6)) cut = cut.slice(0, sp);
+      return cut.replace(/[\s·,、;:]+$/, '') + '…';
+    }
+    /* 요약 줄에 필요한 괄호 속 부연은 걷어내고, 긴 꼬리(— 이후)는 자릅니다. */
+    function stripParens(s) {
+      s = oneLine(s);
+      var prev;
+      do {
+        prev = s;
+        s = s.replace(/\([^()]*\)/g, '').replace(/（[^（）]*）/g, '');
+        s = oneLine(s);
+      } while (s !== prev);
+      return s;
+    }
+
+    /* 1) 제목: 날짜는 연도 없이 MM.DD, 없으면 기준시각 라벨 */
+    var dm = /^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/.exec(String(d.date || ''));
+    var dateLabel = dm ? (('0' + dm[2]).slice(-2) + '.' + ('0' + dm[3]).slice(-2)) : p.asOf;
+    lines.push('☀️ ' + p.title + (dateLabel ? ' (' + dateLabel + ')' : ''));
+    lines.push('');
+
+    /* 2) 오늘 일정: 있을 때만 한 줄, 괄호·대시 뒤 부연은 생략 */
+    if (p.sched) {
+      var sched = stripParens(p.sched).split(/\s*[—–]\s*|\s+-\s+/)[0];
+      sched = oneLine(sched).replace(/[\s.,;:]+$/, '');
+      if (sched) lines.push('📅 ' + clip(sched, 40));
+    }
+
+    /* 3) 수신: 79개사 평균 + 금리 변동 한 줄 */
+    var r = d.rates || {};
+    var avg = Number(r.avg);
+    if (isFinite(avg)) {
+      var n = Number(r.n);
+      if (!isFinite(n) || n <= 0) n = 79;
+      var money = (ja ? n + '社平均 ' : n + '개사 평균 ') + avg.toFixed(2) + '%';
+      var changes = Array.isArray(r.changes) ? r.changes : [];
+      var changedCount = (r.changedCount != null && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : changes.length;
+      if (changedCount > 0) {
+        money += ja ? ' · 変動 ' + changedCount + '社' : ' · 변동 ' + changedCount + '개사';
+        if (changedCount === 1 && changes.length) {
+          var c = changes[0];
+          var rawBank = ja ? (c.bank_ja || c.bank || '') : (c.bank || '');
+          var shortBank = oneLine(rawBank).replace(/\s*(저축은행|貯蓄銀行)\s*$/, '').trim();
+          var dd = Number(c.delta);
+          var delta = (!isFinite(dd) || dd === 0) ? (ja ? '横ばい' : '보합') : ((dd > 0 ? '▲' : '▼') + Math.abs(dd).toFixed(2) + '%p');
+          if (shortBank) money += ' (' + shortBank + ' ' + delta + ')';
+        }
+      } else {
+        money += ja ? ' · 変動なし' : ' · 변동 없음';
+      }
+      lines.push('💰 ' + money);
+    }
+
+    /* 4) 조달·시장: 국고3년·환율·나스닥(없으면 앞 3개)만 핵심 한 줄 */
+    var rt = Array.isArray(d.market) ? d.market : [];
+    var picked = [];
+    function addMarketItem(it) {
+      if (!it || picked.length >= 3 || picked.indexOf(it) >= 0) return;
+      picked.push(it);
+    }
+    var wanted = ['ktb3', 'usdkrw', 'nasdaq'];
+    for (var wi = 0; wi < wanted.length; wi++) {
+      for (var mi = 0; mi < rt.length; mi++) {
+        if (rt[mi] && rt[mi].id === wanted[wi]) { addMarketItem(rt[mi]); break; }
+      }
+    }
+    for (var fi = 0; fi < rt.length && picked.length < 3; fi++) addMarketItem(rt[fi]);
+
+    var shortLabels = ja ? {
+      ktb3: '国債3年', ktb30: '国債30年', ust10: '米国債10年', ust30: '米国債30年', cd91: 'CD 91日',
+      usdkrw: '為替', sp500: 'S&P 500', nasdaq: 'ナスダック', btc: 'ビットコイン'
+    } : {
+      ktb3: '국고3년', ktb30: '국고30년', ust10: '미국채10년', ust30: '미국채30년', cd91: 'CD 91일',
+      usdkrw: '환율', sp500: 'S&P 500', nasdaq: '나스닥', btc: '비트코인'
+    };
+    function compactNum(v) {
+      var s = oneLine(v);
+      var m = /^([+-]?[\d,]+(?:\.\d+)?)(.*)$/.exec(s);
+      if (!m) return s;
+      var hasComma = m[1].indexOf(',') >= 0;
+      var num = Number(m[1].replace(/,/g, ''));
+      if (!isFinite(num)) return s;
+      var fixed = num.toFixed(2);
+      if (fixed.indexOf('.') >= 0) fixed = fixed.replace(/0+$/, '').replace(/\.$/, '');
+      if (hasComma) {
+        var seg = fixed.split('.');
+        seg[0] = Number(seg[0]).toLocaleString('en-US');
+        fixed = seg.join('.');
+      }
+      return fixed + m[2];
+    }
+    function compactChg(v) {
+      var s = oneLine(v);
+      if (!s) return '';
+      s = s.replace(/[▲△]/g, '+').replace(/[▼▽]/g, '-');
+      var m = /[+-]?\d+(?:\.\d+)?%/.exec(s);
+      if (m) {
+        var tok = m[0];
+        if (!/^[+-]/.test(tok)) tok = '+' + tok;
+        return tok;
+      }
+      if (/보합|横ばい|변동\s*없음|変動なし|flat/i.test(s)) return ja ? '横ばい' : '보합';
+      return s;
+    }
+    var mktParts = [];
+    for (var pi = 0; pi < picked.length; pi++) {
+      var it = picked[pi];
+      var id = String(it.id || '');
+      var lab = shortLabels[id] || oneLine(ja ? (it.label_ja || it.label || '') : (it.label || ''));
+      var rawVal = ja ? (it.value_ja || it.value || '') : (it.value || '');
+      var rawChg = ja ? (it.chg_ja || it.chg || '') : (it.chg || '');
+      var stockLike = (id === 'nasdaq' || id === 'sp500' || id === 'kospi' || id === 'kosdaq' || id === 'dow' || id === 'ndx' || id === 'btc');
+      var val = (stockLike && compactChg(rawChg)) ? compactChg(rawChg) : compactNum(rawVal);
+      if (lab && val) mktParts.push(lab + ' ' + val);
+    }
+    if (mktParts.length) lines.push('📊 ' + mktParts.join(' · '));
+
+    /* 5) 감독·제재: 각 항목의 기관 + 종류(+ 제재 대상 수 / 규제 방향)만 한 줄 */
+    function countBanks(text) {
+      var suffix = ja ? '貯蓄銀行' : '저축은행';
+      var generic = ja ? /^(大手|大型|中小|地域|国内|業界|各行|全て|当該|一部|その他)$/ : /^(대형|중형|소형|지방|전국|국내|업계|각|모든|해당|일부|기타|타)$/;
+      var re = new RegExp('([^\\s:：(),]+)' + suffix, 'g');
+      var count = 0, m;
+      while ((m = re.exec(text))) {
+        var parts = m[1].split(/[·・]/).filter(function (x) { return !!x && !generic.test(x); });
+        count += parts.length;
+      }
+      return count;
+    }
+    function supSummary(x) {
+      if (!x) return '';
+      var raw = oneLine(x.text || '');
+      var clean = oneLine(stripParens(raw));
+      var ci = clean.search(/[:：]/);
+      var issuer = ci >= 0 ? oneLine(clean.slice(0, ci)) : '';
+      var body = ci >= 0 ? clean.slice(ci + 1) : clean;
+      var kind = oneLine(x.kind || '');
+      var isSan = (x.kind === '제재' || x.kind === '制裁');
+      var isReg = (x.kind === '규제' || x.kind === '規制');
+      var out = issuer ? issuer + ' ' : '';
+      if (isSan) {
+        var bankCount = countBanks(body);
+        out += kind + (bankCount > 0 ? ' ' + bankCount + (ja ? '社' : '사') : '');
+      } else if (isReg) {
+        var k = kind;
+        if (/완화|緩和|확대/.test(raw)) k = ja ? '規制緩和' : '규제완화';
+        else if (/강화|強化|축소|인상/.test(raw)) k = ja ? '規制強化' : '규제강화';
+        if (/예고|予告/.test(raw)) k += ja ? '予告' : ' 예고';
+        out += k;
+      } else {
+        out += kind;
+      }
+      return oneLine(out);
+    }
+    var supStr = p.sup.map(function (x) { return supSummary(x); }).filter(function (x) { return !!x; }).join(' · ');
+    if (supStr) lines.push('⚖️ ' + clip(supStr, 48));
+
+    /* 6) 업권 핵심 이슈: 제목 한 줄만 (요약·출처 생략) */
+    var issueTitle = oneLine(p.issue && p.issue.title);
+    if (issueTitle) lines.push('🔥 ' + clip(issueTitle, 50));
+
+    /* 7) CTA + 딥링크 */
     lines.push('');
     lines.push('👉 ' + t.cta);
     lines.push(d.deepLink || DEEP_LINK_FALLBACK);

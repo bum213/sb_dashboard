@@ -20177,10 +20177,15 @@ setInterval(() => {
     evs.forEach(function (n) {
       try { window.addEventListener(n, release, addOpt); } catch (e) { window.addEventListener(n, release, true); }
     });
+    /* v89 후속: 사용자 조작 없이 스크롤이 되돌려지는 경우(예: 준법감시 패널이 로드 직후 보존해 둔 이전 scrollY 로
+       window.scrollTo({behavior:'instant'}) 를 호출)도 scroll 이벤트에서 바로 잡아 밀린 프레임을 줄입니다. */
+    var onScroll = function () { if (briefKeep.active) alignBriefNow(); };
+    try { window.addEventListener('scroll', onScroll, { passive: true }); } catch (e) { window.addEventListener('scroll', onScroll, false); }
     briefKeep.kill = function () {
       evs.forEach(function (n) {
         try { window.removeEventListener(n, release, addOpt); } catch (e) { window.removeEventListener(n, release, true); }
       });
+      try { window.removeEventListener('scroll', onScroll, { passive: true }); } catch (e) { window.removeEventListener('scroll', onScroll, false); }
     };
     /* 최대 6초 */
     setTimeout(function () { if (briefKeep.active) stopBriefKeep(); }, 6000);

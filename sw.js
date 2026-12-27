@@ -409,8 +409,15 @@
  *        🔥 배너 주제 46→50px급(50→44px), 보조줄 27→28px 로 키움(measureText 넘침 방지 안전장치 유지). JA·hotIssue 없음 동일.
  *      · Kakao share 템플릿(buildKakaoTemplate): content.description 삭제, content.title 도 제거 — [모두의 저축은행 보기] 버튼 위
  *        설명줄 없이 이미지 + 버튼만 전송(카카오 템플릿 검증 API 200 OK · sharer.kakao.com/picker/link 302 short_key 확인).
+ * v94: 🔥 요즘 왜 이슈? 접기·요약 — 이슈 탭 #hot-issue 를 기본 접힘 아코디언으로 개편하고 내용을 핵심만 1줄 불릿으로 압축.
+ *      · #hot-issue 기본 접힘: 컴팩트한 헤더 바(배지 + 주제 제목 + 한 줄 서브 + 우측 '펼치기 ▾'/'접기 ▴' 토글)만 보이고,
+ *        헤더 바 전체를 누르면 부드럽게 펼쳐지고 다시 누르면 접힘(aria-expanded·aria-controls, 접힌 본문 inert·aria-hidden,
+ *        prefers-reduced-motion 시 애니메이션 끔, 일본어 라벨 開く/閉じる, 언어 전환·재렌더에도 열림 상태 유지).
+ *      · #hot-issue 해시로 직접 들어오면 이슈 탭을 열고 카드를 자동으로 펼쳐 그 위치로 스크롤(?tab=issues#hot-issue 유지).
+ *      · daily-briefing.json hotIssue 다이어트(분량 기존 대비 30%): 왜 이슈? 3줄 + 소추 사유 6칩 + 타임라인 3줄 +
+ *        입장 3줄 + 결정 요건 1줄 + 출처 4링크. 한국어·일본어 동일.
  */
-const VERSION = 'v93';
+const VERSION = 'v94';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

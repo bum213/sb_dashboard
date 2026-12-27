@@ -2652,51 +2652,72 @@
     .brief-issue-t{font-size:13px}
     .brief-issue-s{font-size:11.5px}
   }
-  /* ===== v92: 이슈 탭 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (#hot-issue) ===== */
-  #hot-issue{margin:0 0 18px; padding:16px 16px 14px; border-radius:18px; color:#fff; position:relative; overflow:hidden; overflow:clip;
+  /* ===== v92: 이슈 탭 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (#hot-issue) =====
+     v94: 기본 접힘 아코디언 — 헤더 바(배지 + 주제 + 한 줄 서브 + 펼치기/접기)를 누르면 부드럽게 펼쳐지고 다시 누르면 접힘.
+          #hot-issue 해시로 들어오면 자동으로 펼쳐집니다. ===== */
+  #hot-issue{margin:0 0 18px; border-radius:18px; color:#fff; position:relative; overflow:hidden; overflow:clip;
     background:linear-gradient(140deg,#2a0f1a 0%, #57170f 55%, #8a2c0c 100%);
     box-shadow:0 12px 30px rgba(87,23,15,.24); scroll-margin-top:64px}
   #hot-issue::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%;
     background:radial-gradient(circle, rgba(251,146,60,.32) 0%, rgba(251,146,60,0) 68%); pointer-events:none}
-  .hot-head{display:flex; align-items:center; gap:6px 8px; flex-wrap:wrap; position:relative; z-index:1}
+  .hot-head{display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; margin:0; padding:14px 14px 13px; border:0; border-radius:18px;
+    background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; position:relative; z-index:1;
+    -webkit-tap-highlight-color:transparent; appearance:none}
+  .hot-head:focus-visible{outline:2px solid #fdba74; outline-offset:-4px}
+  .hot-head-top{display:flex; align-items:center; gap:4px 6px; flex-wrap:wrap; width:100%}
   .hot-badge{display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:800; letter-spacing:.01em; color:#fff;
-    background:linear-gradient(100deg,#ef4444,#f97316); border:1px solid rgba(255,255,255,.30); border-radius:999px; padding:2px 10px; line-height:1.55; white-space:nowrap}
-  .hot-asof{font-size:11.5px; font-weight:600; color:#fecaca; font-variant-numeric:tabular-nums; white-space:nowrap}
-  .hot-title{margin:9px 0 0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:#fff; position:relative; z-index:1}
-  .hot-sub{margin:5px 0 0; font-size:12px; font-weight:600; line-height:1.5; color:#fde2cf; position:relative; z-index:1; word-break:keep-all}
-  .hot-sec{position:relative; z-index:1; margin-top:11px; padding-top:10px; border-top:1px solid rgba(255,255,255,.16)}
-  .hot-sh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 6px}
+    background:linear-gradient(100deg,#ef4444,#f97316); border:1px solid rgba(255,255,255,.30); border-radius:999px; padding:2px 8px; line-height:1.55; white-space:nowrap}
+  .hot-asof{font-size:11px; font-weight:600; color:#fecaca; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .hot-title{display:block; margin:8px 0 0; font-size:18px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:#fff; word-break:keep-all}
+  .hot-sub{display:block; margin:4px 0 0; font-size:12px; font-weight:600; line-height:1.5; color:#fde2cf; word-break:keep-all}
+  .hot-toggle{flex:0 0 auto; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; gap:2px; height:28px; padding:0 9px 0 10px; border-radius:999px;
+    font-size:11px; font-weight:800; line-height:1; letter-spacing:.01em; color:#ffedd5; background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.30); white-space:nowrap}
+  .hot-toggle .hot-caret{display:inline-block; width:9px; text-align:center; font-size:10px; line-height:1}
+  .hot-head:active .hot-toggle{background:rgba(255,255,255,.24)}
+  .hot-body{position:relative; z-index:1; display:grid; grid-template-rows:1fr; opacity:1;
+    transition:grid-template-rows .3s cubic-bezier(.4,0,.2,1), opacity .24s ease}
+  .hot-body-in{min-height:0; overflow:hidden; padding:0 16px 14px}
+  #hot-issue.collapsed .hot-body{grid-template-rows:0fr; opacity:0}
+  #hot-issue.collapsed .hot-body-in{padding-bottom:0}
+  .hot-sec{position:relative; z-index:1; margin-top:10px; padding-top:9px; border-top:1px solid rgba(255,255,255,.16)}
+  .hot-body .hot-sec:first-child{margin-top:0}
+  .hot-sh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 5px}
   .hot-tag{display:inline-flex; align-items:center; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:800; line-height:1.55; color:#431407; background:#fdba74; white-space:nowrap}
   .hot-tag.t2{background:#fecaca}
-  .hot-why{margin:0; padding:0 0 0 15px; list-style:disc; display:grid; gap:4px}
-  .hot-why li{font-size:12.5px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
-  .hot-rl{display:block; margin:8px 0 4px; font-size:10.5px; font-weight:800; color:#fdba74}
+  .hot-why{margin:0; padding:0 0 0 14px; list-style:disc; display:grid; gap:3px}
+  .hot-why li{font-size:12.5px; font-weight:500; line-height:1.5; color:#ffe9dc; word-break:keep-all}
+  .hot-rl{display:block; margin:7px 0 4px; font-size:10.5px; font-weight:800; color:#fdba74}
   .hot-chips{display:flex; flex-wrap:wrap; gap:4px}
-  .hot-chip{display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; line-height:1.6; color:#ffedd5;
+  .hot-chip{display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:700; line-height:1.55; color:#ffedd5;
     background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); white-space:normal}
-  .hot-tl{margin:0; padding:0; list-style:none; display:grid; gap:6px}
-  .hot-tl li{display:flex; align-items:flex-start; gap:7px; font-size:12.5px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
+  .hot-tl{margin:0; padding:0; list-style:none; display:grid; gap:4px}
+  .hot-tl li{display:flex; align-items:flex-start; gap:7px; font-size:12.5px; font-weight:500; line-height:1.5; color:#ffe9dc; word-break:keep-all}
   .hot-date{flex:0 0 auto; min-width:54px; text-align:center; padding:0 5px; border-radius:6px; font-size:10.5px; font-weight:800; line-height:1.75; color:#431407; background:#fed7aa; font-variant-numeric:tabular-nums; white-space:nowrap; margin-top:1px}
   .hot-tl .ht{flex:1 1 auto; min-width:0}
-  .hot-pos{display:grid; gap:5px; margin:0}
-  .hot-pos-h{margin:9px 0 5px; font-size:10.5px; font-weight:800; color:#fecaca; letter-spacing:.01em}
-  .hot-pos-row{display:flex; align-items:flex-start; gap:6px; font-size:12px; font-weight:500; line-height:1.55; color:#ffe9dc; word-break:keep-all}
+  .hot-pos{display:grid; gap:4px; margin:0}
+  .hot-pos-h{margin:8px 0 4px; font-size:10.5px; font-weight:800; color:#fecaca; letter-spacing:.01em}
+  .hot-pos-row{display:flex; align-items:flex-start; gap:6px; font-size:12px; font-weight:500; line-height:1.5; color:#ffe9dc; word-break:keep-all}
   .hot-who{flex:0 0 auto; padding:0 6px; border-radius:5px; font-size:10px; font-weight:800; line-height:1.7; color:#fff;
     background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.28); white-space:nowrap; margin-top:1px}
   .hot-pos-row.a .hot-who{background:#fecaca; border-color:#fecaca; color:#7f1d1d}
   .hot-pos-row.b .hot-who{background:#bfdbfe; border-color:#bfdbfe; color:#1e3a8a}
   .hot-pos-row.c .hot-who{background:#e2e8f0; border-color:#e2e8f0; color:#334155}
-  .hot-note{margin:8px 0 0; padding:7px 9px; border-radius:10px; font-size:11.5px; font-weight:600; line-height:1.5; color:#ffedd5;
+  .hot-note{margin:7px 0 0; padding:6px 9px; border-radius:10px; font-size:11.5px; font-weight:600; line-height:1.5; color:#ffedd5;
     background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.18); word-break:keep-all}
   .hot-note b{font-weight:800; color:#fff}
-  .hot-src{margin:8px 0 0; font-size:10.5px; font-weight:600; line-height:1.55; color:#fecaca; word-break:keep-all}
+  .hot-src{margin:7px 0 0; font-size:10.5px; font-weight:600; line-height:1.55; color:#fecaca; word-break:keep-all}
   .hot-src a{color:#fed7aa; text-decoration:none; border-bottom:1px dotted rgba(253,186,116,.65)}
   .hot-src a:hover{text-decoration:underline}
   @media (max-width:400px){
-    #hot-issue{padding:14px 13px 12px}
-    .hot-title{font-size:18px}
+    .hot-head{padding:13px 13px 12px}
+    .hot-body-in{padding:0 13px 12px}
+    .hot-title{font-size:17px}
     .hot-why li, .hot-tl li{font-size:12px}
     .hot-pos-row{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hot-body{transition:none}
   }
   html[lang="ja"] .hot-title, html[lang="ja"] .hot-sub, html[lang="ja"] .hot-why li, html[lang="ja"] .hot-tl li, html[lang="ja"] .hot-pos-row, html[lang="ja"] .hot-note, html[lang="ja"] .hot-src, html[lang="ja"] .hot-rl{word-break:normal}
   /* 카드뉴스 미리보기 모달 */
@@ -12017,10 +12038,21 @@ function syncTabUrl(view, sub){
       history.replaceState(null, '', u.pathname + (u.search || '') + '#briefing');
       return;
     }
-    if (view !== 'issues' && window.__sbBriefDeepLink) window.__sbBriefDeepLink = false;
+    /* v94: #hot-issue 딥링크로 들어온 이슈 탭도 해시를 #hot-issue 로 유지합니다. */
+    if (view === 'issues' && window.__sbHotDeepLink) {
+      history.replaceState(null, '', u.pathname + (u.search || '') + '#hot-issue');
+      return;
+    }
+    if (view !== 'issues') {
+      if (window.__sbBriefDeepLink) window.__sbBriefDeepLink = false;
+      if (window.__sbHotDeepLink) window.__sbHotDeepLink = false;
+    }
     history.replaceState(null, '', u.pathname + (u.search || '') + '#' + view);
   } catch (e) {
-    try { history.replaceState(null, '', (view === 'issues' && window.__sbBriefDeepLink) ? '#briefing' : '#' + view); } catch (e2) {}
+    try {
+      history.replaceState(null, '', (view === 'issues' && window.__sbBriefDeepLink) ? '#briefing'
+        : (view === 'issues' && window.__sbHotDeepLink) ? '#hot-issue' : '#' + view);
+    } catch (e2) {}
   }
 }
 function applySubTab(view, sub, opts){
@@ -13801,7 +13833,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   const briefHash = (h === 'briefing');
   const briefQuery = (q === 'briefing' || go === 'briefing');
   if (briefHash || briefQuery) window.__sbBriefDeepLink = true;
-  const raw = (briefHash || briefQuery) ? 'issues' : (q || h);
+  /* v94: #hot-issue 해시 직접 진입 → 이슈 탭을 연 뒤 '🔥 요즘 왜 이슈?' 카드를 자동으로 펼칩니다. */
+  const hotHash = (h === 'hot-issue');
+  if (hotHash) window.__sbHotDeepLink = true;
+  const raw = (briefHash || briefQuery || hotHash) ? 'issues' : (q || h);
   if (raw === 'sources' || raw === 'source') { openSourcesModal(); return; }
   if (!raw) return;
   const res = resolveTab(raw, sq);
@@ -18902,6 +18937,10 @@ setInterval(() => {
           클립보드에 복사 + 카드뉴스 PNG → navigator.share({files:[png], title, text}),
           미지원(PC 등) 또는 오류는 PNG 자동 다운로드 + 미리보기 모달 + 토스트
    · 딥링크: ?tab=issues&go=briefing#briefing / ?tab=issues#briefing / #briefing / ?go=briefing → 이슈 탭 활성화 + #briefing 스크롤
+   · v94: #hot-issue('🔥 요즘 왜 이슈?')는 기본 접힘 아코디언 — 헤더 바(#hot-toggle) 클릭으로 펼치기/접기,
+     aria-expanded·aria-controls·inert 반영, 일본어 라벨(開く/閉じる), 언어 전환·재렌더에도 열림 상태 유지(state.hotOpen).
+     #hot-issue 해시로 직접 들어오면 이슈 탭 + 자동 펼침 + 스크롤(?tab=issues#hot-issue).
+     내용은 daily-briefing.json hotIssue 의 1줄 핵심 불릿으로 다이어트(왜 이슈? 3줄 · 소추 사유 6칩 · 타임라인 3줄 · 입장 3줄 · 결정 요건 1줄 · 출처).
    · 검색: 통합 검색 '업권 브리핑 / 카드뉴스' → window.sbGoBriefing()
    ========================================================================= */
 (function () {
@@ -18914,7 +18953,7 @@ setInterval(() => {
   var PNG_PREFIX = '모두의저축은행_업권브리핑_';
   var SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
   var state = { data: null, lang: null, ready: null, pending: null, modalOpen: false, objUrl: '',
-    kakaoImg: { ko: '', ja: '' }, kakaoUp: { ko: null, ja: null }, kakaoWaiters: null, kakaoBound: false };
+    kakaoImg: { ko: '', ja: '' }, kakaoUp: { ko: null, ja: null }, kakaoWaiters: null, kakaoBound: false, hotOpen: false };
   var KAKAO_JS_KEY = '235ce4ba4cd83c66633173e4b3b26755';
 
   var T = {
@@ -18963,12 +19002,14 @@ setInterval(() => {
       },
       hot: {
         badge: '🔥 요즘 왜 이슈?',
-        whyTag: '① 왜 이슈가 됐나',
-        tlTag: '② 현재까지 경과',
+        whyTag: '① 왜 이슈?',
+        tlTag: '② 현재 경과',
         posLabel: '각 측 공식 입장',
-        reasonsLabel: '국회가 제시한 6가지 탄핵소추 사유',
+        reasonsLabel: '소추 사유 6가지',
         noteLabel: '결정 요건',
-        srcLabel: '출처'
+        srcLabel: '출처',
+        expand: '펼치기',
+        collapse: '접기'
       },
       bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' }
     },
@@ -19017,12 +19058,14 @@ setInterval(() => {
       },
       hot: {
         badge: '🔥 最近なぜ話題？',
-        whyTag: '① なぜ話題になったか',
-        tlTag: '② これまでの経過',
+        whyTag: '① なぜ話題？',
+        tlTag: '② 現在の経過',
         posLabel: '各側の公式立場',
-        reasonsLabel: '国会が示した6つの弾劾訴追事由',
+        reasonsLabel: '訴追事由6つ',
         noteLabel: '決定要件',
-        srcLabel: '出典'
+        srcLabel: '出典',
+        expand: '開く',
+        collapse: '閉じる'
       },
       bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' }
     }
@@ -20242,34 +20285,39 @@ setInterval(() => {
       srcLabel: ht.srcLabel || ''
     };
   }
-  function hotIssueHtml(h, t) {
+  function hotIssueHtml(h, t, open) {
     var ht = t.hot || {};
     var s = '';
-    s += '<article id="hot-issue" class="hot-card" aria-labelledby="hot-title">';
-    s +=   '<div class="hot-head">';
-    s +=     '<span class="hot-badge">' + esc(h.badge || ht.badge || '🔥 요즘 왜 이슈?') + '</span>';
+    s += '<article id="hot-issue" class="hot-card' + (open ? '' : ' collapsed') + '" aria-labelledby="hot-title">';
+    s +=   '<button type="button" class="hot-head" id="hot-toggle" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="hot-body">';
+    s +=     '<span class="hot-head-top">';
+    s +=       '<span class="hot-badge">' + esc(h.badge || ht.badge || '🔥 요즘 왜 이슈?') + '</span>';
     if (h.asOf) s += '<span class="hot-asof">' + esc(h.asOf) + '</span>';
-    s +=   '</div>';
-    s +=   '<h2 class="hot-title" id="hot-title">' + esc(h.title) + '</h2>';
-    if (h.sub) s += '<p class="hot-sub">' + esc(h.sub) + '</p>';
+    s +=       '<span class="hot-toggle"><span class="hot-toggle-txt">' + esc(open ? (ht.collapse || '접기') : (ht.expand || '펼치기')) + '</span> <span class="hot-caret" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></span>';
+    s +=     '</span>';
+    s +=     '<span class="hot-title" id="hot-title">' + esc(h.title) + '</span>';
+    if (h.sub) s += '<span class="hot-sub">' + esc(h.sub) + '</span>';
+    s +=   '</button>';
+    s +=   '<div class="hot-body" id="hot-body"' + (open ? '' : ' aria-hidden="true" inert') + '>';
+    s +=     '<div class="hot-body-in">';
     if (h.why.length || h.reasons.length) {
-      s += '<section class="hot-sec" data-sec="why" aria-label="' + esc(ht.whyTag || '왜 이슈가 됐나') + '">';
-      s +=   '<div class="hot-sh"><span class="hot-tag">' + esc(ht.whyTag || '① 왜 이슈가 됐나') + '</span></div>';
+      s += '<section class="hot-sec" data-sec="why" aria-label="' + esc(ht.whyTag || '왜 이슈?') + '">';
+      s +=   '<div class="hot-sh"><span class="hot-tag">' + esc(ht.whyTag || '① 왜 이슈?') + '</span></div>';
       if (h.why.length) {
         s += '<ul class="hot-why">';
         for (var i = 0; i < h.why.length; i++) s += '<li>' + esc(h.why[i]) + '</li>';
         s += '</ul>';
       }
       if (h.reasons.length) {
-        s += '<div class="hot-rl">' + esc(h.reasonsLabel || '') + '</div><div class="hot-chips">';
+        s += '<div class="hot-rl">' + esc(h.reasonsLabel || ht.reasonsLabel || '') + '</div><div class="hot-chips">';
         for (var ri = 0; ri < h.reasons.length; ri++) s += '<span class="hot-chip">' + esc(h.reasons[ri]) + '</span>';
         s += '</div>';
       }
       s += '</section>';
     }
     if (h.timeline.length || h.positions.length || h.note) {
-      s += '<section class="hot-sec" data-sec="progress" aria-label="' + esc(ht.tlTag || '현재까지 경과') + '">';
-      s +=   '<div class="hot-sh"><span class="hot-tag t2">' + esc(ht.tlTag || '② 현재까지 경과') + '</span></div>';
+      s += '<section class="hot-sec" data-sec="progress" aria-label="' + esc(ht.tlTag || '현재 경과') + '">';
+      s +=   '<div class="hot-sh"><span class="hot-tag t2">' + esc(ht.tlTag || '② 현재 경과') + '</span></div>';
       if (h.timeline.length) {
         s += '<ol class="hot-tl">';
         for (var ti = 0; ti < h.timeline.length; ti++) {
@@ -20301,8 +20349,37 @@ setInterval(() => {
       }
       s += '</p>';
     }
+    s +=     '</div>';
+    s +=   '</div>';
     s += '</article>';
     return s;
+  }
+  /* ---------- v94: #hot-issue 접기/펼치기 ---------- */
+  function setHotOpen(open) {
+    state.hotOpen = !!open;
+    var card = document.getElementById('hot-issue');
+    if (!card) return;
+    var tt = T[state.lang === 'ja' ? 'ja' : 'ko'] || T.ko;
+    var ht = tt.hot || {};
+    var btn = document.getElementById('hot-toggle');
+    var body = document.getElementById('hot-body');
+    if (btn) {
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var tx = btn.querySelector('.hot-toggle-txt');
+      if (tx) tx.textContent = open ? (ht.collapse || '접기') : (ht.expand || '펼치기');
+      var ca = btn.querySelector('.hot-caret');
+      if (ca) ca.textContent = open ? '▴' : '▾';
+    }
+    if (body) {
+      if (open) { body.removeAttribute('inert'); body.removeAttribute('aria-hidden'); }
+      else { body.setAttribute('inert', ''); body.setAttribute('aria-hidden', 'true'); }
+    }
+    card.classList.toggle('collapsed', !open);
+  }
+  function toggleHot() {
+    var card = document.getElementById('hot-issue');
+    if (!card) return;
+    setHotOpen(card.classList.contains('collapsed'));
   }
 
   /* ---------- 카드 렌더 ---------- */
@@ -20379,7 +20456,7 @@ setInterval(() => {
     html += '</article>';
     /* v92: #briefing 바로 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (hotIssue 가 없으면 숨김) */
     var hotPack = buildHotPack(d, ja);
-    if (hotPack) html += hotIssueHtml(hotPack, t);
+    if (hotPack) html += hotIssueHtml(hotPack, t, !!state.hotOpen);
     host.innerHTML = html;
     state.lang = ja ? 'ja' : 'ko';
     prefetchKakao(d, ja);   /* v88: 카드뉴스 PNG 를 백그라운드에서 카카오 CDN 에 미리 업로드 */
@@ -20565,6 +20642,53 @@ setInterval(() => {
       } catch (e) {}
     }, 90);
   }
+  /* v94: #hot-issue 해시로 직접 들어오면 이슈 탭을 열고 카드를 펼쳐 그 위치로 스크롤 */
+  function scrollToHot(instant) {
+    var el = document.getElementById('hot-issue');
+    if (!el) return false;
+    var off = briefOffset();
+    var top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - off;
+    var y = Math.max(0, top);
+    if (instant) {
+      var root = document.documentElement;
+      var prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      try { window.scrollTo(0, y); } catch (e) {}
+      root.style.scrollBehavior = prev;
+    } else {
+      try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); }
+    }
+    return true;
+  }
+  function hotHashActive() {
+    var h = '';
+    try { h = (location.hash || '').replace('#', ''); } catch (e) {}
+    return h === 'hot-issue' || !!window.__sbHotDeepLink;
+  }
+  function handleHotDeepLink() {
+    if (!hotHashActive()) return;
+    setTimeout(function () {
+      var selBtn = document.getElementById('tab-issues');
+      if (selBtn && selBtn.getAttribute('aria-selected') !== 'true') {
+        try { switchTab('issues', false); } catch (e) {}
+      }
+      if (document.getElementById('hot-issue')) {
+        setHotOpen(true);
+        scrollToHot(true);
+        setTimeout(function () { scrollToHot(true); }, 350);
+      }
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('tab', 'issues');
+        history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString() + '#hot-issue');
+      } catch (e) {}
+    }, 120);
+  }
+  try {
+    window.addEventListener('hashchange', function () {
+      if ((location.hash || '') === '#hot-issue') handleHotDeepLink();
+    });
+  } catch (e) {}
   window.sbScrollToBriefing = scrollToBriefing;
   window.sbGoBriefing = function () {
     try { switchTab('issues', false); } catch (e) {}
@@ -20584,10 +20708,11 @@ setInterval(() => {
 
   /* ---------- 이벤트 ---------- */
   host.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('#brief-share-btn') : null;
-    if (!btn) return;
-    e.preventDefault();
-    onShareClick();
+    var tgt = e.target;
+    var btn = tgt && tgt.closest ? tgt.closest('#brief-share-btn') : null;
+    if (btn) { e.preventDefault(); onShareClick(); return; }
+    var hotBtn = tgt && tgt.closest ? tgt.closest('#hot-toggle') : null;
+    if (hotBtn) { e.preventDefault(); toggleHot(); return; }
   });
 
   /* 언어 전환(한국어↔日本語) → 카드·버튼·토스트·카드뉴스를 해당 언어로 다시 그림 */
@@ -20610,7 +20735,7 @@ setInterval(() => {
   } catch (e) {}
 
   /* ---------- 시작 ---------- */
-  loadBriefing().then(function (d) { if (d) handleDeepLink(); });
+  loadBriefing().then(function (d) { if (d) { handleDeepLink(); handleHotDeepLink(); } });
 })();
 </script>
 <script>

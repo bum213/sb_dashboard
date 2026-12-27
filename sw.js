@@ -334,8 +334,16 @@
  *      · 딥링크 ?tab=issues#briefing / #briefing → 이슈 탭 활성화 + #briefing 스크롤
  *      · 통합 검색 '업권 브리핑 / 카드뉴스' 바로가기, 일본어 카드·버튼·토스트·카드뉴스, 오프라인 HTML 인라인 포함
  *      · /daily-briefing.json 은 네트워크 우선(실패 시 캐시)으로 매일 새 브리핑을 바로 받습니다.
+ * v84: 업권 실무 브리핑 개편 — `새로워진 대시보드`(dashboardUpdate)를 카드·공유 문구·카드뉴스에서 완전히 빼고
+ *      업권 실무자용 4섹션으로 재구성했습니다. ① 수신·금리(12개월 정기예금 금리 변동 저축은행·인상/인하폭,
+ *      79개사 평균 4.017%·TOP 3, 시중은행 18개사 평균 대비 스프레드 +0.11%p·ECOS 10월 +0.13%p)
+ *      ② 조달·시장(국고채 3·30년, 미국채 10·30년, CD 91일, 원/달러 환율, S&P 500·나스닥, 비트코인 9개 3×3 지표 박스 + 기준 시각)
+ *      ③ 감독·제재(금감원 제재 공개·금융위 입법예고 핵심) ④ 업권 핵심 이슈(기사 1건 요약·원문 링크).
+ *      📅 오늘 일정(todaySchedule)은 값이 있을 때만 표시하고 없으면 화면에서 숨깁니다(일본어 *_ja 포함).
+ *      공유 아이콘 버튼 1개(단톡방 요약+딥링크 즉시 복사 + 카드뉴스 PNG 1080×1350·공유 시트/미리보기 모달)는 유지,
+ *      카드뉴스도 4섹션+오늘 일정+3×3 그리드로 다시 그립니다. 오프라인 단일 HTML·통합 검색·딥링크 유지.
  */
-const VERSION = 'v83';
+const VERSION = 'v84';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -409,7 +417,7 @@ async function staleWhileRevalidate(request, cacheName) {
   return cached || (await network) || Response.error();
 }
 
-// 매일 바뀌는 아침 브리핑(v83): 네트워크 우선 — 실패(오프라인) 시 캐시된 마지막 브리핑
+// 매일 바뀌는 아침 브리핑(v83~v84): 네트워크 우선 — 실패(오프라인) 시 캐시된 마지막 브리핑
 async function networkFirstAsset(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
@@ -478,7 +486,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 업권 아침 브리핑(v83) — 매일 아침 새 내용이 바로 보이도록 네트워크 우선(실패 시 캐시)
+  // 업권 아침 브리핑(v83~v84) — 매일 아침 새 내용이 바로 보이도록 네트워크 우선(실패 시 캐시)
   if (url.pathname === '/daily-briefing.json') {
     event.respondWith(networkFirstAsset(request, ASSET_CACHE));
     return;

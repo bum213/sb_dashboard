@@ -18817,7 +18817,13 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================================
-   ☀️ v88 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션 + 카카오톡 공유)
+   ☀️ v91 — 매일 아침 8시 저축은행 업권 브리핑 (차트·키워드 중심 4섹션 + 카카오톡 공유)
+   · v91: 공유용 카드뉴스 PNG(1080×1350 Canvas)만 '큰 글씨 티저형'으로 개편 —
+     알약 배지 + 기준 시각 / 브랜드 + 확정 제목 2줄('한눈에 보는 · 출근길 체크') /
+     핵심 3카드(① 수신·금리 ② 조달·시장 ③ 감독·핵심 이슈) / 하단 CTA 바.
+     웹 카드(#briefing) 안의 차트·표 UI 와 buildPack·render 는 그대로 유지하며,
+     daily-briefing.json 의 선택 필드 teaser(c1Main·c1Sub·c2Main·c2Sub·c3Main·c3Sub·title1·title2·updatedAt, *_ja)가
+     있으면 우선 사용하고 없으면 기존 필드에서 동적으로 만듭니다.
    · 데이터: daily-briefing.json (한국어·일본어 *_ja 필드)
       ① 수신·금리  — 핵심 배지 2개(변동·시중은행 대비) + 수신금리 비교 가로 막대 5행(SVG/Canvas)
                      TOP 3 · 저축은행 평균(79) · 시중은행 평균(18), min~max 눈금으로 격차 강조
@@ -18880,6 +18886,19 @@ setInterval(() => {
       brand: '모두의 저축은행',
       canvasBrand: '모두의 저축은행',
       canvasFooter: '모두의 저축은행 · sbdashboard-black.vercel.app',
+      teaser: {
+        badge: '☀️ 오늘의 업권 브리핑',
+        brand: '모두의 저축은행',
+        title: ['한눈에 보는', '출근길 체크'],
+        tags: ['① 수신·금리', '② 조달·시장', '③ 감독·핵심 이슈'],
+        cta: '79개사 금리·차트·원문 바로 보기',
+        noChange: '금리 변동 0건',
+        top: '최고',
+        avg: function (n) { return n + '개사 평균'; },
+        vsBank: '시중은행 대비',
+        moreBanks: function (n) { return '외 ' + n + '곳'; },
+        labels: { ktb3: '국고 3년', ktb30: '국고 30년', usdkrw: '환율', ust10: '미 10년', ust30: '미 30년', nasdaq: '나스닥', sp500: 'S&P 500' }
+      },
       bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' }
     },
     ja: {
@@ -18912,6 +18931,19 @@ setInterval(() => {
       brand: 'みんなの貯蓄銀行',
       canvasBrand: 'みんなの貯蓄銀行',
       canvasFooter: 'みんなの貯蓄銀行 · sbdashboard-black.vercel.app',
+      teaser: {
+        badge: '☀️ 今日の業界ブリーフィング',
+        brand: 'みんなの貯蓄銀行',
+        title: ['ひと目でわかる', '朝の業界チェック'],
+        tags: ['① 受信・金利', '② 調達・市場', '③ 監督・核心イシュー'],
+        cta: '79社の金利・チャート・原文を見る',
+        noChange: '金利変動 0件',
+        top: '最高',
+        avg: function (n) { return n + '社 平均'; },
+        vsBank: '市中銀行対比',
+        moreBanks: function (n) { return '外' + n + '社'; },
+        labels: { ktb3: '国債3年', ktb30: '国債30年', usdkrw: '為替', ust10: '米10年', ust30: '米30年', nasdaq: 'ナスダック', sp500: 'S&P 500' }
+      },
       bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' }
     }
   };
@@ -19265,18 +19297,6 @@ setInterval(() => {
     ctx.arcTo(x, y, x + w, y, rad);
     ctx.closePath();
   }
-  /* 위 모서리만 둥근 막대 */
-  function rTopPath(ctx, x, y, w, h, r) {
-    var rad = Math.max(0, Math.min(r, w / 2, h));
-    ctx.beginPath();
-    ctx.moveTo(x, y + h);
-    ctx.lineTo(x, y + rad);
-    ctx.quadraticCurveTo(x, y, x + rad, y);
-    ctx.lineTo(x + w - rad, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-    ctx.lineTo(x + w, y + h);
-    ctx.closePath();
-  }
   function wrapLines(ctx, text, maxW) {
     var out = [];
     var s = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
@@ -19307,381 +19327,414 @@ setInterval(() => {
     return out.replace(/\s+$/, '') + '…';
   }
 
+  /* ---------- v91: 티저형 카드뉴스 문구 (daily-briefing.json → 큰 글씨 3카드) ---------- */
+  function teaserPad2(n) { return ('0' + n).slice(-2); }
+  /* 기준 시각 — d.updatedAt 우선(ISO/문자열 모두), 없으면 asOf("2026-12-27 08:00 KST")·asOfLabel → "2026.12.27 08:00" */
+  function briefStamp(d) {
+    var cands = [];
+    if (d && d.teaser && d.teaser.updatedAt) cands.push(d.teaser.updatedAt);
+    if (d && d.updatedAt) cands.push(d.updatedAt);
+    if (d && d.asOf) cands.push(d.asOf);
+    if (d && d.asOfLabel) cands.push(d.asOfLabel);
+    for (var i = 0; i < cands.length; i++) {
+      var c = String(cands[i] == null ? '' : cands[i]).trim();
+      if (!c) continue;
+      if (/(Z|[+-]00:?00)$/.test(c)) {
+        try {
+          var dt = new Date(c);
+          if (!isNaN(dt.getTime()) && typeof Intl !== 'undefined') {
+            var s = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(dt);
+            if (s && /\d{4}/.test(s)) return s.replace(/-/g, '.');
+          }
+        } catch (e) {}
+      }
+      var m = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})[^\d]*?(\d{1,2}):(\d{2})/.exec(c);
+      if (m) return m[1] + '.' + teaserPad2(m[2]) + '.' + teaserPad2(m[3]) + ' ' + teaserPad2(m[4]) + ':' + m[5];
+    }
+    var m2 = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(String((d && (d.date || d.asOfLabel)) || ''));
+    if (m2) return m2[1] + '.' + teaserPad2(m2[2]) + '.' + teaserPad2(m2[3]);
+    return '';
+  }
+  function teaserMarketItem(rt, id) {
+    for (var i = 0; i < rt.length; i++) { if (rt[i] && rt[i].id === id) return rt[i]; }
+    return null;
+  }
+  function teaserComma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  /* 시장 값 짧게: 3.456% → 3.46% / 1,340.20원 → 1,340원 */
+  function teaserMktValue(it, ja) {
+    if (!it) return '';
+    var v0 = ja ? (it.value_ja || it.value) : it.value;
+    var raw = String(v0 == null ? '' : v0).trim();
+    if (!raw) return '';
+    if (/%$/.test(raw)) {
+      var v = parsePct(raw);
+      return isFinite(v) ? v.toFixed(2) + '%' : raw;
+    }
+    if (/(원|ウォン)$/.test(raw)) {
+      var n = Number(raw.replace(/[^\d.\-]/g, ''));
+      if (isFinite(n)) return teaserComma(Math.round(n)) + (/ウォン$/.test(raw) ? 'ウォン' : '원');
+      return raw;
+    }
+    return raw;
+  }
+  function teaserMktChg(it, ja) {
+    if (!it) return '';
+    var c0 = ja ? (it.chg_ja || it.chg) : it.chg;
+    var raw = String(c0 == null ? '' : c0).trim();
+    return raw.replace(/▲\s*/g, '+').replace(/▼\s*/g, '−');
+  }
+  function teaserKeywords(iss, ja) {
+    var kw = ja ? ((Array.isArray(iss.keywords_ja) && iss.keywords_ja.length) ? iss.keywords_ja : iss.keywords) : iss.keywords;
+    var out = [];
+    if (Array.isArray(kw)) {
+      for (var i = 0; i < kw.length && out.length < 4; i++) {
+        var s = oneLine(kw[i]).replace(/^#+/, '');
+        if (s) out.push(s);
+      }
+    }
+    return out;
+  }
+  var TEASER_NUM_RE = /(\d[\d,.]*\s*(?:억|조|건|개|곳|명|億|兆|件|社|%|bp|원|ウォン|円))/;
+  /* 감독·제재 핵심 키워드 — '제재' 항목 우선, 괄호 부연·'임직원' 수식어를 걷어 간결하게 */
+  function teaserSupKey(sup, ja) {
+    if (!Array.isArray(sup) || !sup.length) return '';
+    var pick = null;
+    for (var i = 0; i < sup.length; i++) { if (sup[i] && sup[i].kind === '제재') { pick = sup[i]; break; } }
+    if (!pick) pick = sup[0];
+    if (!pick) return '';
+    var kindLabel = ja ? (pick.kind_ja || pick.kind || '') : (pick.kind || '');
+    var txt = oneLine(stripParens(ja ? (pick.text_ja || pick.text) : pick.text));
+    if (!txt) return '';
+    txt = oneLine(txt.replace(/\s*(임직원|관계자|役職員)\s*/g, ' ').replace(/\s*[·・]\s*/g, '·'));
+    if (kindLabel && txt.indexOf(kindLabel) < 0 && txt.length + kindLabel.length + 1 <= 26) txt = txt + ' ' + kindLabel;
+    return txt;
+  }
+  /* 이슈 핵심 키워드 — 키워드에 숫자(예: 5,574억)가 있으면 '대부업 5,574억'처럼 태그와 묶어 간결하게 */
+  function teaserIssueKey(iss, ja) {
+    var kws = teaserKeywords(iss, ja);
+    var tag = oneLine(ja ? (iss.tag_ja || iss.tag || '') : (iss.tag || ''));
+    var tagFirst = tag.split(/[·・\/]/)[0].trim();
+    var kw = kws[0] || '';
+    if (kw) {
+      var m = TEASER_NUM_RE.exec(kw);
+      if (m) {
+        var unit = m[1].replace(/\s+/g, '');
+        if (tagFirst && kw.indexOf(tagFirst) < 0) return (tagFirst + ' ' + unit).trim();
+        return unit;
+      }
+      if (tagFirst && kw.indexOf(tagFirst) < 0) return (tagFirst + ' ' + kw).trim();
+      return kw;
+    }
+    return tagFirst || tag;
+  }
+  /* 보조 키워드 — 두 번째 이슈 키워드, 없으면 규제 요약 */
+  function teaserIssueAux(iss, ja, sup) {
+    var kws = teaserKeywords(iss, ja);
+    if (kws.length > 1) return kws[1];
+    if (kws.length === 1) {
+      var m = TEASER_NUM_RE.exec(kws[0]);
+      if (m) {
+        var rest = oneLine(kws[0].replace(m[1], ' ')).trim();
+        if (rest) return rest;
+      }
+      return '';
+    }
+    if (Array.isArray(sup) && sup.length > 1 && sup[1]) {
+      var tx = oneLine(stripParens(ja ? (sup[1].text_ja || sup[1].text) : sup[1].text));
+      if (tx) return tx.length > 24 ? tx.slice(0, 24).replace(/\s+\S*$/, '') + '…' : tx;
+    }
+    return '';
+  }
+  /* 오늘 일정은 보조 키워드와 한 줄에 들어가도록 첫 조항(· 앞)만 */
+  function teaserSchedule(s) {
+    s = oneLine(stripParens(s));
+    if (!s) return '';
+    var parts = s.split(/\s*[·・]\s*/);
+    var first = (parts[0] || '').trim();
+    if (parts.length > 1 && first) return first;
+    return s.length > 30 ? s.slice(0, 30).replace(/\s+\S*$/, '') + '…' : s;
+  }
+  function buildTeaserPack(d, ja) {
+    var t = T[ja ? 'ja' : 'ko'];
+    var tt = t.teaser;
+    var ov = (d && d.teaser && typeof d.teaser === 'object') ? d.teaser : {};
+    function ovr(key) {
+      if (ja) { var vj = ov[key + '_ja']; if (typeof vj === 'string' && vj.trim()) return oneLine(vj); }
+      var v = ov[key];
+      return (typeof v === 'string' && v.trim()) ? oneLine(v) : '';
+    }
+    var r = d.rates || {};
+    var rt = Array.isArray(d.market) ? d.market : [];
+    var sup = Array.isArray(d.supervision) ? d.supervision : [];
+    var iss = d.issue || {};
+
+    /* ① 수신·금리 — 변동 은행 요약 + 최고 금리 / 79개사 평균·시중은행 대비 */
+    var topRate = '';
+    if (Array.isArray(r.top) && r.top[0] && r.top[0].rate != null && isFinite(Number(r.top[0].rate))) {
+      var tr = Number(r.top[0].rate);
+      topRate = (Math.round(tr * 100) / 100).toFixed(2).replace(/\.?0+$/, '') + '%';
+    }
+    var chgs = Array.isArray(r.changes) ? r.changes : [];
+    var chgCnt = (r.changedCount != null && r.changedCount !== '' && isFinite(Number(r.changedCount))) ? Number(r.changedCount) : chgs.length;
+    var c1MainAuto;
+    if (chgCnt > 0 && chgs.length) {
+      var c = chgs[0] || {};
+      var nm = shortBankName(ja ? (c.bank_ja || bankJa(c.bank)) : c.bank);
+      var dd = Number(c.delta);
+      var left = (nm || (ja ? chgCnt + '社' : chgCnt + '곳')) + (chgCnt > 1 ? ' ' + tt.moreBanks(chgCnt - 1) : '') + ' ' + deltaText(dd, t);
+      c1MainAuto = left + (topRate ? ' · ' + tt.top + ' ' + topRate : '');
+    } else {
+      c1MainAuto = tt.noChange + (topRate ? ' · ' + tt.top + ' ' + topRate : '');
+    }
+    var c1SubParts = [];
+    if (r.avg != null && r.avg !== '' && isFinite(Number(r.avg))) {
+      c1SubParts.push(tt.avg(Number(r.n) || 79) + ' ' + Number(r.avg).toFixed(2) + '%');
+    }
+    var sp = (r.spreadPp != null && r.spreadPp !== '' && isFinite(Number(r.spreadPp))) ? Number(r.spreadPp) : NaN;
+    if (!isFinite(sp) && r.avg != null && r.bankAvg != null && isFinite(Number(r.avg)) && isFinite(Number(r.bankAvg))) sp = Number(r.avg) - Number(r.bankAvg);
+    if (isFinite(sp)) c1SubParts.push(tt.vsBank + ' ' + (sp > 0 ? '+' : sp < 0 ? '−' : '') + Math.abs(sp).toFixed(2) + '%p');
+    var c1SubAuto = c1SubParts.join(' · ');
+
+    /* ② 조달·시장 — 국고 3년·환율 / 미 10년·나스닥 */
+    var ktb3 = teaserMarketItem(rt, 'ktb3') || teaserMarketItem(rt, 'ktb30');
+    var fx = teaserMarketItem(rt, 'usdkrw');
+    var ust10 = teaserMarketItem(rt, 'ust10') || teaserMarketItem(rt, 'ust30');
+    var idxIt = teaserMarketItem(rt, 'nasdaq') || teaserMarketItem(rt, 'sp500');
+    var lbl = tt.labels;
+    var c2MainParts = [];
+    if (ktb3) c2MainParts.push((lbl[ktb3.id] || (ja ? (ktb3.label_ja || ktb3.label) : ktb3.label)) + ' ' + teaserMktValue(ktb3, ja));
+    if (fx) c2MainParts.push(lbl.usdkrw + ' ' + teaserMktValue(fx, ja));
+    var c2MainAuto = c2MainParts.join(' · ');
+    var c2SubParts = [];
+    if (ust10) c2SubParts.push((lbl[ust10.id] || (ja ? (ust10.label_ja || ust10.label) : ust10.label)) + ' ' + teaserMktValue(ust10, ja));
+    if (idxIt) {
+      var idxChg = teaserMktChg(idxIt, ja);
+      c2SubParts.push((lbl[idxIt.id] || (ja ? (idxIt.label_ja || idxIt.label) : idxIt.label)) + ' ' + (idxChg || teaserMktValue(idxIt, ja)));
+    }
+    var c2SubAuto = c2SubParts.join(' · ');
+
+    /* ③ 감독·핵심 이슈 — 감독 키워드 / 이슈 키워드, 보조 키워드 · 오늘 일정 */
+    var c3MainAuto = [teaserSupKey(sup, ja), teaserIssueKey(iss, ja)].filter(Boolean).join(' / ');
+    var aux = teaserIssueAux(iss, ja, sup);
+    var sched = teaserSchedule(ja ? (d.todaySchedule_ja || d.todaySchedule || '') : (d.todaySchedule || ''));
+    var c3SubAuto = [aux, sched].filter(Boolean).join(' · ');
+
+    var titleLines = [ovr('title1') || tt.title[0], ovr('title2') || tt.title[1]].filter(Boolean);
+    if (!titleLines.length) titleLines = tt.title.slice();
+
+    return {
+      stamp: ovr('updatedAt') || briefStamp(d),
+      brand: ovr('brand') || tt.brand,
+      badge: tt.badge,
+      titleLines: titleLines,
+      cta: ovr('cta') || tt.cta,
+      cards: [
+        { tag: tt.tags[0], cls: 'green', main: ovr('c1Main') || c1MainAuto, sub: ovr('c1Sub') || c1SubAuto },
+        { tag: tt.tags[1], cls: 'blue', main: ovr('c2Main') || c2MainAuto, sub: ovr('c2Sub') || c2SubAuto },
+        { tag: tt.tags[2], cls: 'warn', main: ovr('c3Main') || c3MainAuto, sub: ovr('c3Sub') || c3SubAuto }
+      ]
+    };
+  }
+
+  /* 한 줄에 들어오면 크기를 줄여 맞추고, 그래도 길면 maxLines 줄로 감싸 마지막 줄을 말줄임 */
+  function fitLines(ctx, text, weight, maxSize, minSize, maxW, maxLines) {
+    var s = oneLine(text);
+    var lhRatio = weight >= 700 ? 1.26 : 1.35;
+    if (!s) return { size: maxSize, lines: [], lh: Math.round(maxSize * lhRatio) };
+    var size = maxSize;
+    setFont(ctx, weight, size);
+    if (ctx.measureText(s).width <= maxW) return { size: size, lines: [s], lh: Math.round(size * lhRatio) };
+    while (size > minSize + 0.01) {
+      size = Math.max(minSize, size - 1);
+      setFont(ctx, weight, size);
+      if (ctx.measureText(s).width <= maxW) return { size: size, lines: [s], lh: Math.round(size * lhRatio) };
+    }
+    setFont(ctx, weight, maxSize);
+    var lines = wrapLines(ctx, s, maxW);
+    if (lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = ellipsizeLine(ctx, lines[maxLines - 1], maxW);
+    }
+    return { size: maxSize, lines: lines, lh: Math.round(maxSize * lhRatio) };
+  }
+
+  /* ---------- v91: 티저형 카드뉴스 캔버스 (1080×1350) ---------- */
   function drawCard(ctx, W, H, PAD, CW, t, pack, sc, force) {
     ctx.clearRect(0, 0, W, H);
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-
     function px(v) { return Math.round(v * sc); }
+    var tt = t.teaser;
 
-    /* ---- 1) 측정 ---- */
-    var topY = px(52), pillH = px(46);
-    var titleSize = 48 * sc, titleLH = Math.round(titleSize * 1.2);
-    setFont(ctx, 800, titleSize);
-    var titleLines = wrapLines(ctx, pack.title, CW);
-    var accentH = Math.max(5, Math.round(6 * sc));
-    var accentY = topY + pillH + px(18) + titleLines.length * titleLH + px(12);
-    var cur = accentY + accentH + px(16);
+    /* ---- 1) 레이아웃 측정 ---- */
+    var BOT = px(52), topY = px(56);
+    var pillFont = 32 * sc, pillPadX = px(28), pillPadY = px(13);
+    setFont(ctx, 700, pillFont);
+    var pillW = Math.round(ctx.measureText(tt.badge).width) + pillPadX * 2 + px(4);
+    var pillH = Math.round(pillFont * 1.25) + pillPadY * 2;
+    var dateFont = 30 * sc;
+    var dateText = pack.stamp || '';
+    setFont(ctx, 600, dateFont);
+    var dateW = ctx.measureText(dateText).width;
+    var maxDateW = CW - pillW - px(24);
+    while (dateFont > 17 * sc && dateW > maxDateW) { dateFont -= 1; setFont(ctx, 600, dateFont); dateW = ctx.measureText(dateText).width; }
+    if (dateW > maxDateW && maxDateW > 20) dateText = ellipsizeLine(ctx, dateText, maxDateW);
 
-    /* 📅 오늘 일정 (값이 있을 때만) */
-    var sched = null;
-    if (pack.sched) {
-      var scPad = px(13);
-      var scLabelSize = 17.5 * sc, scLabelH = Math.round(scLabelSize * 1.35);
-      var scSize = 21 * sc, scLH = Math.round(scSize * 1.38);
-      setFont(ctx, 700, scSize);
-      var scLines = wrapLines(ctx, pack.sched, CW - scPad * 2);
-      var scH = scPad * 2 + scLabelH + px(2) + scLines.length * scLH;
-      sched = { y: cur, h: scH, pad: scPad, labelSize: scLabelSize, labelH: scLabelH, size: scSize, lh: scLH, lines: scLines };
-      cur += scH + px(10);
+    var gap1 = px(28), gap2 = px(10), gap3 = px(36);
+    var brandFont = 34 * sc, brandH = Math.round(brandFont * 1.22);
+    var titleFont = 72 * sc, titleLH = Math.round(titleFont * 1.18);
+    var titleLines = pack.titleLines || [];
+    var brandY = topY + pillH + gap1;
+    var titleY = brandY + brandH + gap2;
+    var cardsTop = titleY + titleLines.length * titleLH + gap3;
+
+    var cardPadX = px(38), cardPadY = px(29), cardR = px(30), cardGap = px(26);
+    var borderW = Math.max(1, Math.round(2 * sc));
+    var tagFont = 26 * sc, tagPadX = px(20), tagPadY = px(8);
+    var tagH = Math.round(tagFont * 1.25) + tagPadY * 2;
+    var innerW = CW - cardPadX * 2 - borderW * 2;
+    var gapTM = px(11), gapMS = px(10);
+
+    var cards = [], ci;
+    for (ci = 0; ci < pack.cards.length; ci++) {
+      var cdef = pack.cards[ci];
+      var mres = fitLines(ctx, cdef.main, 800, 44 * sc, 33 * sc, innerW, 2);
+      var sres = fitLines(ctx, cdef.sub, 600, 31 * sc, 23 * sc, innerW, 2);
+      var ch = cardPadY * 2 + borderW * 2 + tagH
+        + (mres.lines.length ? gapTM + mres.lines.length * mres.lh : 0)
+        + (sres.lines.length ? gapMS + sres.lines.length * sres.lh : 0);
+      cards.push({ def: cdef, main: mres, sub: sres, h: ch, y: 0 });
     }
-
-    var tagH = px(30), tagSize = 16 * sc, metaSize = 14.5 * sc;
-    var secTop = px(10), secGap = px(10), headGap = px(6);
-
-    /* ① 수신·금리 — 배지 2개 + 가로 막대 5행 */
-    var s1HeadY = cur + secTop;
-    var badgesY = s1HeadY + tagH + headGap;
-    var badgeSize = 17 * sc, badgeH = px(30), badgeGap = px(8);
-    var badgeTxt = [], badgeW = [];
-    setFont(ctx, 700, badgeSize);
-    for (var bi = 0; bi < pack.rateBadges.length; bi++) {
-      var bt = plainParts(pack.rateBadges[bi].parts);
-      badgeTxt.push(bt);
-      badgeW.push(Math.round(ctx.measureText(bt).width) + px(26));
+    function sumCards(gap) {
+      var tot = 0;
+      for (var i = 0; i < cards.length; i++) tot += cards[i].h + (i ? gap : 0);
+      return tot;
     }
-    var rateRowH = px(36), rateBarH = px(14);
-    var rbItems = pack.rateBars ? pack.rateBars.items : [];
-    var axisH = pack.rateBars ? px(20) : 0;
-    var barsTop = badgesY + badgeH + px(9);
-    var chart1End = barsTop + rbItems.length * rateRowH + axisH;
-    cur = chart1End + secGap;
+    var ctaGap = px(32), ctaFont = 36 * sc, ctaPadX = px(36), ctaPadY = px(27);
+    var ctaH = Math.round(ctaFont * 1.25) + ctaPadY * 2;
+    var totalCards = sumCards(cardGap);
+    var ctaY = cardsTop + totalCards + ctaGap;
+    var bottomY = ctaY + ctaH;
+    if (!force && bottomY > H - BOT) return false;
 
-    /* ② 조달·시장 — 국채 막대 4개 + 타일 5개 + 짧은 각주 */
-    var s2HeadY = cur + secTop;
-    var gTop = s2HeadY + tagH + headGap;
-    var bondMaxH = px(86);
-    var bondH = pack.bondBars ? (px(50) + bondMaxH + px(8) + px(22)) : 0;
-    var tilesTop = gTop + bondH + (bondH ? px(8) : 0);
-    var tileGap = px(10);
-    var tileN = pack.tiles.length;
-    var tileW = tileN ? Math.floor((CW - tileGap * (tileN - 1)) / tileN) : 0;
-    var tileH = tileN ? px(64) : 0;
-    var tilesBottom = tilesTop + tileH;
-    var fnSize = 14 * sc, fnLH = Math.round(fnSize * 1.45);
-    setFont(ctx, 600, fnSize);
-    var fnLines = pack.marketFootnote ? wrapLines(ctx, pack.marketFootnote, CW) : [];
-    var fnY = tilesBottom + px(6);
-    cur = fnY + fnLines.length * fnLH + secGap;
-
-    /* ③ 감독·제재 — 배지 + 키워드 1~2줄 */
-    var s3HeadY = cur + secTop;
-    var sy = s3HeadY + tagH + headGap;
-    var supSize = 19.5 * sc, supLH = Math.round(supSize * 1.42);
-    var supChipH = px(26), supChipPad = px(9);
-    var supRows = [];
-    for (var j = 0; j < pack.sup.length; j++) {
-      setFont(ctx, 800, 15.5 * sc);
-      var chipW = Math.round(ctx.measureText(pack.sup[j].kind || '').width) + supChipPad * 2 + px(4);
-      var textW = CW - chipW - px(10);
-      setFont(ctx, 600, supSize);
-      var sl = wrapLines(ctx, pack.sup[j].text, textW);
-      if (sl.length > 2) { sl = sl.slice(0, 2); sl[1] = ellipsizeLine(ctx, sl[1], textW); }
-      supRows.push({ kind: pack.sup[j].kind, cls: pack.sup[j].cls, lines: sl, y: sy, chipW: chipW });
-      sy += Math.max(sl.length * supLH, supChipH) + px(5);
+    /* 남는 공간은 간격에 골고루 */
+    var extra = Math.max(0, (H - BOT) - bottomY);
+    if (extra > 2) {
+      topY += Math.round(extra * 0.14);
+      gap1 += Math.round(extra * 0.10);
+      gap3 += Math.round(extra * 0.22);
+      cardGap += Math.round(extra * 0.13);
+      ctaGap += Math.round(extra * 0.18);
+      brandY = topY + pillH + gap1;
+      titleY = brandY + brandH + gap2;
+      cardsTop = titleY + titleLines.length * titleLH + gap3;
+      totalCards = sumCards(cardGap);
+      ctaY = cardsTop + totalCards + ctaGap;
     }
-    cur = sy + secGap - px(5);
+    var cy = cardsTop;
+    for (ci = 0; ci < cards.length; ci++) { cards[ci].y = cy; cy += cards[ci].h + cardGap; }
 
-    /* ④ 업권 핵심 이슈 — 헤드라인 + 키워드 칩 + 요약 + 출처 */
-    var s4HeadY = cur + secTop;
-    var iy = s4HeadY + tagH + headGap;
-    var iTitleSize = 23.5 * sc, iTitleLH = Math.round(iTitleSize * 1.34);
-    setFont(ctx, 800, iTitleSize);
-    var itLines = wrapLines(ctx, pack.issue.title, CW);
-    if (itLines.length > 2) { itLines = itLines.slice(0, 2); itLines[1] = ellipsizeLine(ctx, itLines[1], CW); }
-    var iTitleY = iy; iy += itLines.length * iTitleLH;
+    /* ---- 2) 배경: 다크 네이비 그라데이션 + 은은한 우상단 블루·좌하단 그린 글로우 ---- */
+    var bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0b1324'); bg.addColorStop(0.55, '#101d36'); bg.addColorStop(1, '#0c172c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var rg1 = ctx.createRadialGradient(W * 0.85, H * 0.12, 10, W * 0.85, H * 0.12, W * 0.62);
+    rg1.addColorStop(0, 'rgba(56,189,248,0.20)'); rg1.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = rg1; ctx.fillRect(0, 0, W, H);
+    var rg2 = ctx.createRadialGradient(W * 0.12, H * 0.88, 10, W * 0.12, H * 0.88, W * 0.62);
+    rg2.addColorStop(0, 'rgba(34,197,94,0.14)'); rg2.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = rg2; ctx.fillRect(0, 0, W, H);
 
-    var kwSize = 15.5 * sc, kwH = px(28), kwGap = px(8), kwPad = px(13);
-    var kwChips = [], kwY0 = 0;
-    if (pack.keywords.length) {
-      kwY0 = iy + px(6);
-      setFont(ctx, 800, kwSize);
-      var kx = 0, krow = 0;
-      for (var ki = 0; ki < pack.keywords.length; ki++) {
-        var ktxt = '#' + pack.keywords[ki];
-        var kwd = Math.round(ctx.measureText(ktxt).width) + kwPad * 2;
-        if (kx > 0 && kx + kwd > CW) { kx = 0; krow++; }
-        kwChips.push({ txt: ktxt, x: kx, row: krow, w: kwd });
-        kx += kwd + kwGap;
-      }
-      iy = kwY0 + (krow + 1) * kwH + krow * px(6);
-    }
-
-    var iSumSize = 19 * sc, iSumLH = Math.round(iSumSize * 1.4);
-    setFont(ctx, 600, iSumSize);
-    var isLines = pack.issue.summary ? wrapLines(ctx, pack.issue.summary, CW) : [];
-    if (isLines.length > 2) { isLines = isLines.slice(0, 2); isLines[1] = ellipsizeLine(ctx, isLines[1], CW); }
-    var iSumY = iy + (isLines.length ? px(5) : 0);
-    iy = iSumY + isLines.length * iSumLH;
-    var iSrcSize = 14.5 * sc, iSrcLH = Math.round(iSrcSize * 1.45);
-    setFont(ctx, 600, iSrcSize);
-    var isrcLines = pack.issue.src ? wrapLines(ctx, pack.issue.src, CW) : [];
-    var iSrcY = iy + (isrcLines.length ? px(4) : 0);
-    iy = iSrcY + isrcLines.length * iSrcLH;
-    var s4End = iy;
-
-    /* 하단: 출처 + 브랜드 푸터 (모두의 저축은행 · sbdashboard-black.vercel.app) */
-    var brandSize = 22 * sc, brandH = Math.round(brandSize * 1.35);
-    var srcSize = 14 * sc, srcLH = Math.round(srcSize * 1.45);
-    setFont(ctx, 600, srcSize);
-    var srcLines = wrapLines(ctx, pack.src, CW);
-    var divGap = px(11);
-    var footH = px(1) + divGap + srcLines.length * srcLH + px(6) + brandH;
-    var footY = H - px(40) - footH;
-
-    if (!force && (s4End + px(14) > footY || footY < 0)) return false;
-
-    /* ---- 2) 배경 ---- */
-    var g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#07152f'); g.addColorStop(0.52, '#102a58'); g.addColorStop(1, '#1b458c');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    var rg = ctx.createRadialGradient(W * 0.86, 110, 10, W * 0.86, 110, 560);
-    rg.addColorStop(0, 'rgba(96,165,250,0.34)'); rg.addColorStop(1, 'rgba(96,165,250,0)');
-    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, 720);
-    var rg2 = ctx.createRadialGradient(W * 0.06, H - 70, 10, W * 0.06, H - 70, 480);
-    rg2.addColorStop(0, 'rgba(52,211,153,0.16)'); rg2.addColorStop(1, 'rgba(52,211,153,0)');
-    ctx.fillStyle = rg2; ctx.fillRect(0, H - 620, W, 620);
-
-    /* ---- 3) 상단: 날짜 배지 + 브랜드 ---- */
-    setFont(ctx, 600, 24 * sc);
-    var pillTxt = pack.asOf;
-    var pillW = Math.round(ctx.measureText(pillTxt).width + 42 * sc);
+    /* ---- 3) 상단: 알약 배지 + 기준 시각 ---- */
     rrPath(ctx, PAD, topY, pillW, pillH, pillH / 2);
-    ctx.fillStyle = 'rgba(255,255,255,.11)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#dbe8ff'; ctx.textBaseline = 'middle';
-    ctx.fillText(pillTxt, PAD + Math.round(21 * sc), topY + pillH / 2 + 1);
-    setFont(ctx, 800, 28 * sc);
-    ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff';
-    ctx.fillText(t.canvasBrand, W - PAD, topY + pillH / 2 + 1);
+    ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = borderW; ctx.stroke();
+    setFont(ctx, 700, pillFont); ctx.fillStyle = '#7dd3fc'; ctx.textBaseline = 'middle';
+    ctx.fillText(tt.badge, PAD + pillPadX + px(2), topY + pillH / 2 + 1);
+    if (dateText) {
+      setFont(ctx, 600, dateFont); ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+      ctx.fillText(dateText, PAD + CW, topY + pillH / 2 + 1);
+      ctx.textAlign = 'left';
+    }
+    ctx.textBaseline = 'top';
+
+    /* ---- 4) 히어로: 브랜드 + 확정 제목 2줄 ---- */
+    setFont(ctx, 700, brandFont); ctx.fillStyle = '#38bdf8';
+    ctx.fillText(pack.brand, PAD, brandY);
+    setFont(ctx, 800, titleFont); ctx.fillStyle = '#f8fafc';
+    for (var ti = 0; ti < titleLines.length; ti++) ctx.fillText(titleLines[ti], PAD, titleY + ti * titleLH);
+
+    /* ---- 5) 핵심 3카드 (큰 글씨) ---- */
+    for (ci = 0; ci < cards.length; ci++) {
+      var cd = cards[ci], x0 = PAD, y0 = cd.y, h0 = cd.h, warn = cd.def.cls === 'warn';
+      rrPath(ctx, x0, y0, CW, h0, cardR);
+      if (warn) { ctx.fillStyle = 'rgba(251,146,60,0.09)'; ctx.fill(); ctx.strokeStyle = 'rgba(251,146,60,0.45)'; }
+      else { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.12)'; }
+      ctx.lineWidth = borderW; ctx.stroke();
+      var ix = x0 + cardPadX + borderW, iy = y0 + cardPadY + borderW;
+      setFont(ctx, 800, tagFont);
+      var tagW = Math.round(ctx.measureText(cd.def.tag).width) + tagPadX * 2;
+      rrPath(ctx, ix, iy, tagW, tagH, tagH / 2);
+      if (warn) { ctx.fillStyle = 'rgba(251,146,60,0.22)'; ctx.fill(); ctx.fillStyle = '#fdba74'; }
+      else if (cd.def.cls === 'green') { ctx.fillStyle = 'rgba(52,211,153,0.20)'; ctx.fill(); ctx.fillStyle = '#6ee7b7'; }
+      else { ctx.fillStyle = 'rgba(56,189,248,0.20)'; ctx.fill(); ctx.fillStyle = '#7dd3fc'; }
+      setFont(ctx, 800, tagFont); ctx.textBaseline = 'middle';
+      ctx.fillText(cd.def.tag, ix + tagPadX, iy + tagH / 2 + 1);
+      ctx.textBaseline = 'top';
+      iy += tagH;
+      if (cd.main.lines.length) {
+        iy += gapTM;
+        setFont(ctx, 800, cd.main.size); ctx.fillStyle = '#ffffff';
+        for (var mi = 0; mi < cd.main.lines.length; mi++) ctx.fillText(cd.main.lines[mi], ix, iy + mi * cd.main.lh);
+        iy += cd.main.lines.length * cd.main.lh;
+      }
+      if (cd.sub.lines.length) {
+        iy += gapMS;
+        setFont(ctx, 600, cd.sub.size); ctx.fillStyle = '#cbd5e1';
+        for (var si = 0; si < cd.sub.lines.length; si++) ctx.fillText(cd.sub.lines[si], ix, iy + si * cd.sub.lh);
+      }
+    }
+
+    /* ---- 6) 하단 CTA 바 ---- */
+    ctx.save();
+    ctx.shadowColor = 'rgba(14,165,233,0.28)';
+    ctx.shadowBlur = Math.round(40 * sc);
+    ctx.shadowOffsetY = Math.round(18 * sc);
+    var cg = ctx.createLinearGradient(PAD, 0, PAD + CW, 0);
+    cg.addColorStop(0, '#2563eb'); cg.addColorStop(1, '#0ea5e9');
+    rrPath(ctx, PAD, ctaY, CW, ctaH, px(28));
+    ctx.fillStyle = cg; ctx.fill();
+    ctx.restore();
+
+    var arrow = '→', arrowSize = ctaFont * 1.12;
+    setFont(ctx, 800, arrowSize);
+    var arrowW = ctx.measureText(arrow).width;
+    var ctaMaxW = CW - ctaPadX * 2 - arrowW - px(18);
+    var ctaText = pack.cta || '', ctaSize = ctaFont;
+    setFont(ctx, 800, ctaSize);
+    while (ctaSize > 21 * sc && ctx.measureText(ctaText).width > ctaMaxW) { ctaSize -= 1; setFont(ctx, 800, ctaSize); }
+    if (ctx.measureText(ctaText).width > ctaMaxW) ctaText = ellipsizeLine(ctx, ctaText, ctaMaxW);
+    ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(ctaText, PAD + ctaPadX, ctaY + ctaH / 2 + 1);
+    setFont(ctx, 800, arrowSize);
+    ctx.textAlign = 'right';
+    ctx.fillText(arrow, PAD + CW - ctaPadX, ctaY + ctaH / 2 + 1);
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-
-    /* ---- 4) 제목 + 포인트 라인 ---- */
-    setFont(ctx, 800, titleSize); ctx.fillStyle = '#ffffff';
-    var ty0 = topY + pillH + px(18);
-    for (var ti = 0; ti < titleLines.length; ti++) ctx.fillText(titleLines[ti], PAD, ty0 + ti * titleLH);
-    var ab = ctx.createLinearGradient(PAD, 0, PAD + px(110), 0);
-    ab.addColorStop(0, '#60a5fa'); ab.addColorStop(1, '#34d399');
-    rrPath(ctx, PAD, accentY, px(110), accentH, accentH / 2);
-    ctx.fillStyle = ab; ctx.fill();
-
-    /* ---- 5) 📅 오늘 일정 ---- */
-    if (sched) {
-      rrPath(ctx, PAD, sched.y, CW, sched.h, px(16));
-      ctx.fillStyle = 'rgba(250,204,21,.13)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(250,204,21,.42)'; ctx.lineWidth = 1.5; ctx.stroke();
-      setFont(ctx, 800, sched.labelSize); ctx.fillStyle = '#fde68a';
-      ctx.fillText('📅 ' + t.schedTag, PAD + sched.pad, sched.y + sched.pad);
-      setFont(ctx, 700, sched.size); ctx.fillStyle = '#fef3c7';
-      var scy = sched.y + sched.pad + sched.labelH + px(2);
-      for (var si = 0; si < sched.lines.length; si++) { ctx.fillText(sched.lines[si], PAD + sched.pad, scy); scy += sched.lh; }
-    }
-
-    function drawHead(y, tag, tagColor, meta) {
-      setFont(ctx, 800, tagSize);
-      var tw = Math.round(ctx.measureText(tag).width + px(26));
-      rrPath(ctx, PAD, y, tw, tagH, px(9));
-      ctx.fillStyle = tagColor; ctx.fill();
-      ctx.fillStyle = '#0c1d42'; ctx.textBaseline = 'middle';
-      ctx.fillText(tag, PAD + px(13), y + tagH / 2 + 1);
-      ctx.textBaseline = 'top';
-      if (meta) {
-        setFont(ctx, 600, metaSize); ctx.fillStyle = '#9fb6dc';
-        ctx.fillText(meta, PAD + tw + px(10), y + (tagH - metaSize) / 2 + 1);
-      }
-    }
-
-    /* ---- 6) 섹션 ① 수신·금리 (배지 + 가로 막대 5행) ---- */
-    drawHead(s1HeadY, t.sec1, '#9ec5ff', pack.ratesMeta);
-    var bx = PAD;
-    for (var b2 = 0; b2 < badgeTxt.length; b2++) {
-      var bw2 = badgeW[b2];
-      if (bx > PAD && bx + bw2 > PAD + CW) break;
-      rrPath(ctx, bx, badgesY, bw2, badgeH, badgeH / 2);
-      ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.20)'; ctx.lineWidth = 1.25; ctx.stroke();
-      setFont(ctx, 700, badgeSize); ctx.fillStyle = '#e6efff'; ctx.textBaseline = 'middle';
-      ctx.fillText(badgeTxt[b2], bx + px(13), badgesY + badgeH / 2 + 1);
-      ctx.textBaseline = 'top';
-      bx += bw2 + badgeGap;
-    }
-    if (pack.rateBars && rbItems.length) {
-      var trackX = PAD + px(212), trackW = CW - px(212) - px(104);
-      for (var ri = 0; ri < rbItems.length; ri++) {
-        var it = rbItems[ri], ry = barsTop + ri * rateRowH, rmid = ry + rateRowH / 2;
-        rrPath(ctx, trackX, rmid - rateBarH / 2, trackW, rateBarH, rateBarH / 2);
-        ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.fill();
-        var wv = Math.max(px(10), trackW * it.pct / 100);
-        rrPath(ctx, trackX, rmid - rateBarH / 2, wv, rateBarH, rateBarH / 2);
-        if (it.cls === 'avg') {
-          var g1 = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
-          g1.addColorStop(0, '#10b981'); g1.addColorStop(1, '#6ee7b7');
-          ctx.fillStyle = g1;
-        } else if (it.cls === 'bank') {
-          ctx.fillStyle = '#8fa3bf';
-        } else {
-          var g2 = ctx.createLinearGradient(trackX, 0, trackX + trackW, 0);
-          g2.addColorStop(0, '#3b82f6'); g2.addColorStop(1, '#93c5fd');
-          ctx.fillStyle = g2;
-        }
-        ctx.fill();
-        ctx.textBaseline = 'middle';
-        if (it.cls === 'top') {
-          var cr = px(10.5);
-          ctx.beginPath(); ctx.arc(PAD + cr, rmid, cr, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(147,197,253,.24)'; ctx.fill();
-          ctx.strokeStyle = 'rgba(147,197,253,.7)'; ctx.lineWidth = 1.5; ctx.stroke();
-          setFont(ctx, 800, 12.5 * sc); ctx.fillStyle = '#dbeafe'; ctx.textAlign = 'center';
-          ctx.fillText(String(it.rank), PAD + cr, rmid + 1);
-          ctx.textAlign = 'left';
-          setFont(ctx, 700, 20.5 * sc); ctx.fillStyle = '#eef4ff';
-          ctx.fillText(it.main, PAD + px(27), rmid);
-        } else {
-          setFont(ctx, 700, 19 * sc);
-          ctx.fillStyle = it.cls === 'avg' ? '#d1fae5' : '#cbd5e1';
-          ctx.fillText(it.main, PAD, rmid);
-          if (it.sub) {
-            var mw = ctx.measureText(it.main).width;
-            setFont(ctx, 600, 15 * sc); ctx.fillStyle = '#9fb6dc';
-            ctx.fillText(it.sub, PAD + mw + px(4), rmid + 1);
-          }
-        }
-        setFont(ctx, 800, 21.5 * sc);
-        ctx.fillStyle = it.cls === 'avg' ? '#6ee7b7' : (it.cls === 'bank' ? '#cbd5e1' : '#ffffff');
-        ctx.textAlign = 'right';
-        ctx.fillText(it.label, PAD + CW, rmid + 1);
-        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      }
-      setFont(ctx, 600, 13.5 * sc); ctx.fillStyle = '#8fa8d2';
-      var axY = barsTop + rbItems.length * rateRowH + px(3);
-      ctx.fillText(pack.rateBars.lo.toFixed(1) + '%', trackX, axY);
-      ctx.textAlign = 'right'; ctx.fillText(pack.rateBars.hi.toFixed(1) + '%', trackX + trackW, axY);
-      ctx.textAlign = 'left';
-    }
-
-    /* ---- 7) 섹션 ② 조달·시장 (국채 막대 4개 + 타일 5개 + 각주) ---- */
-    drawHead(s2HeadY, t.sec2, '#7dd3fc', pack.marketMeta);
-    if (pack.bondBars && pack.bondBars.items.length) {
-      var bItems = pack.bondBars.items, bn = bItems.length;
-      var axisW = px(40);
-      var colW = (CW - axisW) / bn;
-      var bTop = gTop + px(50), bBase = bTop + bondMaxH;
-      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(PAD + axisW - px(6), bBase + 0.5); ctx.lineTo(PAD + CW, bBase + 0.5); ctx.stroke();
-      setFont(ctx, 600, 13.5 * sc); ctx.fillStyle = '#8fa8d2';
-      ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-      ctx.fillText(pack.bondBars.top.toFixed(1) + '%', PAD + axisW - px(12), bTop - px(2));
-      ctx.fillText('0', PAD + axisW - px(12), bBase - px(8));
-      ctx.textAlign = 'left';
-      for (var bj = 0; bj < bn; bj++) {
-        var bit = bItems[bj];
-        var ccx = PAD + axisW + colW * (bj + 0.5);
-        var bwid = Math.min(px(64), colW * 0.5);
-        var bh = Math.max(px(4), bondMaxH * bit.frac);
-        var bby = bBase - bh;
-        setFont(ctx, 700, 18.5 * sc); ctx.fillStyle = '#a9bfe6'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-        ctx.fillText(bit.name, ccx, gTop + px(1));
-        setFont(ctx, 800, 23 * sc); ctx.fillStyle = '#ffffff';
-        ctx.fillText(bit.label, ccx, gTop + px(23));
-        rTopPath(ctx, ccx - bwid / 2, bby, bwid, bh, px(8));
-        var bg = ctx.createLinearGradient(0, bby, 0, bBase);
-        if (bit.us) { bg.addColorStop(0, '#fcd34d'); bg.addColorStop(1, '#d97706'); }
-        else { bg.addColorStop(0, '#7dd3fc'); bg.addColorStop(1, '#2563eb'); }
-        ctx.fillStyle = bg; ctx.fill();
-        setFont(ctx, 700, 16.5 * sc);
-        ctx.fillStyle = bit.dir === 'up' ? '#fca5a5' : (bit.dir === 'down' ? '#93c5fd' : '#cbd5e1');
-        ctx.fillText(bit.chg, ccx, bBase + px(6));
-      }
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    }
-    for (var ti2 = 0; ti2 < pack.tiles.length; ti2++) {
-      var tile = pack.tiles[ti2];
-      var tx2 = PAD + ti2 * (tileW + tileGap);
-      rrPath(ctx, tx2, tilesTop, tileW, tileH, px(11));
-      ctx.fillStyle = 'rgba(255,255,255,.085)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1.25; ctx.stroke();
-      var tpx = tx2 + px(12), tInnerW = tileW - px(24);
-      setFont(ctx, 700, 14.5 * sc); ctx.fillStyle = '#a9bfe6';
-      ctx.fillText(tile.label, tpx, tilesTop + px(8));
-      var vsize = 21.5 * sc;
-      setFont(ctx, 800, vsize); ctx.fillStyle = '#ffffff';
-      while (vsize > 13 * sc && ctx.measureText(tile.value).width > tInnerW) { vsize -= 0.5; setFont(ctx, 800, vsize); }
-      ctx.fillText(tile.value, tpx, tilesTop + px(26));
-      var csize = 15.5 * sc;
-      setFont(ctx, 700, csize);
-      while (csize > 11 * sc && ctx.measureText(tile.chg).width > tInnerW) { csize -= 0.5; setFont(ctx, 700, csize); }
-      ctx.fillStyle = tile.dir === 'up' ? '#fca5a5' : (tile.dir === 'down' ? '#93c5fd' : '#cbd5e1');
-      ctx.fillText(tile.chg, tpx, tilesTop + px(49));
-    }
-    setFont(ctx, 600, fnSize); ctx.fillStyle = '#9fb6dc';
-    for (var fi2 = 0; fi2 < fnLines.length; fi2++) ctx.fillText(fnLines[fi2], PAD, fnY + fi2 * fnLH);
-
-    /* ---- 8) 섹션 ③ 감독·제재 ---- */
-    drawHead(s3HeadY, t.sec3, '#fecaca', pack.supervisionMeta);
-    for (var sj = 0; sj < supRows.length; sj++) {
-      var sr = supRows[sj];
-      rrPath(ctx, PAD, sr.y, sr.chipW, supChipH, px(7));
-      ctx.fillStyle = sr.cls === 'k-san' ? '#fecaca' : '#fcd34d'; ctx.fill();
-      setFont(ctx, 800, 15.5 * sc); ctx.fillStyle = '#0c1d42'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-      ctx.fillText(sr.kind || '', PAD + sr.chipW / 2, sr.y + supChipH / 2 + 1);
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      setFont(ctx, 600, supSize); ctx.fillStyle = '#eef4ff';
-      for (var sli = 0; sli < sr.lines.length; sli++) ctx.fillText(sr.lines[sli], PAD + sr.chipW + px(10), sr.y + sli * supLH);
-    }
-
-    /* ---- 9) 섹션 ④ 업권 핵심 이슈 (헤드라인 + 키워드 칩 + 요약 + 출처) ---- */
-    drawHead(s4HeadY, t.sec4, '#fcd34d', pack.issue.tag);
-    setFont(ctx, 800, iTitleSize); ctx.fillStyle = '#ffffff';
-    for (var iti = 0; iti < itLines.length; iti++) ctx.fillText(itLines[iti], PAD, iTitleY + iti * iTitleLH);
-    for (var kc = 0; kc < kwChips.length; kc++) {
-      var kcp = kwChips[kc];
-      var ky = kwY0 + kcp.row * (kwH + px(6));
-      rrPath(ctx, PAD + kcp.x, ky, kcp.w, kwH, kwH / 2);
-      ctx.fillStyle = 'rgba(96,165,250,.20)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(147,197,253,.42)'; ctx.lineWidth = 1.25; ctx.stroke();
-      setFont(ctx, 800, kwSize); ctx.fillStyle = '#cfe3ff'; ctx.textBaseline = 'middle';
-      ctx.fillText(kcp.txt, PAD + kcp.x + kwPad, ky + kwH / 2 + 1);
-      ctx.textBaseline = 'top';
-    }
-    setFont(ctx, 600, iSumSize); ctx.fillStyle = '#dbe8ff';
-    for (var isi = 0; isi < isLines.length; isi++) ctx.fillText(isLines[isi], PAD, iSumY + isi * iSumLH);
-    setFont(ctx, 600, iSrcSize); ctx.fillStyle = '#9fb6dc';
-    for (var isri = 0; isri < isrcLines.length; isri++) ctx.fillText(isrcLines[isri], PAD, iSrcY + isri * iSrcLH);
-
-    /* ---- 10) 하단: 출처 + 브랜드 푸터 ---- */
-    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(PAD, footY + 0.5); ctx.lineTo(PAD + CW, footY + 0.5); ctx.stroke();
-    var fsY = footY + px(1) + divGap;
-    setFont(ctx, 600, srcSize); ctx.fillStyle = '#8fa8d2'; ctx.textAlign = 'center';
-    for (var sri = 0; sri < srcLines.length; sri++) ctx.fillText(srcLines[sri], W / 2, fsY + sri * srcLH);
-    setFont(ctx, 800, brandSize); ctx.fillStyle = '#eaf2ff'; ctx.textBaseline = 'middle';
-    ctx.fillText(t.canvasFooter, W / 2, fsY + srcLines.length * srcLH + px(6) + brandH / 2 + 1);
-    ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     return true;
   }
 
   function buildCardCanvas(d, ja) {
-    var W = 1080, H = 1350, PAD = 72, CW = W - PAD * 2;
+    var W = 1080, H = 1350, PAD = 68, CW = W - PAD * 2;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
     var t = T[ja ? 'ja' : 'ko'];
     t.flat = t.flat || (ja ? '横ばい' : '보합');
-    var pack = buildPack(d, ja);
+    var pack = buildTeaserPack(d, ja);
     var sc = 1;
-    for (var k = 0; k < 14; k++, sc -= 0.04) {
-      if (drawCard(ctx, W, H, PAD, CW, t, pack, sc, false)) return cv;
+    for (var k = 0; k < 20; k++, sc -= 0.02) {
+      if (drawCard(ctx, W, H, PAD, CW, t, pack, Math.round(sc * 100) / 100, false)) return cv;
     }
-    drawCard(ctx, W, H, PAD, CW, t, pack, 0.46, true);
+    drawCard(ctx, W, H, PAD, CW, t, pack, 0.6, true);
     return cv;
   }
 

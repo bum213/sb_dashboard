@@ -384,8 +384,15 @@
  *      · syncTabUrl(): 이슈 탭 && __sbBriefDeepLink 이면 주소 해시를 #issues 로 덮어쓰지 않고 #briefing 유지
  *        (초기 진입 직후 주소가 #issues 로 바뀌어 새 창으로 넘길 때 #briefing 이 사라지던 문제). 다른 탭으로 이동하면 해제.
  *      · DEEP_LINK_FALLBACK · daily-briefing.json deepLink = https://sbdashboard-black.vercel.app/?tab=issues&go=briefing#briefing
+ * v91: 업권 브리핑 공유용 카드뉴스 PNG(1080×1350 Canvas)를 티저형(큰 글씨 3카드)으로 개편 —
+ *      · 다크 네이비 그라데이션 배경 + 우상단 블루·좌하단 그린 글로우, 상단 알약 배지 '☀️ 오늘의 업권 브리핑' + 기준 시각(d.updatedAt 기반).
+ *      · 브랜드 '모두의 저축은행' + 확정 제목 2줄('한눈에 보는' / '출근길 체크', 일본어 'ひと目でわかる' / '朝の業界チェック').
+ *      · 핵심 3카드(① 수신·금리 ② 조달·시장 ③ 감독·핵심 이슈) + 하단 CTA '79개사 금리·차트·원문 바로 보기 →'.
+ *      · 문구는 daily-briefing.json 기존 필드에서 동적 생성하며, 선택 필드 teaser(c1Main·c1Sub·c2Main·c2Sub·c3Main·c3Sub·title1·title2·updatedAt, *_ja)가 있으면 우선 사용.
+ *      · 텍스트 폭은 ctx.measureText 기반 크기 축소·2줄 줄바꿈·말줄임으로 카드 밖으로 넘치지 않게 보호(넘치면 전체 비율을 줄여 맞춤).
+ *      · Kakao.Share.uploadImage 로 올라가는 PNG 와 폴백 미리보기 모달·다운로드 PNG 모두 이 티저형 이미지. 웹 카드(#briefing) 안의 차트·표 UI 는 그대로 유지.
  */
-const VERSION = 'v90';
+const VERSION = 'v91';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

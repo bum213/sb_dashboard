@@ -420,8 +420,14 @@
  *      완료 일봉 66,575,000원 −1.01%, 원/달러 1,340.00원), 12개월 정기예금 12-28 조회(부림 4.15→4.00%·바로 4.15→4.10%, 79개사 평균 4.015%),
  *      D−30 FOMC·D−16 금통위, 신규 이슈 5건(저축은행 특별계정 일몰 위기·자영업자 대출 1,097조·새도약기금 쿼터제 반발·예가람 해킹 보상안·주식투자 한도 확대),
  *      리스크 레이더·업무 캘린더(29일 본회의·한은 가중평균금리·PF 점검회의·대부업 실태조사) 갱신, 업권 브리핑 12-28·요즘 왜 이슈 갱신. 이전 캐시 화면을 정리합니다.
+ * v96: 💬 질문하기 전 영역 연동 — SBAsk 가 대시보드 모든 탭·모든 JSON/내장 데이터에 답하도록 확장.
+ *      · daily-briefing.json(업권 브리핑 4섹션·오늘 일정·요즘 왜 이슈 hotIssue), risk-radar.json(리스크 레이더 4섹션),
+ *        /api/banner+URGENT_ISSUES(긴급 이슈 배너), ISSUES 키워드 검색, risk-phase2.json(업무 캘린더·업무 체크리스트·실무 사례·퀴즈·검사 대응),
+ *        risk-ifrs.json(IFRS Desk — Stage·ECL·Bridge·DCF·FLI·Overlay·체크리스트·Peer), funding-data.json(14개사 공시 수신금리·업권 금리차 월별·전가율/시차·평균 산출 방식),
+ *        BANKS 14개사 수신·여신 구조·PF·공시 수신금리·퇴직연금 안내·스트레스 테스트·당기순이익 시뮬레이터·피어 레이더, fin-rates·TS 금리·경영지표 상관계산,
+ *        키워드 스코어링 통합 폴백(Universal Fallback) 추가. 첫 안내·추천 질문 칩도 전 영역 범위로 갱신. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v95';
+const VERSION = 'v96';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

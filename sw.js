@@ -437,8 +437,12 @@
  *      · index.html: BANKS 79개사 전원에 fund 구조 주입 → 여신 구조·수신 구조 차트/표·PF 스트레스 테스트가 79개사 기준으로 동작(선택 칩 80개, 대출금 운용 공백인 대원은 여신 구조에서 제외)
  *      · SBAsk: 'PF 잔액 순위'·'부동산PF 순위'·'PF 가장 많은 곳'·'부동산 관련 신용공여 순위'·'OO저축은행 PF 잔액'을 79개사 데이터로 답변, '14개사' 한정 문구 제거
  *      · 상단 KPI·수신/여신 지표 제목·연체율 안내문 79개사 기준으로 교체, i18n 사전(79개사 문구) 추가, 오프라인 HTML 동작 유지.
+ * v99: 이슈 탭 맨 앞으로 이동 + 기본 첫 화면 적용(기능 요청 rmy6hh4e03f8af819 "이슈메뉴를 맨 앞으로 이동해 주세요") —
+ *      · 상단 탭바 순서를 이슈 → 요약 → 분석·시계열 → 수신 → 재무·여신 → 건전성 → 준법감시 → 시장현황으로 변경(탭 좌우 스와이프·검색 바로가기 순서도 함께)
+ *      · ?tab=·# 지정이 없는 기본 접속의 첫 화면을 이슈 탭으로 열어 '오늘의 업권 브리핑'·'🔥 요즘 왜 이슈?'·긴급 이슈가 바로 보임
+ *      · 기존 딥링크 그대로(?tab=issues&go=briefing#briefing·?tab=compliance·?tab=risk 등) + ?tab=summary 는 요약(overview) 탭으로 호환. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v98';
+const VERSION = 'v99';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

@@ -2769,14 +2769,15 @@
 
 <nav class="tabbar" aria-label="화면 전환">
   <div class="wrap tabbar-in" role="tablist">
-    <button id="tab-overview" role="tab" aria-selected="true" aria-controls="view-overview" data-view="overview">요약</button>
+    <!-- v99: 이슈 탭을 맨 앞으로 이동 · 주소에 ?tab=·# 지정이 없는 기본 접속의 첫 화면도 이슈 탭 -->
+    <button id="tab-issues" role="tab" aria-selected="true" aria-controls="view-issues" data-view="issues">이슈</button>
+    <button id="tab-overview" role="tab" aria-selected="false" aria-controls="view-overview" data-view="overview">요약</button>
     <button id="tab-analysis" role="tab" aria-selected="false" aria-controls="view-analysis" data-view="analysis">분석·시계열</button>
     <button id="tab-deposits" role="tab" aria-selected="false" aria-controls="view-deposits" data-view="deposits">수신</button>
     <button id="tab-banks" role="tab" aria-selected="false" aria-controls="view-banks" data-view="banks">재무·여신</button>
     <button id="tab-risk" role="tab" aria-selected="false" aria-controls="view-risk" data-view="risk">건전성</button>
     <button id="tab-compliance" role="tab" aria-selected="false" aria-controls="view-compliance" data-view="compliance">준법감시</button>
     <button id="tab-market" role="tab" aria-selected="false" aria-controls="view-market" data-view="market">시장현황</button>
-    <button id="tab-issues" role="tab" aria-selected="false" aria-controls="view-issues" data-view="issues">이슈</button>
   </div>
 </nav>
 
@@ -2802,7 +2803,7 @@
 <main class="wrap">
 
 <!-- ============ 요약 ============ -->
-<section class="view active" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
+<section class="view" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
   <div class="urgent-host" id="urgent-banner" aria-live="polite"></div>
   <!-- 📲 홈 화면 설치·알림 유도 카드 — 알림 미구독자에게만 노출 (스크립트가 hidden 을 해제) -->
   <div class="install-nudge" id="install-nudge" role="note" hidden>
@@ -3689,7 +3690,7 @@
 </section>
 
 <!-- ============ 이슈 (업권·은행별 이슈 + 배너) ============ -->
-<section class="view" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
+<section class="view active" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
   <div id="view-issues-main">
   <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
   <!-- v84: 매일 아침 8시 저축은행 업권 브리핑 카드 — 업권 실무 4섹션 + 오늘 일정 (daily-briefing.json → #briefing) -->
@@ -12299,11 +12300,13 @@ const SUB_VIEWS = {
 };
 const activeSub = { analysis: 'main', deposits: 'rank', banks: 'main', market: 'summary' };
 /* 구 URL 호환: ?tab=timeseries → 분석·시계열(시계열 서브), ?tab=loans → 재무·여신(여신 서브),
-   ?tab=regs / #regs / ?tab=issues&sub=regs → 준법감시(compliance) 탭 */
+   ?tab=regs / #regs / ?tab=issues&sub=regs → 준법감시(compliance) 탭,
+   v99: ?tab=summary → 요약(overview) 탭 — 기본 첫 화면이 이슈로 바뀌어도 기존 주소가 요약을 열도록 명시 */
 const LEGACY_TABS = {
   timeseries: { view: 'analysis', sub: 'ts' },
   loans: { view: 'banks', sub: 'loans' },
-  regs: { view: 'compliance', sub: null }
+  regs: { view: 'compliance', sub: null },
+  summary: { view: 'overview', sub: null }
 };
 function resolveTab(view, sub){
   if (view === 'issues' && sub === 'regs') return { view: 'compliance', sub: null };
@@ -12472,7 +12475,7 @@ document.querySelectorAll('[data-subtab]').forEach(btn => btn.addEventListener('
      (표·차트·탭 바·칩·슬라이더 등)이면 동작하지 않습니다.
    --------------------------------------------------------- */
 (function bindTabSwipe(){
-  const ORDER = tabButtons.map(b => b.dataset.view);   // 8탭: 요약 → 분석·시계열 → 수신 → 재무·여신 → 건전성 → 준법감시 → 시장현황 → 이슈
+  const ORDER = tabButtons.map(b => b.dataset.view);   // 8탭(v99): 이슈 → 요약 → 분석·시계열 → 수신 → 재무·여신 → 건전성 → 준법감시 → 시장현황
   const MIN_DX = 56, MIN_RATIO = 1.6, MAX_DT = 700;
   let sx = 0, sy = 0, st = 0, tracking = false, horizontal = false;
 
@@ -14132,6 +14135,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   if (hotHash) window.__sbHotDeepLink = true;
   const raw = (briefHash || briefQuery || hotHash) ? 'issues' : (q || h);
   if (raw === 'sources' || raw === 'source') { openSourcesModal(); return; }
+  /* v99: ?tab=·# 지정이 없는 기본 접속 — 마크업의 기본 활성 상태(view-issues.active · tab-issues aria-selected=true)가
+     곧 이슈 탭 첫 화면입니다. 주소를 #issues 로 바꾸지 않도록 여기서는 그대로 둡니다. */
   if (!raw) return;
   const res = resolveTab(raw, sq);
   if (res.view && views.some(s => s.id === 'view-' + res.view)) {
@@ -14308,6 +14313,11 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   /* ---------- 메뉴·섹션 바로가기 ---------- */
   const MENU_DEFS = [
+    /* v99: 탭바 순서(이슈 → 요약 → …)에 맞춰 이슈 바로가기를 맨 앞에 둡니다. */
+    { v: 'issues', sub: null, label: '이슈 — 긴급 이슈', alias: '긴급 이슈 배너 속보', sel: '#urgent-issues', body: '이슈 탭 최상단 긴급 이슈' },
+    { v: 'issues', sub: null, label: '오늘의 저축은행 업권 브리핑 — 카드뉴스·단톡방 공유', alias: '업권 브리핑 카드뉴스 단톡방 공유 아침 브리핑 briefing daily briefing', sel: '#briefing', body: '매일 아침 8시 저축은행 업권 특화 브리핑 — 단톡방 요약 복사·카드뉴스 저장·공유' },
+    { v: 'issues', sub: null, label: '업권·은행별 주요 이슈', alias: '이슈 카드 업권 은행별 이슈', sel: '#issue-grid', body: '업권·은행별 주요 이슈 카드' },
+    { v: 'issues', sub: null, label: '은행별 최근 이슈 요약', alias: '은행별 이슈 요약', sel: '#bank-issues', body: '은행별 최근 이슈 요약' },
     { v: 'overview', sub: null, label: '요약 — 업권 핵심 요약', alias: '홈 KPI 총자산 당기순이익 BIS 연체율 핵심지표', sel: '.kpi-grid', body: '요약 탭 맨 위 업권 핵심 KPI 카드' },
     { v: 'analysis', sub: 'main', label: '분석·시계열 — 업권 실적·건전성 추이', alias: '분기별 당기순이익 건전성 지표 추이', sel: '#view-analysis-main', body: '업권 실적과 건전성 지표 추이' },
     { v: 'analysis', sub: 'main', label: '저축은행 순위 비교', alias: '순위 비교 순위 모달 79개사 지표', sel: '#rank-card', body: '7개 지표 79개사 순위 비교 카드' },
@@ -14354,10 +14364,6 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     { v: 'compliance', sub: null, cseg: 'interp', label: '준법감시 — 법령해석·비조치 의견서', alias: '법령해석 비조치 의견서 금융위 해석', sel: '#view-compliance', body: '준법감시 탭 ⑦ 법령해석·비조치' },
     { v: 'compliance', sub: null, cseg: 'amend', label: '준법감시 — 신·구 조문 비교', alias: '신구 조문 비교 개정 대비표', sel: '#view-compliance', body: '준법감시 탭 ⑧ 신·구 조문 비교' },
     { v: 'compliance', sub: null, cseg: 'selfcheck', label: '준법감시 — 업무별 자가점검 체크리스트', alias: '업무별 자가점검 체크리스트 셀프체크 점검 항목', sel: '#view-compliance', body: '준법감시 탭 ⑨ 업무별 자가점검' },
-    { v: 'issues', sub: null, label: '이슈 — 긴급 이슈', alias: '긴급 이슈 배너 속보', sel: '#urgent-issues', body: '이슈 탭 최상단 긴급 이슈' },
-    { v: 'issues', sub: null, label: '오늘의 저축은행 업권 브리핑 — 카드뉴스·단톡방 공유', alias: '업권 브리핑 카드뉴스 단톡방 공유 아침 브리핑 briefing daily briefing', sel: '#briefing', body: '매일 아침 8시 저축은행 업권 특화 브리핑 — 단톡방 요약 복사·카드뉴스 저장·공유' },
-    { v: 'issues', sub: null, label: '업권·은행별 주요 이슈', alias: '이슈 카드 업권 은행별 이슈', sel: '#issue-grid', body: '업권·은행별 주요 이슈 카드' },
-    { v: 'issues', sub: null, label: '은행별 최근 이슈 요약', alias: '은행별 이슈 요약', sel: '#bank-issues', body: '은행별 최근 이슈 요약' },
     { v: 'requests', sub: null, label: '기능 요청 (요청 게시판)', alias: '기능 요청 요청 게시판', sel: '#view-requests', body: '기능·내용 요청 화면' }
   ];
 

@@ -441,8 +441,14 @@
  *      · 상단 탭바 순서를 이슈 → 요약 → 분석·시계열 → 수신 → 재무·여신 → 건전성 → 준법감시 → 시장현황으로 변경(탭 좌우 스와이프·검색 바로가기 순서도 함께)
  *      · ?tab=·# 지정이 없는 기본 접속의 첫 화면을 이슈 탭으로 열어 '오늘의 업권 브리핑'·'🔥 요즘 왜 이슈?'·긴급 이슈가 바로 보임
  *      · 기존 딥링크 그대로(?tab=issues&go=briefing#briefing·?tab=compliance·?tab=risk 등) + ?tab=summary 는 요약(overview) 탭으로 호환. 이전 캐시 화면을 정리합니다.
+ * v100: /debate 1차 QA 반영 —
+ *      · 부동산 관련 신용공여 비중: fund.re.tot·fund.use.tot가 모두 유효한 기관만 matched(77/79개사)로 묶어 합계 비율 25.06%(기존 조은 re.tot=null·대원 use.tot=null을 각각 0으로 처리해 24.90%) — 공통 헬퍼 sbReCreditAgg로 SBAsk(ansPfOverview·ansBankStructIndustry)·여신 KPI(renderLoanKpis) 통일
+ *      · 결과 문구에 범위·기준일 한 줄 추가: '부동산 관련 신용공여 비중 77/79개사 기준(두 항목 모두 기재된 기관) · PF 가중연체율은 연체액 확인 55개사(전체 PF 잔액의 68.1%) 기준 · 2026-09-30 통일경영공시'
+ *      · 부동산 관련 신용공여 null 표기 정리(조은 re.tot=null → 0.0% 대신 '공시 미기재/확인 불가', 여신 구조 표 부동산관련 열 '–')
+ *      · 업권 브리핑·요즘 왜 이슈?·건전성·준법감시 헤더 원형 글로우를 isolation:isolate + z-index:-1로 항상 텍스트 뒤에 배치
+ *      · banks79-data.json meta.pfReconcile: CK저축은행 PF 연체율 1.11% 원문(연체액 2억원·합계 연체율 6.22% 정합) 대사 근거 기록. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v99';
+const VERSION = 'v100';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

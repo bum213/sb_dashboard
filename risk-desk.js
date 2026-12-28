@@ -1233,8 +1233,8 @@
      ========================================================= */
   var CSS = `
   .rd-head{background:linear-gradient(135deg,#0f2246 0%,#17376e 62%,#1d4ed8 140%); color:#fff; border-radius:20px;
-    padding:24px 26px 22px; box-shadow:0 10px 30px rgba(15,34,70,.22); margin-bottom:16px; position:relative; overflow:hidden}
-  .rd-head:after{content:""; position:absolute; right:-70px; top:-70px; width:220px; height:220px; border-radius:50%;
+    padding:24px 26px 22px; box-shadow:0 10px 30px rgba(15,34,70,.22); margin-bottom:16px; position:relative; overflow:hidden; isolation:isolate}
+  .rd-head:after{content:""; position:absolute; right:-70px; top:-70px; width:220px; height:220px; border-radius:50%; z-index:-1;
     background:radial-gradient(circle,rgba(255,255,255,.14),rgba(255,255,255,0) 70%); pointer-events:none}
   .rd-head-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
   .rd-title{margin:0; font-size:clamp(23px,5vw,29px); font-weight:800; letter-spacing:-.02em; line-height:1.25; color:#fff; display:flex; align-items:center; gap:10px; flex-wrap:wrap}

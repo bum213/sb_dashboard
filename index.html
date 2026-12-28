@@ -2515,6 +2515,7 @@
   .ask-lead{margin:0 0 8px; font-size:14.5px; font-weight:600; color:var(--ink); line-height:1.66; overflow-wrap:anywhere; word-break:keep-all}
   .ask-lead b{color:var(--navy); font-weight:800}
   .ask-note{margin:10px 0 0; font-size:12px; font-weight:600; color:var(--ink-3); line-height:1.55; overflow-wrap:anywhere}
+  .ask-scope{display:block; margin-top:6px; font-size:12px; font-weight:600; color:var(--ink-3); line-height:1.5; overflow-wrap:anywhere; word-break:keep-all}
   .ask-tbl-wrap{overflow-x:auto; margin:8px 0 2px; -webkit-overflow-scrolling:touch}
   table.ask-tbl{width:100%; border-collapse:collapse; font-size:13px; line-height:1.45}
   .ask-tbl th,.ask-tbl td{padding:7px 8px; border-bottom:1px solid var(--line-2); text-align:left; vertical-align:top; white-space:nowrap}
@@ -2568,8 +2569,8 @@
   .brief-host:empty{display:none}
   .brief-card{position:relative; overflow:hidden; overflow:clip; margin:0 0 18px; padding:16px 16px 14px; border-radius:18px; color:#fff;
     background:linear-gradient(140deg,#0c1d42 0%, #143163 55%, #1c4488 100%);
-    box-shadow:0 12px 30px rgba(11,29,66,.26); scroll-margin-top:64px}
-  .brief-card::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%;
+    box-shadow:0 12px 30px rgba(11,29,66,.26); scroll-margin-top:64px; isolation:isolate}
+  .brief-card::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%; z-index:-1;
     background:radial-gradient(circle, rgba(125,211,252,.30) 0%, rgba(125,211,252,0) 68%); pointer-events:none}
   .brief-card .up{color:#fca5a5; font-weight:800}
   .brief-card .down{color:#93c5fd; font-weight:800}
@@ -2655,10 +2656,10 @@
   /* ===== v92: 이슈 탭 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (#hot-issue) =====
      v94: 기본 접힘 아코디언 — 헤더 바(배지 + 주제 + 한 줄 서브 + 펼치기/접기)를 누르면 부드럽게 펼쳐지고 다시 누르면 접힘.
           #hot-issue 해시로 들어오면 자동으로 펼쳐집니다. ===== */
-  #hot-issue{margin:0 0 18px; border-radius:18px; color:#fff; position:relative; overflow:hidden; overflow:clip;
+  #hot-issue{margin:0 0 18px; border-radius:18px; color:#fff; position:relative; overflow:hidden; overflow:clip; isolation:isolate;
     background:linear-gradient(140deg,#2a0f1a 0%, #57170f 55%, #8a2c0c 100%);
     box-shadow:0 12px 30px rgba(87,23,15,.24); scroll-margin-top:64px}
-  #hot-issue::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%;
+  #hot-issue::after{content:""; position:absolute; right:-56px; top:-80px; width:230px; height:230px; border-radius:50%; z-index:-1;
     background:radial-gradient(circle, rgba(251,146,60,.32) 0%, rgba(251,146,60,0) 68%); pointer-events:none}
   .hot-head{display:flex; flex-direction:column; align-items:stretch; gap:0; width:100%; margin:0; padding:14px 14px 13px; border:0; border-radius:18px;
     background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; position:relative; z-index:1;
@@ -10817,11 +10818,13 @@ function stackTipHtml(b, title, total, parts, extra){
     <div class="tt-hint">${isTouchNow() ? '한 번 더 누르면 상세 보기' : '클릭하면 상세 보기'}</div>`;
 }
 function reTipHtml(b){
-  const r = b.fund.re, rr = b.fund.rr, share = fPct(r.tot, b.fund.use.tot);
+  const r = b.fund.re || {}, rr = b.fund.rr || {}, u = b.fund.use || {};
+  const hasRe = isNum(r.tot), hasUse = isNum(u.tot);
+  const shareTxt = (hasRe && hasUse) ? ' <span style="font-size:15px">(대출금의 ' + fPct(r.tot, u.tot).toFixed(1) + '%)</span>' : '';
   const rt = v => (v === null || v === undefined) ? '연체 없음' : v.toFixed(2) + '%';
   return `<div class="tt-name" data-mybank-name="${b.name}">${b.name}</div>
     <div class="tt-sub" style="margin-bottom:2px;font-weight:700;color:#93c5fd">부동산 관련 신용공여 · 2026.09.30</div>
-    <div class="tt-val">${fEok(r.tot)}억원 <span style="font-size:15px">(대출금의 ${share.toFixed(1)}%)</span></div>
+    <div class="tt-val">${hasRe ? fEok(r.tot) + '억원' : '공시 미기재'}${shareTxt}</div>
     <div class="tt-sub">부동산PF ${fEok(r.pf)}억원 · 연체율 ${rt(rr.pf)}</div>
     <div class="tt-sub">건설업 ${fEok(r.build)}억원 · 연체율 ${rt(rr.build)}</div>
     <div class="tt-sub">부동산업 ${fEok(r.estate)}억원 · 연체율 ${rt(rr.estate)}</div>
@@ -10896,15 +10899,33 @@ const LOAN_STACK_CFGS = [
   {
     el:'chart-re', legend:'legend-re',
     segs:[{label:'부동산 관련 신용공여 ÷ 대출금 운용 합계', color:'#b45309'}],
-    sortVal: b => fPct(b.fund.re.tot, b.fund.use.tot),
-    chartParts: b => [{label:'부동산 관련 신용공여', color:'#b45309', amt:b.fund.re.tot, share:fPct(b.fund.re.tot, b.fund.use.tot)}],
-    valText: b => fPct(b.fund.re.tot, b.fund.use.tot).toFixed(1) + '%',
-    aria: b => '부동산 관련 신용공여 ' + fEok(b.fund.re.tot) + '억원, 대출금의 ' + fPct(b.fund.re.tot, b.fund.use.tot).toFixed(1) + '%',
+    sortVal: b => (isNum(b.fund.re.tot) && isNum(b.fund.use.tot)) ? fPct(b.fund.re.tot, b.fund.use.tot) : -1,
+    chartParts: b => isNum(b.fund.re.tot) ? [{label:'부동산 관련 신용공여', color:'#b45309', amt:b.fund.re.tot, share:fPct(b.fund.re.tot, b.fund.use.tot)}] : [],
+    valText: b => (isNum(b.fund.re.tot) && isNum(b.fund.use.tot)) ? fPct(b.fund.re.tot, b.fund.use.tot).toFixed(1) + '%' : '확인 불가',
+    aria: b => (isNum(b.fund.re.tot) && isNum(b.fund.use.tot)) ? '부동산 관련 신용공여 ' + fEok(b.fund.re.tot) + '억원, 대출금의 ' + fPct(b.fund.re.tot, b.fund.use.tot).toFixed(1) + '%' : '부동산 관련 신용공여 공시 미기재',
     tip: b => reTipHtml(b)
   }
 ];
 
 /* ---------------- 여신 KPI ---------------- */
+/* v100: 부동산 관련 신용공여 비중 — fund.re.tot(분자)과 fund.use.tot(분모)가 모두 유효한 기관만 matched로 묶어 합계 비율을 계산
+   (조은 re.tot=null · 대원 use.tot=null → 79개사 중 77개사). 화면 KPI · SBAsk(ansPfOverview·ansBankStructIndustry) 공통 헬퍼. */
+function sbReCreditAgg(list, totalN, asOf){
+  const all = Array.isArray(list) ? list : [];
+  const vnum = v => typeof v === 'number' && isFinite(v);
+  const okRe = b => !!(b && b.fund && b.fund.re && vnum(b.fund.re.tot));
+  const okUse = b => !!(b && b.fund && b.fund.use && vnum(b.fund.use.tot));
+  const matched = all.filter(b => okRe(b) && okUse(b));
+  const sumRe = matched.reduce((s, b) => s + b.fund.re.tot, 0);
+  const sumUse = matched.reduce((s, b) => s + b.fund.use.tot, 0);
+  const total = (typeof totalN === 'number' && totalN > 0) ? totalN : all.length;
+  return {
+    n: matched.length, total: total, reCount: all.filter(okRe).length,
+    sumRe: sumRe, sumUse: sumUse, share: sumUse > 0 ? sumRe / sumUse * 100 : null,
+    asOf: asOf || '2026-09-30',
+    scope: matched.length + '/' + total + '개사 기준(부동산 관련 신용공여·대출금 운용 모두 기재된 기관) · ' + (asOf || '2026-09-30') + ' 공시'
+  };
+}
 function renderLoanKpis(){
   const host = document.getElementById('loan-kpis');
   if (!host) return;
@@ -10915,8 +10936,9 @@ function renderLoanKpis(){
   const pub = totLoan ? fSum(bs, b => b.fund.use.pub) / totLoan * 100 : 0;
   const colTot = fSum(bs, b => b.fund.col.tot);
   const credit = colTot ? fSum(bs, b => b.fund.col.cr) / colTot * 100 : 0;
-  const reAmt = fSum(bs, b => b.fund.re.tot);
-  const reShare = totLoan ? reAmt / totLoan * 100 : 0;
+  const reAgg = sbReCreditAgg(pickedBanks(), pickedBanks().length, '2026-09-30');
+  const reAmt = reAgg.sumRe;
+  const reShare = reAgg.share != null ? reAgg.share : 0;
   const smeVals = bs.map(b => b.fund.sme).filter(isNum);
   const smeAvg = smeVals.length ? smeVals.reduce((x, y) => x + y, 0) / smeVals.length : 0;
   const smeMin = smeVals.length ? Math.min(...smeVals) : 0;
@@ -10925,7 +10947,7 @@ function renderLoanKpis(){
   host.innerHTML = `
     <div class="fk"><div class="l">대출금 운용 합계 (${n}개사)</div><div class="v">${(totLoan / 10000).toFixed(1)}<small>조원</small></div><div class="s">기업 ${corp.toFixed(1)}% · 가계 ${hh.toFixed(1)}% · 공공·기타 ${pub.toFixed(1)}%</div></div>
     <div class="fk"><div class="l">신용대출 비중</div><div class="v">${credit.toFixed(1)}<small>%</small></div><div class="s">담보별 대출금 ${fEok(colTot)}억원 기준 · 부동산 담보 ${colTot ? (fSum(bs, b => b.fund.col.re) / colTot * 100).toFixed(1) : '0.0'}%</div></div>
-    <div class="fk"><div class="l">부동산 관련 신용공여 비중</div><div class="v">${reShare.toFixed(1)}<small>%</small></div><div class="s">${fEok(reAmt)}억원 · PF·건설업·부동산업 합계 ÷ 대출금</div></div>
+    <div class="fk"><div class="l">부동산 관련 신용공여 비중</div><div class="v">${reShare.toFixed(1)}<small>%</small></div><div class="s">${fEok(reAmt)}억원 · ${reAgg.n}/${reAgg.total}개사 기준 · ${reAgg.asOf} 공시</div></div>
     <div class="fk"><div class="l">중소기업대출 비율</div><div class="v">${smeAvg.toFixed(1)}<small>% 평균</small></div><div class="s">${smeN}개사 단순평균 · 최저 ${smeMin.toFixed(1)}% ~ 최고 ${smeMax.toFixed(1)}%</div></div>`;
 }
 
@@ -19110,13 +19132,18 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (mN) N = parseInt(mN[1] || mN[2], 10) || 10;
     N = Math.max(3, Math.min(30, N));
     var nAll = rows.length;
+    var asOf = (D && D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
+    var reAgg = (typeof sbReCreditAgg === 'function') ? sbReCreditAgg(pool79, pool79.length, asOf) : null;
     var sumPf = rows.reduce(function(s, x){ return s + x.pf; }, 0);
-    var sumTot = rows.reduce(function(s, x){ return s + (x.tot || 0); }, 0);
-    var sumUse = rows.reduce(function(s, x){ return s + (x.useTot || 0); }, 0);
+    var sumTot = reAgg ? reAgg.sumRe : rows.reduce(function(s, x){ return s + (x.tot || 0); }, 0);
+    var reShare = reAgg ? reAgg.share : null;
     var odRows = rows.filter(function(x){ return x.od !== null; });
     var sumOd = odRows.reduce(function(s, x){ return s + x.od; }, 0);
     var odBase = odRows.reduce(function(s, x){ return s + x.pf; }, 0);
     var wRate = odBase ? sumOd / odBase * 100 : null;
+    var odCover = (sumPf && odBase) ? (odBase / sumPf * 100).toFixed(1) + '%' : '–';
+    var scopeLine = (reAgg ? '부동산 관련 신용공여 비중 ' + reAgg.n + '/' + reAgg.total + '개사 기준(두 항목 모두 기재된 기관)' : '') +
+      ' · PF 가중연체율은 연체액 확인 ' + odRows.length + '개사(전체 PF 잔액의 ' + odCover + ') 기준 · ' + asOf + ' 통일경영공시';
     var shown = rows.slice(0, N);
     var rk = 0, pv = null;
     var trows = shown.map(function(x, i){
@@ -19128,10 +19155,11 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var topRe = rows.filter(function(x){ return isNum(x.tot); }).sort(function(a, b){ return b.tot - a.tot; })[0];
     var issPf = allIssues().filter(function(x){ var h = unnorm(x); return h.indexOf('pf') >= 0; }).sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); }).slice(0, 2);
     var lead = '저축은행 <b>' + nAll + '개사</b> 2026.09.30 통일경영공시 원문 기준 <b>부동산PF 잔액</b>(대출채권 합계) 합계는 <b>' + amtEok(sumPf) + '</b>입니다. 상위 5개사는 ' + top5 + '입니다. ' +
-      '부동산 관련 신용공여(부동산PF+건설업+부동산업) 합계는 <b>' + amtEok(sumTot) + '</b>' + (sumUse ? ' (대출금 운용의 ' + (sumTot / sumUse * 100).toFixed(1) + '%)' : '') + '이고, PF 연체액 공시분(연체액 확인 ' + odRows.length + '개사) 합계 ' + amtEok(sumOd) + '억원으로 가중연체율은 <b>' + (wRate != null ? f2(wRate) + '%' : '–') + '</b>입니다.' +
+      '부동산 관련 신용공여(부동산PF+건설업+부동산업) 합계는 <b>' + amtEok(sumTot) + '</b>' + (reShare != null ? ' (대출금 운용의 ' + f2(reShare) + '%)' : '') + '이고, PF 연체액 공시분(연체액 확인 ' + odRows.length + '개사) 합계 ' + amtEok(sumOd) + '으로 가중연체율은 <b>' + (wRate != null ? f2(wRate) + '%' : '–') + '</b>입니다.' +
       (topRe ? ' 부동산 관련 신용공여가 가장 큰 곳은 ' + esc(topRe.name) + ' ' + amtEok(topRe.tot) + '입니다.' : '') +
       (topRr ? ' 공시 PF 연체율이 가장 높은 곳은 ' + esc(topRr.name) + ' ' + f2(topRr.rrt) + '%입니다.' : '') +
-      (issPf.length ? ' 관련 최신 이슈: ' + issPf.map(function(x){ return '“' + esc(x.title) + '”'; }).join(', ') + '.' : '');
+      (issPf.length ? ' 관련 최신 이슈: ' + issPf.map(function(x){ return '“' + esc(x.title) + '”'; }).join(', ') + '.' : '') +
+      '<span class="ask-scope">' + esc(scopeLine) + '</span>';
     return {
       lead: lead,
       table: { head:['순위','저축은행','부동산PF 잔액','대출금 대비','PF 연체율','부동산 관련 합계','대출금 대비'], align:['num','l','num','num','num','num','num'], rows: trows },
@@ -19385,16 +19413,18 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var f = b.fund || {}, re = f.re || {}, rr = f.rr || {}, use = f.use || {};
     var useTot = use.tot || 0;
     function rt(v){ return (v === null || v === undefined || v === '') ? '공시 없음' : f2(v) + '%'; }
+    function amtRe(v){ return isNum(v) ? nfmt(Math.round(v)) + '억원' : '공시 미기재'; }
+    function shRe(v){ return (isNum(v) && useTot) ? '대출금의 ' + (v / useTot * 100).toFixed(1) + '%' : '비중 확인 불가'; }
     var rows = [
-      ['부동산 PF', nfmt(Math.round(re.pf || 0)) + '억원 · 대출금의 ' + (useTot ? ((re.pf || 0) / useTot * 100).toFixed(1) : '–') + '% · 연체율 ' + rt(rr.pf)],
-      ['건설업', nfmt(Math.round(re.build || 0)) + '억원 · 대출금의 ' + (useTot ? ((re.build || 0) / useTot * 100).toFixed(1) : '–') + '% · 연체율 ' + rt(rr.build)],
-      ['부동산업', nfmt(Math.round(re.estate || 0)) + '억원 · 대출금의 ' + (useTot ? ((re.estate || 0) / useTot * 100).toFixed(1) : '–') + '% · 연체율 ' + rt(rr.estate)],
-      ['부동산 관련 신용공여 합계', nfmt(Math.round(re.tot || 0)) + '억원 · 대출금의 ' + (useTot ? ((re.tot || 0) / useTot * 100).toFixed(1) : '–') + '% · 합계 연체율 ' + rt(rr.tot)]
+      ['부동산 PF', amtRe(re.pf) + ' · ' + shRe(re.pf) + ' · 연체율 ' + rt(rr.pf)],
+      ['건설업', amtRe(re.build) + ' · ' + shRe(re.build) + ' · 연체율 ' + rt(rr.build)],
+      ['부동산업', amtRe(re.estate) + ' · ' + shRe(re.estate) + ' · 연체율 ' + rt(rr.estate)],
+      ['부동산 관련 신용공여 합계', amtRe(re.tot) + ' · ' + shRe(re.tot) + ' · 합계 연체율 ' + rt(rr.tot)]
     ];
     var focusPf = /(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지/.test(flat);
     var lead = focusPf
-      ? '<b>' + esc(name) + '</b>의 <b>부동산 PF</b> 신용공여는 <b>' + nfmt(Math.round(re.pf || 0)) + '억원</b>(대출금 운용의 ' + (useTot ? ((re.pf || 0) / useTot * 100).toFixed(1) : '–') + '%)이고, PF 연체율은 <b>' + rt(rr.pf) + '</b>입니다. 부동산 관련 신용공여 전체(' + amtEok(re.tot || 0) + ', 대출금의 ' + (useTot ? ((re.tot || 0) / useTot * 100).toFixed(1) : '–') + '%) 중 부동산업 ' + nfmt(Math.round(re.estate || 0)) + '억원·건설업 ' + nfmt(Math.round(re.build || 0)) + '억원입니다.'
-      : '<b>' + esc(name) + '</b>의 부동산 관련 신용공여는 <b>' + amtEok(re.tot || 0) + '</b>(대출금 운용의 ' + (useTot ? ((re.tot || 0) / useTot * 100).toFixed(1) : '–') + '%)로, 부동산PF ' + nfmt(Math.round(re.pf || 0)) + '억원·건설업 ' + nfmt(Math.round(re.build || 0)) + '억원·부동산업 ' + nfmt(Math.round(re.estate || 0)) + '억원입니다.';
+      ? '<b>' + esc(name) + '</b>의 <b>부동산 PF</b> 신용공여는 <b>' + amtRe(re.pf) + '</b>(' + shRe(re.pf) + ')이고, PF 연체율은 <b>' + rt(rr.pf) + '</b>입니다. 부동산 관련 신용공여 전체(' + amtRe(re.tot) + ', ' + shRe(re.tot) + ') 중 부동산업 ' + amtRe(re.estate) + '·건설업 ' + amtRe(re.build) + '입니다.'
+      : '<b>' + esc(name) + '</b>의 부동산 관련 신용공여는 <b>' + amtRe(re.tot) + '</b>(' + shRe(re.tot) + ')로, 부동산PF ' + amtRe(re.pf) + '·건설업 ' + amtRe(re.build) + '·부동산업 ' + amtRe(re.estate) + '입니다.';
     return { lead: lead, table: { head:['구분','금액 · 비중 · 연체율'], align:['l','num'], cls:'kv', rows: rows }, note: '재무·여신 탭 › 여신 구조 › 부동산 관련 신용공여(2026.09.30 통일경영공시 79개사) · 연체율은 ‘연체액 ÷ 신용공여액’ · ‘공시 없음’은 공시에 항목이 없는 경우이며 연체 없음을 뜻하지 않습니다.', chips: [name + ' 여신 구성', name + ' 담보별 대출 비중', '79개사 PF 현황'] };
   }
   function ansBankLoan(name, b){
@@ -19467,18 +19497,17 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       return { lead: '대시보드의 79개사 수신 구조 공시 데이터에는 <b>퇴직연금 별도 비중 항목이 없습니다</b>. 공시 구분은 형태별(요구불·거치식·적립식)과 예금자별(개인·법인·단체·기타)뿐이라 퇴직연금 금액은 추정하지 않았습니다. 대신 참고로 79개사 <b>적립식 예금</b>과 <b>법인·단체 예금</b> 비중을 보여 드립니다.', table: { head:['저축은행','적립식 예금','법인·단체','개인','요구불'], align:['l','num','num','num','num'], rows: rowsP }, note: '수신 탭 › 수신 구조 › 형태별·예금자별 예수금(2026.09.30 통일경영공시 79개사) · 퇴직연금(퇴직금·IRP·DC/DB)은 이 공시 집계에 별도로 공개되지 않습니다.', chips: ['79개사 수신 구조', '79개사 여신 구성', '79개사 공시 평균 수신금리'] };
     }
     if (/(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지|부동산신용공여|부동산관련/.test(flat)) {
-      var rowsR = bs.map(function(b){ var r = b.fund.re || {}, rr = b.fund.rr || {}, u = b.fund.use || {}; return { n: b.name, pf: r.pf || 0, pfShare: pct(r.pf || 0, u.tot), rrn: (rr.pf === null || rr.pf === undefined) ? '–' : f2(rr.pf) + '%', tot: r.tot || 0, totShare: pct(r.tot || 0, u.tot) }; })
+      var reAggI = sbReCreditAgg(bs, bs.length, '2026-09-30');
+      var rowsR = bs.map(function(b){ var r = b.fund.re || {}, rr = b.fund.rr || {}, u = b.fund.use || {}; return { n: b.name, pf: r.pf || 0, pfShare: isNum(u.tot) ? pct(r.pf || 0, u.tot) + '%' : '–', rrn: (rr.pf === null || rr.pf === undefined) ? '–' : f2(rr.pf) + '%', tot: isNum(r.tot) ? r.tot : null, totShare: (isNum(r.tot) && isNum(u.tot)) ? pct(r.tot, u.tot) + '%' : '–' }; })
         .sort(function(a, c){ return c.pf - a.pf; });
       var sumPf = bs.reduce(function(s, b){ return s + ((b.fund.re && b.fund.re.pf) || 0); }, 0);
-      var sumTot = bs.reduce(function(s, b){ return s + ((b.fund.re && b.fund.re.tot) || 0); }, 0);
-      var sumUse = bs.reduce(function(s, b){ return s + ((b.fund.use && b.fund.use.tot) || 0); }, 0);
       var rowsRShow = rowsR.slice(0, 20);
-      var trows = rowsRShow.map(function(x){ return [ x.n, nfmt(Math.round(x.pf)) + '억원', x.pfShare + '%', x.rrn, nfmt(Math.round(x.tot)) + '억원', x.totShare + '%' ]; });
-      return { lead: '79개사 공시(2026.09.30)의 부동산PF 신용공여 합계는 <b>' + amtEok(sumPf) + '</b>, 부동산 관련 신용공여 합계는 <b>' + amtEok(sumTot) + '</b>(대출금 운용의 ' + (sumUse ? (sumTot / sumUse * 100).toFixed(1) + '%' : '–') + ')입니다. PF 규모가 가장 큰 곳은 <b>' + esc(rowsR[0].n) + ' ' + amtEok(rowsR[0].pf) + '</b>입니다.', table: { head:['저축은행','부동산PF','대출금 대비','PF 연체율','부동산 관련 합계','대출금 대비'], align:['l','num','num','num','num','num'], rows: trows }, note: '재무·여신 탭 › 여신 구조 › 부동산 관련 신용공여(79개사 2026.09.30 통일경영공시) · PF 연체율 –는 공시 항목 없음 · “PF 사업성 평가 기준?”, “PF 충당금 적립률은?”으로 규정을 확인하세요.', chips: ['PF 사업성 평가 기준?', 'PF 관련 이슈는?', '79개사 여신 구성'] };
+      var trows = rowsRShow.map(function(x){ return [ x.n, nfmt(Math.round(x.pf)) + '억원', x.pfShare, x.rrn, isNum(x.tot) ? nfmt(Math.round(x.tot)) + '억원' : '–', x.totShare ]; });
+      return { lead: '79개사 공시(2026.09.30)의 부동산PF 신용공여 합계는 <b>' + amtEok(sumPf) + '</b>, 부동산 관련 신용공여 합계는 <b>' + amtEok(reAggI.sumRe) + '</b>(대출금 운용의 ' + (reAggI.share != null ? f2(reAggI.share) + '%' : '–') + ')입니다. PF 규모가 가장 큰 곳은 <b>' + esc(rowsR[0].n) + ' ' + amtEok(rowsR[0].pf) + '</b>입니다.<span class="ask-scope">' + esc(reAggI.scope) + '</span>', table: { head:['저축은행','부동산PF','대출금 대비','PF 연체율','부동산 관련 합계','대출금 대비'], align:['l','num','num','num','num','num'], rows: trows }, note: '재무·여신 탭 › 여신 구조 › 부동산 관련 신용공여(79개사 2026.09.30 통일경영공시) · PF 연체율 –는 공시 항목 없음 · “PF 사업성 평가 기준?”, “PF 충당금 적립률은?”으로 규정을 확인하세요.', chips: ['PF 사업성 평가 기준?', 'PF 관련 이슈는?', '79개사 여신 구성'] };
     }
     if (/공시평균|평균수신금리|공시수신금리|평균잔액|예수금평균|이자비용|조달비용/.test(flat)) return ansDisc14(D, flat);
     if (/여신|대출|용도별|담보별|가계|기업자금|공공|중소기업|sme|담보/.test(flat)) {
-      var rowsL = bs.map(function(b){ var u = b.fund.use || {}, c = b.fund.col || {}, rc = (c.mv || 0) + (c.sec || 0) + (c.dep || 0) + (c.etc || 0) + (c.etc2 || 0); return [ b.name, nfmt(Math.round(u.tot || 0)) + '억원', pct(u.corp || 0, u.tot), pct(u.hh || 0, u.tot), pct(c.re || 0, c.tot), pct(c.cr || 0, c.tot), pct(c.gt || 0, c.tot), pct(rc, c.tot), pct(b.fund.re ? b.fund.re.tot : 0, u.tot), isNum(b.fund.sme) ? f2(b.fund.sme) + '%' : '–' ]; });
+      var rowsL = bs.map(function(b){ var u = b.fund.use || {}, c = b.fund.col || {}, rc = (c.mv || 0) + (c.sec || 0) + (c.dep || 0) + (c.etc || 0) + (c.etc2 || 0); return [ b.name, nfmt(Math.round(u.tot || 0)) + '억원', pct(u.corp || 0, u.tot), pct(u.hh || 0, u.tot), pct(c.re || 0, c.tot), pct(c.cr || 0, c.tot), pct(c.gt || 0, c.tot), pct(rc, c.tot), (b.fund.re && isNum(b.fund.re.tot)) ? pct(b.fund.re.tot, u.tot) : '–', isNum(b.fund.sme) ? f2(b.fund.sme) + '%' : '–' ]; });
       var totL = bs.reduce(function(s, b){ return s + ((b.fund.use && b.fund.use.tot) || 0); }, 0);
       var corpL = bs.reduce(function(s, b){ return s + ((b.fund.use && b.fund.use.corp) || 0); }, 0);
       var hhL = bs.reduce(function(s, b){ return s + ((b.fund.use && b.fund.use.hh) || 0); }, 0);
@@ -19804,7 +19833,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (/스트레스|stress|충격시나리오|충격테스트/.test(flat)) { r = ansStressSim(D, flat, q); if (r) return r; }
     if (/시뮬레이터|결산시뮬|금리시나리오|금리연동|시나리오연동|(당기순이익.*(가정|예상|시뮬|민감도))|((예대마진|대손비용률|판관비).*(가정|기준|산정))/.test(flat)) { r = ansStressSim(D, flat, q); if (r) return r; }
     if (/상관|상관계수|상관관계|히트맵|피어슨|스피어만/.test(flat)) { r = ansCorrInfo(D, flat, q, null); if (r) return r; }
-    if (/79개사|79개사|여신구조|수신구조|수신구성|여신구성|용도별|담보별|형태별|예금자별|요구불|거치식|적립식|퇴직연금|개인예금|법인예금|중소기업대출|sme|부동산담보|가계대출비중|기업자금대출|공공기타/.test(flat)) { r = ansBankStructIndustry(D, flat, q); if (r) return r; }
+    /* v100: '79개사'만 있는 질문(예: 추천 칩 '79개사 중 총자산 상위 5곳은?')이 수신 구조 답변으로 빠지지 않도록 구조 키워드만으로 분기 */
+    if (/여신구조|수신구조|수신구성|여신구성|용도별|담보별|형태별|예금자별|요구불|거치식|적립식|퇴직연금|개인예금|법인예금|중소기업대출|sme|부동산담보|가계대출비중|기업자금대출|공공기타/.test(flat)) { r = ansBankStructIndustry(D, flat, q); if (r) return r; }
     return null;
   }
 

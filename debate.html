@@ -238,7 +238,7 @@
     <div class="auth-row">
       <div class="auth-info">
         <span class="pill" id="auth-pill" data-state="unset">미연결</span>
-        <span class="auth-desc" id="auth-desc">참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 탭의 sessionStorage에만 저장됩니다.</span>
+        <span class="auth-desc" id="auth-desc">참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 브라우저(localStorage)에 저장됩니다.</span>
       </div>
       <form class="secret-row" id="token-form" autocomplete="off">
         <input type="password" id="token-input" placeholder="토큰 입력" aria-label="협업 채널 토큰" autocomplete="off" spellcheck="false">
@@ -415,12 +415,12 @@
     toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
   }
 
-  /* ---------- 토큰 저장(sessionStorage 전용) ---------- */
+  /* ---------- 토큰 저장(localStorage) ---------- */
   function getStoredToken() {
-    try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+    try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
   }
   function setStoredToken(v) {
-    try { if (v) sessionStorage.setItem(TOKEN_KEY, v); else sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    try { if (v) localStorage.setItem(TOKEN_KEY, v); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
   }
 
   /* ---------- API ---------- */
@@ -460,7 +460,7 @@
   function setAuthMessage(text, kind) {
     var desc = $('auth-desc');
     if (!text) {
-      desc.textContent = '참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 탭의 sessionStorage에만 저장됩니다.';
+      desc.textContent = '참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 브라우저(localStorage)에 저장됩니다.';
       desc.style.color = '';
       return;
     }

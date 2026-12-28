@@ -8,6 +8,12 @@
       "maxDuration": 30
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/public-key",
+      "destination": "/api/debate?__route=public-key"
+    }
+  ],
   "headers": [
     {
       "source": "/sw.js",

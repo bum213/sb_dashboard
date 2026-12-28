@@ -52,7 +52,12 @@
  *   ?threadId=<id>                     → 스레드 삭제
  *   ?messageId=<id> (&threadId=<id>)   → 메시지 삭제
  *   ?reset=1 또는 대상 없음             → 채널 전체 초기화(Redis 키 삭제, 다음 GET 에서 초기 스레드 재시드)
- */
+ *
+ * 부가 라우트 — Vercel Hobby 플랜은 배포당 Serverless Function 이 12개까지라
+ * 기존 api/public-key.js(4줄)를 이 함수로 합치고 vercel.json rewrite 로 연결합니다.
+ *   GET /api/public-key  →  rewrite  /api/debate?__route=public-key
+ *   → 200 { publicKey }  (이전 api/public-key.js 와 동일한 응답·비인증 공개 정보)
+ * */
 const {
   hasRedis,
   loadDebate,
@@ -690,6 +695,14 @@ module.exports = async (req, res) => {
     return methodNotAllowed(res, 'GET, POST, PATCH, DELETE');
   }
   const q = query(req);
+
+  /* 합쳐진 공개키 라우트 — 이전 GET /api/public-key 와 동일(비인증 공개 정보) */
+  const rawUrl = String(req.url || '');
+  if (q.__route === 'public-key' || /^\/api\/public-key\/?(\?|$)/.test(rawUrl)) {
+    if (method !== 'GET' && method !== 'HEAD') return methodNotAllowed(res, 'GET');
+    return send(res, 200, { publicKey: process.env.VAPID_PUBLIC_KEY || '' });
+  }
+
   const wantsHtml = method === 'GET' || method === 'HEAD' ? q.format === 'html' : false;
   const format = wantsHtml ? 'html' : 'json';
   const isRead = method === 'GET' || method === 'HEAD';

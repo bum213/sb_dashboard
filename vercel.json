@@ -8,12 +8,6 @@
       "maxDuration": 30
     }
   },
-  "rewrites": [
-    {
-      "source": "/debate",
-      "destination": "/debate.html"
-    }
-  ],
   "headers": [
     {
       "source": "/sw.js",

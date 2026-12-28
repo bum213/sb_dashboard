@@ -181,6 +181,10 @@ function tokenFrom(req, q, allowQueryToken) {
   if (typeof dt === 'string' && dt.trim()) return dt.trim();
   const ad = headers['x-admin-secret'];
   if (typeof ad === 'string' && ad.trim()) return ad.trim();
+  if (req && (req.method === 'POST' || req.method === 'PATCH')) {
+    const b = body(req);
+    if (b && typeof b.token === 'string' && b.token.trim()) return b.token.trim();
+  }
   if (allowQueryToken && q && typeof q.token === 'string' && q.token.trim()) return q.token.trim();
   return '';
 }

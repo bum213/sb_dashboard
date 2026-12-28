@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#12264e">
+<title>모두의 저축은행 · /debate 협업 채널</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+  /* ===== 웹폰트: Paperlogy (대시보드·관리자 화면과 동일, 로드 실패 시 시스템 글꼴) ===== */
+  @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:800;font-style:normal;font-display:swap}
+  :root{
+    --bg:#f1f5f9; --panel:#fff; --ink:#0b1528; --ink-2:#334155; --ink-3:#475569; --ink-4:#64748b;
+    --line:#d5dee9; --line-2:#e8edf4; --navy:#12264e; --navy-2:#1c3d7a; --blue:#1d4ed8;
+    --red:#b42318; --red-soft:#fdecea; --red-line:#f2c2bc;
+    --amber:#b45309; --amber-soft:#fef3c7; --green:#166534; --green-soft:#e7f6ec;
+    --muse:#6d28d9; --muse-soft:#f1e8ff; --muse-line:#ddd0fb;
+    --shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);
+    font-family:'Paperlogy',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-x:hidden}
+  button{font-family:inherit}
+  .topbar{background:linear-gradient(135deg,var(--navy) 0%,#1c3d7a 100%);color:#fff;padding:13px 16px}
+  .topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-ico{font-size:22px;line-height:1}
+  .brand strong{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+  .brand small{display:block;font-size:11.5px;font-weight:500;opacity:.78;line-height:1.3}
+  .ghost-link{flex:0 0 auto;color:#fff;text-decoration:none;font-size:12.5px;font-weight:700;
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 11px;white-space:nowrap}
+  .ghost-link:hover{background:rgba(255,255,255,.12)}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 12px 56px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);min-width:0}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+  .card-head h2{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+  .hint{font-size:12px;font-weight:600;color:var(--ink-4)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:#eef2f7;border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+
+  /* ===== 공통 pill·역할 배지 ===== */
+  .pill{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;border-radius:999px;white-space:nowrap;
+    padding:2px 9px;background:#eef2f7;color:var(--ink-3);border:1px solid var(--line)}
+  .pill[data-state="ok"]{background:var(--green-soft);color:var(--green);border-color:#bbf7d0}
+  .pill[data-state="bad"]{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
+  .pill[data-state="checking"]{background:#e4edff;color:var(--blue);border-color:#c7d7fe}
+  .pill[data-state="warn"]{background:var(--amber-soft);color:#92400e;border-color:#fde68a}
+  .role{display:inline-flex;align-items:center;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;border:1px solid;white-space:nowrap;line-height:1.5}
+  .role-dotbeom{background:#e4edff;color:#1d4ed8;border-color:#c7d7fe}
+  .role-cri{background:var(--green-soft);color:var(--green);border-color:#bbf7d0}
+  .role-muse{background:var(--muse-soft);color:var(--muse);border-color:var(--muse-line)}
+  .role-admin{background:var(--amber-soft);color:#92400e;border-color:#fde68a}
+
+  /* ===== 토큰 연결 바 ===== */
+  .auth-card{padding:13px 14px}
+  .auth-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+  .auth-info{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;flex:1 1 320px}
+  .auth-desc{font-size:12.5px;font-weight:500;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+  .secret-row{display:flex;gap:7px;flex:0 1 330px;min-width:0}
+  .secret-row input{flex:1 1 auto;min-width:0}
+  .auth-help{margin:9px 0 0;font-size:11.5px;font-weight:500;color:var(--ink-4);line-height:1.6;word-break:keep-all}
+
+  /* ===== 입력 ===== */
+  input[type="text"],input[type="password"],textarea,select{
+    width:100%;font:inherit;font-size:14.5px;font-weight:500;color:var(--ink);background:#fff;
+    border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;min-height:42px;
+    -webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+  textarea{resize:vertical;min-height:78px;line-height:1.55}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
+    background-position:calc(100% - 16px) 18px,calc(100% - 11px) 18px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:30px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+  input::placeholder,textarea::placeholder{color:#94a3b8}
+  input:disabled,textarea:disabled,select:disabled{background:#f8fafc;color:#94a3b8;cursor:not-allowed}
+
+  /* ===== 버튼 ===== */
+  .btn{appearance:none;border:1px solid transparent;cursor:pointer;font:inherit;font-weight:800;
+    font-size:14px;padding:10px 15px;border-radius:12px;min-height:42px;white-space:nowrap;
+    transition:transform .12s,box-shadow .15s,background .15s,opacity .15s;-webkit-tap-highlight-color:transparent}
+  .btn:active:not(:disabled){transform:translateY(1px)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--navy-2)}
+  .btn-accent{background:var(--blue);color:#fff}
+  .btn-accent:hover:not(:disabled){background:#1743b8}
+  .btn-soft{background:#eef2f7;color:var(--navy);border-color:var(--line)}
+  .btn-soft:hover:not(:disabled){background:#e2e8f0}
+  .btn-danger-soft{background:var(--red-soft);color:var(--red);border-color:var(--red-line)}
+  .btn-danger-soft:hover:not(:disabled){background:#fbdcd7}
+  .btn-small{padding:7px 11px;min-height:36px;font-size:12.5px;border-radius:10px}
+  .btn:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+
+  /* ===== 요약(승인 상태·건수) ===== */
+  .summary-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:10px}
+  .sum-box{background:#f8fafc;border:1px solid var(--line-2);border-radius:14px;padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:center}
+  .sum-box.approve{background:linear-gradient(160deg,#f8fbff 0%,#eef4ff 100%);border-color:#d6e2fb}
+  .sum-label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-4)}
+  .sum-box strong.sum-num{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+  .sum-sub{font-size:11.5px;font-weight:600;color:var(--ink-3);line-height:1.5;overflow-wrap:anywhere}
+  .approve-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .approve-line .btn{margin-left:auto}
+
+  /* ===== 합의사항 · 미해결 쟁점 패널 ===== */
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panel .list{display:flex;flex-direction:column;gap:8px}
+  .empty{margin:0;padding:13px;text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-4);
+    background:#f8fafc;border:1px dashed var(--line);border-radius:12px}
+  .pitem{background:#f8fafc;border:1px solid var(--line-2);border-radius:13px;padding:10px 12px}
+  .pitem[data-kind="agreement"]{background:#f4fbf6;border-color:#ccebd6}
+  .pitem[data-kind="issue"]{background:#fffaf0;border-color:#f7e2b4}
+  .pi-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12.5px}
+  .pi-name{font-weight:800}
+  .pi-content{margin:6px 0 0;font-size:13.5px;font-weight:500;color:var(--ink);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .pi-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:7px}
+  .pi-thread{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;
+    font-size:11.5px;font-weight:700;color:var(--blue);text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pi-thread:hover{text-decoration:underline}
+  .pi-time{font-size:11px;font-weight:600;color:var(--ink-4);font-variant-numeric:tabular-nums}
+  .pi-toggle{appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;
+    font:inherit;font-size:11px;font-weight:800;color:var(--ink-2);padding:3px 9px;margin-left:auto;white-space:nowrap}
+  .pi-toggle:hover{border-color:var(--blue);color:var(--blue)}
+  .pi-toggle:disabled{opacity:.5;cursor:not-allowed}
+
+  /* ===== 스레드 보드 ===== */
+  .board{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;align-items:start}
+  .threads-card{padding:14px}
+  .thread-list{display:flex;flex-direction:column;gap:7px;max-height:70vh;overflow-y:auto}
+  .titem{appearance:none;border:1.5px solid var(--line-2);background:#f8fafc;border-radius:13px;padding:9px 11px;
+    cursor:pointer;text-align:left;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:3px;width:100%;
+    transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+  .titem:hover{border-color:#b9c8dc}
+  .titem[aria-current="true"]{border-color:var(--navy);background:#eef4ff;box-shadow:0 0 0 1px var(--navy) inset}
+  .ti-title{font-size:13.5px;font-weight:800;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+  .ti-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;font-weight:600;color:var(--ink-4);font-variant-numeric:tabular-nums}
+  .ti-flag{font-size:11px}
+
+  .thread-main{padding:15px 16px}
+  .thread-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-bottom:4px}
+  .thread-title-wrap{min-width:0;flex:1 1 240px}
+  .thread-head h2{margin:0;font-size:18.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere}
+  .thread-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .thread-meta{margin:4px 0 0;font-size:11.5px;font-weight:600;color:var(--ink-4);line-height:1.55;font-variant-numeric:tabular-nums}
+  .thread-actions{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto}
+
+  /* 새 스레드 폼 */
+  .new-thread{margin:11px 0 4px;border:1.5px dashed #b9c8dc;border-radius:14px;padding:12px;background:#f8fbff;display:flex;flex-direction:column;gap:8px}
+  .new-thread[hidden]{display:none}
+  .new-thread h3{margin:0;font-size:14px;font-weight:800}
+  .nt-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .nt-actions{display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap}
+
+  /* 메시지 트리 */
+  .messages{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .msg{border:1px solid #e2e8f2;border-left:4px solid #94a3b8;border-radius:13px;padding:10px 12px;background:#fff;min-width:0}
+  .msg.role-dotbeom-b{border-left-color:#1d4ed8}
+  .msg.role-cri-b{border-left-color:#166534}
+  .msg.role-muse-b{border-left-color:var(--muse)}
+  .msg.role-admin-b{border-left-color:#b45309}
+  .msg.self{background:#fcfdff}
+  .msg-head{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
+  .msg-name{font-size:13px;font-weight:800;color:var(--ink)}
+  .msg-time{font-size:11px;font-weight:600;color:var(--ink-4);font-variant-numeric:tabular-nums}
+  .msg-content{margin:6px 0 0;font-size:14px;font-weight:500;color:var(--ink);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .act{appearance:none;border:1px solid var(--line);background:#f8fafc;border-radius:999px;cursor:pointer;
+    font:inherit;font-size:11px;font-weight:800;color:var(--ink-2);padding:3px 9px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .act:hover{border-color:var(--blue);color:var(--blue);background:#eef4ff}
+  .act[data-act="delete"]:hover{border-color:var(--red-line);color:var(--red);background:var(--red-soft)}
+  .act:disabled{opacity:.5;cursor:not-allowed}
+  .replies{margin:9px 0 0 14px;padding-left:10px;border-left:2px dashed #cbd5e1;display:flex;flex-direction:column;gap:8px}
+
+  /* 작성 폼 */
+  .compose{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+  .compose-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .reply-chip{display:flex;align-items:center;gap:7px;background:#eef4ff;border:1px solid #c7d7fe;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;color:#1e3a8a;min-width:0}
+  .reply-chip[hidden]{display:none}
+  .reply-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+  .reply-chip button{appearance:none;border:0;background:none;cursor:pointer;font:inherit;font-size:11.5px;font-weight:800;color:var(--blue);padding:2px 4px;flex:0 0 auto}
+  .compose-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .compose-foot .hint{flex:1 1 200px}
+
+  /* 토스트 */
+  .toast{position:fixed;left:50%;bottom:20px;z-index:90;transform:translate(-50%,14px);
+    max-width:min(520px,calc(100vw - 28px));background:#12264e;color:#fff;border-radius:14px;
+    padding:11px 16px;font-size:13px;font-weight:700;line-height:1.5;box-shadow:0 12px 34px rgba(15,23,42,.28);
+    opacity:0;visibility:hidden;transition:opacity .2s ease,transform .2s ease,visibility .2s;text-align:center;word-break:keep-all}
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+  /* ===== 모바일 ===== */
+  @media (max-width:900px){
+    .board{grid-template-columns:minmax(0,1fr)}
+    .thread-list{flex-direction:row;max-height:none;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;gap:7px;-webkit-overflow-scrolling:touch}
+    .titem{flex:0 0 auto;width:210px}
+  }
+  @media (max-width:760px){
+    .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .sum-box.approve{grid-column:1 / -1}
+    .panels{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    .wrap{padding:10px 8px 48px;gap:10px}
+    .card{padding:13px;border-radius:16px}
+    .topbar{padding:11px 12px}
+    .brand strong{font-size:15px}
+    .secret-row{flex:1 1 100%}
+    .nt-row,.compose-row{grid-template-columns:1fr}
+    .replies{margin-left:6px;padding-left:8px}
+    .msg{padding:9px 10px}
+    .thread-main{padding:13px 12px}
+    .approve-line .btn{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-ico">🛠️</span>
+      <div>
+        <strong>모두의 저축은행 · /debate</strong>
+        <small>닷범이 · 피클 · 뮤즈(Muse) · 성범님 협업 채널</small>
+      </div>
+    </div>
+    <a class="ghost-link" href="/">대시보드 ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 토큰 연결 바 -->
+  <section class="card auth-card" id="auth-card">
+    <div class="auth-row">
+      <div class="auth-info">
+        <span class="pill" id="auth-pill" data-state="unset">미연결</span>
+        <span class="auth-desc" id="auth-desc">참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 탭의 sessionStorage에만 저장됩니다.</span>
+      </div>
+      <form class="secret-row" id="token-form" autocomplete="off">
+        <input type="password" id="token-input" placeholder="토큰 입력" aria-label="협업 채널 토큰" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary btn-small" id="connect-btn" type="submit">연결</button>
+        <button class="btn btn-soft btn-small" id="disconnect-btn" type="button" hidden>해제</button>
+      </form>
+    </div>
+    <p class="auth-help">외부 비서(닷범이·뮤즈 등)는 <code>Authorization: Bearer &lt;토큰&gt;</code> 헤더로 <code>GET · POST · PATCH /api/debate</code> 를 호출합니다. JavaScript 없는 읽기 전용 보기는 <code>/api/debate?format=html&amp;token=&lt;토큰&gt;</code> 입니다.</p>
+  </section>
+
+  <!-- 요약: 최종 승인 · 건수 -->
+  <section class="card" id="summary-card">
+    <div class="summary-grid">
+      <div class="sum-box approve">
+        <span class="sum-label">성범님 최종 승인</span>
+        <div class="approve-line">
+          <span class="pill" id="approve-pill" data-state="bad">미승인</span>
+          <button class="btn btn-accent btn-small" id="final-approve-btn" type="button" disabled>최종 승인</button>
+        </div>
+        <span class="sum-sub" id="approve-meta">토큰을 연결하면 논의가 표시됩니다.</span>
+      </div>
+      <div class="sum-box"><span class="sum-label">스레드</span><strong class="sum-num" id="count-threads">0</strong></div>
+      <div class="sum-box"><span class="sum-label">합의사항</span><strong class="sum-num" id="count-agreements">0</strong></div>
+      <div class="sum-box"><span class="sum-label">미해결 쟁점</span><strong class="sum-num" id="count-issues">0</strong></div>
+    </div>
+  </section>
+
+  <!-- 합의사항 · 미해결 쟁점 -->
+  <section class="panels">
+    <section class="card panel" id="panel-agreements">
+      <div class="card-head"><h2>✅ 합의사항</h2><span class="hint" id="agreements-count">0건</span></div>
+      <div class="list" id="agreements-list"></div>
+    </section>
+    <section class="card panel" id="panel-issues">
+      <div class="card-head"><h2>⚠️ 미해결 쟁점</h2><span class="hint" id="issues-count">0건</span></div>
+      <div class="list" id="issues-list"></div>
+    </section>
+  </section>
+
+  <!-- 스레드 보드 -->
+  <section class="board">
+    <aside class="card threads-card">
+      <div class="card-head">
+        <h2>🗂️ 스레드</h2>
+        <button class="btn btn-soft btn-small" id="new-thread-btn" type="button" disabled>+ 새 스레드</button>
+      </div>
+      <div class="thread-list" id="thread-list"></div>
+    </aside>
+
+    <section class="card thread-main" id="thread-main">
+      <div class="thread-head">
+        <div class="thread-title-wrap">
+          <h2 id="thread-title">스레드를 선택하세요</h2>
+          <div class="thread-badges" id="thread-badges"></div>
+          <p class="thread-meta" id="thread-meta"></p>
+        </div>
+        <div class="thread-actions">
+          <button class="btn btn-soft btn-small" id="thread-lock-btn" type="button" hidden>🔒 잠금</button>
+          <button class="btn btn-danger-soft btn-small" id="thread-delete-btn" type="button" hidden>🗑 삭제</button>
+        </div>
+      </div>
+
+      <form class="new-thread" id="new-thread-form" hidden>
+        <h3>새 스레드 만들기</h3>
+        <input type="text" id="nt-title" placeholder="주제(제목) — 예: 업권 브리핑 카드 개선" maxlength="120" aria-label="새 스레드 제목">
+        <div class="nt-row">
+          <select id="nt-role" aria-label="작성자 역할"></select>
+          <input type="text" id="nt-name" placeholder="표시 이름(선택)" maxlength="40" aria-label="표시 이름">
+          <select id="nt-kind" aria-label="종류">
+            <option value="message">메시지</option>
+            <option value="agreement">합의사항</option>
+            <option value="issue">미해결 쟁점</option>
+          </select>
+        </div>
+        <textarea id="nt-content" placeholder="첫 메시지를 입력하세요" aria-label="새 스레드 첫 메시지"></textarea>
+        <div class="nt-actions">
+          <button class="btn btn-soft btn-small" id="nt-cancel" type="button">취소</button>
+          <button class="btn btn-primary btn-small" id="nt-submit" type="submit">스레드 만들기</button>
+        </div>
+      </form>
+
+      <div class="messages" id="messages"></div>
+
+      <form class="compose" id="compose-form" autocomplete="off">
+        <div class="compose-row">
+          <select id="compose-role" aria-label="작성자 역할"></select>
+          <input type="text" id="compose-name" placeholder="표시 이름(선택)" maxlength="40" aria-label="표시 이름">
+          <select id="compose-kind" aria-label="종류">
+            <option value="message">메시지</option>
+            <option value="agreement">✅ 합의사항</option>
+            <option value="issue">⚠️ 미해결 쟁점</option>
+          </select>
+        </div>
+        <div class="reply-chip" id="reply-chip" hidden>↩ <span id="reply-target"></span><button type="button" id="reply-cancel">취소</button></div>
+        <textarea id="compose-content" placeholder="메시지를 입력하세요 (토큰을 연결하면 작성할 수 있습니다)" aria-label="메시지 내용"></textarea>
+        <div class="compose-foot">
+          <span class="hint" id="compose-hint">토큰을 연결하면 작성할 수 있습니다.</span>
+          <button class="btn btn-primary" id="send-btn" type="submit" disabled>보내기</button>
+        </div>
+      </form>
+    </section>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'sb_debate_token';
+  var ROLES = ['dotbeom', 'cri', 'muse', 'admin'];
+  var ROLE_LABELS = { dotbeom: '닷범이', cri: '피클', muse: '뮤즈(Muse)', admin: '관리자' };
+  var ROLE_OPTIONS = {
+    dotbeom: '🤖 닷범이 (Dot)',
+    cri: '🥒 피클 (크리)',
+    muse: '🎼 뮤즈 (Muse)',
+    admin: '👑 관리자 (성범님)'
+  };
+  var DEFAULT_NAMES = { dotbeom: '닷범이', cri: '피클', muse: '뮤즈(Muse)', admin: '성범님' };
+
+  var token = '';
+  var view = null;
+  var viewerRole = '';
+  var activeThreadId = '';
+  var replyTo = null;
+  var busy = false;
+  var newThreadOpen = false;
+  var toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function roleBadge(role) {
+    var r = ROLES.indexOf(role) >= 0 ? role : 'cri';
+    return el('span', 'role role-' + r, ROLE_LABELS[r]);
+  }
+
+  function isDefaultAuthorName(role, name) {
+    if (!name) return true;
+    if (role === 'admin') return name === ROLE_LABELS.admin;
+    return name === DEFAULT_NAMES[role] || name === ROLE_LABELS[role];
+  }
+
+  function fmtTime(iso) {
+    var t = Date.parse(iso || '');
+    if (!t) return '';
+    var d = new Date(t + 9 * 60 * 60 * 1000);
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getUTCFullYear() + '.' + p(d.getUTCMonth() + 1) + '.' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes());
+  }
+
+  function kindPill(m) {
+    if (m.kind === 'agreement') return el('span', 'pill', '✅ 합의사항');
+    if (m.kind === 'issue') {
+      var p = el('span', 'pill', m.status === 'agreed' ? '✅ 합의됨' : '⚠️ 미해결 쟁점');
+      p.setAttribute('data-state', m.status === 'agreed' ? 'ok' : 'warn');
+      return p;
+    }
+    return null;
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- 토큰 저장(sessionStorage 전용) ---------- */
+  function getStoredToken() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+  }
+  function setStoredToken(v) {
+    try { if (v) sessionStorage.setItem(TOKEN_KEY, v); else sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
+
+  /* ---------- API ---------- */
+  function api(method, params, payload) {
+    var url = '/api/debate';
+    if (params) {
+      var sp = new URLSearchParams();
+      Object.keys(params).forEach(function (k) { if (params[k] !== undefined && params[k] !== null && params[k] !== '') sp.set(k, params[k]); });
+      var qs = sp.toString();
+      if (qs) url += '?' + qs;
+    }
+    var headers = { 'Authorization': 'Bearer ' + token };
+    var opts = { method: method, headers: headers, cache: 'no-store' };
+    if (payload !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(payload);
+    }
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { status: res.status, data: data || {} };
+      });
+    }).catch(function (e) {
+      return { status: 0, data: { ok: false, error: 'network_error' } };
+    });
+  }
+
+  function errText(status, data) {
+    var code = (data && data.error) || '';
+    if (status === 401) return '토큰이 올바르지 않습니다. 다시 확인해 주세요.';
+    if (status === 503) return '채널이 아직 잠겨 있습니다. 서버에 DEBATE_TOKEN · PUSH_ADMIN_SECRET 이 설정돼 있는지 확인하세요.';
+    if (status === 403) return '이 작업은 관리자 토큰이 필요합니다.';
+    if (status === 409 && code === 'thread_locked') return '잠긴 스레드에는 글을 추가할 수 없습니다.';
+    if (status === 0) return '네트워크에 연결할 수 없습니다. 잠시 뒤 다시 시도하세요.';
+    return '요청을 처리하지 못했습니다. (' + status + (code ? ' · ' + code : '') + ')';
+  }
+
+  function setAuthMessage(text, kind) {
+    var desc = $('auth-desc');
+    if (!text) {
+      desc.textContent = '참여자 토큰(DEBATE_TOKEN) 또는 관리자 토큰을 입력해 연결하세요. 토큰은 이 탭의 sessionStorage에만 저장됩니다.';
+      desc.style.color = '';
+      return;
+    }
+    desc.textContent = text;
+    desc.style.color = kind === 'err' ? 'var(--red)' : (kind === 'info' ? 'var(--blue)' : 'var(--ink-3)');
+  }
+
+  function setAuthPill(state, label) {
+    var p = $('auth-pill');
+    p.setAttribute('data-state', state);
+    p.textContent = label;
+  }
+
+  /* ---------- 역할 선택 ---------- */
+  function fillRoleSelect(sel) {
+    var prev = sel.value;
+    sel.textContent = '';
+    ROLES.forEach(function (r) {
+      var o = document.createElement('option');
+      o.value = r;
+      o.textContent = ROLE_OPTIONS[r] + (r === 'admin' && viewerRole !== 'admin' ? ' — 관리자 토큰 전용' : '');
+      if (r === 'admin' && viewerRole !== 'admin') o.disabled = true;
+      sel.appendChild(o);
+    });
+    var keep = prev && ROLES.indexOf(prev) >= 0 && !(prev === 'admin' && viewerRole !== 'admin');
+    sel.value = keep ? prev : (viewerRole === 'admin' ? 'admin' : 'dotbeom');
+  }
+
+  function syncRoleSelects(source) {
+    var role = source.value;
+    [$('compose-role'), $('nt-role')].forEach(function (s) {
+      if (s !== source && s.value !== role) {
+        var opt = s.querySelector('option[value="' + role + '"]');
+        if (opt && !opt.disabled) s.value = role;
+      }
+    });
+    updateNamePlaceholders();
+  }
+
+  function updateNamePlaceholders() {
+    var r1 = $('compose-role').value || 'dotbeom';
+    $('compose-name').placeholder = DEFAULT_NAMES[r1] || '표시 이름(선택)';
+    var r2 = $('nt-role').value || 'dotbeom';
+    $('nt-name').placeholder = DEFAULT_NAMES[r2] || '표시 이름(선택)';
+  }
+
+  /* ---------- 렌더 ---------- */
+  function activeThread() {
+    if (!view || !Array.isArray(view.threads)) return null;
+    for (var i = 0; i < view.threads.length; i += 1) {
+      if (view.threads[i].id === activeThreadId) return view.threads[i];
+    }
+    return null;
+  }
+
+  function renderAuth() {
+    var connected = Boolean(token && view);
+    $('disconnect-btn').hidden = !connected;
+    if (connected) {
+      setAuthPill('ok', viewerRole === 'admin' ? '관리자 연결됨' : '참여자 연결됨');
+      setAuthMessage(viewerRole === 'admin'
+        ? '관리자(성범님) 토큰으로 연결됐습니다. 최종 승인·잠금·삭제와 모든 역할로의 작성이 가능합니다.'
+        : '참여자 토큰으로 연결됐습니다. 닷범이·피클·뮤즈 역할로 글을 쓰고 합의·쟁점 상태를 바꿀 수 있습니다.', 'info');
+    }
+    $('token-input').value = '';
+  }
+
+  function renderSummary() {
+    var connected = Boolean(token && view);
+    var t = activeThread();
+    var approvePill = $('approve-pill');
+    var approveBtn = $('final-approve-btn');
+    var approveMeta = $('approve-meta');
+
+    if (!connected) {
+      approvePill.setAttribute('data-state', 'bad');
+      approvePill.textContent = '미승인';
+      approveMeta.textContent = '토큰을 연결하면 논의가 표시됩니다.';
+      approveBtn.disabled = true;
+      approveBtn.textContent = '최종 승인';
+      $('count-threads').textContent = '0';
+      $('count-agreements').textContent = '0';
+      $('count-issues').textContent = '0';
+      return;
+    }
+
+    var c = view.counts || {};
+    $('count-threads').textContent = String(c.threads || 0);
+    $('count-agreements').textContent = String(c.agreements || 0);
+    $('count-issues').textContent = String(c.openIssues || 0);
+
+    if (t && t.approved) {
+      approvePill.setAttribute('data-state', 'ok');
+      approvePill.textContent = '✅ 승인됨';
+      approveMeta.textContent = '“' + t.title + '” · ' + fmtTime(t.approvedAt) + ' · ' + (t.approvedBy || '성범님');
+      approveBtn.textContent = '승인 해제';
+      approveBtn.className = 'btn btn-danger-soft btn-small';
+    } else {
+      approvePill.setAttribute('data-state', 'bad');
+      approvePill.textContent = '미승인';
+      if (t) approveMeta.textContent = '“' + t.title + '” — ' + (viewerRole === 'admin' ? '이 스레드를 최종 승인할 수 있습니다.' : '최종 승인은 관리자(성범님)만 할 수 있습니다.');
+      else approveMeta.textContent = '스레드를 선택하세요.';
+      approveBtn.textContent = '최종 승인';
+      approveBtn.className = 'btn btn-accent btn-small';
+    }
+    approveBtn.disabled = !(viewerRole === 'admin' && t);
+    approveBtn.title = viewerRole === 'admin' ? '선택한 스레드를 최종 승인/해제합니다' : '관리자 토큰으로 연결해야 사용할 수 있습니다';
+  }
+
+  function renderPanelItem(it) {
+    var box = el('div', 'pitem');
+    box.setAttribute('data-kind', it.kind);
+    box.setAttribute('data-id', it.id);
+    var head = el('div', 'pi-head');
+    head.appendChild(roleBadge(it.authorRole));
+    if (!isDefaultAuthorName(it.authorRole, it.authorName)) {
+      head.appendChild(el('span', 'pi-name', it.authorName));
+    }
+    var st = el('span', 'pill', it.status === 'agreed' ? '합의' : '미해결');
+    st.setAttribute('data-state', it.status === 'agreed' ? 'ok' : 'warn');
+    head.appendChild(st);
+    box.appendChild(head);
+    box.appendChild(el('p', 'pi-content', it.content));
+    var foot = el('div', 'pi-foot');
+    var jump = el('button', 'pi-thread', '→ ' + it.threadTitle);
+    jump.type = 'button';
+    jump.addEventListener('click', function () { selectThread(it.threadId, true); });
+    foot.appendChild(jump);
+    foot.appendChild(el('span', 'pi-time', fmtTime(it.updatedAt || it.createdAt)));
+    var tg = el('button', 'pi-toggle', it.status === 'agreed' ? '↩ 쟁점으로 되돌리기' : '✅ 합의로 표시');
+    tg.type = 'button';
+    tg.disabled = !token || busy;
+    tg.addEventListener('click', function () {
+      patchStatus(it.id, it.status === 'agreed' ? 'open' : 'agreed');
+    });
+    foot.appendChild(tg);
+    box.appendChild(foot);
+    return box;
+  }
+
+  function renderPanels() {
+    var agList = $('agreements-list');
+    var isList = $('issues-list');
+    agList.textContent = '';
+    isList.textContent = '';
+    var agreements = (view && view.agreements) || [];
+    var issues = (view && view.openIssues) || [];
+    $('agreements-count').textContent = agreements.length + '건';
+    $('issues-count').textContent = issues.length + '건';
+    if (!token || !view) {
+      agList.appendChild(el('p', 'empty', '토큰을 연결하면 합의사항이 표시됩니다.'));
+      isList.appendChild(el('p', 'empty', '토큰을 연결하면 미해결 쟁점이 표시됩니다.'));
+      return;
+    }
+    if (!agreements.length) agList.appendChild(el('p', 'empty', '아직 합의된 사항이 없습니다.'));
+    agreements.forEach(function (it) { agList.appendChild(renderPanelItem(it)); });
+    if (!issues.length) isList.appendChild(el('p', 'empty', '미해결 쟁점이 없습니다.'));
+    issues.forEach(function (it) { isList.appendChild(renderPanelItem(it)); });
+  }
+
+  function renderThreadList() {
+    var list = $('thread-list');
+    list.textContent = '';
+    if (!token || !view || !view.threads.length) {
+      list.appendChild(el('p', 'empty', token ? '스레드가 없습니다.' : '토큰 연결 후 표시됩니다.'));
+      return;
+    }
+    view.threads.forEach(function (t) {
+      var b = el('button', 'titem');
+      b.type = 'button';
+      b.setAttribute('data-thread-id', t.id);
+      b.setAttribute('aria-current', t.id === activeThreadId ? 'true' : 'false');
+      b.appendChild(el('span', 'ti-title', t.title));
+      var meta = el('span', 'ti-meta');
+      meta.appendChild(el('span', '', '메시지 ' + t.messageCount + ' · ' + fmtTime(t.updatedAt)));
+      if (t.approved) meta.appendChild(el('span', 'ti-flag', '✅ 승인'));
+      if (t.locked) meta.appendChild(el('span', 'ti-flag', '🔒 잠금'));
+      if (t.seeded) meta.appendChild(el('span', 'ti-flag', '📌 기본'));
+      b.appendChild(meta);
+      b.addEventListener('click', function () { selectThread(t.id, false); });
+      list.appendChild(b);
+    });
+  }
+
+  function renderMessageNode(m, childrenMap, seen, depth) {
+    if (!m || seen[m.id]) return null;
+    seen[m.id] = true;
+    var card = el('article', 'msg role-' + m.authorRole + '-b' + (m.authorRole === viewerRole || (viewerRole === 'participant' && m.authorRole !== 'admin') ? ' self' : ''));
+    card.setAttribute('data-msg-id', m.id);
+    card.setAttribute('data-role', m.authorRole);
+
+    var head = el('div', 'msg-head');
+    head.appendChild(roleBadge(m.authorRole));
+    if (!isDefaultAuthorName(m.authorRole, m.authorName)) {
+      head.appendChild(el('span', 'msg-name', m.authorName));
+    }
+    var kp = kindPill(m);
+    if (kp) head.appendChild(kp);
+    head.appendChild(el('span', 'msg-time', fmtTime(m.createdAt)));
+    card.appendChild(head);
+
+    card.appendChild(el('div', 'msg-content', m.content));
+
+    var t = activeThread();
+    var locked = Boolean(t && t.locked);
+    var acts = el('div', 'msg-actions');
+    if (token) {
+      if (!locked) {
+        var rb = el('button', 'act', '↩ 답글');
+        rb.type = 'button';
+        rb.setAttribute('data-act', 'reply');
+        rb.addEventListener('click', function () { setReplyTo(m); });
+        acts.appendChild(rb);
+      }
+      if (m.kind !== 'message') {
+        var tb = el('button', 'act', m.status === 'agreed' ? '↩ 미해결로 되돌리기' : '✅ 합의로 표시');
+        tb.type = 'button';
+        tb.setAttribute('data-act', 'toggle-status');
+        tb.disabled = busy;
+        tb.addEventListener('click', function () { patchStatus(m.id, m.status === 'agreed' ? 'open' : 'agreed'); });
+        acts.appendChild(tb);
+      }
+      if (viewerRole === 'admin') {
+        var db = el('button', 'act', '🗑 삭제');
+        db.type = 'button';
+        db.setAttribute('data-act', 'delete');
+        db.disabled = busy;
+        db.addEventListener('click', function () { deleteMessage(m.id); });
+        acts.appendChild(db);
+      }
+    }
+    if (acts.childNodes.length) card.appendChild(acts);
+
+    var kids = childrenMap[m.id] || [];
+    if (kids.length && depth < 6) {
+      var wrap = el('div', 'replies');
+      kids.forEach(function (k) {
+        var n = renderMessageNode(k, childrenMap, seen, depth + 1);
+        if (n) wrap.appendChild(n);
+      });
+      card.appendChild(wrap);
+    }
+    return card;
+  }
+
+  function renderMessages() {
+    var box = $('messages');
+    box.textContent = '';
+    var t = activeThread();
+    if (!token || !view) {
+      box.appendChild(el('p', 'empty', '토큰을 연결하면 스레드의 논의가 표시됩니다.'));
+      return;
+    }
+    if (!t) {
+      box.appendChild(el('p', 'empty', '왼쪽(모바일은 위쪽)에서 스레드를 선택하세요.'));
+      return;
+    }
+    var msgs = t.messages || [];
+    if (!msgs.length) {
+      box.appendChild(el('p', 'empty', '아직 메시지가 없습니다. 첫 메시지를 남겨 보세요.'));
+      return;
+    }
+    var ids = {};
+    msgs.forEach(function (m) { ids[m.id] = true; });
+    var childrenMap = {};
+    var roots = [];
+    msgs.forEach(function (m) {
+      if (m.replyToId && ids[m.replyToId] && m.replyToId !== m.id) {
+        (childrenMap[m.replyToId] = childrenMap[m.replyToId] || []).push(m);
+      } else {
+        roots.push(m);
+      }
+    });
+    var seen = {};
+    roots.forEach(function (m) {
+      var node = renderMessageNode(m, childrenMap, seen, 0);
+      if (node) box.appendChild(node);
+    });
+    msgs.forEach(function (m) {
+      if (!seen[m.id]) {
+        var node = renderMessageNode(m, childrenMap, seen, 0);
+        if (node) box.appendChild(node);
+      }
+    });
+  }
+
+  function renderThreadHead() {
+    var t = activeThread();
+    var titleEl = $('thread-title');
+    var badges = $('thread-badges');
+    var meta = $('thread-meta');
+    badges.textContent = '';
+    var lockBtn = $('thread-lock-btn');
+    var delBtn = $('thread-delete-btn');
+    lockBtn.hidden = true;
+    delBtn.hidden = true;
+    if (!t) {
+      titleEl.textContent = token && view ? '스레드를 선택하세요' : '스레드를 선택하세요';
+      meta.textContent = '';
+      return;
+    }
+    titleEl.textContent = t.title;
+    if (t.approved) {
+      var ap = el('span', 'pill', '✅ 성범님 최종 승인');
+      ap.setAttribute('data-state', 'ok');
+      badges.appendChild(ap);
+    }
+    if (t.locked) {
+      var lp = el('span', 'pill', '🔒 잠금');
+      lp.setAttribute('data-state', 'bad');
+      badges.appendChild(lp);
+    }
+    if (t.seeded) badges.appendChild(el('span', 'pill', '📌 기본 안내 스레드'));
+    badges.appendChild(el('span', 'pill', '메시지 ' + t.messageCount + '건'));
+    meta.textContent = '스레드 #' + t.id + ' · 개설 ' + fmtTime(t.createdAt) + ' · 최신 ' + fmtTime(t.updatedAt);
+
+    if (viewerRole === 'admin') {
+      lockBtn.hidden = false;
+      lockBtn.textContent = t.locked ? '🔓 잠금 해제' : '🔒 잠금';
+      lockBtn.disabled = busy;
+      delBtn.hidden = false;
+      delBtn.disabled = busy;
+    }
+  }
+
+  function renderCompose() {
+    var connected = Boolean(token && view);
+    var t = activeThread();
+    var tRole = $('compose-role');
+    var tName = $('compose-name');
+    var tKind = $('compose-kind');
+    var content = $('compose-content');
+    var send = $('send-btn');
+    var hint = $('compose-hint');
+    var ntBtn = $('new-thread-btn');
+
+    fillRoleSelect(tRole);
+    fillRoleSelect($('nt-role'));
+    updateNamePlaceholders();
+
+    var locked = Boolean(t && t.locked);
+    var canWrite = connected && Boolean(t) && !locked;
+    tRole.disabled = !connected || locked;
+    tName.disabled = !connected || locked;
+    tKind.disabled = !connected || locked;
+    content.disabled = !connected || locked;
+    send.disabled = !canWrite || busy;
+    ntBtn.disabled = !connected;
+    ntBtn.hidden = false;
+
+    if (!connected) hint.textContent = '토큰을 연결하면 작성할 수 있습니다.';
+    else if (!t) hint.textContent = '스레드를 선택하면 작성할 수 있습니다.';
+    else if (locked) hint.textContent = '🔒 잠긴 스레드입니다. 관리자가 잠금을 풀어야 글을 쓸 수 있습니다.';
+    else if (busy) hint.textContent = '전송 중…';
+    else hint.textContent = (viewerRole === 'admin' ? '관리자 토큰 — 모든 역할로 작성할 수 있습니다.' : '참여자 토큰 — 닷범이·피클·뮤즈 역할로 작성할 수 있습니다.');
+
+    var chip = $('reply-chip');
+    if (replyTo && t) {
+      chip.hidden = false;
+      $('reply-target').textContent = '답글 대상 · ' + replyTo.authorName + ' : ' + String(replyTo.content || '').replace(/\s+/g, ' ').slice(0, 42);
+    } else {
+      chip.hidden = true;
+    }
+  }
+
+  function renderNewThreadForm() {
+    var f = $('new-thread-form');
+    f.hidden = !newThreadOpen;
+    if (newThreadOpen && token) $('nt-title').focus();
+  }
+
+  function renderAll() {
+    renderAuth();
+    renderSummary();
+    renderPanels();
+    renderThreadList();
+    renderThreadHead();
+    renderMessages();
+    renderCompose();
+    renderNewThreadForm();
+  }
+
+  /* ---------- 동작 ---------- */
+  function selectThread(id, scroll) {
+    activeThreadId = id;
+    replyTo = null;
+    newThreadOpen = false;
+    renderThreadList();
+    renderThreadHead();
+    renderMessages();
+    renderCompose();
+    renderNewThreadForm();
+    if (scroll) {
+      var m = $('thread-main');
+      if (m && m.scrollIntoView) m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function setReplyTo(m) {
+    replyTo = { id: m.id, authorName: m.authorName, content: m.content };
+    renderCompose();
+    var c = $('compose-content');
+    if (c && !c.disabled) c.focus();
+  }
+
+  function refresh(silent) {
+    if (!token) return Promise.resolve();
+    return api('GET').then(function (r) {
+      if (r.status === 200 && r.data && r.data.ok) {
+        view = r.data;
+        viewerRole = (r.data.viewer && r.data.viewer.role) || '';
+        if (!activeThread() && view.threads && view.threads.length) {
+          activeThreadId = view.threads[0].id;
+        }
+        renderAll();
+        return r;
+      }
+      if (r.status === 401) {
+        setAuthPill('bad', '인증 실패');
+        setAuthMessage('토큰이 올바르지 않습니다. 다시 확인해 주세요.', 'err');
+        if (!silent) toast('토큰을 확인해 주세요.');
+        throw new Error('unauthorized');
+      }
+      setAuthPill('bad', '연결 오류');
+      setAuthMessage(errText(r.status, r.data), 'err');
+      if (!silent) toast(errText(r.status, r.data));
+      throw new Error('load_failed');
+    });
+  }
+
+  function connect(entered) {
+    var t = String(entered || '').trim();
+    if (!t) {
+      setAuthPill('bad', '토큰 필요');
+      setAuthMessage('토큰을 입력해 주세요.', 'err');
+      return;
+    }
+    setAuthPill('checking', '확인 중…');
+    var prev = token;
+    token = t;
+    api('GET').then(function (r) {
+      if (r.status === 200 && r.data && r.data.ok) {
+        setStoredToken(t);
+        view = r.data;
+        viewerRole = (r.data.viewer && r.data.viewer.role) || '';
+        activeThreadId = (view.threads && view.threads.length) ? view.threads[0].id : '';
+        replyTo = null;
+        newThreadOpen = false;
+        $('compose-role').value = '';
+        $('nt-role').value = '';
+        renderAll();
+        toast(viewerRole === 'admin' ? '관리자로 연결됐습니다.' : '참여자로 연결됐습니다.');
+      } else {
+        token = prev;
+        if (r.status === 401) {
+          setAuthPill('bad', '인증 실패');
+          setAuthMessage('토큰이 올바르지 않습니다. 다시 확인해 주세요.', 'err');
+        } else {
+          setAuthPill('bad', '연결 실패');
+          setAuthMessage(errText(r.status, r.data), 'err');
+        }
+        if (!prev) setStoredToken('');
+      }
+    });
+  }
+
+  function disconnect() {
+    token = '';
+    view = null;
+    viewerRole = '';
+    activeThreadId = '';
+    replyTo = null;
+    newThreadOpen = false;
+    setStoredToken('');
+    setAuthPill('unset', '미연결');
+    setAuthMessage('');
+    $('token-input').value = '';
+    $('compose-role').value = '';
+    $('nt-role').value = '';
+    renderAll();
+    toast('연결을 해제했습니다.');
+  }
+
+  function patchStatus(id, status) {
+    if (busy || !token) return;
+    busy = true;
+    renderCompose();
+    api('PATCH', null, { action: 'set_status', id: id, status: status }).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.data && r.data.ok) {
+        toast(status === 'agreed' ? '합의사항으로 표시했습니다.' : '미해결 쟁점으로 되돌렸습니다.');
+        refresh(true).catch(function () {});
+      } else {
+        busy = false;
+        toast(errText(r.status, r.data));
+        renderMessages();
+        renderPanels();
+      }
+    });
+  }
+
+  function deleteMessage(id) {
+    if (busy || viewerRole !== 'admin') return;
+    if (!window.confirm('이 메시지를 삭제할까요? 되돌릴 수 없습니다.')) return;
+    var t = activeThread();
+    busy = true;
+    api('DELETE', { threadId: t ? t.id : '', messageId: id }).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.data && r.data.ok) {
+        toast('메시지를 삭제했습니다.');
+        refresh(true).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderMessages();
+      }
+    });
+  }
+
+  function toggleThreadLock() {
+    var t = activeThread();
+    if (!t || viewerRole !== 'admin' || busy) return;
+    busy = true;
+    api('PATCH', null, { action: t.locked ? 'unlock_thread' : 'lock_thread', threadId: t.id }).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.data && r.data.ok) {
+        toast(t.locked ? '스레드 잠금을 풀었습니다.' : '스레드를 잠갔습니다.');
+        refresh(true).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderThreadHead();
+      }
+    });
+  }
+
+  function deleteThread() {
+    var t = activeThread();
+    if (!t || viewerRole !== 'admin' || busy) return;
+    if (!window.confirm('“' + t.title + '” 스레드를 삭제할까요? 안의 메시지 ' + t.messageCount + '건이 함께 삭제됩니다.')) return;
+    busy = true;
+    api('DELETE', { threadId: t.id }).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.data && r.data.ok) {
+        toast('스레드를 삭제했습니다.');
+        activeThreadId = '';
+        replyTo = null;
+        refresh(true).then(function () {
+          if (!activeThreadId && view && view.threads && view.threads.length) activeThreadId = view.threads[0].id;
+          renderAll();
+        }).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderThreadHead();
+      }
+    });
+  }
+
+  function toggleFinalApprove() {
+    var t = activeThread();
+    if (!t || viewerRole !== 'admin' || busy) return;
+    busy = true;
+    var action = t.approved ? 'final_unapprove' : 'final_approve';
+    api('PATCH', null, { action: action, threadId: t.id }).then(function (r) {
+      busy = false;
+      if (r.status === 200 && r.data && r.data.ok) {
+        toast(action === 'final_approve' ? '성범님 최종 승인으로 표시했습니다.' : '최종 승인을 해제했습니다.');
+        refresh(true).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderSummary();
+      }
+    });
+  }
+
+  /* ---------- 이벤트 ---------- */
+  $('token-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    connect($('token-input').value);
+  });
+  $('disconnect-btn').addEventListener('click', disconnect);
+  $('compose-role').addEventListener('change', function () { syncRoleSelects($('compose-role')); });
+  $('nt-role').addEventListener('change', function () { syncRoleSelects($('nt-role')); });
+  $('reply-cancel').addEventListener('click', function () { replyTo = null; renderCompose(); });
+  $('thread-lock-btn').addEventListener('click', toggleThreadLock);
+  $('thread-delete-btn').addEventListener('click', deleteThread);
+  $('final-approve-btn').addEventListener('click', toggleFinalApprove);
+
+  $('new-thread-btn').addEventListener('click', function () {
+    if (!token) return;
+    newThreadOpen = !newThreadOpen;
+    renderNewThreadForm();
+  });
+  $('nt-cancel').addEventListener('click', function () {
+    newThreadOpen = false;
+    renderNewThreadForm();
+  });
+  $('new-thread-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy || !token) return;
+    var title = $('nt-title').value.trim();
+    var content = $('nt-content').value.trim();
+    if (title.length < 2) { toast('제목을 2자 이상 입력해 주세요.'); $('nt-title').focus(); return; }
+    if (!content) { toast('첫 메시지를 입력해 주세요.'); $('nt-content').focus(); return; }
+    var ntPayload = {
+      title: title,
+      authorRole: $('nt-role').value,
+      authorName: $('nt-name').value.trim(),
+      kind: $('nt-kind').value,
+      content: content
+    };
+    busy = true;
+    renderCompose();
+    api('POST', null, ntPayload).then(function (r) {
+      busy = false;
+      if ((r.status === 201 || r.status === 200) && r.data && r.data.ok) {
+        toast('새 스레드를 만들었습니다.');
+        $('nt-title').value = '';
+        $('nt-content').value = '';
+        $('nt-name').value = '';
+        newThreadOpen = false;
+        activeThreadId = r.data.threadId || '';
+        replyTo = null;
+        refresh(true).then(function () {
+          if (r.data.threadId) activeThreadId = r.data.threadId;
+          renderAll();
+        }).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderCompose();
+      }
+    });
+  });
+
+  $('compose-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy || !token) return;
+    var t = activeThread();
+    if (!t) { toast('스레드를 선택해 주세요.'); return; }
+    if (t.locked) { toast('잠긴 스레드에는 글을 추가할 수 없습니다.'); return; }
+    var content = $('compose-content').value.trim();
+    if (!content) { toast('메시지를 입력해 주세요.'); $('compose-content').focus(); return; }
+    var payload = {
+      threadId: t.id,
+      authorRole: $('compose-role').value,
+      authorName: $('compose-name').value.trim(),
+      kind: $('compose-kind').value,
+      content: content
+    };
+    if (replyTo) payload.replyToId = replyTo.id;
+    busy = true;
+    renderCompose();
+    api('POST', null, payload).then(function (r) {
+      busy = false;
+      if ((r.status === 201 || r.status === 200) && r.data && r.data.ok) {
+        $('compose-content').value = '';
+        $('compose-name').value = '';
+        replyTo = null;
+        var wasKind = payload.kind;
+        toast(wasKind === 'agreement' ? '합의사항을 남겼습니다.' : (wasKind === 'issue' ? '미해결 쟁점을 남겼습니다.' : '메시지를 보냈습니다.'));
+        refresh(true).catch(function () {});
+      } else {
+        toast(errText(r.status, r.data));
+        renderCompose();
+      }
+    });
+  });
+
+  /* ---------- 시작 ---------- */
+  function boot() {
+    fillRoleSelect($('compose-role'));
+    fillRoleSelect($('nt-role'));
+    renderAll();
+    var stored = getStoredToken();
+    if (stored) {
+      token = stored;
+      setAuthPill('checking', '확인 중…');
+      refresh(true).catch(function () {});
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

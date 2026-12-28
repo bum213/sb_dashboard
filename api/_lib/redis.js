@@ -490,7 +490,44 @@ async function saveRequests(list) {
   await redis('SET', REQUESTS_KEY, JSON.stringify(list));
 }
 
+/* ---------- /debate 협업 채널 ----------
+ * sb:debate:state  STRING  JSON { version, seededAt, createdAt, updatedAt, approved, approvedAt, approvedBy,
+ *                                 threads: [{ id, title, authorRole, authorName, createdAt, updatedAt, locked,
+ *                                             approved, approvedAt, approvedBy, messages: [...] }] }
+ * 독립 키 — 기존 sb:push:* · sb:requests · sb:banner:* · sb:visits:* 키와 완전히 분리되어
+ * 협업 채널의 읽기·쓰기가 대시보드 운영 데이터에 영향을 주지 않습니다.
+ * TTL 없음 — 관리자가 정리(DELETE /api/debate)할 때까지 유지합니다.
+ */
+const DEBATE_KEY = 'sb:debate:state';
+
+async function loadDebate() {
+  const raw = await redis('GET', DEBATE_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.threads)) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function saveDebate(state) {
+  if (!state || typeof state !== 'object') throw new Error('invalid_debate_state');
+  await redis('SET', DEBATE_KEY, JSON.stringify(state));
+  return state;
+}
+
+async function clearDebate() {
+  const deleted = await redis('DEL', DEBATE_KEY);
+  return typeof deleted === 'number' ? deleted : parseInt(deleted, 10) || 0;
+}
+
 module.exports = {
+  DEBATE_KEY,
+  loadDebate,
+  saveDebate,
+  clearDebate,
   SUBS_KEY,
   NOTIFS_KEY,
   NOTIFICATION_ID_RE,

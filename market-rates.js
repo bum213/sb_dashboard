@@ -28,10 +28,11 @@
     { id: '3Y', label: '3년', ja: '3年', months: 36 },
     { id: '5Y', label: '5년', ja: '5年', months: 60 }
   ];
+  /* v103: '월별' → '월말 기준' — 각 달의 마지막 영업일(월말 종가)만 추리는 기준임을 분명히 합니다. */
   var FREQS = [
     { id: 'D', label: '일별', ja: '日別' },
     { id: 'W', label: '주별', ja: '週別' },
-    { id: 'M', label: '월별', ja: '月別' }
+    { id: 'M', label: '월말 기준', ja: '月末基準' }
   ];
 
   /* 금리 통합 추이 지표 17종 — 색상은 고대비 팔레트(선끼리 구분되는 색). v44: 국고 30년(한국)·미 국채 30년(미국) 추가 */
@@ -405,7 +406,7 @@
         + '</div></div>';
     }).join('');
 
-    root.innerHTML = '<h2 class="sec">' + j('금리 통합 추이', '金利統合推移') + ' <span class="tag">' + j('기준일 ' + D.dates[D.N - 1], '基準日 ' + D.dates[D.N - 1]) + '</span></h2>'
+    root.innerHTML = '<h2 class="sec">' + j('금리 통합 추이', '金利統合推移') + ' <span class="tag">' + j('최종 관측 ' + D.dates[D.N - 1], '最終観測 ' + D.dates[D.N - 1]) + '</span></h2>'
       + '<p class="sec-desc">' + j('한국은행·미 연준 기준금리(계단형), 한국 국고채 1·3·5·10·30년, 미국 국채 30년, 단기시장·신용·수신금리를 한 차트에서 비교합니다. 위 지표 선택에서 여러 개를 켜고 끌 수 있고, 기준금리 변경 시점과 폭을 함께 표시합니다.',
         '韓国銀行・米連準の基準金利（階段型）、韓国国債1・3・5・10・30年、米国国債30年、短期市場・信用・受信金利を1つのチャートで比較します。上の指標選択で複数選択でき、基準金利の変更時点と幅も表示します。') + '</p>'
       + '<div class="card">'
@@ -413,12 +414,13 @@
       + '<div id="mr-rate-chips">' + chipsHtml + '</div>'
       + '</div>'
       + '<div class="card">'
-      + '<div class="chart-head"><div><h3>' + j('주요 금리 통합 추이', '主要金利の統合推移') + '</h3><p class="chart-sub">' + j('일별·주별·월별 조회. 기준금리는 결정일 계단형, 시장금리는 선형입니다. 마우스를 올리거나 탭하면 그 날의 값을 보여 줍니다.', '日別・週別・月別照会。基準金利は決定日階段型、市場金利は線形です。マウスを重ねるかタップするとその日の値を表示します。') + '</p></div><span class="unit">' + j('단위: 연 %', '単位：年 %') + '</span></div>'
+      + '<div class="chart-head"><div><h3>' + j('주요 금리 통합 추이', '主要金利の統合推移') + '</h3><p class="chart-sub">' + j('일별·주별·월말 기준 조회. 월말 기준은 각 달의 마지막 영업일(월말 종가)만 추리고, 아직 끝나지 않은 이번 달은 진행 중으로 보고 가장 최근 영업일 값을 월말 값으로 표시합니다. 기준금리는 결정일 계단형, 시장금리는 선형입니다. 마우스를 올리거나 탭하면 그 날의 값을 보여 줍니다.', '日別・週別・月末基準照会。月末基準は各月の最終営業日（月末終値）のみを抽出し、未了の今月は進行中として直近営業日の値を月末値として表示します。基準金利は決定日階段型、市場金利は線形です。マウスを重ねるかタップするとその日の値を表示します。') + '</p></div><span class="unit">' + j('단위: 연 %', '単位：年 %') + '</span></div>'
       + '<div class="mr-controls">'
       + '  <div class="mr-ctl-row"><span class="mr-ctl-label">' + j('기간', '期間') + '</span><div class="mr-seg" id="mr-rate-periods" role="group" aria-label="' + j('조회 기간', '照会期間') + '">'
       + PERIODS.map(function (p) { return '<button type="button" data-period="' + p.id + '" aria-pressed="' + (state.rates.period === p.id ? 'true' : 'false') + '">' + esc(j(p.label, p.ja)) + '</button>'; }).join('') + '</div></div>'
-      + '  <div class="mr-ctl-row"><span class="mr-ctl-label">' + j('주기', '周期') + '</span><div class="mr-seg" id="mr-rate-freqs" role="group" aria-label="' + j('조회 주기', '照会周期') + '">'
+      + '  <div class="mr-ctl-row"><span class="mr-ctl-label">' + j('기준', '基準') + '</span><div class="mr-seg" id="mr-rate-freqs" role="group" aria-label="' + j('조회 기준 (일별 · 주별 · 월말 기준)', '照会基準（日別・週別・月末基準）') + '">'
       + FREQS.map(function (f) { return '<button type="button" data-freq="' + f.id + '" aria-pressed="' + (state.rates.freq === f.id ? 'true' : 'false') + '">' + esc(j(f.label, f.ja)) + '</button>'; }).join('') + '</div></div>'
+      + '  <div class="mr-ctl-row mr-csv-row"><span class="mr-ctl-label">' + j('저장', '保存') + '</span><button type="button" class="mr-csv" id="mr-rate-csv">⬇ ' + j('엑셀(CSV) 다운로드', 'エクセル(CSV)ダウンロード') + '</button><span class="mr-csv-hint">' + j('선택한 지표·기간·기준 그대로', '選択した指標・期間・基準のまま') + '</span></div>'
       + '</div>'
       + '<div class="mr-chart-wrap" id="mr-rate-chartwrap">'
       +   '<svg id="mr-rate-chart" class="mr-svg" viewBox="0 0 680 300" role="img" aria-label="' + j('주요 금리 통합 추이 차트', '主要金利の統合推移チャート') + '"></svg>'
@@ -458,6 +460,9 @@
         updateRateViews();
       });
     });
+
+    var csvBtn = root.querySelector('#mr-rate-csv');
+    if (csvBtn) csvBtn.addEventListener('click', function () { downloadRatesCsv(); });
 
     var wrap = root.querySelector('#mr-rate-chartwrap');
     wrap.addEventListener('pointermove', function (e) {
@@ -638,9 +643,9 @@
     var freq = state.rates.freq;
     var txt = T('출처: 한국은행 ECOS 817Y002·722Y001·121Y002·121Y004, 금융투자협회 채권정보센터 시가평가(은행채 AAA 1·3년), 미 연준 FOMC, 미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년 일별 — 미국 휴장일은 null). 일별 금리는 영업일 최종호가수익률 기준이며, KOFR은 1영업일 늦게 공표되어 마지막 날 값이 비어 있습니다(null).',
       '出所: 韓国銀行 ECOS 817Y002・722Y001・121Y002・121Y004、金融投資協会 債券情報センター 時価評価（銀行債 AAA 1・3年）、米連準 FOMC、米財務省 Daily Treasury Par Yield Curve Rates（米国国債30年 日別 — 米国休場日は null）。日別金利は営業日最終呼び値利回り基準で、KOFRは1営業日遅れて公表されるため最終日の値は空欄（null）です。');
-    if (freq !== 'M') txt += T(' 주별·월별 보기는 각 주·월의 마지막 관측값이며, 수신금리(은행·저축은행 12개월 정기예금)는 월별 통계여서 공표 월의 마지막 영업일 위치에만 표시됩니다.',
-      ' 週別・月別表示は各週・月の最終観測値で、受信金利（銀行・貯蓄銀行 12ヶ月定期預金）は月別統計のため公表月の最終営業日のみに表示されます。');
-    if (freq === 'M') txt += T(' 월별 보기는 각 달의 마지막 관측값입니다. 수신금리 월별 통계의 최신 공표월은 ' + D.monthlyDates[D.monthlyDates.length - 1] + '입니다.', ' 月別表示は各月の最終観測値です。受信金利の最新公表月は ' + D.monthlyDates[D.monthlyDates.length - 1] + 'です。');
+    if (freq !== 'M') txt += T(' 주별 보기는 각 주의 마지막 관측값이며, 수신금리(은행·저축은행 12개월 정기예금)는 월별 통계여서 공표 월의 마지막 영업일 위치에만 표시됩니다.',
+      ' 週別表示は各週の最終観測値で、受信金利（銀行・貯蓄銀行 12ヶ月定期預金）は月別統計のため公表月の最終営業日のみに表示されます。');
+    if (freq === 'M') txt += T(' 월말 기준 보기는 각 달의 마지막 영업일 종가(최종호가수익률)만 추린 것입니다. 아직 끝나지 않은 이번 달(' + D.dates[D.N - 1].slice(0, 7) + ')은 가장 최근 영업일인 ' + D.dates[D.N - 1] + ' 값을 월말 값으로 표시합니다. 수신금리 월별 통계의 최신 공표월은 ' + D.monthlyDates[D.monthlyDates.length - 1] + '입니다.', ' 月末基準表示は各月の最終営業日の終値（最終呼び値利回り）のみを抽出したものです。未了の今月（' + D.dates[D.N - 1].slice(0, 7) + '）は直近営業日である ' + D.dates[D.N - 1] + ' の値を月末値として表示します。受信金利の月別統計の最新公表月は ' + D.monthlyDates[D.monthlyDates.length - 1] + 'です。');
     txt += T(' 기준금리는 결정일 계단형으로 변경이 없으면 직전 값을 유지합니다. 값이 없는 날·지표는 표시하지 않으며 임의 보간하지 않습니다.', ' 基準金利は決定日階段型で、変更がなければ直前値を維持します。値のない日・指標は表示せず、任意補間はしません。');
     el.textContent = txt;
   }
@@ -651,6 +656,77 @@
     renderRateEvents();
     renderRateTable();
     renderRateNote();
+  }
+
+  /* ---------- v103: 선택한 지표·기간·기준 그대로 엑셀(CSV) 다운로드 ----------
+     · 화면에 그려진 것과 같은 pointsFor(선택 지표, 현재 기간, 현재 기준)를 사용합니다.
+     · 월말 기준은 각 달의 마지막 관측 영업일(월말 종가) 행만 만들고, 이번 달은 '진행 중(최근 영업일)'으로 구분합니다.
+     · UTF-8 BOM(\uFEFF)을 붙여 엑셀에서 한글이 깨지지 않고 바로 열리도록 합니다. */
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function csvText(rows) {
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function saveCsvFile(filename, text) {
+    try {
+      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  function buildRatesCsvRows() {
+    var ids = selectedRateIds(), freq = state.rates.freq;
+    var i0 = periodStartIdx(state.rates.period), i1 = D.N - 1;
+    var lastDate = D.dates[D.N - 1], curMonth = lastDate.slice(0, 7);
+    var raw = ids.map(function (id) {
+      var p = pointsFor(id, freq, i0, i1), map = {};
+      p.forEach(function (q) { map[freq === 'M' ? q.d.slice(0, 7) : q.d] = q; });
+      return { id: id, ind: IND[id], map: map };
+    });
+    var seen = {}, keys = [];
+    raw.forEach(function (r) { Object.keys(r.map).forEach(function (k) { if (!seen[k]) { seen[k] = 1; keys.push(k); } }); });
+    keys.sort();
+    function head(id) { var ind = IND[id]; return T(ind.name, ind.ja) + ' (%)'; }
+    var rows = [];
+    if (freq === 'M') {
+      rows.push([T('기준월', '基準月'), T('기준일(마지막 영업일)', '基準日(最終営業日)'), T('월말 구분', '月末区分')].concat(ids.map(head)));
+      keys.forEach(function (ym) {
+        var dates = raw.map(function (r) { return r.map[ym] ? r.map[ym].d : null; }).filter(Boolean).sort();
+        var d = dates.length ? dates[dates.length - 1] : (ym + '-01');
+        var y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7));
+        var lastCal = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+        var complete = ym !== curMonth || Number(lastDate.slice(8, 10)) >= lastCal;
+        rows.push([ym, d, complete ? T('월말', '月末') : T('진행 중(최근 영업일)', '進行中（直近営業日）')].concat(raw.map(function (r) { var q = r.map[ym]; return q ? q.v : ''; })));
+      });
+    } else {
+      rows.push([T('날짜', '日付')].concat(ids.map(head)));
+      keys.forEach(function (d) {
+        rows.push([d].concat(raw.map(function (r) { var q = r.map[d]; return q ? q.v : ''; })));
+      });
+    }
+    return rows;
+  }
+  function downloadRatesCsv() {
+    var rows = buildRatesCsvRows();
+    if (rows.length < 2) {
+      try { if (typeof window.sbToast === 'function') window.sbToast(T('다운로드할 값이 없습니다.', 'ダウンロードする値がありません。')); } catch (e) {}
+      return;
+    }
+    var per = null; PERIODS.forEach(function (p) { if (p.id === state.rates.period) per = p; });
+    var freqLab = state.rates.freq === 'M' ? T('월말기준', '月末基準') : state.rates.freq === 'W' ? T('주별', '週別') : T('일별', '日別');
+    var perLab = per ? T(per.label, per.ja) : state.rates.period;
+    var fname = (isJa() ? 'みんなの貯蓄銀行_金利統合推移_' : '모두의저축은행_금리통합추이_') + freqLab + '_' + perLab + '_' + D.dates[D.N - 1] + '.csv';
+    if (saveCsvFile(fname, csvText(rows))) {
+      try { if (typeof window.sbToast === 'function') window.sbToast(T('엑셀(CSV) 파일을 내려받았습니다.', 'エクセル(CSV)ファイルをダウンロードしました。')); } catch (e) {}
+    }
   }
 
   /* =====================================================================
@@ -694,7 +770,7 @@
     if (!root) return;
     var j = T, last = D.dates[D.N - 1];
     if (!state.curve.customDate) state.curve.customDate = addMonths(last, -6);
-    root.innerHTML = '<h2 class="sec">' + j('국고채 수익률 곡선', '国債利回り曲線') + ' <span class="tag">' + j('기준일 ' + last, '基準日 ' + last) + '</span></h2>'
+    root.innerHTML = '<h2 class="sec">' + j('국고채 수익률 곡선', '国債利回り曲線') + ' <span class="tag">' + j('최종 관측 ' + last, '最終観測 ' + last) + '</span></h2>'
       + '<p class="sec-desc">' + j('만기 1·2·3·5·10·20·30·50년 국고채 수익률을 현재와 1주·1개월·3개월·1년 전, 사용자 지정 기준일과 비교합니다. 형태 분류는 명확한 수치 기준(10년−1년)에 따른 기계적 구분이며 경기 전망이나 향후 기준금리 방향을 단정하지 않습니다.',
         '満期1・2・3・5・10・20・30・50年の国債利回りを、現在と1週・1ヶ月・3ヶ月・1年前、指定日と比較します。形状分類は明確な数値基準（10年−1年）による機械的分類であり、景気見通しや今後の基準金利方向を断定しません。') + '</p>'
       + '<div class="card">'
@@ -1010,7 +1086,7 @@
       return '<button type="button" class="mr-chip mr-cmpchip" data-cmp="' + s.id + '" aria-pressed="' + (state.spread.cmp[s.id] ? 'true' : 'false') + '"><i class="sw" style="background:' + s.color + '"></i>' + esc(j(s.short, s.jaShort)) + '</button>';
     }).join('');
 
-    root.innerHTML = '<h2 class="sec">' + j('금리 스프레드', '金利スプレッド') + ' <span class="tag">' + j('기준일 ' + last, '基準日 ' + last) + '</span></h2>'
+    root.innerHTML = '<h2 class="sec">' + j('금리 스프레드', '金利スプレッド') + ' <span class="tag">' + j('최종 관측 ' + last, '最終観測 ' + last) + '</span></h2>'
       + '<p class="sec-desc">' + j('정책·시장, 장단기, 신용, 수신금리 스프레드를 bp(1bp = 0.01%p) 단위로 분석합니다. 1·3·5년 평균, 과거 최고·최저, 현재의 분포상 위치, 전일·전주·전월·전년 대비 변화를 보여 주며, 확대·축소의 해석은 시장 환경에 따라 달라질 수 있습니다.',
         '政策・市場、長短金利、信用、受信金利スプレッドをbp（1bp = 0.01%p）単位で分析します。1・3・5年平均、過去最高・最低、現在の分布上の位置、前日・前週・前月・前年比の変化を表示し、拡大・縮小の解釈は市場環境により異なります。') + '</p>'
       + '<div id="mr-spread-alerts"></div>'

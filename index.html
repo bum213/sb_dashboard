@@ -217,6 +217,9 @@
   .hero h1{margin:0; font-size:clamp(22px, 6.4vw, 31px); line-height:1.25; font-weight:900; letter-spacing:-.025em; color:var(--navy)}
   .hero-meta{margin:3px 0 0; font-size:clamp(11.5px, 3.73vw, 14px); color:var(--ink-3); font-weight:600}
   @media (min-width:320px){ .hero h1, .hero-meta{white-space:nowrap} }
+  /* v103: 헤더 부제는 정기예금·시장 기준일을 나눠 표기 — 모바일에서도 한 줄 유지(≤430px는 글자를 조금 작게) */
+  .hero-meta{line-height:1.4}
+
 
   /* ---------- sticky tabs ---------- */
   .tabbar{position:sticky; top:0; z-index:40; background:rgba(255,255,255,.97); border-bottom:1px solid var(--line);
@@ -1124,6 +1127,10 @@
   }
   @media (max-width:420px){ .mkt{padding:12px 12px 11px} .mkt .as{font-size:11.5px} .mkt .chg{font-size:12px} }
 
+  /* v103: 시장현황 요약 제목 옆 실제 기준일 배지(국채·CD·증시 12/28 · 환율 12/29) */
+  #mkt-basis-tag{margin-left:6px; background:#f1f5f9; color:#334155; border-color:#cbd5e1; font-weight:700}
+  @media (max-width:640px){ #mkt-basis-tag{margin-left:0} }
+
   /* ---------- 주요 증시 추이 모달 (v81) ---------- */
   .mkt{cursor:pointer; transition:border-color .15s, box-shadow .15s}
   .mkt:hover{border-color:#9fb3cf; box-shadow:0 8px 22px rgba(18,38,78,.10)}
@@ -1140,6 +1147,21 @@
   .mkt-modal .sub2 .mkt-nw{white-space:nowrap}
   .mkt-modal .modal-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-top:12px}
   .mkt-modal .modal-foot{flex:0 0 auto; padding:12px 24px calc(14px + env(safe-area-inset-bottom))}
+  /* v103: 기간 탭 + 일별/월말 기준 전환(한 줄, 좁으면 자연 줄바꿈) · CSV 버튼 */
+  .mkt-headrow{display:flex; align-items:center; justify-content:space-between; gap:8px 10px; padding:0 24px 10px; border-bottom:1px solid var(--line); flex:0 0 auto; flex-wrap:wrap}
+  .mkt-headrow .pol-tabs{padding:0; border-bottom:0; flex:0 1 auto; min-width:0}
+  .mkt-modes{flex:0 0 auto}
+  .mkt-modal .rm-actions{display:flex; gap:8px}
+  .mkt-modal .rm-actions .rm-act{flex:1 1 0; min-width:0; padding:11px 10px; font-size:13.5px; text-align:center}
+  @media (max-width:640px){
+    .mkt-headrow{padding:0 18px 10px}
+    .mkt-headrow .pol-tab{font-size:12.5px; padding:6px 10px}
+    .mkt-modal .rm-actions .rm-act{font-size:12.5px; padding:10px 6px; white-space:nowrap}
+  }
+  @media (max-width:359px){
+    .mkt-modal .rm-actions{flex-wrap:wrap}
+    .mkt-modal .rm-actions .rm-act{flex:1 1 100%}
+  }
   .mkt-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
   .mkt-stats .rate-stat.main .v{font-size:clamp(17px,3.4vw,24px); white-space:nowrap}
   .mkt-stats .rate-stat .s .up{color:#b42318}
@@ -1401,6 +1423,12 @@
   .urgent-card .uc-src{margin:8px 0 0; font-size:12.5px; line-height:1.6; color:var(--ink-3); font-weight:600}
   .urgent-sec{color:var(--red)}
   .urgent-sec .tag{background:var(--red-soft); color:var(--red); border-color:#f2c2bc}
+  /* v103: 주목(notice)만 있을 때는 긴급(빨강)이 아니라 주목(주황) 톤으로 표시 */
+  .urgent-sec.is-notice{color:var(--amber)}
+  .urgent-sec.is-notice .tag{background:var(--amber-soft); color:var(--amber); border-color:#f0d9a8}
+  .urgent-banner.is-notice{background:#fffbeb; border-color:#f0d9a8; border-left-color:var(--amber)}
+  .urgent-banner.is-notice .ub-tag, .urgent-banner.is-notice .ub-count, .urgent-banner.is-notice .ub-go{color:var(--amber)}
+  .urgent-banner.is-notice .ub-count{border-color:#f0d9a8}
   .urgent-flash{animation:urgentFlash 1.1s ease 2}
   @keyframes urgentFlash{0%,100%{box-shadow:var(--shadow)}50%{box-shadow:0 0 0 4px rgba(180,35,24,.22), var(--shadow)}}
   .urgent-empty{display:none}
@@ -1632,6 +1660,12 @@
   .mr-seg button:hover{color:var(--navy); background:#e2e8f0}
   .mr-seg button[aria-pressed="true"]{background:var(--navy); color:#fff}
   .mr-seg button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  /* v103: 선택 지표·기간·기준 그대로 엑셀(CSV) 다운로드 버튼 */
+  .mr-csv-row{align-items:center}
+  .mr-csv{appearance:none; cursor:pointer; border:1.5px solid var(--navy); background:var(--navy); color:#fff; font:inherit; font-size:12.5px; font-weight:800; border-radius:10px; padding:7px 12px; line-height:1.25; white-space:nowrap; -webkit-tap-highlight-color:transparent}
+  .mr-csv:hover{background:var(--navy-2); border-color:var(--navy-2)}
+  .mr-csv:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mr-csv-hint{font-size:11.5px; font-weight:600; color:var(--ink-3)}
   .mr-chips{display:flex; flex-wrap:wrap; gap:6px}
   .mr-chip{appearance:none; cursor:pointer; border:1.5px solid var(--line); background:#fff; color:var(--ink-2); font:inherit; font-size:12.5px; font-weight:800; border-radius:999px; padding:5px 10px; display:inline-flex; align-items:center; gap:5px; line-height:1.3; white-space:nowrap; -webkit-tap-highlight-color:transparent}
   .mr-chip .sw{display:inline-block; width:12px; height:4px; border-radius:2px; flex:0 0 auto}
@@ -1870,6 +1904,7 @@
   .kpi .value small, .fk .v small, .rc-big small, .sim-cmp .cell .v small{display:inline-block; white-space:nowrap}
   /* 일본어 헤더 부제는 글자 폭이 넓어 조금 작게 — 한 줄 유지 */
   html[lang="ja"] .hero-meta{font-size:clamp(11px, 3.55vw, 13.5px)}
+  @media (max-width:430px){ .hero-meta{font-size:11.5px; letter-spacing:-.015em} html[lang="ja"] .hero-meta{font-size:11px; letter-spacing:-.015em} }
   html[lang="ja"] .kpi .value{font-size:clamp(27px, 4.6vw, 38px)}
   html[lang="ja"] .fk .v{font-size:clamp(21px, 3vw, 27px)}
   /* 일본어 표시용 글꼴 폴백 */
@@ -2777,7 +2812,7 @@
     </button>
     <div class="hero-txt">
       <h1 title="홈으로 — 요약 탭 맨 위로">모두의 저축은행</h1>
-      <p class="hero-meta">2026.09.30 공시 · 79개사 · 금리·시장 2026.12.29</p>
+      <p class="hero-meta"><span id="hm-base">2026.09.30 공시 · 79개사</span><span class="hm-sep" aria-hidden="true"> · </span><span id="hm-dates">금리·시장 12/29 갱신</span></p>
     </div>
     <div class="hero-actions">
       <button type="button" class="push-btn" id="push-btn" data-state="idle" aria-pressed="false" aria-label="알림 받기" title="새 소식·긴급 이슈를 알림으로 받기">
@@ -3479,7 +3514,7 @@
     </div>
   </div>
   <div class="subpanel" id="view-market-summary" data-subpanel="summary" role="tabpanel" aria-label="시장현황 요약">
-  <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-29 08:30 KST 조회</span></h2>
+  <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-29 08:30 KST 조회</span><span class="tag mkt-basis" id="mkt-basis-tag" title="시장 기준일: 국채·CD·증시는 최근 거래일 종가, 환율은 최근 고시"><span id="mb-l1">국채·CD·증시</span> <span id="mb-d1">12/28</span><span id="mb-sep"> · </span><span id="mb-l2">환율</span> <span id="mb-d2">12/29</span></span></h2>
   <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-28 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.<span> 원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.</span></p>
 
   <h3 class="sec-sub"><span class="n">1</span>주요 증시
@@ -4311,6 +4346,86 @@
   </div>
 </footer>
 
+<script>
+/* v103: 상단 헤더 기준일을 실제 데이터 기준에 맞게 분리 표기
+   · 푸터(정기 업데이트가 갱신): "... 공시 기준 시점 2026년 3분기(2026.09.30) · 금리 2026.12.29 · 시장 2026.12.28 종가 ..."
+   · 헤더: "2026.09.30 공시 · 79개사" + "금리·시장 12/29 갱신" (12/29는 푸터의 금리·수정 날짜에서 읽음)
+   · 실제 데이터 기준일(국채·CD·증시 12/28 · 환율 12/29, 금리 통합 추이 최종 관측 12/22)은 각 섹션 제목 옆 배지로 분리합니다. */
+(function () {
+  function sbFormatMd(m) { return m.slice(5, 10).replace('-', '/'); }
+  function sbSyncHeroMeta() {
+    try {
+      var meta = document.querySelector('.hero-meta');
+      var foot = document.querySelector('footer .wrap');
+      if (!meta || !foot) return;
+      var ft = String(foot.textContent || '');
+      var m = ft.match(/공시 기준 시점\s*\d{4}년\s*\d+분기\((\d{4}\.\d{2}\.\d{2})\)\s*·\s*금리\s*(\d{4}\.\d{2}\.\d{2})/);
+      if (!m) return;
+      var upd = ft.match(/수정\s*(\d{4})\.(\d{2})\.(\d{2})/);
+      var mm = upd ? upd[2] : m[2].slice(5, 7), dd = upd ? upd[3] : m[2].slice(8, 10);
+      var cur = String(meta.textContent || '');
+      var cm = cur.match(/(\d+)\s*개사/);
+      var count = cm ? (cm[1] + '개사') : '79개사';
+      var baseTxt = m[1] + ' 공시 · ' + count;
+      var datesTxt = '금리·시장 ' + mm + '/' + dd + ' 갱신';
+      var bEl = document.getElementById('hm-base'), dEl = document.getElementById('hm-dates');
+      if (!bEl || !dEl) {
+        meta.innerHTML = '<span id="hm-base"></span><span class="hm-sep" aria-hidden="true"> · </span><span id="hm-dates"></span>';
+        bEl = document.getElementById('hm-base'); dEl = document.getElementById('hm-dates');
+      }
+      if (bEl.textContent !== baseTxt) bEl.textContent = baseTxt;
+      if (dEl.textContent !== datesTxt) dEl.textContent = datesTxt;
+      if (!meta.querySelector('.hm-sep')) {
+        var sep = document.createElement('span');
+        sep.className = 'hm-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = ' · ';
+        meta.insertBefore(sep, dEl);
+      }
+      sbSyncMarketBasis();
+    } catch (e) {}
+  }
+  /* 시장현황 요약 제목 옆 배지: 국채·CD·증시 12/28 · 환율 12/29 — 날짜는 화면의 기준 시각에서 읽습니다. */
+  function sbSyncMarketBasis() {
+    try {
+      var l1 = document.getElementById('mb-l1'), d1 = document.getElementById('mb-d1');
+      var sep = document.getElementById('mb-sep'), l2 = document.getElementById('mb-l2'), d2 = document.getElementById('mb-d2');
+      if (!l1 || !d1 || !l2 || !d2) return;
+      function ymdOf(el) {
+        if (!el) return '';
+        var t = String(el.textContent || ''), mm = t.match(/(\d{4}-\d{2}-\d{2})/);
+        if (mm) return mm[1];
+        mm = t.match(/(\d{4})\.(\d{2})\.(\d{2})/);
+        return mm ? (mm[1] + '-' + mm[2] + '-' + mm[3]) : '';
+      }
+      /* 국채·CD 기준일: 국고채 금리 카드의 기준일(종가) — 없으면 국내 증시 카드 기준 시각 */
+      var bond = '';
+      var yl = document.getElementById('yield-list');
+      if (yl) {
+        var card = yl.closest('.card');
+        var u = card ? card.querySelector('.chart-head .unit') : null;
+        bond = ymdOf(u);
+      }
+      if (!bond) {
+        var ks = document.querySelector('#view-market .mkt[data-q="kospi"] .as-t');
+        bond = ymdOf(ks);
+      }
+      var fx = ymdOf(document.querySelector('#view-market .mkt[data-q="usdkrw"] .as-t'));
+      if (!bond || !fx) return;
+      if (bond === fx) {
+        l1.textContent = '국채·CD·증시·환율'; d1.textContent = sbFormatMd(bond);
+        if (sep) sep.style.display = 'none'; if (l2) l2.style.display = 'none'; if (d2) d2.style.display = 'none';
+      } else {
+        l1.textContent = '국채·CD·증시'; d1.textContent = sbFormatMd(bond);
+        if (sep) sep.style.display = ''; if (l2) { l2.style.display = ''; l2.textContent = '환율'; } if (d2) { d2.style.display = ''; d2.textContent = sbFormatMd(fx); }
+      }
+    } catch (e) {}
+  }
+  window.__sbSyncHeroMeta = sbSyncHeroMeta;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sbSyncHeroMeta);
+  sbSyncHeroMeta();
+  document.addEventListener('sb-mkt-quotes', function () { setTimeout(sbSyncHeroMeta, 60); });
+})();
+</script>
+
 <!-- ============ v76: 데이터에 질문하기 드로어 (외부 API 없이 내장 데이터로 답변) ============ -->
 <div class="ask-bg" id="ask-bg" hidden>
   <aside class="ask-drawer" id="ask-drawer" role="dialog" aria-modal="true" aria-labelledby="ask-title">
@@ -4444,14 +4559,20 @@
       </div>
       <button class="x" id="mkt-modal-close" aria-label="닫기">✕</button>
     </div>
-    <div class="pol-tabs mkt-tabs" id="mkt-tabs" role="tablist" aria-label="기간 선택">
-      <button type="button" role="tab" class="pol-tab" data-mkt-range="1m" aria-selected="false">1개월</button>
-      <button type="button" role="tab" class="pol-tab" data-mkt-range="3m" aria-selected="true">3개월</button>
-      <button type="button" role="tab" class="pol-tab" data-mkt-range="1y" aria-selected="false">1년</button>
+    <div class="mkt-headrow">
+      <div class="pol-tabs mkt-tabs" id="mkt-tabs" role="tablist" aria-label="기간 선택">
+        <button type="button" role="tab" class="pol-tab" data-mkt-range="1m" aria-selected="false">1개월</button>
+        <button type="button" role="tab" class="pol-tab" data-mkt-range="3m" aria-selected="true">3개월</button>
+        <button type="button" role="tab" class="pol-tab" data-mkt-range="1y" aria-selected="false">1년</button>
+      </div>
+      <div class="mr-seg mkt-modes" id="mkt-modes" role="group" aria-label="조회 기준 (일별 / 월말 기준)">
+        <button type="button" data-mkt-mode="D" aria-pressed="true">일별</button>
+        <button type="button" data-mkt-mode="M" aria-pressed="false">월말 기준</button>
+      </div>
     </div>
     <div class="modal-body" id="mkt-modal-body"></div>
     <div class="modal-foot" id="mkt-modal-foot">
-      <div class="rm-actions"><button type="button" class="rm-act primary" id="mkt-close-btn">닫기</button></div>
+      <div class="rm-actions"><button type="button" class="rm-act" id="mkt-csv-btn">⬇ 엑셀(CSV) 다운로드</button><button type="button" class="rm-act primary" id="mkt-close-btn">닫기</button></div>
     </div>
   </div>
 </div>
@@ -7974,7 +8095,25 @@ var SB_JA_DICT = {
 "📈 추이 보기 ›": "📈 推移を見る ›",
 "📊 제재 통계 요약 보기": "📊 制裁統計の要約を表示",
 "📲 앱으로 설치": "📲 アプリとしてインストール",
-"🔔 알림 받기": "🔔 通知を受け取る"
+"🔔 알림 받기": "🔔 通知を受け取る",
+"2026.09.30 공시 · 79개사": "2026.09.30 開示 · 79社",
+"공시": "開示",
+"금리 2026.12.29 · 시장 12.28 종가": "金利 2026.12.29 · 市場 12.28 終値",
+"정기예금 12.29 · 시장 12.28~29": "定期預金 12.29 · 市場 12.28~29",
+"금리·시장 12/29 갱신": "金利・市場 12/29 更新",
+"갱신": "更新",
+"국채·CD·증시": "国債・CD・株式",
+"국채·CD·증시·환율": "国債・CD・株式・為替",
+"일별": "日別",
+"월말 기준": "月末基準",
+"조회 기준 (일별 / 월말 기준)": "照会基準（日別 / 月末基準）",
+"⬇ 엑셀(CSV) 다운로드": "⬇ CSVダウンロード",
+"월말 기준 종가": "月末基準終値",
+"전월 대비": "前月比",
+"※ 선택한 기간의 각 달 마지막 영업일 종가 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 종가를 월말 값으로 표시하며, 최고·최저·변동률은 선택한 기간의 첫 월말 종가와 마지막 종가로 계산합니다.": "※ 選択した期間の各月末営業日の終値基準です。未了の今月は直近取引日の終値を月末値として表示し、最高・最低・変動率は選択した期間の最初の月末終値と最後の終値で計算します。",
+"월말 기준 데이터가 부족해요": "月末基準データが不足しています",
+"월말 기준은 2개월 이상 기간에서 표시할 수 있습니다. 3개월·1년을 선택해 주세요.": "月末基準は2ヶ月以上の期間で表示できます。3ヶ月・1年を選択してください。",
+"엑셀(CSV) 파일을 내려받았습니다.": "エクセル(CSV)ファイルをダウンロードしました。"
 };
 </script>
 <script id="i18n-engine">
@@ -20287,31 +20426,53 @@ function renderUrgent(){
     return;
   }
   const ja = sbIsJa();
+  /* v103: 제목을 실제 카드 라벨(긴급 high / 주목 notice)에 맞춰 자동 분기
+     · 긴급만: 🚨 긴급 이슈 N건 · 주목만: 📌 주목 이슈 M건 · 둘 다: 🚨 긴급 N건 · 주목 M건 */
+  const highN = list.filter(it => it.level !== 'notice').length;
+  const noticeN = list.filter(it => it.level === 'notice').length;
+  const onlyNotice = highN === 0 && noticeN > 0;
+  const both = highN > 0 && noticeN > 0;
   const L = ja ? {
     tag: '緊急イシュー',
+    tagNotice: '注目イシュー',
     count: (n) => `${n}件`,
     go: '詳細 →',
     desc: 'すぐ確認が必要なニュースです。確認済みの項目は削除します。',
+    descNotice: '確認が必要な注目ニュースです。確認済みの項目は削除します。',
     notice: '注目',
     high: '緊急',
     src: '出典:',
-    aria: (n) => `緊急イシュー ${n}件 — イシュータブで見る`
+    aria: (n) => `${onlyNotice ? '注目イシュー' : '緊急イシュー'} ${n}件 — イシュータブで見る`,
+    ariaMixed: (h, m) => `緊急 ${h}件 · 注目 ${m}件 — イシュータブで見る`,
+    mixed: (h, m) => `緊急 ${h}件 · 注目 ${m}件`,
+    highTitle: (n) => `🚨 緊急イシュー <span class="tag">${n}件</span>`,
+    noticeTitle: (n) => `📌 注目イシュー <span class="tag">${n}件</span>`
   } : {
     tag: '긴급 이슈',
+    tagNotice: '주목 이슈',
     count: (n) => `${n}건`,
     go: '자세히 →',
     desc: '바로 확인이 필요한 소식입니다. 확인이 끝난 항목은 지웁니다.',
+    descNotice: '확인이 필요한 주목 소식입니다. 확인이 끝난 항목은 지웁니다.',
     notice: '주목',
     high: '긴급',
     src: '출처:',
-    aria: (n) => `긴급 이슈 ${n}건 — 이슈 탭에서 보기`
+    aria: (n) => `${onlyNotice ? '주목 이슈' : '긴급 이슈'} ${n}건 — 이슈 탭에서 보기`,
+    ariaMixed: (h, m) => `긴급 ${h}건 · 주목 ${m}건 — 이슈 탭에서 보기`,
+    mixed: (h, m) => `긴급 ${h}건 · 주목 ${m}건`,
+    highTitle: (n) => `🚨 긴급 이슈 <span class="tag">${n}건</span>`,
+    noticeTitle: (n) => `📌 주목 이슈 <span class="tag">${n}건</span>`
   };
   const first = list[0];
+  const headTitle = both ? `🚨 ${L.mixed(highN, noticeN)}` : (onlyNotice ? L.noticeTitle(noticeN) : L.highTitle(highN));
+  const bannerIco = onlyNotice ? '📌' : '🚨';
+  const bannerTag = onlyNotice ? L.tagNotice : (both ? `${L.tag}·${L.tagNotice}` : L.tag);
+  const bannerAria = both ? L.ariaMixed(highN, noticeN) : L.aria(list.length);
   if (banner) {
     banner.innerHTML = `
-      <button type="button" class="urgent-banner" data-urgent-go="1" aria-label="${sbEsc(L.aria(list.length))}">
-        <span class="ub-ico" aria-hidden="true">🚨</span>
-        <span class="ub-tag">${L.tag}</span>
+      <button type="button" class="urgent-banner${onlyNotice ? ' is-notice' : ''}" data-urgent-go="1" aria-label="${sbEsc(bannerAria)}">
+        <span class="ub-ico" aria-hidden="true">${bannerIco}</span>
+        <span class="ub-tag">${bannerTag}</span>
         <span class="ub-title">${sbEsc(urgentPick(first, 'title', ja))}</span>
         <span class="ub-count">${L.count(list.length)}</span>
         <span class="ub-go" aria-hidden="true">${L.go}</span>
@@ -20319,8 +20480,8 @@ function renderUrgent(){
   }
   if (host) {
     host.innerHTML = `
-      <h2 class="sec urgent-sec">🚨 ${L.tag} <span class="tag">${L.count(list.length)}</span></h2>
-      <p class="sec-desc">${L.desc}</p>
+      <h2 class="sec urgent-sec${onlyNotice ? ' is-notice' : ''}">${headTitle}</h2>
+      <p class="sec-desc">${onlyNotice ? L.descNotice : L.desc}</p>
       ${list.map(it => {
         const title = urgentPick(it, 'title', ja);
         const lead = urgentPick(it, 'lead', ja);
@@ -23021,6 +23182,9 @@ setInterval(() => {
   var RANGES = { '1m': '1개월', '3m': '3개월', '1y': '1년' };
   var DEFAULT_RANGE = '3m';
   var API = '/api/market-quotes?history=1';
+  /* v103: 일별 / 월말 기준 전환 버튼 */
+  var MODE_BTNS = Array.prototype.slice.call(document.querySelectorAll('#mkt-modes [data-mkt-mode]'));
+  var CSV_BTN = document.getElementById('mkt-csv-btn');
 
   var MEM = {};          /* symbol|range → 응답 데이터(세션 동안 재사용) */
   var FLIGHT = {};       /* symbol → 진행 중인 1년(1y) 요청 Promise */
@@ -23115,6 +23279,50 @@ setInterval(() => {
       var s = sliceHistory(full, r);
       if (s) MEM[full.symbol + '|' + r] = s;
     });
+  }
+  /* v103: 월말 기준 — 1년 일별 시계열에서 각 달의 마지막 거래일(월말 종가)만 추리기.
+     · 가장 최신 월은 아직 끝나지 않은 달이라 가장 최근 거래일 값을 월말 값으로 표시(진행 중).
+     · 기간(1m/3m/1y) 안의 월말만 고르고, 2개 미만이면 기간 시작 직전 월말을 1개 덧붙입니다. */
+  function sliceMonthEnd(full, range) {
+    if (!full || !Array.isArray(full.points) || full.points.length < 2) return null;
+    var now = Date.now();
+    var startYmd = historyStartYmd(range, now);
+    var endYmd = kstIsoToday(now);
+    var dp = full.dp == null ? 2 : full.dp;
+    var pts = full.points.filter(function (p) { return p[0] <= endYmd && p[1] > 0; });
+    if (pts.length < 2) return null;
+    pts.sort(function (a, b) { return a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0); });
+    var monthly = [], last = null, lastKey = null;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i], k = p[0].slice(0, 7);
+      if (last && k !== lastKey) monthly.push(last);
+      last = p; lastKey = k;
+    }
+    if (last) monthly.push(last);
+    var sel = monthly.filter(function (p) { return p[0] >= startYmd; });
+    if (sel.length < 2) {
+      var before = monthly.filter(function (p) { return p[0] < startYmd; });
+      if (before.length) sel.unshift(before[before.length - 1]);
+    }
+    if (sel.length < 2) return null;
+    return {
+      ok: true,
+      symbol: full.symbol,
+      name: full.name,
+      range: range,
+      mode: 'M',
+      unit: full.unit,
+      dp: dp,
+      from: sel[0][0],
+      to: sel[sel.length - 1][0],
+      points: sel,
+      summary: summarizePoints(sel, dp),
+      source: full.source,
+      asOf: sel[sel.length - 1][0],
+      generatedAt: full.generatedAt,
+      generatedLabel: full.generatedLabel,
+      errors: full.errors || []
+    };
   }
   function fetch1y(symbol, noStore) {
     if (!noStore && FLIGHT[symbol]) return FLIGHT[symbol];
@@ -23298,7 +23506,8 @@ setInterval(() => {
     var html = '<b>' + esc(longDate(p[0])) + '</b>' +
       '<div class="pt-row"><span class="pt-k">종가</span><b>' + fmt(c, dp) + (cur.data.unit ? esc(cur.data.unit) : '') + '</b></div>';
     if (delta != null) {
-      html += '<div class="pt-row"><span class="pt-k">전일 대비</span><b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
+      var isM = (cur.data && cur.data.mode) === 'M' || cur.mode === 'M';
+      html += '<div class="pt-row"><span class="pt-k">' + (isM ? '전월 대비' : '전일 대비') + '</span><b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
         ' (' + sign + Math.abs(pct).toFixed(2) + '%)</b></div>';
     }
     tip.innerHTML = html;
@@ -23378,7 +23587,7 @@ setInterval(() => {
     s += '<circle id="mkt-hl" class="mkt-hl" cx="0" cy="0" r="5" fill="' + color + '" visibility="hidden"/>';
     s += '<rect id="mkt-hit" x="' + g.l + '" y="' + g.t + '" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="transparent"/>';
     svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
-    svg.setAttribute('aria-label', (cur.card ? cur.card.name : '') + ' ' + (RANGES[cur.range] || '') + ' 일별 종가 추이 차트');
+    svg.setAttribute('aria-label', (cur.card ? cur.card.name : '') + ' ' + (RANGES[cur.range] || '') + (cur.mode === 'M' ? ' 월말 기준 종가' : ' 일별 종가') + ' 추이 차트');
     svg.innerHTML = s;
     cur.geo = g;
     cur.X = X;
@@ -23469,10 +23678,18 @@ setInterval(() => {
     var btn = BODY.querySelector('#mkt-retry');
     if (btn) btn.addEventListener('click', function () { if (cur) loadRange(cur.range, { force: true }); });
   }
+  function renderMonthShort() {
+    if (!cur) return;
+    cur.data = null;
+    BODY.innerHTML = '<div class="mkt-msg"><b>월말 기준 데이터가 부족해요</b>' +
+      '월말 기준은 2개월 이상 기간에서 표시할 수 있습니다. 3개월·1년을 선택해 주세요.</div>';
+  }
 
   function renderData(data) {
     if (!cur) return;
     cur.data = data;
+    var mode = (data && data.mode) || cur.mode || 'D';
+    var isM = mode === 'M';
     var d = cur.card || {};
     var sum = data.summary || {};
     var dp = data.dp == null ? 2 : data.dp;
@@ -23501,15 +23718,16 @@ setInterval(() => {
           esc(longDate(sum.end && sum.end.d)) + ' ' + fmt(sum.end && sum.end.c, dp) + '</div></div>' +
       '</div>' +
       '<div class="rate-legend mkt-legend">' +
-        '<span class="lg"><i class="sw" style="background:' + color + '"></i>' + rangeLabel + ' 일별 종가</span>' +
+        '<span class="lg"><i class="sw" style="background:' + color + '"></i>' + rangeLabel + (isM ? ' 월말 기준 종가' : ' 일별 종가') + '</span>' +
         '<span class="lg">단위: ' + esc(unit || '포인트') + '</span>' +
       '</div>' +
       '<div class="mkt-chart-wrap">' +
         '<svg id="mkt-chart" class="mkt-svg" role="img" tabindex="0"></svg>' +
         '<div class="rate-tip pol-tip mkt-tip" id="mkt-tip" hidden></div>' +
       '</div>' +
-      '<p class="rate-note">※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. ' +
-        '최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.</p>' +
+      '<p class="rate-note">' + (isM
+        ? '※ 선택한 기간의 각 달 마지막 영업일 종가 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 종가를 월말 값으로 표시하며, 최고·최저·변동률은 선택한 기간의 첫 월말 종가와 마지막 종가로 계산합니다.'
+        : '※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. 최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.') + '</p>' +
       '<p class="rate-note">출처: ' + esc(sourceNote(data)) + ' · ' + esc(data.asOf || '') + ' 종가 · 조회 ' + esc(data.generatedLabel || '') + '</p>';
     drawChart();
     bindChart();
@@ -23523,36 +23741,52 @@ setInterval(() => {
       b.setAttribute('aria-selected', b.getAttribute('data-mkt-range') === range ? 'true' : 'false');
     });
   }
+  /* v103: 조회 기준(일별 / 월말 기준) 버튼 상태 */
+  function setModes(mode) {
+    MODE_BTNS.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mkt-mode') === mode ? 'true' : 'false');
+    });
+  }
+  function sliceByMode(full, range, mode) {
+    if (mode === 'M') return sliceMonthEnd(full, range);
+    return range === '1y' ? full : sliceHistory(full, range);
+  }
 
   function loadRange(range, opts) {
     opts = opts || {};
     if (!cur) return;
     cur.range = range;
     setTabs(range);
+    setModes(cur.mode || 'D');
     hideTip();
     if (isOffline()) { renderOffline(); return; }
-    var sym = cur.symbol;
-    var key = sym + '|' + range;
+    var sym = cur.symbol, mode = cur.mode || 'D';
+    var key = sym + '|' + range + (mode === 'M' ? '|M' : '');
     var mySeq = ++seq;
     if (!opts.force) {
       if (MEM[key]) { renderData(MEM[key]); return; }
-      /* 1년 캐시가 있으면 1개월·3개월은 클라이언트에서 잘라 즉시 표시(네트워크 대기 0) */
-      if (range !== '1y' && MEM[sym + '|1y']) {
-        var sliced = sliceHistory(MEM[sym + '|1y'], range);
-        if (sliced) { MEM[key] = sliced; renderData(sliced); return; }
+      /* 1년 캐시가 있으면 1개월·3개월(일별)과 월말 기준은 클라이언트에서 잘라 즉시 표시(네트워크 대기 0) */
+      if (MEM[sym + '|1y']) {
+        var local = sliceByMode(MEM[sym + '|1y'], range, mode);
+        if (local) { MEM[key] = local; renderData(local); return; }
+        if (mode === 'M') { renderMonthShort(); return; }
       }
     }
     BODY.innerHTML = '<div class="mkt-loading">추이 데이터를 불러오는 중…</div>';
     fetch1y(sym, !!opts.force)
       .then(function (full) {
         if (mySeq !== seq || !cur) return;
-        var data = range === '1y' ? full : sliceHistory(full, range);
-        if (!data || !Array.isArray(data.points) || data.points.length < 2) throw new Error('empty');
+        var data = sliceByMode(full, range, mode);
+        if (!data || !Array.isArray(data.points) || data.points.length < 2) {
+          if (mode === 'M') { renderMonthShort(); return; }
+          throw new Error('empty');
+        }
         MEM[key] = data;
         renderData(data);
       })
       .catch(function () {
         if (mySeq !== seq || !cur) return;
+        if (mode === 'M') { renderError(); return; }
         /* 1년 시계열을 받지 못하면 요청한 기간만 직접 받아 봅니다(기존 동작) */
         fetch(API + '&symbol=' + encodeURIComponent(sym) + '&range=' + encodeURIComponent(range), opts.force ? { cache: 'no-store' } : undefined)
           .then(function (res) {
@@ -23579,8 +23813,9 @@ setInterval(() => {
     if (!el) return;
     lastFocus = document.activeElement;
     try { if (typeof hideAllChartTips === 'function') hideAllChartTips(); } catch (e) {}
-    cur = { symbol: symbol, card: cardData(el), range: DEFAULT_RANGE, data: null, geo: null };
+    cur = { symbol: symbol, card: cardData(el), range: DEFAULT_RANGE, mode: 'D', data: null, geo: null };
     hideTip();
+    setModes('D');
     TITLE.textContent = cur.card.name + ' 추이';
     var valTxt = cur.card.value ? cur.card.value + (cur.card.unit || '') : '–';
     var asTxt = ((cur.card.asOf || '') + (cur.card.state ? ' ' + cur.card.state : '')).trim();
@@ -23654,6 +23889,70 @@ setInterval(() => {
       if (next) { next.focus(); var rg = next.getAttribute('data-mkt-range'); if (cur && rg !== cur.range) loadRange(rg); }
     });
   });
+
+  /* v103: 일별 / 월말 기준 전환 — 보고 있는 기간 그대로 기준만 바꿔 다시 그립니다. */
+  MODE_BTNS.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var md = b.getAttribute('data-mkt-mode') === 'M' ? 'M' : 'D';
+      if (!cur || md === (cur.mode || 'D')) return;
+      cur.mode = md;
+      loadRange(cur.range);
+    });
+  });
+
+  /* v103: 현재 화면에 보이는 지표·기간·기준 그대로 엑셀(CSV) 다운로드
+     · 월말 기준이면 각 달 마지막 거래일 행만, 이번 달은 '진행 중(최근 거래일)'로 구분합니다.
+     · UTF-8 BOM(\uFEFF)을 붙여 엑셀에서 한글이 깨지지 않고 바로 열리도록 합니다. */
+  function mktCsvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function mktCsvRows() {
+    if (!cur || !cur.data || !Array.isArray(cur.data.points) || cur.data.points.length < 2) return null;
+    var pts = cur.data.points, unit = cur.data.unit || (isJa() ? 'ポイント' : '포인트');
+    var name = (cur.card && cur.card.name) || cur.symbol;
+    var isM = (cur.data.mode === 'M') || (cur.mode === 'M');
+    var ja = isJa();
+    var rows = [];
+    if (isM) {
+      rows.push(ja ? ['基準月', '基準日(取引日)', '月末区分', name + ' 終値(' + unit + ')'] : ['기준월', '기준일(거래일)', '월말 구분', name + ' 종가(' + unit + ')']);
+      var lastMonth = pts[pts.length - 1][0].slice(0, 7);
+      var lastDateStr = pts[pts.length - 1][0];
+      var nowK = kstParts(Date.now());
+      var curYm = nowK.y + '-' + pad2(nowK.m);
+      var lastCal = new Date(Date.UTC(nowK.y, nowK.m, 0)).getUTCDate();
+      pts.forEach(function (p) {
+        var ym = p[0].slice(0, 7);
+        var complete = ym !== lastMonth || (ym === curYm && Number(lastDateStr.slice(8, 10)) >= lastCal);
+        rows.push([ym, p[0], complete ? (ja ? '月末' : '월말') : (ja ? '進行中（直近取引日）' : '진행 중(최근 거래일)'), p[1]]);
+      });
+    } else {
+      rows.push(ja ? ['日付', name + ' 終値(' + unit + ')'] : ['날짜', name + ' 종가(' + unit + ')']);
+      pts.forEach(function (p) { rows.push([p[0], p[1]]); });
+    }
+    return rows;
+  }
+  function downloadMktCsv() {
+    var rows = mktCsvRows();
+    if (!rows) return;
+    var ja = isJa();
+    var rangeLab = RANGES[cur.range] || cur.range;
+    var modeLab = cur.mode === 'M' ? (ja ? '月末基準' : '월말기준') : (ja ? '日別' : '일별');
+    var symName = String((cur.card && cur.card.name) || cur.symbol).replace(/[\\/:*?"<>|\s]+/g, '');
+    var fname = (ja ? 'みんなの貯蓄銀行_' : '모두의저축은행_') + symName + '_' + modeLab + '_' + rangeLab + '_' + (cur.data.asOf || '') + '.csv';
+    var text = '\uFEFF' + rows.map(function (r) { return r.map(mktCsvCell).join(','); }).join('\r\n') + '\r\n';
+    try {
+      var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = fname; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1500);
+      try { if (typeof window.sbToast === 'function') window.sbToast('엑셀(CSV) 파일을 내려받았습니다.', 3600); } catch (e) {}
+    } catch (e) {}
+  }
+  if (CSV_BTN) CSV_BTN.addEventListener('click', downloadMktCsv);
 
   var closeX = document.getElementById('mkt-modal-close');
   var closeBtn = document.getElementById('mkt-close-btn');

@@ -218,12 +218,13 @@
       + '  <p class="mr-note" id="fd-disc-note"></p>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('은행 vs 저축은행 수신금리 격차 추이', '銀行 vs 貯蓄銀行 受信金利格差の推移') + '</h3>' + '<span class="fd-badge">' + T('한국은행 ECOS · 2026-10', '韓国銀行 ECOS · 2026-10') + '</span>'
-      +   '<p class="chart-sub">' + T('한국은행 ECOS 월별 12개월 정기예금 신규취급액 가중평균금리(2021-12~2026-10). 상품별 공시금리가 아니라 그 달 신규 가입분의 평균 실적입니다.', '韓国銀行ECOSの月別12か月定期預金新規取扱額加重平均金利（2021-12〜2026-10）。商品別の開示金利ではなく、その月の新規契約分の平均実績です。') + '</p></div>'
+      + '  <div class="chart-head"><div><h3>' + T('은행 vs 저축은행 1년 정기예금 신규취급 금리 격차 추이', '銀行 vs 貯蓄銀行 1年定期預金新規取扱 金利格差の推移') + '</h3><span class="fd-badge" id="fd-gap-badge"></span>'
+      +   '<p class="chart-sub" id="fd-gap-sub"></p></div>'
       +   '<span class="unit">' + T('단위: 연 % · 격차 bp', '単位：年 %・格差 bp') + '</span></div>'
       + '  <div class="mr-chart-wrap" id="fd-gap-wrap"><svg id="fd-gap" class="mr-svg" role="img" aria-label="' + escAttr(T('은행·저축은행 12개월 정기예금 금리 격차 추이', '銀行・貯蓄銀行12か月定期預金金利格差の推移')) + '"></svg><div class="mr-tip" id="fd-gap-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-gap-legend"></div>'
       + '  <p class="mr-note" id="fd-gap-note"></p>'
+      + '  <details class="fd-xc" id="fd-gap-xc" style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:#64748b;padding:4px 0">' + T('검산·수정 이력 보기', '検算・修正履歴を表示') + '</summary><div id="fd-gap-xc-body" style="font-size:12px;color:#64748b;line-height:1.65;padding:4px 0"></div></details>'
       + '</div>'
       + '<div class="card">'
       + '  <div class="chart-head"><div><h3>' + T('최근 1년 수신금리 인상·인하 타임라인 (79개사)', '直近1年の受信金利 引き上げ・引き下げタイムライン（79社）') + '</h3>' + '<span class="fd-badge">' + T('중앙회 공시 · 12/29', '中央会公示 · 12/29') + '</span>'
@@ -562,6 +563,33 @@
     if (!svg) return;
     hideTipEl('fd-gap-tip');
     var G = DATA.gapMonthly, n = G.dates.length;
+    /* v109: 배지·부제·검산 상세를 데이터(pgapMonthly·lag·meta)에서 동적 생성 — 하드코딩 날짜·수치 제거 */
+    var provList = (DATA.meta && DATA.meta.ecosProvisional) || [];
+    var gLast = G.dates[n - 1] || '', gPrev = n > 1 ? G.dates[n - 2] : '';
+    function ymK(ym) { return ym ? String(+ym.slice(5, 7)) + '월' : ''; }
+    function ymJ(ym) { return ym ? String(+ym.slice(5, 7)) + '月' : ''; }
+    var gProv = provList.indexOf(gLast) >= 0;
+    var bd = document.getElementById('fd-gap-badge');
+    if (bd) bd.textContent = T(
+      ymK(gLast) + (gProv ? ' 잠정' : '') + ' · ' + fSigned(G.gapBp[n - 1], 0) + 'bp (' + ymK(gPrev) + ' ' + fSigned(G.gapBp[n - 2], 0) + 'bp)',
+      ymJ(gLast) + (gProv ? ' 暫定' : '') + ' · ' + fSigned(G.gapBp[n - 1], 0) + 'bp（' + ymJ(gPrev) + ' ' + fSigned(G.gapBp[n - 2], 0) + 'bp）');
+    var gs = document.getElementById('fd-gap-sub');
+    if (gs) gs.textContent = T(
+      '한국은행 ECOS 월별 1년 정기예금 신규취급 가중평균금리(' + G.dates[0] + '~' + gLast + ')' + (gProv ? ' · ' + ymK(gLast) + '은 잠정치' : '') + '. 상품별 공시금리가 아니라 그 달 신규 가입분의 평균 실적입니다.',
+      '韓国銀行ECOSの月別1年定期預金新規取扱加重平均金利（' + G.dates[0] + '〜' + gLast + '）' + (gProv ? ' · ' + ymJ(gLast) + 'は暫定値' : '') + '。商品別の開示金利ではなく、その月の新規契約分の平均実績です。');
+    var gx = document.getElementById('fd-gap-xc-body');
+    if (gx) {
+      var cyg = (DATA.lag && DATA.lag.cycle) || {}, dlg = (DATA.lag && DATA.lag.dl) || {};
+      var glines = [];
+      if (gProv) glines.push(T('· 잠정·수정 이력: ' + gLast + '은 한국은행 「금융기관 가중평균금리」 발표(2026-12-29) 잠정치(p)로 이후 수정될 수 있습니다. 과거 월 값은 수정하지 않았습니다.',
+        '· 暫定・修正履歴：' + gLast + 'は韓国銀行「金融機関加重平均金利」発表（2026-12-29）の暫定値（p）で、後に修正される場合があります。過去月の値は修正していません。'));
+      if (cyg.from) glines.push(T('· 표본 누적 전가율 ' + cyg.from + '→' + cyg.to + ': 기준금리 ' + fSigned(cyg.policyBp, 0) + 'bp → 은행 ' + fSigned(cyg.bankBp, 0) + 'bp(' + cyg.bankPct + '%) · 저축은행 ' + fSigned(cyg.sbBp, 0) + 'bp(' + cyg.sbPct + '%)',
+        '· 標本累積転嫁率 ' + cyg.from + '→' + cyg.to + '：基準金利 ' + fSigned(cyg.policyBp, 0) + 'bp → 銀行 ' + fSigned(cyg.bankBp, 0) + 'bp（' + cyg.bankPct + '%）・貯蓄銀行 ' + fSigned(cyg.sbBp, 0) + 'bp（' + cyg.sbPct + '%）'));
+      if (dlg.bank && dlg.bank['6'] && dlg.sb && dlg.sb['6']) glines.push(T('· 분산시차 회귀 6개월 누적계수 Σβ: 은행 ' + fmt(dlg.bank['6'].cum, 3) + ' · 저축은행 ' + fmt(dlg.sb['6'].cum, 3) + ' (n=' + dlg.bank['6'].n + ')',
+        '· 分散ラグ回帰6か月累積係数 Σβ：銀行 ' + fmt(dlg.bank['6'].cum, 3) + '・貯蓄銀行 ' + fmt(dlg.sb['6'].cum, 3) + '（n=' + dlg.bank['6'].n + '）'));
+      glines.push(T('· ' + gLast + ' 수신금리는 월 전체 평균이라 11/26 기준금리 인상의 전가로 단정하지 않습니다.', '· ' + gLast + 'の受信金利は月全体の平均のため、11/26の基準金利引き上げの転嫁と断定しません。'));
+      gx.innerHTML = glines.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
+    }
     var small = window.innerWidth <= 640;
     var g = small ? { W: 360, H: 270, MG: { l: 34, r: 8, t: 12, b: 30 } } : { W: 680, H: 330, MG: { l: 44, r: 12, t: 14, b: 32 } };
     var MG = g.MG, plotW = g.W - MG.l - MG.r, plotH = g.H - MG.t - MG.b;
@@ -822,6 +850,8 @@
   function buildLagPanel() {
     var root = document.getElementById('fd-lag');
     if (!root) return;
+    var LM = (DATA.lag && DATA.lag.monthly && DATA.lag.monthly.dates) || [];
+    var lm0 = LM[0] || '', lm1 = LM.length ? LM[LM.length - 1] : '', lmn = LM.length;
     root.innerHTML =
       '<h2 class="sec">' + T('선행·후행 분석', '先行・後行分析') + ' <span class="tag">' + T('기준금리 → 시장금리 → 수신금리', '基準金利 → 市場金利 → 受信金利') + '</span></h2>'
       + '<p class="sec-desc">' + T('한국은행 기준금리 변경이 시장금리(국고채·은행채)와 은행·저축은행 12개월 정기예금 금리에 얼마나, 얼마나 늦게 반영됐는지 관측 데이터로 살펴봅니다. 개별 저축은행의 과거 일별 상품금리는 보유하지 않아서 추정하지 않았고, 한국은행 ECOS 월별 신규취급액 금리(은행 평균·저축은행 평균)로 시차와 전가율을 계산했습니다.',
@@ -841,7 +871,7 @@
       + '</div>'
       + '<div class="card">'
       + '  <div class="chart-head"><div><h3>' + T('월별 수신금리와 기준금리', '月別受信金利と基準金利') + '</h3>'
-      +   '<p class="chart-sub">' + T('한국은행 ECOS 121Y002·121Y004 12개월 정기예금 신규취급액 가중평균금리와 기준금리(월말 기준). 2021-12~2026-10, 59개월.', '韓国銀行ECOS 121Y002・121Y004の12か月定期預金新規取扱額加重平均金利と基準金利（月末基準）。2021-12〜2026-10、59か月。') + '</p></div>'
+      +   '<p class="chart-sub">' + T('한국은행 ECOS 121Y002·121Y004 1년 정기예금 신규취급 가중평균금리와 기준금리(월말 기준). ' + lm0 + '~' + lm1 + ', ' + lmn + '개월.', '韓国銀行ECOS 121Y002・121Y004の1年定期預金新規取扱加重平均金利と基準金利（月末基準）。' + lm0 + '〜' + lm1 + '、' + lmn + 'か月。') + '</p></div>'
       +   '<span class="unit">' + T('단위: 연 %', '単位：年 %') + '</span></div>'
       + '  <div class="mr-chart-wrap" id="fd-lag-level-wrap"><svg id="fd-lag-level" class="mr-svg" role="img" aria-label="' + escAttr(T('월별 수신금리와 기준금리 추이', '月別受信金利と基準金利の推移')) + '"></svg><div class="mr-tip" id="fd-lag-level-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-lag-level-legend"></div>'
@@ -937,7 +967,7 @@
       } else {
         ['m1', 'm3'].forEach(function (m) {
           var v = e.dep[m] ? e.dep[m][ind.k] : null;
-          cells += '<td>' + chgSpan(v, function (x) { return fSigned(x, 1); }) + '</td>';
+          cells += '<td>' + (isNum(v) ? chgSpan(v, function (x) { return fSigned(x, 1); }) : '<span class="mr-flat">' + T('아직 관측 전', 'まだ未観測') + '</span>') + '</td>';
         });
         pt = e.pt ? e.pt[ind.k] : null;
       }
@@ -1202,7 +1232,7 @@
     if (!k) return;
     var cy = DATA.lag.cycle, dl = DATA.lag.dl, R = DATA.policy.regimes;
     var h = '';
-    h += '<div class="mr-kpi"><div class="l">' + T('표본 누적 전가율 (2021-12→2026-10)', '標本累積転嫁率（2021-12→2026-10）') + '</div><div class="v">' + cy.bankPct + '% · ' + cy.sbPct + '%</div><div class="s">' + T('은행 · 저축은행 (전가율)' + ' — 기준금리 ' + fSigned(cy.policyBp, 0) + 'bp, 은행 ' + fSigned(cy.bankBp, 0) + 'bp, 저축은행 ' + fSigned(cy.sbBp, 0) + 'bp', '銀行・貯蓄銀行（転嫁率） — 基準金利' + fSigned(cy.policyBp, 0) + 'bp、銀行' + fSigned(cy.bankBp, 0) + 'bp、貯蓄銀行' + fSigned(cy.sbBp, 0) + 'bp') + '</div></div>';
+    h += '<div class="mr-kpi"><div class="l">' + T('표본 누적 전가율 (' + cy.from + '→' + cy.to + ')', '標本累積転嫁率（' + cy.from + '→' + cy.to + '）') + '</div><div class="v">' + cy.bankPct + '% · ' + cy.sbPct + '%</div><div class="s">' + T('은행 · 저축은행 (전가율)' + ' — 기준금리 ' + fSigned(cy.policyBp, 0) + 'bp, 은행 ' + fSigned(cy.bankBp, 0) + 'bp, 저축은행 ' + fSigned(cy.sbBp, 0) + 'bp', '銀行・貯蓄銀行（転嫁率） — 基準金利' + fSigned(cy.policyBp, 0) + 'bp、銀行' + fSigned(cy.bankBp, 0) + 'bp、貯蓄銀行' + fSigned(cy.sbBp, 0) + 'bp') + '</div></div>';
     h += '<div class="mr-kpi"><div class="l">' + T('분산시차 회귀 누적계수 (6개월)', '分散ラグ回帰 累積係数（6か月）') + '</div><div class="v">' + fmt(dl.bank['6'].cum, 3) + ' · ' + fmt(dl.sb['6'].cum, 3) + '</div><div class="s">' + T('은행 · 저축은행 (Σβ) — R² ' + fmt(dl.bank['6'].r2, 2) + ' · ' + fmt(dl.sb['6'].r2, 2) + ', n=' + dl.bank['6'].n, '銀行・貯蓄銀行（Σβ） — R² ' + fmt(dl.bank['6'].r2, 2) + '・' + fmt(dl.sb['6'].r2, 2) + '、n=' + dl.bank['6'].n) + '</div></div>';
     h += '<div class="mr-kpi"><div class="l">' + T('이벤트 전후 3개월 전가율 — 인상기', 'イベント前後3か月転嫁率 — 引上期') + '</div><div class="v">' + Math.round(R.hike.pt3.bank.mean) + '% · ' + Math.round(R.hike.pt3.sb.mean) + '%</div><div class="s">' + T('은행 · 저축은행 — 중앙값 ' + Math.round(R.hike.pt3.bank.median) + '% · ' + Math.round(R.hike.pt3.sb.median) + '% · n=' + R.hike.pt3.n, '銀行・貯蓄銀行 — 中央値 ' + Math.round(R.hike.pt3.bank.median) + '％・' + Math.round(R.hike.pt3.sb.median) + '％・n=' + R.hike.pt3.n) + '</div></div>';
     h += '<div class="mr-kpi"><div class="l">' + T('이벤트 전후 3개월 전가율 — 인하기', 'イベント前後3か月転嫁率 — 引下期') + '</div><div class="v">' + Math.round(R.cut.pt3.bank.mean) + '% · ' + Math.round(R.cut.pt3.sb.mean) + '%</div><div class="s">' + T('은행 · 저축은행 — 중앙값 ' + Math.round(R.cut.pt3.bank.median) + '% · ' + Math.round(R.cut.pt3.sb.median) + '% · n=' + R.cut.pt3.n, '銀行・貯蓄銀行 — 中央値 ' + Math.round(R.cut.pt3.bank.median) + '％・' + Math.round(R.cut.pt3.sb.median) + '％・n=' + R.cut.pt3.n) + '</div></div>';

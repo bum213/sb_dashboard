@@ -17485,6 +17485,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (bt && bt.value) rows.push(['비트코인', bt.value + bt.unit + ' · ' + bt.chg + (bt.usd ? ' · ' + bt.usd : '') + ' · ' + bt.asOf + ' ' + bt.state]);
 
     if (!rows.length) return mrFail();
+    var ecMonth = (((D.funding || {}).gapMonthly || {}).dates || []).slice(-1)[0] || '';
     var lead = '시장현황 탭 기준입니다. ' +
       (isNum(bokRate) ? '한국은행 기준금리 <b>' + mrRate(bokRate) + '%</b>' + (bokDate ? '(' + esc(bokDate) + ')' : '') + ', ' : '') +
       (isNum(fedHi) ? '미국 연준 금리 목표 ' + mrRate(fedLo) + '~' + mrRate(fedHi) + '%' + (isNum(bokRate) ? '로 한−미 금리차는 상단 기준 <b>' + (fedHi - bokRate).toFixed(2) + '%p</b>' : '') + ', ' : '') +
@@ -17494,7 +17495,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     return {
       lead: lead,
       table: { head: ['지표', '값 · 기준일 · 변동'], align: ['l', 'l'], cls: 'kv left', rows: rows },
-      note: '출처: 한국은행 ECOS(기준금리·시장금리 817Y002/722Y001·수신금리 121Y002/121Y004), 금융투자협회 채권정보센터(은행채·회사채), 미 연준 FOMC·재무부, 연합뉴스·연합인포맥스(12-29 국고채 최종호가수익률), 저축은행중앙회, 네이버 금융(지수·환율), 업비트(비트코인) · 기준일: 요약 카드 2026-12-29 · ECOS 일별 ' + (mk && mk.meta && mk.meta.asOf ? mk.meta.asOf : '2026-12-22') + ' · 수신금리 2026-10 · 환율·증시는 화면의 기준 시각 · 시장현황 탭의 같은 값입니다.' + offNote(),
+      note: '출처: 한국은행 ECOS(기준금리·시장금리 817Y002/722Y001·수신금리 121Y002/121Y004), 금융투자협회 채권정보센터(은행채·회사채), 미 연준 FOMC·재무부, 연합뉴스·연합인포맥스(12-29 국고채 최종호가수익률), 저축은행중앙회, 네이버 금융(지수·환율), 업비트(비트코인) · 기준일: 요약 카드 2026-12-29 · ECOS 일별 ' + (mk && mk.meta && mk.meta.asOf ? mk.meta.asOf : '2026-12-22') + (ecMonth ? ' · 수신금리 ' + ecMonth : '') + ' · 환율·증시는 화면의 기준 시각 · 시장현황 탭의 같은 값입니다.' + offNote(),
       chips: ['국고채 3년·10년 금리는?', '한미 기준금리차는?', 'CD 91일·KOFR 금리는?', '원달러 환율은?']
     };
   }
@@ -18982,7 +18983,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     rows.push(['12개월 정기예금 최고 우대금리 평균(79개사)', f2(r.avg) + '% (기본 ' + f2(r.avgBase) + '%)']);
     if (top.length) rows.push(['최고금리 상위 3곳', top.map(function(t){ return t.bank + ' ' + f2(t.rate) + '%'; }).join(' · ')]);
     rows.push(['시중은행 18개사 평균(' + esc(r.bankAsOf || '') + ')', f2(r.bankAvg) + '% · 저축은행과 차이 ' + (isNum(r.spreadPp) ? (r.spreadPp >= 0 ? '+' : '−') + Math.abs(r.spreadPp).toFixed(3) + '%p' : '–')]);
-    if (r.ecos) rows.push(['ECOS 신규취급액(' + (r.ecos.month || '') + ')', '은행 ' + f2(r.ecos.bank) + '% · 저축은행 ' + f2(r.ecos.sb) + '% · 격차 ' + (isNum(r.ecos.gapPp) ? '+' + Number(r.ecos.gapPp).toFixed(2) + '%p' : '–')]);
+    if (r.ecos) rows.push(['ECOS 1년 정기예금 신규취급(' + (r.ecos.month || '') + ')', '은행 ' + f2(r.ecos.bank) + '% · 저축은행 ' + f2(r.ecos.sb) + '% · 격차 ' + (isNum(r.ecos.gapPp) ? '+' + Number(r.ecos.gapPp).toFixed(2) + '%p' : '–')]);
     var lead = '업권 브리핑 <b>수신·금리</b>(' + esc(b.asOf) + ')입니다. 저축은행 79개사 12개월 정기예금 최고 우대금리 평균은 <b>' + f2(r.avg) + '%</b>(기본 ' + f2(r.avgBase) + '%)이고, ' +
       (ch.length ? '직전 영업일(' + esc(r.prevDate || '') + ') 대비 ' + ch.length + '개사가 금리를 바꿨습니다(' + ch.map(function(c){ return esc(c.bank) + ' ' + f2(c.from) + '→' + f2(c.to) + '%'; }).join(', ') + '). ' : '직전 영업일 대비 금리 변동은 없습니다. ') +
       '최고금리는 ' + (top[0] ? esc(top[0].bank) + ' ' + f2(top[0].rate) + '%' : '–') + ', 시중은행 18개사 평균은 ' + f2(r.bankAvg) + '%입니다.';
@@ -19670,7 +19671,17 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (dl.bank && dl.bank['3'] && dl.sb && dl.sb['3']) rows.push(['분산시차 회귀 누적계수 (3개월, Σβ)', '은행 ' + dl.bank['3'].cum.toFixed(3) + ' (R² ' + f2(dl.bank['3'].r2) + ', n=' + dl.bank['3'].n + ') · 저축은행 ' + dl.sb['3'].cum.toFixed(3) + ' (R² ' + f2(dl.sb['3'].r2) + ', n=' + dl.sb['3'].n + ')']);
     if (corr.length) {
       var c0 = corr[0], c1 = corr[1];
-      if (c0 && c1) rows.push(['시차별 상관관계 (월별 변동폭)', '1M 변동: 시차 0 은행 ' + f2(c0.bank_1m) + '·저축은행 ' + f2(c0.sb_1m) + ' / 시차 1 은행 ' + f2(c1.bank_1m) + '·저축은행 ' + f2(c1.sb_1m) + ' · 3M 변동: 시차 0 은행 ' + f2(c0.bank_3m) + '·저축은행 ' + f2(c0.sb_3m) + ' · 6M 변동: 시차 0 은행 ' + f2(c0.bank_6m) + '·저축은행 ' + f2(c0.sb_6m) + ' (상관 최대 시차는 모두 0개월)']);
+      if (c0 && c1) {
+        var pk = ['1m', '3m', '6m'].map(function (w) {
+          var bst = corr[0];
+          corr.forEach(function (r) {
+            if (isNum(r['bank_' + w]) && isNum(r['sb_' + w]) && isNum(bst['bank_' + w]) && isNum(bst['sb_' + w]) && Math.max(r['bank_' + w], r['sb_' + w]) > Math.max(bst['bank_' + w], bst['sb_' + w])) bst = r;
+          });
+          return bst.lag;
+        });
+        var pkTxt = pk.every(function (x) { return x === pk[0]; }) ? '모두 ' + pk[0] + '개월' : '1M ' + pk[0] + '개월·3M ' + pk[1] + '개월·6M ' + pk[2] + '개월';
+        rows.push(['시차별 상관관계 (월별 변동폭)', '1M 변동: 시차 0 은행 ' + f2(c0.bank_1m) + '·저축은행 ' + f2(c0.sb_1m) + ' / 시차 1 은행 ' + f2(c1.bank_1m) + '·저축은행 ' + f2(c1.sb_1m) + ' · 3M 변동: 시차 0 은행 ' + f2(c0.bank_3m) + '·저축은행 ' + f2(c0.sb_3m) + ' · 6M 변동: 시차 0 은행 ' + f2(c0.bank_6m) + '·저축은행 ' + f2(c0.sb_6m) + ' (상관 최대 시차: ' + pkTxt + ')']);
+      }
     }
     if (R.hike && R.cut) {
       rows.push(['인상기 이벤트 전후 3개월 전가율(' + R.hike.pt3.n + '회)', '은행 평균 ' + Math.round(R.hike.pt3.bank.mean) + '%(중앙값 ' + Math.round(R.hike.pt3.bank.median) + '%) · 저축은행 평균 ' + Math.round(R.hike.pt3.sb.mean) + '%(중앙값 ' + Math.round(R.hike.pt3.sb.median) + '%)']);
@@ -19683,7 +19694,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       if (dep.m1) txt += '+1개월: 은행 ' + (dep.m1.bank >= 0 ? '+' : '') + dep.m1.bank + 'bp · 저축은행 ' + (dep.m1.sb >= 0 ? '+' : '') + dep.m1.sb + 'bp ';
       if (dep.m3) txt += '/ +3개월: 은행 ' + (dep.m3.bank >= 0 ? '+' : '') + dep.m3.bank + 'bp · 저축은행 ' + (dep.m3.sb >= 0 ? '+' : '') + dep.m3.sb + 'bp ';
       if (pt.bank != null || pt.sb != null) txt += '/ 전가율: 은행 ' + (pt.bank != null ? pt.bank + '%' : '–') + ' · 저축은행 ' + (pt.sb != null ? pt.sb + '%' : '–');
-      if (!txt) txt = '아직 반영 관측 전(이후 월 데이터 없음)';
+      if (!txt) txt = '아직 관측 전';
       rows.push(['기준금리 ' + (e.bp > 0 ? '인상' : '인하') + ' ' + e.date + ' (' + (e.from) + '→' + (e.to) + '%)', txt]);
     });
     var lead = '<b>기준금리 → 수신금리 전가율·시차</b>입니다. ' + esc(cy.from || '') + '→' + esc(cy.to || '') + ' 기준금리 ' + (cy.policyBp > 0 ? '+' : '') + cy.policyBp + 'bp 변동 동안 은행 12개월 정기예금은 ' + (cy.bankBp > 0 ? '+' : '') + cy.bankBp + 'bp(전가율 <b>' + f2(cy.bankPct) + '%</b>), 저축은행은 ' + (cy.sbBp > 0 ? '+' : '') + cy.sbBp + 'bp(전가율 <b>' + f2(cy.sbPct) + '%</b>)로 움직였습니다. 분산시차 회귀 6개월 누적계수는 은행 ' + (dl.bank && dl.bank['6'] ? dl.bank['6'].cum.toFixed(3) : '–') + ', 저축은행 ' + (dl.sb && dl.sb['6'] ? dl.sb['6'].cum.toFixed(3) : '–') + '이고, 시차별 상관관계는 0개월이 가장 높습니다.';
@@ -20269,6 +20280,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   /* ---------- 도움말·범위 밖 안내 ---------- */
   function helpAns(){
+    var ecM = (((DATA.funding || {}).gapMonthly || {}).dates || []).slice(-1)[0] || '';
     return {
       lead: '저축은행 <b>79개사</b>의 공시·금리·제재뿐 아니라 <b>업권 브리핑·요즘 왜 이슈·긴급 이슈</b>, <b>시장현황</b>(기준금리·국고채·수익률 곡선·스프레드·단기자금·환율·증시), <b>건전성</b>(리스크 레이더·업무 캘린더·실무 아카데미·충당금·분류·PF·K-IFRS 9 IFRS Desk), <b>준법감시</b>(법령 조문·법령해석·자가점검), <b>79개사 수신·여신 구조·스트레스</b>까지, 이 화면에 들어 있는 모든 탭의 데이터로 찾아 답해 드려요. 외부 AI·외부 API를 부르지 않습니다.',
       table:{ head:['물어볼 수 있는 것','예시'], align:['l','wrap'], rows:[
@@ -20289,7 +20301,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         ['건전성 규정·분류', '충당금 분류 기준?, PF 사업성 평가 기준?, K-IFRS 9 Stage 기준?'],
         ['준법감시 법령·해석', '금소법 설명의무, 법령해석 대손충당금, 광고심의 기준, 준법감시 제재 주요 유형']
       ] },
-      note: '데이터 기준: 2026-09-30 3분기 통일경영공시 · 12개월 정기예금 2026-12-29 · 제재는 금감원 공개분(86건) · 건전성 규정은 상호저축은행업감독규정(2026-10-02 시행) · 준법감시 법령 조문 229개·법령해석 41건(2026-12-25) · 업권 브리핑·요즘 왜 이슈·리스크 레이더·IFRS Desk는 각 데이터의 기준일을 답변에 표시 · 시장현황은 답변마다 기준일을 표시(국고채 요약 2026-12-29 · ECOS 일별 2026-12-22 · 수신금리 2026-10) · 위 추천 질문을 눌러 바로 물어볼 수 있어요.'
+      note: '데이터 기준: 2026-09-30 3분기 통일경영공시 · 12개월 정기예금 2026-12-29 · 제재는 금감원 공개분(86건) · 건전성 규정은 상호저축은행업감독규정(2026-10-02 시행) · 준법감시 법령 조문 229개·법령해석 41건(2026-12-25) · 업권 브리핑·요즘 왜 이슈·리스크 레이더·IFRS Desk는 각 데이터의 기준일을 답변에 표시 · 시장현황은 답변마다 기준일을 표시(국고채 요약 2026-12-29 · ECOS 일별 2026-12-22' + (ecM ? ' · 수신금리 ' + ecM : '') + ') · 위 추천 질문을 눌러 바로 물어볼 수 있어요.'
     };
   }
   function outOfScopeAns(){

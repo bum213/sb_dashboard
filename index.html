@@ -1090,7 +1090,7 @@
   /* ---------- 시장현황 ---------- */
   .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
-  /* 카드 수가 홀수(7개: 원/달러 환율 추가)일 때 모바일 마지막 카드는 한 줄을 가득 써 이름·배지·숫자가 줄바꿈 없이 들어간다 */
+  /* 카드 수가 홀수(9개: v105 국고채 30년·미 국채 30년 추가)일 때 모바일 마지막 카드는 한 줄을 가득 써 이름·배지·숫자가 줄바꿈 없이 들어간다 */
   @media (max-width:640px){ .mkt-grid > .mkt:last-child:nth-child(odd){grid-column:1 / -1} }
   .mkt{display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 13px; box-shadow:var(--shadow); position:relative; overflow:hidden}
   .mkt:before{content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#b42318,#ef4444)}
@@ -3517,8 +3517,8 @@
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-29 08:30 KST 조회</span><span class="tag mkt-basis" id="mkt-basis-tag" title="시장 기준일: 국채·CD·증시는 최근 거래일 종가, 환율은 최근 고시"><span id="mb-l1">국채·CD·증시</span> <span id="mb-d1">12/28</span><span id="mb-sep"> · </span><span id="mb-l2">환율</span> <span id="mb-d2">12/29</span></span></h2>
   <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-28 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.<span> 원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.</span></p>
 
-  <h3 class="sec-sub"><span class="n">1</span>주요 증시
-    <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 증시 시세 새로고침" title="그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
+  <h3 class="sec-sub"><span class="n">1</span>주요 시장
+    <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 시장 시세 새로고침" title="증시·환율·비트코인을 그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
   </h3>
   <div class="mkt-grid">
     <div class="mkt dn" data-q="kospi" role="button" tabindex="0" aria-haspopup="dialog">
@@ -3571,12 +3571,28 @@
       <div class="as"><span class="as-t">2026-12-29 06:34 KST</span> <span class="as-l">최근 고시</span></div>
       <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
+    <!-- v105: 국고채 30년·미 국채 30년 — 값·등락·기준일은 아래 스크립트가 YIELD_SER(kr30·us30)에서 채워 자동 업데이트에 따라 함께 갱신됩니다 -->
+    <div class="mkt up" data-q="ktb30" data-bond="1" role="button" tabindex="0" aria-haspopup="dialog">
+      <div class="nm">국고채 30년 <span class="cc">KR</span></div>
+      <div class="v">3.865<small>%</small></div>
+      <div class="chg up">▲ 1.2bp</div>
+      <div class="as"><span class="as-t">2026-12-28</span> <span class="as-l">최종호가수익률</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
+    </div>
+    <div class="mkt up" data-q="us30" data-bond="1" role="button" tabindex="0" aria-haspopup="dialog">
+      <div class="nm">미 국채 30년 <span class="cc">US</span></div>
+      <div class="v">5.44<small>%</small></div>
+      <div class="chg up">▲ 1.0bp</div>
+      <div class="as"><span class="as-t">2026-12-28</span> <span class="as-l">미 재무부 일별</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
+    </div>
   </div>
   <p class="mkt-note">
     국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다.
     원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.
+    국고채 30년은 금융투자협회 최종호가수익률(한국은행 ECOS), 미 국채 30년은 미 재무부 Daily Treasury Par Yield Curve의 최근 영업일 종가이고, 새로고침과 관계없이 정기 업데이트(08:00·17:00)에서 갱신됩니다.
     <b>새로고침</b> 버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.
-    <b>출처: 네이버 금융(지수·환율), 업비트(비트코인)</b>
+    <b>출처: 네이버 금융(지수·환율), 업비트(비트코인), 한국은행 ECOS·미 재무부(국채 30년)</b>
   </p>
 
   <h3 class="sec-sub"><span class="n">2</span>기준금리와 다음 결정일</h3>
@@ -4549,12 +4565,12 @@
   </div>
 </div>
 
-<!-- ============ 주요 증시 추이 모달 (시장현황 주요 증시 카드 → 일별 종가 추이 차트) ============ -->
+<!-- ============ 주요 시장 추이 모달 (시장현황 주요 시장 카드 → 일별 종가 추이 차트) ============ -->
 <div class="modal-bg" id="mkt-modal-bg" role="dialog" aria-modal="true" aria-labelledby="mkt-modal-title">
   <div class="modal pol-modal mkt-modal">
     <div class="modal-head">
       <div>
-        <h3 id="mkt-modal-title">주요 증시 추이</h3>
+        <h3 id="mkt-modal-title">주요 시장 추이</h3>
         <div class="sub2" id="mkt-modal-sub">—</div>
       </div>
       <button class="x" id="mkt-modal-close" aria-label="닫기">✕</button>
@@ -8116,7 +8132,23 @@ var SB_JA_DICT = {
 "엑셀(CSV) 파일을 내려받았습니다.": "エクセル(CSV)ファイルをダウンロードしました。",
 "기준일(최신 관측일)": "基準日(最新観測日)",
 "비고(관측일 상이)": "備考(観測日相違)",
-"월 가중평균": "月加重平均"
+"월 가중평균": "月加重平均",
+"주요 시장": "主要市場",
+"주요 시장 시세 새로고침": "主要市場の相場を更新",
+"주요 시장 추이": "主要市場の推移",
+"증시·환율·비트코인을 그 시각의 실시간 시세로 새로고침": "株式・為替・ビットコインをその時点のリアルタイム相場に更新",
+"미 재무부 일별": "米財務省日次",
+"수익률": "利回り",
+"일별 수익률": "日次利回り",
+"월말 기준 수익률": "月末基準利回り",
+"기간 변동": "期間変動",
+"추이 차트": "推移チャート",
+"국고채 30년은 금융투자협회 최종호가수익률(한국은행 ECOS), 미 국채 30년은 미 재무부 Daily Treasury Par Yield Curve의 최근 영업일 종가이고, 새로고침과 관계없이 정기 업데이트(08:00·17:00)에서 갱신됩니다.": "国債30年は金融投資協会の最終呼び値利回り（韓国銀行ECOS）、米国債30年は米財務省Daily Treasury Par Yield Curveの直近営業日の終値で、更新ボタンとは無関係に定期更新（08:00・17:00）で更新されます。",
+"출처: 네이버 금융(지수·환율), 업비트(비트코인), 한국은행 ECOS·미 재무부(국채 30년)": "出所：ネイバー金融（指数・為替）、Upbit（ビットコイン）、韓国銀行ECOS・米財務省（国債30年）",
+"한국은행 ECOS 시장금리 일별(국고채 30년, 금융투자협회 최종호가수익률)": "韓国銀行ECOS 市場金利日次（国債30年、金融投資協会の最終呼び値利回り）",
+"미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년)": "米財務省 Daily Treasury Par Yield Curve Rates（米国債30年）",
+"※ 선택한 기간의 각 달 마지막 영업일 수익률 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 수익률을 월말 값으로 표시하며, 최고·최저·변동은 선택한 기간의 첫 월말 수익률과 마지막 수익률로 계산합니다.": "※ 選択した期間の各月の最終営業日の利回り基準です。まだ終わっていない今月は直近取引日の利回りを月末値として表示し、最高・最低・変動は選択期間の最初の月末利回りと最後の利回りで計算します。",
+"※ 선택한 기간의 일별 수익률(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 수익률을 보여 줍니다. 최고·최저·변동은 선택한 기간의 첫 수익률과 마지막 수익률로 계산합니다.": "※ 選択した期間の日次利回り（取引終了日）基準です。チャートを押すかマウスを重ねるとその日の利回りを表示します。最高・最低・変動は選択期間の最初の利回りと最後の利回りで計算します。"
 };
 </script>
 <script id="i18n-engine">
@@ -12243,7 +12275,7 @@ const ACC_CFG = {
   market: {
     marks: 'h3.sec-sub, div.card:last-child',
     items: [
-      { key:'market-stock',  title:'주요 증시' },
+      { key:'market-stock',  title:'주요 시장' },
       { key:'market-rate',   sum:'미 4.00~4.25% · 한 3.25% · 금리차 상단 1.00%p' },
       { key:'market-feddot', sum:'2026년 12월 SEP · 2027년 중앙값 4.625%' },
       { key:'market-bokdot', sum:'6개월 후 전망 중앙값 3.50% · 3.75%가 7점' },
@@ -14704,11 +14736,14 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     { q: 'nasdaq', label: '나스닥 종합', alias: 'NASDAQ 나스닥' },
     { q: 'dow', label: '다우존스', alias: 'DOW 다우' },
     { q: 'btc', label: '비트코인', alias: 'BTC 업비트 비트코인 원화' },
-    { q: 'usdkrw', label: '원/달러 환율', alias: '환율 USD/KRW 달러 원달러' }
+    { q: 'usdkrw', label: '원/달러 환율', alias: '환율 USD/KRW 달러 원달러' },
+    { q: 'ktb30', label: '국고채 30년', alias: '국고채 30년 국채 30년물 장기금리' },
+    { q: 'us30', label: '미 국채 30년', alias: '미국 국채 30년 미국 30년물 장기금리' }
   ];
   const MARKET_CARD_HOST = {
     kospi: '.mkt[data-q="kospi"]', kosdaq: '.mkt[data-q="kosdaq"]', sp500: '.mkt[data-q="sp500"]',
-    nasdaq: '.mkt[data-q="nasdaq"]', dow: '.mkt[data-q="dow"]', btc: '.mkt[data-q="btc"]', usdkrw: '.mkt[data-q="usdkrw"]'
+    nasdaq: '.mkt[data-q="nasdaq"]', dow: '.mkt[data-q="dow"]', btc: '.mkt[data-q="btc"]', usdkrw: '.mkt[data-q="usdkrw"]',
+    ktb30: '.mkt[data-q="ktb30"]', us30: '.mkt[data-q="us30"]'
   };
 
   /* ---------- 인덱스 구성 ---------- */
@@ -14909,8 +14944,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       } catch (e) {}
       out.push(mk({
         type: 'market', id: 'mkt-' + c.q, title: c.label, alias: c.alias,
-        sub: '시장현황 · 주요 증시' + (val ? ' · ' + val : '') + (as ? ' (' + as + ')' : ''),
-        body: '시장현황 주요 증시 환율 지수 ' + c.alias + ' ' + val,
+        sub: '시장현황 · 주요 시장' + (val ? ' · ' + val : '') + (as ? ' (' + as + ')' : ''),
+        body: '시장현황 주요 시장 환율 지수 국채 ' + c.alias + ' ' + val,
         go: { kind: 'view', v: 'market', sub: 'summary', sel: MARKET_CARD_HOST[c.q] }, boost: 0.8
       }));
     });
@@ -17766,7 +17801,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   function ansMarketFx(D, flat){
     var c = quoteCard('usdkrw');
     if (!c || !c.value) {
-      return { lead: '원/달러 환율 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 증시의 ‘원/달러 환율’ 카드에서 확인해 주세요.', note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) · 시장현황 탭 /api/market-quotes 시세 카드.' };
+      return { lead: '원/달러 환율 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 시장의 ‘원/달러 환율’ 카드에서 확인해 주세요.', note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) · 시장현황 탭 /api/market-quotes 시세 카드.' };
     }
     var chg = c.chg || '';
     var up = c.dir === 'up' ? '상승' : (c.dir === 'dn' ? '하락' : '보합');
@@ -17776,12 +17811,12 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       ['기준 시각', c.asOf || '–'],
       ['상태', c.state || '–'],
       ['고시 기준', '네이버 금융 환율(FX_USDKRW) · 하나은행 고시 회차'],
-      ['표시 위치', '시장현황 › 주요 증시 ‘원/달러 환율’ 카드']
+      ['표시 위치', '시장현황 › 주요 시장 ‘원/달러 환율’ 카드']
     ];
     return {
       lead: '시장현황 탭의 원/달러 환율(USD/KRW)은 <b>' + esc(c.value) + esc(c.unit || '원') + '</b>(' + esc(c.asOf) + ' ' + esc(c.state) + ', 전일 대비 ' + esc(chg) + ')입니다. 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.',
       table: { head: ['구분', '값'], align: ['l', 'l'], cls: 'kv left', rows: rows },
-      note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) — 시장현황 탭 ‘주요 증시’ 카드(/api/market-quotes)와 같은 값입니다. 시장현황 탭의 ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다. 환율 과거 추이 시계열은 대시보드에 없어 현재·전일 값만 안내합니다.' + offNote(),
+      note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) — 시장현황 탭 ‘주요 시장’ 카드(/api/market-quotes)와 같은 값입니다. 시장현황 탭의 ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다. 환율 과거 추이 시계열은 대시보드에 없어 현재·전일 값만 안내합니다.' + offNote(),
       chips: ['시장현황 요약', '주요 증시(코스피·S&P 500)는?', '한미 금리차는?']
     };
   }
@@ -17805,12 +17840,12 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       rows.push([c.name || k, c.value + (c.unit || '') + ' · ' + c.chg + ' · ' + c.asOf + ' ' + c.state + (c.usd ? ' · ' + c.usd : '')]);
       bits.push(esc(c.name || k) + ' <b>' + esc(c.value) + esc(c.unit || '') + '</b>(' + esc(c.chg) + ')');
     });
-    if (!rows.length) return { lead: '주요 증시 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 증시에서 확인해 주세요.', note: '출처: 네이버 금융(지수), 업비트(비트코인) · /api/market-quotes.' };
+    if (!rows.length) return { lead: '주요 시장 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 시장에서 확인해 주세요.', note: '출처: 네이버 금융(지수), 업비트(비트코인) · /api/market-quotes.' };
     var tag = domTxt(document.getElementById('mkt-tag'));
     return {
-      lead: '시장현황 탭 ‘주요 증시’ 카드 기준입니다. ' + bits.join(', ') + '입니다.',
+      lead: '시장현황 탭 ‘주요 시장’ 카드 기준입니다. ' + bits.join(', ') + '입니다.',
       table: { head: ['구분', '현재 · 변동 · 기준 시각'], align: ['l', 'l'], cls: 'kv left', rows: rows },
-      note: '출처: 네이버 금융(국내·해외 지수), 업비트(비트코인 KRW) · 시장현황 탭 ‘주요 증시’ 카드와 같은 값(/api/market-quotes) · 국내=가장 최근 장 마감 종가, 미국=오전 7시(KST) 기준, 비트코인=오전 9시(KST) 일봉 · ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀝니다' + (tag ? ' (화면 표시: ' + tag + ')' : '') + '.' + offNote(),
+      note: '출처: 네이버 금융(국내·해외 지수), 업비트(비트코인 KRW) · 시장현황 탭 ‘주요 시장’ 카드와 같은 값(/api/market-quotes) · 국내=가장 최근 장 마감 종가, 미국=오전 7시(KST) 기준, 비트코인=오전 9시(KST) 일봉 · ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀝니다' + (tag ? ' (화면 표시: ' + tag + ')' : '') + '.' + offNote(),
       chips: ['원달러 환율은?', '시장현황 요약', '코스피 지수는?']
     };
   }
@@ -23159,13 +23194,16 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================
-   주요 증시 추이 모달 (v81 · v82 프리페치/즉시 전환) — 시장현황 › 주요 증시 7개 카드 클릭
+   주요 시장 추이 모달 (v81 · v82 프리페치/즉시 전환 · v105 국고채 30년·미 국채 30년 추가) — 시장현황 › 주요 시장 9개 카드 클릭
    · v82: 시장현황 탭 진입 시 7개 지표의 1y 를 백그라운드로 미리 받아(동시성 3) 두고,
      1개월·3개월 탭은 받아 둔 1y points 를 서버와 같은 기준으로 잘라 즉시 표시합니다.
    · 카드 7개(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율)를 누르면
      /api/market-quotes?history=1&symbol=…&range=1m|3m|1y 로 일별 종가 시계열을 받아
      1개월·3개월·1년 추이 차트를 보여 줍니다(기본 3개월).
-   · 요약: 현재가(카드 값) · 기간 최고 · 기간 최저 · 기간 변동률
+   · v105: 국고채 30년(ktb30)·미 국채 30년(us30) 카드는 외부 API 없이 기존 market-rates.json 의
+     일별 시계열(daily.ktb30·daily.us30)을 그대로 씁니다. 카드의 최신 종가(YIELD_SER close·closeD)가
+     시계열 마지막 관측일보다 뒤면 그 종가를 한 점 덧붙입니다. 금리 지표이므로 단위 %·변동은 bp로 표시합니다.
+   · 요약: 현재가(카드 값) · 기간 최고 · 기간 최저 · 기간 변동률(금리: 기간 변동 bp)
    · 차트: 반응형 SVG 라인·영역. 마우스 호버, 모바일 탭(다시 탭하면 닫힘), ←/→ 키로 툴팁.
      iOS Safari 터치 hover 고정을 피하려고 pointerenter/leave 대신 pointerdown·up·move 만 씁니다.
    · 오프라인 저장본: 안내 문구. 실패: 다시 시도 버튼.
@@ -23182,6 +23220,8 @@ setInterval(() => {
   var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.mkt[data-q]')) : [];
   var TABS = Array.prototype.slice.call(document.querySelectorAll('#mkt-tabs .pol-tab'));
   var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw'];
+  var BOND_KEYS = ['ktb30', 'us30'];   /* v105: market-rates.json 일별 시계열을 쓰는 국채 30년 카드 */
+  function isBond(symbol) { return BOND_KEYS.indexOf(symbol) >= 0; }
   var RANGES = { '1m': '1개월', '3m': '3개월', '1y': '1년' };
   var DEFAULT_RANGE = '3m';
   var API = '/api/market-quotes?history=1';
@@ -23191,6 +23231,8 @@ setInterval(() => {
 
   var MEM = {};          /* symbol|range → 응답 데이터(세션 동안 재사용) */
   var FLIGHT = {};       /* symbol → 진행 중인 1년(1y) 요청 Promise */
+  var MR_URL = '/market-rates.json';
+  var MR = null, MR_P = null;   /* v105: 국채 30년 시계열 원천(market-rates.json) 캐시 */
   var lastFocus = null;
   var cur = null;        /* { symbol, card, range, data, geo, X, Y } */
   var seq = 0;
@@ -23327,7 +23369,55 @@ setInterval(() => {
       errors: full.errors || []
     };
   }
+  /* v105: 국채 30년 카드용 1년(1y) 시계열 — 기존 정적 market-rates.json(daily.ktb30·daily.us30)을 그대로 씁니다.
+     외부 API 호출 없음. 카드의 최신 종가(YIELD_SER close·closeD → 카드 값·기준일)가 시계열 마지막 관측일(2026-12-22)보다
+     뒤면 그 종가를 마지막 점으로 한 개 덧붙입니다(값은 5. 주요 국채금리·카드와 같은 확정 종가). */
+  function fetchBondFull(symbol, noStore) {
+    function loadJson() {
+      if (MR && !noStore) return Promise.resolve(MR);
+      if (MR_P && !noStore) return MR_P;
+      var p = fetch(MR_URL, noStore ? { cache: 'no-store' } : undefined)
+        .then(function (res) { if (!res.ok) throw new Error('http ' + res.status); return res.json(); })
+        .then(function (j) { MR = j; return j; });
+      MR_P = p;
+      p.then(function () { if (MR_P === p) MR_P = null; }, function () { if (MR_P === p) MR_P = null; });
+      return p;
+    }
+    return loadJson().then(function (j) {
+      var key = symbol === 'ktb30' ? 'ktb30' : 'us30';
+      var dates = j.dates || [], arr = (j.daily && j.daily[key]) || [];
+      var pts = [];
+      for (var i = 0; i < dates.length; i++) if (arr[i] != null && isFinite(arr[i]) && arr[i] > 0) pts.push([dates[i], arr[i]]);
+      if (pts.length < 2) throw new Error('empty');
+      var card = null;
+      for (var k = 0; k < cards.length; k++) if (cards[k].getAttribute('data-q') === symbol) card = cards[k];
+      var cd = card ? cardData(card) : null;
+      if (cd) {
+        var dm = String(cd.asOf || '').match(/\d{4}-\d{2}-\d{2}/);
+        var cv = parseFloat(String(cd.value || '').replace(/,/g, ''));
+        var last = pts[pts.length - 1];
+        if (dm && isFinite(cv) && cv > 0 && dm[0] > last[0]) pts.push([dm[0], cv]);
+      }
+      var dp = symbol === 'ktb30' ? 3 : 2;   /* 국고채는 소수 3자리, 미 재무부 수익률은 소수 2자리 */
+      /* 1년 탭·CSV가 5년 전체를 보여 주지 않도록 1년 구간(오늘 기준 12개월 전)만 남깁니다. */
+      var yStart = historyStartYmd('1y', Date.now());
+      pts = pts.filter(function (p) { return p[0] >= yStart; });
+      if (pts.length < 2) throw new Error('empty');
+      var full = {
+        ok: true, symbol: symbol,
+        name: (cd && cd.name) || (symbol === 'ktb30' ? '국고채 30년' : '미 국채 30년'),
+        unit: '%', dp: dp, points: pts,
+        summary: summarizePoints(pts, dp),   /* 1년 탭(일별)은 full 을 그대로 쓰므로 요약도 1년 구간으로 계산 */
+        source: symbol === 'ktb30' ? 'ecos' : 'ustreasury',
+        asOf: pts[pts.length - 1][0],
+        generatedAt: (j.meta && j.meta.generatedAt) || '', generatedLabel: '', errors: []
+      };
+      store1y(full);
+      return full;
+    });
+  }
   function fetch1y(symbol, noStore) {
+    if (isBond(symbol)) return fetchBondFull(symbol, noStore);
     if (!noStore && FLIGHT[symbol]) return FLIGHT[symbol];
     var p = fetch(API + '&symbol=' + encodeURIComponent(symbol) + '&range=1y', noStore ? { cache: 'no-store' } : undefined)
       .then(function (res) {
@@ -23348,7 +23438,7 @@ setInterval(() => {
   function prefetchHistory(opts) {
     opts = opts || {};
     if (isOffline()) return;
-    if (opts.reset) { Object.keys(MEM).forEach(function (k) { delete MEM[k]; }); }
+    if (opts.reset) { Object.keys(MEM).forEach(function (k) { delete MEM[k]; }); MR = null; MR_P = null; }
     var queue = KEYS.filter(function (k) { return opts.reset || !MEM[k + '|1y']; });
     var CONC = 3, idx = 0, active = 0;
     function next() {
@@ -23491,6 +23581,12 @@ setInterval(() => {
     var i = Math.round((sx - g.l) / pw * (n - 1));
     return Math.max(0, Math.min(n - 1, i));
   }
+  /* v105: 금리(국채 30년) 지표의 변동 — %가 아니라 bp(1bp=0.01%p)로 표시 */
+  function bpTxt(d) {
+    var r = Math.round(Number(d) * 100 * 10) / 10;
+    if (!isFinite(r) || Math.abs(r) < 0.05) return { txt: '보합', cls: '' };
+    return { txt: (r > 0 ? '+' : '−') + Math.abs(r).toFixed(1) + 'bp', cls: r > 0 ? 'up' : 'down' };
+  }
   function showTip(i) {
     if (!cur || !cur.data || !cur.geo) return;
     var pts = cur.data.points, n = pts.length;
@@ -23506,12 +23602,20 @@ setInterval(() => {
     var pct = prev ? (delta / prev) * 100 : null;
     var cls = delta > 0.00001 ? 'up' : (delta < -0.00001 ? 'down' : '');
     var sign = delta > 0 ? '+' : (delta < 0 ? '−' : '');
+    var isRate = isBond(cur.symbol);
     var html = '<b>' + esc(longDate(p[0])) + '</b>' +
-      '<div class="pt-row"><span class="pt-k">종가</span><b>' + fmt(c, dp) + (cur.data.unit ? esc(cur.data.unit) : '') + '</b></div>';
+      '<div class="pt-row"><span class="pt-k">' + (isRate ? '수익률' : '종가') + '</span><b>' + fmt(c, dp) + (cur.data.unit ? esc(cur.data.unit) : '') + '</b></div>';
     if (delta != null) {
       var isM = (cur.data && cur.data.mode) === 'M' || cur.mode === 'M';
-      html += '<div class="pt-row"><span class="pt-k">' + (isM ? '전월 대비' : '전일 대비') + '</span><b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
-        ' (' + sign + Math.abs(pct).toFixed(2) + '%)</b></div>';
+      var dHtml;
+      if (isRate) {
+        var b = bpTxt(delta);
+        dHtml = '<b class="' + b.cls + '">' + b.txt + '</b>';
+      } else {
+        dHtml = '<b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
+          ' (' + sign + Math.abs(pct).toFixed(2) + '%)</b>';
+      }
+      html += '<div class="pt-row"><span class="pt-k">' + (isM ? '전월 대비' : '전일 대비') + '</span>' + dHtml + '</div>';
     }
     tip.innerHTML = html;
     tip.hidden = false;
@@ -23546,7 +23650,7 @@ setInterval(() => {
     var dom = niceDomain(mn, mx);
     var ticks = [], guard = 0;
     for (var tv = dom.lo; tv <= dom.hi + dom.step * 1e-6 && guard < 14; tv += dom.step, guard++) ticks.push(Number(tv.toFixed(6)));
-    var labels = ticks.map(function (v) { return axisLabel(v, dom.step); });
+    var labels = ticks.map(function (v) { return axisLabel(v, dom.step) + (isBond(cur.symbol) ? '%' : ''); });
     var maxLen = 0;
     labels.forEach(function (s) { if (s.length > maxLen) maxLen = s.length; });
     g.l = Math.max(g.l, Math.ceil(maxLen * (g.small ? 6.0 : 6.4) + 14));
@@ -23590,7 +23694,7 @@ setInterval(() => {
     s += '<circle id="mkt-hl" class="mkt-hl" cx="0" cy="0" r="5" fill="' + color + '" visibility="hidden"/>';
     s += '<rect id="mkt-hit" x="' + g.l + '" y="' + g.t + '" width="' + pw.toFixed(1) + '" height="' + ph.toFixed(1) + '" fill="transparent"/>';
     svg.setAttribute('viewBox', '0 0 ' + g.W + ' ' + g.H);
-    svg.setAttribute('aria-label', (cur.card ? cur.card.name : '') + ' ' + (RANGES[cur.range] || '') + (cur.mode === 'M' ? ' 월말 기준 종가' : ' 일별 종가') + ' 추이 차트');
+    svg.setAttribute('aria-label', (cur.card ? cur.card.name : '') + ' ' + (RANGES[cur.range] || '') + (isBond(cur.symbol) ? (cur.mode === 'M' ? ' 월말 기준 수익률' : ' 일별 수익률') : (cur.mode === 'M' ? ' 월말 기준 종가' : ' 일별 종가')) + ' 추이 차트');
     svg.innerHTML = s;
     cur.geo = g;
     cur.X = X;
@@ -23661,6 +23765,8 @@ setInterval(() => {
   function sourceNote(data) {
     if (data.source === 'upbit') return '업비트 일봉(KRW-BTC)';
     if (data.source === 'yahoo') return 'Yahoo Finance 일별 시세(폴백)';
+    if (data.symbol === 'ktb30') return '한국은행 ECOS 시장금리 일별(국고채 30년, 금융투자협회 최종호가수익률)';
+    if (data.symbol === 'us30') return '미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년)';
     if (data.symbol === 'usdkrw') return '네이버 금융 환율 일별(하나은행 고시)';
     if (data.symbol === 'sp500' || data.symbol === 'nasdaq' || data.symbol === 'dow') return '네이버 금융 해외지수 일별';
     return '네이버 금융 일별 시세';
@@ -23693,6 +23799,7 @@ setInterval(() => {
     cur.data = data;
     var mode = (data && data.mode) || cur.mode || 'D';
     var isM = mode === 'M';
+    var isRate = isBond(cur.symbol);
     var d = cur.card || {};
     var sum = data.summary || {};
     var dp = data.dp == null ? 2 : data.dp;
@@ -23707,21 +23814,26 @@ setInterval(() => {
     var valHtml = d.value ? esc(d.value) + (d.unit ? '<small>' + esc(d.unit) + '</small>' : '') : '–';
     var color = cls === 'up' ? '#b42318' : (cls === 'down' ? '#1d4ed8' : '#475569');
     var rangeLabel = RANGES[cur.range] || '';
+    /* v105: 금리(국제 30년)는 기간 최고·최저에 %를 붙이고, 넷째 칸은 기간 변동률 대신 bp로 표시 */
+    var unitSfx = isRate ? '%' : '';
+    var bp4 = isRate ? bpTxt(change) : null;
+    var stat4Cls = isRate ? bp4.cls : cls;
+    var stat4Val = isRate ? bp4.txt : (signPct + Math.abs(pct).toFixed(2) + '%');
     BODY.innerHTML =
       '<div class="rate-stats mkt-stats">' +
         '<div class="rate-stat main"><div class="l">현재가</div><div class="v">' + valHtml + '</div>' +
           '<div class="s">' + (d.chg ? '<span class="' + chgCls + '">' + esc(d.chg) + '</span>' : '') +
           (d.asOf || d.state ? ((d.chg ? ' · ' : '') + esc(d.asOf) + (d.state ? ' ' + esc(d.state) : '')) : '') + '</div></div>' +
-        '<div class="rate-stat"><div class="l">기간 최고</div><div class="v sm">' + fmt(sum.high && sum.high.c, dp) + '</div>' +
+        '<div class="rate-stat"><div class="l">기간 최고</div><div class="v sm">' + fmt(sum.high && sum.high.c, dp) + unitSfx + '</div>' +
           '<div class="s">' + esc(longDate(sum.high && sum.high.d)) + '</div></div>' +
-        '<div class="rate-stat"><div class="l">기간 최저</div><div class="v sm">' + fmt(sum.low && sum.low.c, dp) + '</div>' +
+        '<div class="rate-stat"><div class="l">기간 최저</div><div class="v sm">' + fmt(sum.low && sum.low.c, dp) + unitSfx + '</div>' +
           '<div class="s">' + esc(longDate(sum.low && sum.low.d)) + '</div></div>' +
-        '<div class="rate-stat"><div class="l">기간 변동률</div><div class="v sm ' + cls + '">' + signPct + Math.abs(pct).toFixed(2) + '%</div>' +
-          '<div class="s">' + esc(longDate(sum.start && sum.start.d)) + ' ' + fmt(sum.start && sum.start.c, dp) + ' → ' +
-          esc(longDate(sum.end && sum.end.d)) + ' ' + fmt(sum.end && sum.end.c, dp) + '</div></div>' +
+        '<div class="rate-stat"><div class="l">' + (isRate ? '기간 변동' : '기간 변동률') + '</div><div class="v sm ' + stat4Cls + '">' + stat4Val + '</div>' +
+          '<div class="s">' + esc(longDate(sum.start && sum.start.d)) + ' ' + fmt(sum.start && sum.start.c, dp) + unitSfx + ' → ' +
+          esc(longDate(sum.end && sum.end.d)) + ' ' + fmt(sum.end && sum.end.c, dp) + unitSfx + '</div></div>' +
       '</div>' +
       '<div class="rate-legend mkt-legend">' +
-        '<span class="lg"><i class="sw" style="background:' + color + '"></i>' + rangeLabel + (isM ? ' 월말 기준 종가' : ' 일별 종가') + '</span>' +
+        '<span class="lg"><i class="sw" style="background:' + color + '"></i>' + rangeLabel + (isM ? ' 월말 기준 ' : ' 일별 ') + (isRate ? '수익률' : '종가') + '</span>' +
         '<span class="lg">단위: ' + esc(unit || '포인트') + '</span>' +
       '</div>' +
       '<div class="mkt-chart-wrap">' +
@@ -23729,9 +23841,13 @@ setInterval(() => {
         '<div class="rate-tip pol-tip mkt-tip" id="mkt-tip" hidden></div>' +
       '</div>' +
       '<p class="rate-note">' + (isM
-        ? '※ 선택한 기간의 각 달 마지막 영업일 종가 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 종가를 월말 값으로 표시하며, 최고·최저·변동률은 선택한 기간의 첫 월말 종가와 마지막 종가로 계산합니다.'
-        : '※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. 최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.') + '</p>' +
-      '<p class="rate-note">출처: ' + esc(sourceNote(data)) + ' · ' + esc(data.asOf || '') + ' 종가 · 조회 ' + esc(data.generatedLabel || '') + '</p>';
+        ? (isRate
+          ? '※ 선택한 기간의 각 달 마지막 영업일 수익률 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 수익률을 월말 값으로 표시하며, 최고·최저·변동은 선택한 기간의 첫 월말 수익률과 마지막 수익률로 계산합니다.'
+          : '※ 선택한 기간의 각 달 마지막 영업일 종가 기준입니다. 아직 끝나지 않은 이번 달은 가장 최근 거래일의 종가를 월말 값으로 표시하며, 최고·최저·변동률은 선택한 기간의 첫 월말 종가와 마지막 종가로 계산합니다.')
+        : (isRate
+          ? '※ 선택한 기간의 일별 수익률(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 수익률을 보여 줍니다. 최고·최저·변동은 선택한 기간의 첫 수익률과 마지막 수익률로 계산합니다.'
+          : '※ 선택한 기간의 일별 종가(종료된 거래일) 기준입니다. 차트를 누르거나 마우스를 올리면 그날의 종가를 보여 줍니다. 최고·최저·변동률은 선택한 기간의 첫 종가와 마지막 종가로 계산합니다.')) + '</p>' +
+      '<p class="rate-note">출처: ' + esc(sourceNote(data)) + ' · ' + esc(data.asOf || '') + (isRate ? ' 수익률' : ' 종가') + (data.generatedLabel ? ' · 조회 ' + esc(data.generatedLabel) : '') + '</p>';
     drawChart();
     bindChart();
     try {
@@ -23790,6 +23906,8 @@ setInterval(() => {
       .catch(function () {
         if (mySeq !== seq || !cur) return;
         if (mode === 'M') { renderError(); return; }
+        /* v105: 국채 30년은 외부 시세 API가 아니라 market-rates.json만 쓰므로 플백 호출 없이 오류 표시 */
+        if (isBond(sym)) { renderError(); return; }
         /* 1년 시계열을 받지 못하면 요청한 기간만 직접 받아 봅니다(기존 동작) */
         fetch(API + '&symbol=' + encodeURIComponent(sym) + '&range=' + encodeURIComponent(range), opts.force ? { cache: 'no-store' } : undefined)
           .then(function (res) {
@@ -23810,7 +23928,7 @@ setInterval(() => {
   }
 
   function openModal(symbol) {
-    if (KEYS.indexOf(symbol) < 0) return;
+    if (KEYS.indexOf(symbol) < 0 && BOND_KEYS.indexOf(symbol) < 0) return;
     var el = null;
     for (var i = 0; i < cards.length; i++) if (cards[i].getAttribute('data-q') === symbol) el = cards[i];
     if (!el) return;
@@ -23918,9 +24036,11 @@ setInterval(() => {
     var name = (cur.card && cur.card.name) || cur.symbol;
     var isM = (cur.data.mode === 'M') || (cur.mode === 'M');
     var ja = isJa();
+    var isRate = isBond(cur.symbol);   /* v105: 금리 지표는 '수익률(%)' 열 이름 */
+    var valCol = ja ? (isRate ? ' 利回り(' + unit + ')' : ' 終値(' + unit + ')') : (isRate ? ' 수익률(' + unit + ')' : ' 종가(' + unit + ')');
     var rows = [];
     if (isM) {
-      rows.push(ja ? ['基準月', '基準日(最新観測日)', '月末区分', name + ' 終値(' + unit + ')'] : ['기준월', '기준일(최신 관측일)', '월말 구분', name + ' 종가(' + unit + ')']);
+      rows.push(ja ? ['基準月', '基準日(最新観測日)', '月末区分', name + valCol] : ['기준월', '기준일(최신 관측일)', '월말 구분', name + valCol]);
       var lastMonth = pts[pts.length - 1][0].slice(0, 7);
       var lastDateStr = pts[pts.length - 1][0];
       var nowK = kstParts(Date.now());
@@ -23932,7 +24052,7 @@ setInterval(() => {
         rows.push([ym, p[0], complete ? (ja ? '月末' : '월말') : (ja ? '進行中（直近取引日）' : '진행 중(최근 거래일)'), p[1]]);
       });
     } else {
-      rows.push(ja ? ['日付', name + ' 終値(' + unit + ')'] : ['날짜', name + ' 종가(' + unit + ')']);
+      rows.push(ja ? ['日付', name + valCol] : ['날짜', name + valCol]);
       pts.forEach(function (p) { rows.push([p[0], p[1]]); });
     }
     return rows;
@@ -23941,7 +24061,7 @@ setInterval(() => {
     var rows = mktCsvRows();
     if (!rows) return;
     var ja = isJa();
-    var rangeLab = RANGES[cur.range] || cur.range;
+    var rangeLab = ja ? ({ '1m': '1カ月', '3m': '3カ月', '1y': '1年' }[cur.range] || cur.range) : (RANGES[cur.range] || cur.range);
     var modeLab = cur.mode === 'M' ? (ja ? '月末基準' : '월말기준') : (ja ? '日別' : '일별');
     var symName = String((cur.card && cur.card.name) || cur.symbol).replace(/[\\/:*?"<>|\s]+/g, '');
     var fname = (ja ? 'みんなの貯蓄銀行_' : '모두의저축은행_') + symName + '_' + modeLab + '_' + rangeLab + '_' + (cur.data.asOf || '') + '.csv';
@@ -24858,6 +24978,55 @@ var YIELD_SER = {
     { id:'us30', name:'미 국채 30년', c:'#db2777', vals:[1.848,2.099,2.246,2.407,2.812,3.066,3.246,3.103,3.13,3.558,4.04,3.999,3.659,3.665,3.802,3.771,3.684,3.855,3.868,3.959,4.28,4.473,4.947,4.66,4.144,4.258,4.377,4.36,4.659,4.62,4.445,4.461,4.154,4.045,4.375,4.537,4.58,4.854,4.681,4.598,4.711,4.905,4.891,4.922,4.869,4.743,4.637,4.702,4.801,4.838,4.763,4.845,4.909,5.031,4.948,5.099,5.224,5.366,5.471,5.337], close:5.44, closeD:'2026-12-28', bp:1 }
   ]
 };
+</script>
+<script>
+/* =========================================================
+   v105: 주요 시장 카드 '국고채 30년'·'미 국채 30년' 동기화
+   · 값·등락(bp)·기준일을 국채금리 5년 추이 모달과 같은 원천(YIELD_SER kr30·us30)에서 채웁니다.
+   · 매일 08:00·17:00 자동 업데이트가 YIELD_SER(close·closeD·bp)를 갱신하면 카드도 저절로 따라옵니다.
+   ========================================================= */
+(function () {
+  'use strict';
+  function findSer(list, id) {
+    if (!Array.isArray(list)) return null;
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
+    return null;
+  }
+  function syncBondCards() {
+    if (typeof YIELD_SER === 'undefined' || !YIELD_SER) return;
+    var specs = [
+      { sym: 'ktb30', ser: findSer(YIELD_SER.kr, 'kr30'), dp: 3, state: '최종호가수익률' },
+      { sym: 'us30', ser: findSer(YIELD_SER.us, 'us30'), dp: 2, state: '미 재무부 일별' }
+    ];
+    specs.forEach(function (sp) {
+      var el = document.querySelector('#view-market .mkt-grid .mkt[data-q="' + sp.sym + '"]');
+      if (!el || !sp.ser || !isFinite(Number(sp.ser.close))) return;
+      var bp = Number(sp.ser.bp) || 0;
+      var dir = bp > 0 ? 'up' : (bp < 0 ? 'dn' : 'flat');
+      el.classList.toggle('dn', dir === 'dn');
+      el.classList.toggle('up', dir === 'up');
+      var v = el.querySelector('.v');
+      if (v) {
+        v.textContent = Number(sp.ser.close).toFixed(sp.dp);
+        var sm = document.createElement('small');
+        sm.textContent = '%';
+        v.appendChild(sm);
+      }
+      var chg = el.querySelector('.chg');
+      if (chg) {
+        chg.className = 'chg ' + (dir === 'up' ? 'up' : dir === 'dn' ? 'down' : '');
+        chg.textContent = bp === 0 ? '– 보합' : (bp > 0 ? '▲ ' : '▼ ') + Math.abs(bp).toFixed(1) + 'bp';
+      }
+      var asT = el.querySelector('.as-t');
+      if (asT && sp.ser.closeD) asT.textContent = String(sp.ser.closeD);
+      var asL = el.querySelector('.as-l');
+      if (asL) asL.textContent = sp.state;
+    });
+  }
+  window.__sbSyncBondCards = syncBondCards;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncBondCards);
+  else syncBondCards();
+})();
 </script>
 <script>
 /* =========================================================

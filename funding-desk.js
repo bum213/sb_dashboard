@@ -164,6 +164,13 @@
     D.histByShort = {};
     Object.keys(DATA.posHistory.byShort).forEach(function (s) { D.histByShort[s] = DATA.posHistory.byShort[s]; });
     D.today = DATA.meta.productAsOf;
+    /* v102: 수신 경쟁 포지셔닝 — 14개사 cohort(disclosure14, 공시 평균 수신금리 비교 대상)로 고정 */
+    D.cohort = (Array.isArray(DATA.disclosure14) ? DATA.disclosure14 : []).map(function (d) {
+      return D.bankByShort[d.s] || D.bankByName[d.n];
+    }).filter(function (b) { return !!(b && b.fund); });
+    /* v102: 시점은 TS.periods(YYYY-MM)·posHistory.dates에서 동적으로 매핑 — 하드코딩 인덱스 제거 */
+    D.periods = buildPosPeriods();
+    if (pState.period == null || pState.period < 0 || pState.period >= D.periods.length) pState.period = D.periods.length - 1;
   }
 
   /* =====================================================================
@@ -187,6 +194,7 @@
       + '  <div class="mr-chart-wrap"><svg id="fd-matbars" class="mr-svg" role="img" aria-label="' + escAttr(T('만기별 정기예금 평균금리 비교', '満期別定期預金平均金利比較')) + '"></svg></div>'
       + '  <div class="mr-table-wrap mt10"><table class="mr-table" id="fd-mattable"></table></div>'
       + '  <p class="mr-note" id="fd-mattable-note"></p>'
+      + '  <details class="fd-xc" id="fd-mattable-xc" hidden></details>'
       + '</div>'
       + '<div class="card">'
       + '  <div class="chart-head"><div><h3>' + T('만기별 최고 우대금리 분포', '満期別最高優遇金利の分布') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 · 12/23', '金融商品一目 · 12/23') + '</span>'
@@ -405,6 +413,60 @@
     if (lg) lg.innerHTML = '<span class="lg"><i style="background:' + C_BANK + '"></i>' + T('은행', '銀行') + '</span><span class="lg"><i style="background:' + C_SB + '"></i>' + T('저축은행', '貯蓄銀行') + '</span><span class="lg">' + T('굵은 선 = 중앙값 · 점 = 회사별 최고 우대금리', '太線＝中央値・点＝会社別最高優遇金利') + '</span>';
   }
 
+  /* v102: 교차검증(12개월) — product.companies['12'].sb(금융상품 한눈에, 12/23)와
+     disclosure14(저축은행중앙회 공시, 12/29)를 은행명으로 직접 대사해 고정 템플릿으로 문구를 만듭니다.
+     · 서로 다른 출처·기준일 비교라 방향(▲▼·인하·인상) 표시는 붙이지 않고 '일치·상이·미공시'만 셉니다.
+     · 본문에는 개수 한 줄만, 상이 은행 명단은 펼침(details)·툴팁(title)으로 내립니다. */
+  function crossCheck12Reconcile() {
+    var prod = (DATA && DATA.product) || {};
+    var c12 = (prod.companies && prod.companies['12'] && Array.isArray(prod.companies['12'].sb)) ? prod.companies['12'].sb : [];
+    var d14 = Array.isArray(DATA && DATA.disclosure14) ? DATA.disclosure14 : [];
+    var byName = {}, byShort = {};
+    c12.forEach(function (c) { if (c.n) byName[c.n] = c; if (c.s) byShort[c.s] = c; });
+    var res = { compared: 0, same: 0, diff: 0, missing: 0, diffRows: [], missingRows: [] };
+    d14.forEach(function (d) {
+      var c = byName[d.n] || byShort[d.s] || byShort[d.n] || byName[d.s];
+      if (!c) { res.missing++; res.missingRows.push(d); return; }
+      res.compared++;
+      var eqMax = isNum(c.max) && isNum(d.td) && Math.abs(c.max - d.td) < 0.005;
+      var eqBase = isNum(c.base) && isNum(d.tdBase) && Math.abs(c.base - d.tdBase) < 0.005;
+      if (eqMax && eqBase) res.same++;
+      else { res.diff++; res.diffRows.push({ d: d, c: c }); }
+    });
+    return res;
+  }
+  /* 고정 템플릿: 「{비교대상}개 중 {일치}개 일치·{상이}개 상이, 별도 {미공시}개 미공시」 — 상이 0개면 「전부 일치」 */
+  function crossCheck12Summary(rec) {
+    if (!rec || !rec.compared) return '';
+    var ko = rec.compared + '개 중 ' + (rec.diff === 0 ? '전부 일치' : rec.same + '개 일치·' + rec.diff + '개 상이') + (rec.missing ? ', 별도 ' + rec.missing + '개 미공시' : '');
+    var ja = rec.compared + '社中 ' + (rec.diff === 0 ? '全て一致' : rec.same + '社一致・' + rec.diff + '社相違') + (rec.missing ? '、別途' + rec.missing + '社未公示' : '');
+    return T(ko, ja);
+  }
+  function crossCheck12DetailLines(rec) {
+    var lines = [];
+    if (!rec) return lines;
+    if (rec.diffRows.length) {
+      lines.push(T('상이: ', '相違: ') + rec.diffRows.map(function (x) {
+        return (x.d.n || x.d.s) + '(' + T('한눈에 ', '一目 ') + fmt(x.c.max, 2) + '% · ' + T('중앙회 ', '中央会 ') + fmt(x.d.td, 2) + '%)';
+      }).join(' · '));
+    }
+    if (rec.missingRows.length) {
+      lines.push(T('미공시: ', '未公示: ') + rec.missingRows.map(function (d) { return (d.n || d.s) + T('(한눈에 12개월 미공시)', '（一目12か月未公示）'); }).join(' · '));
+    }
+    lines.push(T('두 출처·기준일이 달라 차이는 시점 차이로만 읽어야 합니다.', '2つの出典・基準日が異なるため、差は時点の違いとしてのみ読んでください。'));
+    return lines;
+  }
+  function paintCrossCheckDetails() {
+    var xc = document.getElementById('fd-mattable-xc');
+    if (!xc) return;
+    var rec = crossCheck12Reconcile();
+    if (!rec.diff && !rec.missing) { xc.hidden = true; xc.innerHTML = ''; return; }
+    var lines = crossCheck12DetailLines(rec);
+    var sumTxt = T('상이 ' + rec.diff + '개사 · 미공시 ' + rec.missing + '개사 명단 보기', '相違' + rec.diff + '社・未公示' + rec.missing + '社の一覧を見る');
+    xc.hidden = false;
+    xc.innerHTML = '<summary title="' + escAttr(lines.join(' / ')) + '">' + esc(sumTxt) + '</summary><div class="fd-xc-body">' + lines.map(function (l) { return '<div>' + esc(l) + '</div>'; }).join('') + '</div>';
+  }
+
   function renderMatTable() {
     var tbl = document.getElementById('fd-mattable');
     if (!tbl) return;
@@ -424,16 +486,18 @@
     var note = document.getElementById('fd-mattable-note');
     if (note) {
       var fsb = D.p.fsb79_12, cc = D.p.crossCheck12;
+      var xcRec = crossCheck12Reconcile(), xcSum = crossCheck12Summary(xcRec);
       note.innerHTML = T(
         '※ 금액·금리 단위 연 %. 기본금리 = 우대조건을 반영하지 않은 세전 이자율, 최고 우대금리 = 상품에 공시된 최고 우대조건을 모두 충족했을 때의 금리입니다. '
         + '금융상품 한눈에 공시 회사 수는 만기별로 은행 18·18·15·13개사, 저축은행 79·67·76·57개사(6·12·24·36개월 순)로 다릅니다 — 공시가 없는 회사는 평균에서 빠집니다. '
-        + '12개월 저축은행을 저축은행중앙회 79개사 기준(2026.12.29)으로 보면 평균 최고 ' + fmt(fsb.meanMax, 2) + '%, 중앙값 ' + fmt(fsb.medianMax, 2) + '%, 최고 ' + fmt(fsb.maxMax, 2) + '%(' + esc(D.dep79 ? D.dep79.banks.filter(function (b) { return b.t[b.t.length - 1] === fsb.maxMax; }).map(function (b) { return b.a; }).join('·') : '') + '), 최저 ' + fmt(fsb.minMax, 2) + '%로 한눈에 ' + cc.finlifeN + '개사 평균(' + fmt(cc.finlifeMeanMax, 2) + '%)과 ' + Math.abs(cc.diffPp).toFixed(2) + '%p 차이입니다(기준일 차이 12/23 vs 12/29 — 두 공시가 모두 있는 13개사 중 9개사 일치, 3개사 OK·한국투자·다올은 12-23 이후 중앙회 공시에서 변동, 상상인은 한눈에 12개월 미공시). '
+        + '12개월 저축은행을 저축은행중앙회 79개사 기준(2026.12.29)으로 보면 평균 최고 ' + fmt(fsb.meanMax, 2) + '%, 중앙값 ' + fmt(fsb.medianMax, 2) + '%, 최고 ' + fmt(fsb.maxMax, 2) + '%(' + esc(D.dep79 ? D.dep79.banks.filter(function (b) { return b.t[b.t.length - 1] === fsb.maxMax; }).map(function (b) { return b.a; }).join('·') : '') + '), 최저 ' + fmt(fsb.minMax, 2) + '%로 한눈에 ' + cc.finlifeN + '개사 평균(' + fmt(cc.finlifeMeanMax, 2) + '%)과 ' + Math.abs(cc.diffPp).toFixed(2) + '%p 차이입니다(기준일 차이 12/23 vs 12/29 — 두 공시가 모두 있는 ' + esc(xcSum) + '). '
         + '비교대상 14개사 평균은 6·12·24·36개월 각각 ' + D.mats.map(function (m) { return fmt(D.p.bench14[String(m)].meanMax, 2) + '%(' + D.p.bench14[String(m)].n + '개사)'; }).join(' · ') + '입니다.',
         '※ 単位は年％。基本金利＝優遇条件を反映しない税引前金利、最高優遇金利＝商品に開示された最高優遇条件をすべて満たした場合の金利です。'
         + '金融商品一目公示の会社数は満期別に銀行18・18・15・13社、貯蓄銀行79・67・76・57社（6・12・24・36か月順）で異なります — 公示のない会社は平均から除かれます。'
-        + '12か月貯蓄銀行を貯蓄銀行中央会79社基準（2026.12.29基準）で見ると平均最高' + fmt(fsb.meanMax, 2) + '％、中央値' + fmt(fsb.medianMax, 2) + '％、最高' + fmt(fsb.maxMax, 2) + '％、最低' + fmt(fsb.minMax, 2) + '％で、一目' + cc.finlifeN + '社平均（' + fmt(cc.finlifeMeanMax, 2) + '％）と' + Math.abs(cc.diffPp).toFixed(2) + '％pの差です（基準日の差 12/23 vs 12/29 — 両方に公示がある13社のうち9社一致、3社OK・韓国投資・ダオルは12-23以降に中央会公示で変動、サンサンインは一目12か月未公示）。'
+        + '12か月貯蓄銀行を貯蓄銀行中央会79社基準（2026.12.29基準）で見ると平均最高' + fmt(fsb.meanMax, 2) + '％、中央値' + fmt(fsb.medianMax, 2) + '％、最高' + fmt(fsb.maxMax, 2) + '％、最低' + fmt(fsb.minMax, 2) + '％で、一目' + cc.finlifeN + '社平均（' + fmt(cc.finlifeMeanMax, 2) + '％）と' + Math.abs(cc.diffPp).toFixed(2) + '％pの差です（基準日の差 12/23 vs 12/29 — 両方に公示がある' + esc(xcSum) + '）。'
         + '比較対象14社の平均は6・12・24・36か月それぞれ' + D.mats.map(function (m) { return fmt(D.p.bench14[String(m)].meanMax, 2) + '％（' + D.p.bench14[String(m)].n + '社）'; }).join(' · ') + 'です。'
       );
+      paintCrossCheckDetails();
     }
   }
 
@@ -1248,7 +1312,7 @@
   /* =====================================================================
      SECTION 8 — 수신 경쟁 포지셔닝 맵
      ===================================================================== */
-  var pState = { x: 'rate12base', y: 'depQoQ', size: 'deposits', color: 'group', ref: 'mean', period: 3, path: false, focus: '' };
+  var pState = { x: 'rate12base', y: 'depQoQ', size: 'deposits', color: 'group', ref: 'mean', period: null, path: false, focus: '' };
   /* 지표 정의 — exists: 현재 공시 데이터에 존재하는 항목만. hist: 분기 시계열 보유 여부(이동경로 가능) */
   var POS_IND = {
     rate12max: { label: '12M 최고 우대금리', ja: '12M最高優遇金利', unit: '%', dec: 2, hist: true },
@@ -1278,43 +1342,74 @@
   var POS_Y = POS_X.slice();
   var POS_SIZE = ['deposits', 'assets', 'loans', 'avgBal', 'intAmt'];
 
-  /* 시점: 0 = 2026.03, 1 = 2026.06, 2 = 2026.09, 3 = 현재(금리 2026-12-29 · 공시 2026-09-30) */
-  var PERIODS = [
-    { label: '2026.03', ja: '2026.03', ts: 3, rate: 0, date: '2026-03-31' },
-    { label: '2026.06', ja: '2026.06', ts: 6, rate: 1, date: '2026-06-30' },
-    { label: '2026.09', ja: '2026.09', ts: 9, rate: 2, date: '2026-09-30' },
-    { label: '현재', ja: '現在', ts: 8, rate: 3, date: '금리 2026-12-29 · 공시 2026-09-30' }
-  ];
+  /* v102: 시점 매핑 — TS.periods(YYYY-MM, 9개 분기)와 posHistory.dates(YYYY-MM-DD, 금리 관측일)를
+     문자열로 각각 찾아 연결합니다(하드코딩 인덱스 금지).
+     · 과거: posHistory 관측일의 연-월이 TS.periods에 있는 분기만 (예: 2026-03 → ts 6, 2026-06 → ts 7, 2026-09 → ts 8)
+     · 현재: TS의 공시 기준 분기(meta.disclosureAsOf) + posHistory 마지막 관측일(meta.productAsOf / dates[last]) */
+  function buildPosPeriods() {
+    var tsP = (typeof TS !== 'undefined' && TS && Array.isArray(TS.periods)) ? TS.periods : [];
+    var dates = (DATA && DATA.posHistory && Array.isArray(DATA.posHistory.dates)) ? DATA.posHistory.dates : [];
+    var meta = (DATA && DATA.meta) || {};
+    var out = [];
+    dates.forEach(function (dt, i) {
+      var ym = String(dt).slice(0, 7);
+      var ti = tsP.indexOf(ym);
+      if (ti >= 0) out.push({ label: ym.replace('-', '.'), ja: ym.replace('-', '.'), ts: ti, rate: i, date: dt, rateDate: dt, tsLabel: ym.replace('-', '.'), current: false });
+    });
+    var lastRate = dates.length ? dates.length - 1 : -1;
+    var discYm = String(meta.disclosureAsOf || '').slice(0, 7);
+    var curTs = discYm ? tsP.indexOf(discYm) : -1;
+    if (curTs < 0 && tsP.length) curTs = tsP.length - 1;
+    var rateDate = lastRate >= 0 ? dates[lastRate] : '';
+    out.push({
+      label: '현재', ja: '現在', ts: curTs >= 0 ? curTs : null, rate: lastRate >= 0 ? lastRate : null,
+      date: String(meta.disclosureAsOf || rateDate), rateDate: String(meta.productAsOf || rateDate),
+      tsLabel: curTs >= 0 ? tsP[curTs].replace('-', '.') : '', current: true
+    });
+    return out;
+  }
+  function posPeriods() { return (D && Array.isArray(D.periods)) ? D.periods : []; }
+  function posCurPeriod() { return Math.max(0, posPeriods().length - 1); }
+  function posCohort() { return (D && Array.isArray(D.cohort)) ? D.cohort : []; }
+  function posPct(v, d) { return isNum(v) ? Number(v).toFixed(d == null ? 2 : d) + '%' : '–'; }
 
   function posValue(short, indId, periodIdx) {
     var b = D.bankByShort[short];
     if (!b) return null;
-    var per = PERIODS[periodIdx];
+    var per = posPeriods()[periodIdx];
+    if (!per) return null;
     var f = b.fund, tsb = D.tsByShort[short];
     var h = D.histByShort[short];
-    var q = per.ts;
+    var q = per.ts, cur = !!per.current, ri = per.rate;
+    var tsAt = function (arr) { return (tsb && q != null && Array.isArray(arr) && isNum(arr[q])) ? arr[q] : null; };
+    var sh = function (a, tt) { return (cur && f && isNum(a) && isNum(tt) && tt) ? a / tt * 100 : null; };
+    var qoq = function (arr) {
+      if (!tsb || q == null || q < 1) return null;
+      var a = arr[q], p0 = arr[q - 1];
+      return (isNum(a) && isNum(p0) && p0 !== 0) ? (a - p0) / p0 * 100 : null;
+    };
     switch (indId) {
-      case 'rate12max': return h ? h.td[per.rate] : (periodIdx === 3 ? f.td : null);
-      case 'rate12base': return h ? h.tdBase[per.rate] : (periodIdx === 3 ? f.tdBase : null);
-      case 'discRate': return periodIdx === 3 ? f.rate : null;
-      case 'depQoQ': return (tsb && q >= 1 && isNum(tsb.deposits[q]) && isNum(tsb.deposits[q - 1]) && tsb.deposits[q - 1] !== 0) ? (tsb.deposits[q] - tsb.deposits[q - 1]) / tsb.deposits[q - 1] * 100 : null;
-      case 'depYoY': return (tsb && q >= 4 && isNum(tsb.deposits[q]) && isNum(tsb.deposits[q - 4]) && tsb.deposits[q - 4] !== 0) ? (tsb.deposits[q] - tsb.deposits[q - 4]) / tsb.deposits[q - 4] * 100 : null;
-      case 'assetQoQ': return (tsb && q >= 1 && tsb.assets[q - 1]) ? (tsb.assets[q] - tsb.assets[q - 1]) / tsb.assets[q - 1] * 100 : null;
-      case 'loanQoQ': return (tsb && q >= 1 && tsb.loans[q - 1]) ? (tsb.loans[q] - tsb.loans[q - 1]) / tsb.loans[q - 1] * 100 : null;
-      case 'demandShare': return periodIdx === 3 ? f.dep.d / f.dep.tot * 100 : null;
-      case 'timeShare': return periodIdx === 3 ? f.dep.t / f.dep.tot * 100 : null;
-      case 'savingsShare': return periodIdx === 3 ? f.dep.s / f.dep.tot * 100 : null;
-      case 'indShare': return periodIdx === 3 ? f.own.ind / f.dep.tot * 100 : null;
-      case 'corpShare': return periodIdx === 3 ? f.own.corp / f.dep.tot * 100 : null;
-      case 'liq': return (tsb && isNum(tsb.liquidityRatio[q])) ? tsb.liquidityRatio[q] : (periodIdx === 3 ? b.liq : null);
-      case 'delinq': return (tsb && isNum(tsb.delinqRate[q])) ? tsb.delinqRate[q] : (periodIdx === 3 ? b.delinq : null);
-      case 'npl': return (tsb && isNum(tsb.nplRate[q])) ? tsb.nplRate[q] : (periodIdx === 3 ? b.npl : null);
-      case 'bis': return (tsb && isNum(tsb.bis[q])) ? tsb.bis[q] : (periodIdx === 3 ? b.bis : null);
-      case 'assets': return (tsb && isNum(tsb.assets[q])) ? tsb.assets[q] : (periodIdx === 3 ? b.assets : null);
-      case 'loans': return (tsb && isNum(tsb.loans[q])) ? tsb.loans[q] : (periodIdx === 3 ? b.loans : null);
-      case 'deposits': return (tsb && isNum(tsb.deposits[q])) ? tsb.deposits[q] : (periodIdx === 3 ? b.deposits : null);
-      case 'avgBal': return periodIdx === 3 ? f.avgBal : null;
-      case 'intAmt': return periodIdx === 3 ? f.intAmt : null;
+      case 'rate12max': return (h && ri != null && isNum(h.td[ri])) ? h.td[ri] : (cur && f ? f.td : null);
+      case 'rate12base': return (h && ri != null && isNum(h.tdBase[ri])) ? h.tdBase[ri] : (cur && f ? f.tdBase : null);
+      case 'discRate': return (cur && f) ? f.rate : null;
+      case 'depQoQ': return qoq(tsb ? tsb.deposits : []);
+      case 'depYoY': return (tsb && q != null && q >= 4 && isNum(tsb.deposits[q]) && isNum(tsb.deposits[q - 4]) && tsb.deposits[q - 4] !== 0) ? (tsb.deposits[q] - tsb.deposits[q - 4]) / tsb.deposits[q - 4] * 100 : null;
+      case 'assetQoQ': return qoq(tsb ? tsb.assets : []);
+      case 'loanQoQ': return qoq(tsb ? tsb.loans : []);
+      case 'demandShare': return cur && f ? sh(f.dep.d, f.dep.tot) : null;
+      case 'timeShare': return cur && f ? sh(f.dep.t, f.dep.tot) : null;
+      case 'savingsShare': return cur && f ? sh(f.dep.s, f.dep.tot) : null;
+      case 'indShare': return cur && f ? sh(f.own.ind, f.dep.tot) : null;
+      case 'corpShare': return cur && f ? sh(f.own.corp, f.dep.tot) : null;
+      case 'liq': { var lq = tsAt(tsb && tsb.liquidityRatio); return lq != null ? lq : (cur && isNum(b.liq) ? b.liq : null); }
+      case 'delinq': { var dq = tsAt(tsb && tsb.delinqRate); return dq != null ? dq : (cur && isNum(b.delinq) ? b.delinq : null); }
+      case 'npl': { var nq = tsAt(tsb && tsb.nplRate); return nq != null ? nq : (cur && isNum(b.npl) ? b.npl : null); }
+      case 'bis': { var bq = tsAt(tsb && tsb.bis); return bq != null ? bq : (cur && isNum(b.bis) ? b.bis : null); }
+      case 'assets': { var aq = tsAt(tsb && tsb.assets); return aq != null ? aq : (cur && isNum(b.assets) ? b.assets : null); }
+      case 'loans': { var lv = tsAt(tsb && tsb.loans); return lv != null ? lv : (cur && isNum(b.loans) ? b.loans : null); }
+      case 'deposits': { var dv = tsAt(tsb && tsb.deposits); return dv != null ? dv : (cur && isNum(b.deposits) ? b.deposits : null); }
+      case 'avgBal': return (cur && f) ? f.avgBal : null;
+      case 'intAmt': return (cur && f) ? f.intAmt : null;
     }
     return null;
   }
@@ -1342,7 +1437,7 @@
 
   function posRows(periodIdx) {
     var list = [];
-    BANKS.forEach(function (b) {
+    posCohort().forEach(function (b) {
       if (!b.fund) return;
       var xv = posValue(b.short, pState.x, periodIdx), yv = posValue(b.short, pState.y, periodIdx), sv = posValue(b.short, pState.size, periodIdx);
       list.push({ b: b, short: b.short, x: xv, y: yv, size: sv });
@@ -1369,10 +1464,11 @@
       + '    <label class="fpc-field"><span class="fpc-lb">' + T('버블 크기', 'バブルサイズ') + '</span><select id="fd-pos-size" class="fd-sel" aria-label="' + escAttr(T('버블 크기 지표', 'バブルサイズ指標')) + '">' + opts(POS_SIZE) + '</select></label>'
       + '    <div class="fpc-field"><span class="fpc-lb">' + T('색 기준', '色基準') + '</span><div class="mr-seg fpc-seg" id="fd-pos-color" role="group" aria-label="' + escAttr(T('색상 기준', '色基準')) + '"><button type="button" data-c="group" aria-pressed="true">' + T('자산규모', '資産規模') + '</button><button type="button" data-c="family" aria-pressed="false">' + T('금융그룹', '金融グループ') + '</button></div></div>'
       + '    <div class="fpc-field"><span class="fpc-lb">' + T('기준선', '基準線') + '</span><div class="mr-seg fpc-seg" id="fd-pos-ref" role="group" aria-label="' + escAttr(T('기준선', '基準線')) + '"><button type="button" data-r="mean" aria-pressed="true">' + T('평균', '平均') + '</button><button type="button" data-r="median" aria-pressed="false">' + T('중앙값', '中央値') + '</button></div></div>'
-      + '    <label class="fpc-field"><span class="fpc-lb">' + T('관심 은행', '注目銀行') + '</span><select id="fd-pos-focus" class="fd-sel" aria-label="' + escAttr(T('관심 저축은행', '注目貯蓄銀行')) + '"><option value="">' + T('선택 없음', '選択なし') + '</option>' + BANKS.map(function (b) { return '<option value="' + escAttr(b.name) + '">' + esc(b.short) + '</option>'; }).join('') + '</select></label>'
-      + '    <div class="fpc-field fpc-col2"><span class="fpc-lb">' + T('시점', '時点') + '</span><div class="mr-seg fpc-seg" id="fd-pos-period" role="group" aria-label="' + escAttr(T('시점', '時点')) + '">' + PERIODS.map(function (p, i) { return '<button type="button" data-p="' + i + '" aria-pressed="' + (i === 3 ? 'true' : 'false') + '">' + esc(T(p.label, p.ja)) + '</button>'; }).join('') + '</div></div>'
+      + '    <label class="fpc-field"><span class="fpc-lb">' + T('관심 은행', '注目銀行') + '</span><select id="fd-pos-focus" class="fd-sel" aria-label="' + escAttr(T('관심 저축은행', '注目貯蓄銀行')) + '"><option value="">' + T('선택 없음', '選択なし') + '</option>' + posCohort().map(function (b) { return '<option value="' + escAttr(b.name) + '">' + esc(b.short) + '</option>'; }).join('') + '</select></label>'
+      + '    <div class="fpc-field fpc-col2"><span class="fpc-lb">' + T('시점', '時点') + '</span><div class="mr-seg fpc-seg" id="fd-pos-period" role="group" aria-label="' + escAttr(T('시점', '時点')) + '">' + posPeriods().map(function (p, i) { return '<button type="button" data-p="' + i + '" aria-pressed="' + (i === pState.period ? 'true' : 'false') + '">' + esc(T(p.label, p.ja)) + '</button>'; }).join('') + '</div></div>'
       + '    <button type="button" id="fd-pos-path" class="fpc-switch" aria-pressed="false"><span>' + T('과거 분기 이동 경로 보기', '過去四半期の移動経路を見る') + '</span><i class="fpc-sw" aria-hidden="true"></i></button>'
       + '  </div></div>'
+      + '  <div class="chart-head"><div><h3>' + T('수신 경쟁 포지셔닝 맵', '受信競争ポジショニングマップ') + '</h3><span class="fd-badge" id="fd-pos-range"></span></div></div>'
       + '  <div class="mr-chart-wrap" id="fd-pos-wrap"><svg id="fd-pos-svg" class="mr-svg" role="img" aria-label="' + escAttr(T('수신 경쟁 포지셔닝 맵', '受信競争ポジショニングマップ')) + '"></svg><div class="mr-tip fd-pos-tip" id="fd-pos-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-pos-legend"></div>'
       + '  <p class="mr-note" id="fd-pos-note"></p>'
@@ -1385,8 +1481,11 @@
     root.querySelector('#fd-pos-x').value = pState.x;
     root.querySelector('#fd-pos-y').value = pState.y;
     root.querySelector('#fd-pos-size').value = pState.size;
+    /* v102: 관심 은행은 14개사 cohort 안에서만 — 예전에 고른 79개사 밖 은행은 비우기 */
+    var inCohort = function (n) { return !!n && posCohort().some(function (b) { return b.name === n; }); };
+    if (!inCohort(pState.focus)) pState.focus = '';
+    try { var fv = localStorage.getItem('sb_fd_pos_focus'); if (fv && !pState.focus && inCohort(fv)) pState.focus = fv; } catch (e) {}
     root.querySelector('#fd-pos-focus').value = pState.focus;
-    try { var fv = localStorage.getItem('sb_fd_pos_focus'); if (fv && !pState.focus) { pState.focus = fv; root.querySelector('#fd-pos-focus').value = fv; } } catch (e) {}
     var rebind = function () { root.querySelectorAll('#fd-pos-x,#fd-pos-y,#fd-pos-size').forEach(function (s) { s.addEventListener('change', function () { pState.x = root.querySelector('#fd-pos-x').value; pState.y = root.querySelector('#fd-pos-y').value; pState.size = root.querySelector('#fd-pos-size').value; onPosIndicatorChange(root); }); }); };
     rebind();
     root.querySelectorAll('#fd-pos-color button').forEach(function (b) { b.addEventListener('click', function () { pState.color = b.getAttribute('data-c'); root.querySelectorAll('#fd-pos-color button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawPos(); }); });
@@ -1397,9 +1496,9 @@
       if (!posAllHist()) return;
       pState.path = !pState.path;
       this.setAttribute('aria-pressed', pState.path ? 'true' : 'false');
-      if (pState.path && pState.period !== 3) {
-        pState.period = 3;
-        root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === '3' ? 'true' : 'false'); });
+      if (pState.path && pState.period !== posCurPeriod()) {
+        pState.period = posCurPeriod();
+        root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === String(posCurPeriod()) ? 'true' : 'false'); });
       }
       drawPos();
     });
@@ -1412,7 +1511,7 @@
     root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.disabled = !hist; x.style.opacity = hist ? '' : '.45'; });
     var pb0 = root.querySelector('#fd-pos-path');
     if (pb0) pb0.disabled = !hist;
-    if (!hist) { pState.period = 3; root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === '3' ? 'true' : 'false'); }); if (pState.path) { pState.path = false; if (pb0) pb0.setAttribute('aria-pressed', 'false'); } }
+    if (!hist) { pState.period = posCurPeriod(); root.querySelectorAll('#fd-pos-period button').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-p') === String(posCurPeriod()) ? 'true' : 'false'); }); if (pState.path) { pState.path = false; if (pb0) pb0.setAttribute('aria-pressed', 'false'); } }
     drawPos();
   }
 
@@ -1428,15 +1527,37 @@
     var pts = all.filter(function (p) { return isNum(p.x) && isNum(p.y); });
     var note = document.getElementById('fd-pos-note');
     var root = document.getElementById('fd-pos');
+    var perSel = posPeriods()[pState.period] || {};
+    var curPer = !!perSel.current;
+    /* v102: 시점·대상 범위 배지 (차트 제목 옆 고정) */
+    var rangeEl = document.getElementById('fd-pos-range');
+    var rangeTxt = T(
+      (curPer ? '현재 · ' : '') + perSel.tsLabel + ' 공시 · 14개사 기준 · 유효 ' + pts.length + '/' + all.length + '개사',
+      (curPer ? '現在 · ' : '') + perSel.tsLabel + ' 公示 · 14社基準 · 有効 ' + pts.length + '/' + all.length + '社');
+    if (rangeEl) {
+      rangeEl.textContent = rangeTxt;
+      rangeEl.title = T('금리 ' + (perSel.rateDate || '') + ' · 공시 ' + (perSel.date || '') + ' · 14개사(공시 평균 수신금리 비교 대상) 중 유효 ' + pts.length + '개사',
+        '金利 ' + (perSel.rateDate || '') + ' · 公示 ' + (perSel.date || '') + ' · 14社（開示平均受信金利の比較対象）のうち有効 ' + pts.length + '社');
+    }
+    var clearPosTable = function () {
+      var t = document.getElementById('fd-pos-table');
+      if (!t) return;
+      t.innerHTML = '<tbody><tr><td colspan="10" style="text-align:center;padding:18px 8px;color:#64748b;font-weight:700">' + esc(T('해당 시점 데이터 없음', '該当時点のデータなし')) + '</td></tr></tbody>';
+    };
     if (!pts.length) {
-      svg.innerHTML = '<text x="' + (g.W / 2) + '" y="' + (g.H / 2) + '" text-anchor="middle" class="mr-tick">' + esc(T('선택한 시점·지표에 표시할 값이 없습니다.', '選択した時点・指標に表示できる値がありません。')) + '</text>';
-      if (note) note.textContent = '';
+      posGeo = null;
+      svg.innerHTML = '<text x="' + (g.W / 2) + '" y="' + (g.H / 2) + '" text-anchor="middle" class="mr-tick">' + esc(T('해당 시점 데이터 없음', '該当時点のデータなし')) + '</text>';
+      var lg0 = document.getElementById('fd-pos-legend');
+      if (lg0) lg0.innerHTML = '';
+      if (note) note.textContent = T('※ 해당 시점 데이터 없음 — 선택한 시점·지표에 공시·금리 값이 없어 표·차트를 비웠습니다.', '※ 該当時点のデータなし — 選択した時点・指標に公示・金利の値がないため、表・チャートを空にしました。');
+      clearPosTable();
       return;
     }
     var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
+    var perCount = posPeriods().length;
     if (pState.path && posAllHist()) {
-      for (var pi = 0; pi <= 3; pi++) {
-        BANKS.forEach(function (b) {
+      for (var pi = 0; pi < perCount; pi++) {
+        posCohort().forEach(function (b) {
           var hx = posValue(b.short, pState.x, pi), hy = posValue(b.short, pState.y, pi);
           if (isNum(hx)) xs.push(hx);
           if (isNum(hy)) ys.push(hy);
@@ -1452,7 +1573,9 @@
     function yOf(v) { return MG.t + plotH * (Y1 - v) / Math.max(1e-9, Y1 - Y0); }
     var avg = function (a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; };
     var med = function (a) { var s = a.slice().sort(function (p, q) { return p - q; }); var m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-    var refX = pState.ref === 'mean' ? avg(xs) : med(xs), refY = pState.ref === 'mean' ? avg(ys) : med(ys);
+    /* v102: 기준선은 경로 확장 범위가 아니라 '선택한 시점의 유효 14개사 값'(pts)으로만 계산 */
+    var qx = pts.map(function (p) { return p.x; }), qy = pts.map(function (p) { return p.y; });
+    var refX = pState.ref === 'mean' ? avg(qx) : med(qx), refY = pState.ref === 'mean' ? avg(qy) : med(qy);
     var s = '';
     xa.ticks.forEach(function (v) {
       var xx = xOf(v).toFixed(1);
@@ -1530,9 +1653,9 @@
     /* history paths */
     if (pState.path && posAllHist()) {
       var pathEnd = pState.period;
-      BANKS.forEach(function (b) {
+      posCohort().forEach(function (b) {
         var hx = [], hy = [], hs = [];
-        for (var pi = 0; pi <= 3; pi++) {
+        for (var pi = 0; pi < perCount; pi++) {
           var xv = posValue(b.short, pState.x, pi), yv = posValue(b.short, pState.y, pi), sv = posValue(b.short, pState.size, pi);
           if (isNum(xv) && isNum(yv)) { hx.push(pi); hy.push([xv, yv]); hs.push(sv); }
         }
@@ -1559,34 +1682,44 @@
       } else {
         lg.innerHTML = '<span class="lg"><i style="background:' + C_BANK + ';width:10px;height:10px;border-radius:50%"></i>' + T('대형 (자산 5조원 이상)', '大型（資産5兆ウォン以上）') + '</span><span class="lg"><i style="background:' + C_SB + ';width:10px;height:10px;border-radius:50%"></i>' + T('중형 (자산 1~5조원)', '中型（資産1〜5兆ウォン）') + '</span>';
       }
-      lg.innerHTML += '<span class="lg">' + T('버블 크기 = ', 'バブルサイズ＝') + esc(T(POS_IND[pState.size].label, POS_IND[pState.size].ja)) + '</span><span class="lg">' + T('점선 = ', '点線＝') + esc(T(pState.ref === 'mean' ? '14개사 평균' : '14개사 중앙값', pState.ref === 'mean' ? '14社平均' : '14社中央値')) + '</span>';
+      lg.innerHTML += '<span class="lg">' + T('버블 크기 = ', 'バブルサイズ＝') + esc(T(POS_IND[pState.size].label, POS_IND[pState.size].ja)) + '</span><span class="lg">' + T('점선 = ', '点線＝') + esc(T('유효 ' + pts.length + '개사 ' + (pState.ref === 'mean' ? '평균' : '중앙값'), '有効' + pts.length + '社' + (pState.ref === 'mean' ? '平均' : '中央値'))) + '</span>';
     }
     if (note) {
-      var per = PERIODS[pState.period];
       var nHist = posAllHist();
+      var seqKo = posPeriods().map(function (p) { return p.label; }).join('→');
+      var seqJa = posPeriods().map(function (p) { return p.ja; }).join('→');
+      var rateDate = perSel.rateDate || perSel.date || '';
+      var discDate = perSel.date || '';
       note.textContent = T(
-        '※ ' + (pState.period === 3 ? '현재: 금리 2026-12-29(저축은행중앙회 공시) · 예수금·건전성 2026-09-30 공시(3분기)' : per.label + ': 금리는 ' + per.date + ' 월말 저축은행중앙회 스냅샷, 예수금·건전성은 ' + per.date + ' 분기 공시') + '. '
-        + '기준선은 X=' + fmt(refX, POS_IND[pState.x].dec) + posUnit(pState.x) + ', Y=' + fmt(refY, POS_IND[pState.y].dec) + posUnit(pState.y) + ' (' + T(pState.ref === 'mean' ? '평균' : '중앙값', pState.ref === 'mean' ? '平均' : '中央値') + ')입니다. '
-        + (nHist ? (pState.path ? T('이동 경로는 2026.03→2026.06→2026.09→현재 순서로 이어집니다(2026.03·06·09: 해당 월말 금리·분기 공시, 현재: 2026-12-29 금리·2026.09.30 공시).', '移動経路は2026.03→2026.06→2026.09→現在の順につながります（2026.03・06・09：該当月末金利・四半期公示、現在：2026-12-29金利・2026.09.30公示）。') : '') : T('선택한 지표 중 분기 시계열이 없는 지표가 있어 시점 전환·이동 경로는 표시하지 않습니다(현재 시점만).', '選択した指標の中に四半期系列のない指標があるため、時点切替・移動経路は表示しません（現在時点のみ）。')),
-        '※ ' + (pState.period === 3 ? '現在: 金利2026-12-29（貯蓄銀行中央会公示）・預貯金・健全性2026-09-30公示（第3四半期）' : per.label + ': 金利は' + per.date + '月末の貯蓄銀行中央会スナップショット、預貯金・健全性は' + per.date + 'の四半期公示') + '。'
-        + '基準線はX=' + fmt(refX, POS_IND[pState.x].dec) + posUnit(pState.x) + '、Y=' + fmt(refY, POS_IND[pState.y].dec) + posUnit(pState.y) + '（' + T(pState.ref === 'mean' ? '平均' : '中央値', pState.ref === 'mean' ? '平均' : '中央値') + '）です。'
-        + (nHist ? (pState.path ? '移動経路は2026.03→2026.06→2026.09→現在の順につながります（2026.03・06・09：該当月末金利・四半期公示、現在：2026-12-29金利・2026.09.30公示）。' : '') : '選択した指標の中に四半期系列のない指標があるため、時点切替・移動経路は表示しません（現在時点のみ）。'));
+        '※ ' + (curPer ? '현재: 금리 ' + rateDate + '(저축은행중앙회 공시) · 예수금·건전성 ' + discDate + ' 공시' : perSel.label + ': 금리는 ' + rateDate + ' 월말 저축은행중앙회 스냅샷, 예수금·건전성은 ' + discDate + ' 분기 공시') + '. '
+        + '기준선은 X=' + fmt(refX, POS_IND[pState.x].dec) + posUnit(pState.x) + ', Y=' + fmt(refY, POS_IND[pState.y].dec) + posUnit(pState.y) + ' (유효 ' + pts.length + '개사 ' + T(pState.ref === 'mean' ? '평균' : '중앙값', pState.ref === 'mean' ? '平均' : '中央値') + ')입니다. '
+        + '대상은 공시 평균 수신금리 비교 14개사(disclosure14) 고정이며, 하단 표도 선택한 시점의 값입니다. '
+        + (nHist ? (pState.path ? T('이동 경로는 ' + seqKo + ' 순서로 이어집니다(과거: 해당 월말 금리·분기 공시, 현재: ' + rateDate + ' 금리·' + discDate + ' 공시).', '移動経路は' + seqJa + 'の順につながります（過去：該当月末金利・四半期公示、現在：' + rateDate + '金利・' + discDate + '公示）。') : '') : T('선택한 지표 중 분기 시계열이 없는 지표가 있어 시점 전환·이동 경로는 표시하지 않습니다(현재 시점만).', '選択した指標の中に四半期系列のない指標があるため、時点切替・移動経路は表示しません（現在時点のみ）。')),
+        '※ ' + (curPer ? '現在: 金利' + rateDate + '（貯蓄銀行中央会公示）・預貯金・健全性' + discDate + '公示' : perSel.label + ': 金利は' + rateDate + '月末の貯蓄銀行中央会スナップショット、預貯金・健全性は' + discDate + 'の四半期公示') + '。'
+        + '基準線はX=' + fmt(refX, POS_IND[pState.x].dec) + posUnit(pState.x) + '、Y=' + fmt(refY, POS_IND[pState.y].dec) + posUnit(pState.y) + '（有効' + pts.length + '社' + T(pState.ref === 'mean' ? '平均' : '中央値', pState.ref === 'mean' ? '平均' : '中央値') + '）です。'
+        + '対象は開示平均受信金利の比較14社（disclosure14）で固定し、下の表も選択した時点の値です。'
+        + (nHist ? (pState.path ? '移動経路は' + seqJa + 'の順につながります（過去：該当月末金利・四半期公示、現在：' + rateDate + '金利・' + discDate + '公示）。' : '') : '選択した指標の中に四半期系列のない指標があるため、時点切替・移動経路は表示しません（現在時点のみ）。'));
     }
-    /* table */
+    /* table — v102: 모든 값 열을 선택한 시점의 posValue로 조회 (과거 선택 시 현재값 혼용 제거).
+       '공시 평균 수신금리'는 현재(2026-09-30 공시)에만 있는 값이라 과거 시점에서는 열을 뺀다. */
     var tbl = document.getElementById('fd-pos-table');
     if (tbl) {
       var rows = all.slice().sort(function (a, b) { return (isNum(b.x) ? b.x : -1e9) - (isNum(a.x) ? a.x : -1e9); });
-      var h = '<thead><tr><th>' + T('저축은행', '貯蓄銀行') + '</th><th>' + esc(T(POS_IND[pState.x].label, POS_IND[pState.x].ja)) + '</th><th>' + esc(T(POS_IND[pState.y].label, POS_IND[pState.y].ja)) + '</th><th>' + esc(T(POS_IND[pState.size].label, POS_IND[pState.size].ja)) + '</th>'
-        + '<th>' + T('12M 기본 / 최고', '12M 基本 / 最高') + '</th><th>' + T('공시 평균 수신금리', '開示平均受信金利') + '</th><th>' + T('총예수금', '総預貯金') + '</th><th>BIS</th><th>' + T('연체율', '延滞率') + '</th><th>' + T('유동성비율', '流動性比率') + '</th></tr></thead><tbody>';
+      var pTag = curPer ? T('현재', '現在') : perSel.label;
+      var h = '<thead><tr><th>' + T('저축은행', '貯蓄銀行') + ' <small style="display:inline">· ' + esc(pTag) + ' ' + T('기준', '基準') + '</small></th><th>' + esc(T(POS_IND[pState.x].label, POS_IND[pState.x].ja)) + '</th><th>' + esc(T(POS_IND[pState.y].label, POS_IND[pState.y].ja)) + '</th><th>' + esc(T(POS_IND[pState.size].label, POS_IND[pState.size].ja)) + '</th>'
+        + '<th>' + T('12M 기본 / 최고', '12M 基本 / 最高') + '</th>' + (curPer ? '<th>' + T('공시 평균 수신금리', '開示平均受信金利') + '</th>' : '') + '<th>' + T('총예수금', '総預貯金') + '</th><th>BIS</th><th>' + T('연체율', '延滞率') + '</th><th>' + T('유동성비율', '流動性比率') + '</th></tr></thead><tbody>';
       rows.forEach(function (p) {
-        var b = p.b, f = b.fund, foc = pState.focus && b.name === pState.focus;
+        var b = p.b, foc = pState.focus && b.name === pState.focus;
+        var depV = posValue(b.short, 'deposits', pState.period);
         h += '<tr data-bank="' + escAttr(b.name) + '" data-mybank="' + escAttr(b.name) + '" tabindex="0" role="button"' + (foc ? ' style="background:#eff6ff"' : '') + '>'
           + '<td><b data-mybank-name="' + escAttr(b.name) + '">' + esc(b.short) + '</b> <small style="display:inline">' + esc(b.group) + ' · ' + esc(b.family) + '</small></td>'
           + '<td>' + posFmt(p.x, pState.x) + '</td>'
           + '<td>' + posFmt(p.y, pState.y) + '</td>'
           + '<td>' + posFmt(p.size, pState.size) + '</td>'
-          + '<td>' + fmt(f.tdBase, 2) + ' / ' + fmt(f.td, 2) + '</td><td>' + fmt(f.rate, 2) + '</td><td>' + Math.round(f.dep.tot).toLocaleString('ko-KR') + '</td>'
-          + '<td>' + fmt(b.bis, 2) + '</td><td>' + fmt(b.delinq, 2) + '</td><td>' + fmt(b.liq, 2) + '</td></tr>';
+          + '<td>' + fmt(posValue(b.short, 'rate12base', pState.period), 2) + ' / ' + fmt(posValue(b.short, 'rate12max', pState.period), 2) + '</td>'
+          + (curPer ? '<td>' + fmt(posValue(b.short, 'discRate', pState.period), 2) + '</td>' : '')
+          + '<td>' + (isNum(depV) ? Math.round(depV).toLocaleString('ko-KR') : '–') + '</td>'
+          + '<td>' + fmt(posValue(b.short, 'bis', pState.period), 2) + '</td><td>' + fmt(posValue(b.short, 'delinq', pState.period), 2) + '</td><td>' + fmt(posValue(b.short, 'liq', pState.period), 2) + '</td></tr>';
       });
       tbl.innerHTML = h + '</tbody>';
       applyMyBank(tbl);
@@ -1617,16 +1750,18 @@
       var tip = document.getElementById('fd-pos-tip');
       if (!tip) return;
       if (!n) { hideTipEl('fd-pos-tip'); return; }
-      var p = n.pt.p, b = p.b, f = b.fund;
+      var p = n.pt.p, b = p.b;
+      var tp = pState.period, tv = function (id) { return posValue(b.short, id, tp); };
+      var depV = tv('deposits');
       var html = '<div class="t-date">' + esc(b.name) + ' · ' + esc(b.group) + ' · ' + esc(b.family) + '</div>'
         + '<div class="t-row"><span class="t-k">' + esc(T(POS_IND[pState.x].label, POS_IND[pState.x].ja)) + '</span><span class="t-v">' + fmt(p.x, POS_IND[pState.x].dec) + posUnit(pState.x) + '</span></div>'
         + '<div class="t-row"><span class="t-k">' + esc(T(POS_IND[pState.y].label, POS_IND[pState.y].ja)) + '</span><span class="t-v">' + fmt(p.y, POS_IND[pState.y].dec) + posUnit(pState.y) + '</span></div>'
-        + '<div class="t-row"><span class="t-k">12M ' + T('기본 / 최고', '基本 / 最高') + '</span><span class="t-v">' + fmt(f.tdBase, 2) + ' / ' + fmt(f.td, 2) + '%</span></div>'
-        + '<div class="t-row"><span class="t-k">' + T('공시 평균 수신금리', '開示平均受信金利') + '</span><span class="t-v">' + fmt(f.rate, 2) + '%</span></div>'
-        + '<div class="t-row"><span class="t-k">' + T('전분기 대비 예수금', '前四半期比預貯金') + '</span><span class="t-v">' + (isNum(posValue(b.short, 'depQoQ', pState.period)) ? fSigned(posValue(b.short, 'depQoQ', pState.period), 1) + '%' : '–') + '</span></div>'
-        + '<div class="t-row"><span class="t-k">' + T('총예수금', '総預貯金') + '</span><span class="t-v">' + Math.round(f.dep.tot).toLocaleString('ko-KR') + T('억원', '億ウォン') + '</span></div>'
-        + '<div class="t-row"><span class="t-k">BIS / ' + T('연체율', '延滞率') + ' / NPL</span><span class="t-v">' + fmt(b.bis, 2) + ' / ' + fmt(b.delinq, 2) + ' / ' + fmt(b.npl, 2) + '</span></div>'
-        + '<div class="t-row"><span class="t-k">' + T('요구불 비중', '要求払比率') + ' / ' + T('개인 비중', '個人比率') + '</span><span class="t-v">' + fmt(f.dep.d / f.dep.tot * 100, 1) + '% / ' + fmt(f.own.ind / f.dep.tot * 100, 1) + '%</span></div>'
+        + '<div class="t-row"><span class="t-k">12M ' + T('기본 / 최고', '基本 / 最高') + '</span><span class="t-v">' + fmt(tv('rate12base'), 2) + ' / ' + fmt(tv('rate12max'), 2) + '%</span></div>'
+        + '<div class="t-row"><span class="t-k">' + T('공시 평균 수신금리', '開示平均受信金利') + '</span><span class="t-v">' + posPct(tv('discRate'), 2) + '</span></div>'
+        + '<div class="t-row"><span class="t-k">' + T('전분기 대비 예수금', '前四半期比預貯金') + '</span><span class="t-v">' + (isNum(tv('depQoQ')) ? fSigned(tv('depQoQ'), 1) + '%' : '–') + '</span></div>'
+        + '<div class="t-row"><span class="t-k">' + T('총예수금', '総預貯金') + '</span><span class="t-v">' + (isNum(depV) ? Math.round(depV).toLocaleString('ko-KR') + T('억원', '億ウォン') : '–') + '</span></div>'
+        + '<div class="t-row"><span class="t-k">BIS / ' + T('연체율', '延滞率') + ' / NPL</span><span class="t-v">' + fmt(tv('bis'), 2) + ' / ' + fmt(tv('delinq'), 2) + ' / ' + fmt(tv('npl'), 2) + '</span></div>'
+        + '<div class="t-row"><span class="t-k">' + T('요구불 비중', '要求払比率') + ' / ' + T('개인 비중', '個人比率') + '</span><span class="t-v">' + posPct(tv('demandShare'), 1) + ' / ' + posPct(tv('indShare'), 1) + '</span></div>'
         + '<div style="margin-top:5px"><button type="button" class="mr-go" data-open="' + escAttr(b.name) + '" style="pointer-events:auto">' + T('은행 상세 보기 →', '銀行詳細を見る →') + '</button></div>';
       TIP_KEYS['fd-pos-tip'] = b.name;
       tipShow(tip, wrap, html, e.clientX, e.clientY, n.rect);
@@ -1759,6 +1894,14 @@
     state: state,
     get mounted() { return mounted && !!D; },
     setSub: function (s) { state.sub = s; },
-    _debug: function () { return { ready: !!D, sub: state.sub, events: D ? D.events.length : 0, mats: D ? D.mats : [] }; }
+    _debug: function () { return { ready: !!D, sub: state.sub, events: D ? D.events.length : 0, mats: D ? D.mats : [] }; },
+    /* v102: 수신 경쟁 포지셔닝 — 읽기/검증용 (배포 동작에는 영향 없음) */
+    _pos: function () {
+      return {
+        state: pState, periods: posPeriods(), cohort: posCohort().map(function (b) { return b.name; }),
+        value: posValue, draw: drawPos,
+        rows: function (pi) { return posRows(pi).map(function (r) { return { name: r.b.name, x: r.x, y: r.y, size: r.size }; }); }
+      };
+    }
   };
 })();

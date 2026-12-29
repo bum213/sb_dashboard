@@ -453,8 +453,11 @@
  *      · 신규 이슈 4건(FIU 자금세탁방지 제재사례집·한은 12월 기업경기조사·금융권 해킹 80건/유출 759만건·JT친애 김태훈 대표 선임) · 리스크 레이더·캘린더(태영건설 워크아웃 결정 2027-01-11)·업권 브리핑 12-29 갱신, 신규 저축은행 제재 없음(86건·웹 푸시 미발송)
  *      · QA①: 조은(re.tot=null)·대원(use.tot=null) 단독 선택 시 부동산 관련 신용공여 비중 '확인 불가'·금액 '–'(0.0%/0억원 회귀 수정), CK저축은행 개별 상세 PF 연체율 옆 '공시 원문 기준' 한 줄
  *      · QA②: 수신 표 제목 옆 출처·기준일 배지(중앙회 공시 · 12/29, 금융상품한눈에 · 12/23 등) 고정 + 두 출처 비교 영역에만 '출처·기준일 다름' 한 줄, disclosure14·posHistory 마지막 점·fsb14_12·balanceWeighted를 DEP79 12-29 스냅샷에서 일괄 재계산(한국투자 gap 49bp·다올 4.10/2.60 등), renderMethodTable '14개사 가중' 범위 표현, 교차검증 9/13 일치·3개사 변동 표기. 이전 캐시 화면을 정리합니다.
+ * v102: /debate 합의 반영 — ① 교차검증(12개월) 문구 정정 + 자동 대사: companies['12'].sb(한눈에 12/23) vs disclosure14(중앙회 12/29)를 은행명으로 직접 대사해 "13개 중 9개 일치·4개 상이, 별도 1개 미공시" 고정 템플릿(상이 0개면 전부 일치)으로 자동 생성, 상이 은행 명단은 펼침·툴팁으로 내리고 방향 표시 없음, funding-data.json crossCheck12 값·note 정정
+ *      ② 첫 화면(이슈 탭) '오늘 금리 변동' 슬림 배지: daily-briefing.json rates.changes(중앙회 79개사, 동일 출처 직전 영업일 대비)만 사용해 '오늘 금리 변동 · HB저축은행 ▼0.03%p', 탭하면 수신 탭(?tab=deposits) 이동, 변동 0건인 날은 숨김
+ *      ③ /debate QA(포지셔닝): 시점 인덱스를 TS.periods(YYYY-MM)·posHistory.dates 문자열로 동적 매핑(2026.03→ts6/rate0, 2026.06→ts7/rate1, 2026.09→ts8/rate2, 현재→ts8/rate3), 14개사 cohort(disclosure14) 고정·유효 n/14 표기, 차트 제목 옆 시점·범위 배지 고정, 하단 표·툴팁을 선택 시점 값(posValue)으로 통일(현재 전용 열은 과거 시점에서 제거), 데이터 없는 시점은 이전 표·범례를 비우고 '해당 시점 데이터 없음' 표시. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v101';
+const VERSION = 'v102';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

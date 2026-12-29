@@ -868,8 +868,8 @@
       + '  <p class="mr-note">' + T('※ 전가율은 예금금리 누적 변동 ÷ 기준금리 누적 변동 × 100입니다. 2022년 인상기에는 시장금리가 정책금리 변경을 선반영해 이벤트 전후 변화가 정책금리 폭을 크게 웃돌 수 있고, 이벤트가 서로 겹치면 단순 평균이 왜곡될 수 있습니다. 분산시차 회귀는 예금금리 월 변동폭을 기준금리 변동폭의 0~K개월 시차항에 회귀한 누적 계수(Σβ)입니다(앞선 예금 변동은 통제하지 않음). 인과관계나 향후 금리 방향을 단정하지 않습니다.', '※ 転嫁率は預金金利の累積変動 ÷ 基準金利の累積変動 × 100です。2022年の引上期には市場金利が政策金利変更を先に反映し、イベント前後の変化が政策金利幅を大きく上回ることがあり、イベントが重なると単純平均が歪むことがあります。分散ラグ回帰は預金金利の月変動幅を基準金利変動幅の0〜Kか月ラグ項に回帰した累積係数（Σβ）です（先行する預金変動は統制していません）。因果関係や今後の金利方向を断定しません。') + '</p>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('개별 저축은행 일별 상품금리 축적 현황', '個別貯蓄銀行の日別商品金利 蓄積状況') + '</h3>'
-      +   '<p class="chart-sub">' + T('오늘 기준 스냅샷 구조입니다. 개별 저축은행의 과거 일별 상품금리는 보유하지 않아 추정·보간하지 않았고, 평일 08시·17시 자동 업데이트로 영업일 스냅샷이 쌓이면 개별 은행 일별 반응 분석이 자동으로 켜집니다.', '本日基準のスナップショット構造です。個別貯蓄銀行の過去日別商品金利は保有しておらず推計・補間しません。平日8時・17時の自動更新で営業日スナップショットが蓄積されると、個別銀行の日別反応分析が自動的に有効になります。') + '</p></div></div>'
+      + '  <div class="chart-head"><div><h3>' + T('개별 저축은행 일별 상품금리 축적 현황', '個別貯蓄銀行の日別商品金利 蓄積状況') + '</h3><span class="fd-badge" id="fd-snap-badge"></span>'
+      +   '<p class="chart-sub">' + T('기준 스냅샷부터 쌓이는 일별 스냅샷 구조입니다. 보유한 일별 스냅샷만 사용하고 보유하지 않은 과거 일별 상품금리는 추정·보간하지 않았으며, 평일 08시·17시 자동 업데이트로 스냅샷이 쌓이면 개별 은행 일별 반응 분석이 자동으로 켜집니다.', '基準スナップショットから蓄積される日別スナップショット構造です。保有する日別スナップショットのみを使用し、保有していない過去の日別商品金利は推計・補間しません。平日8時・17時の自動更新でスナップショットが蓄積されると、個別銀行の日別反応分析が自動的に有効になります。') + '</p></div></div>'
       + '  <div id="fd-snap"></div>'
       + '</div>';
 
@@ -1218,38 +1218,97 @@
     }
   }
 
+  /* v107: 일별 스냅샷 — 고정 기준(first) 사용, 관측일 정렬·중복 제거, 동일 대표 상품일 때만 bp 비교 */
+  function snapMD(d) {
+    var s = String(d || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(5, 7) + '/' + s.slice(8, 10) : s;
+  }
+  function snapDaysSorted(S) {
+    return ((S && Array.isArray(S.days)) ? S.days : []).filter(function (x) { return x && x.date; })
+      .slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+  }
+  function snapObservations(S) {
+    var days = snapDaysSorted(S), out = [], seen = {};
+    if (S && S.first && S.first.date) {
+      out.push(S.first); seen[String(S.first.date)] = true;
+      days.forEach(function (x) {
+        var k = String(x.date);
+        if (k > String(S.first.date) && !seen[k]) { out.push(x); seen[k] = true; }
+      });
+      return out;
+    }
+    days.forEach(function (x) { var k = String(x.date); if (!seen[k]) { out.push(x); seen[k] = true; } });
+    return out;
+  }
+  function snapMean(arr) {
+    var v = (arr || []).filter(isNum);
+    return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
+  }
+  function snapObsAvg(x, key) {
+    if (!x) return null;
+    if (isNum(x[key])) return x[key];
+    if (key === 'avg') return snapMean(x.t);
+    if (key === 'avgBase') return snapMean(x.b);
+    return null;
+  }
+  function snapCompare(S) {
+    S = S || (DATA && DATA.snapshots);
+    if (!S) return null;
+    var obs = snapObservations(S);
+    var base = obs.length ? obs[0] : null, last = obs.length ? obs[obs.length - 1] : null;
+    if (!base || !last || String(base.date) === String(last.date)) return { obs: obs, base: base, last: last, entries: [] };
+    var banks = (D && D.dep79 && D.dep79.banks) ? D.dep79.banks : [];
+    var byA = {}; banks.forEach(function (b) { if (b && b.a) byA[b.a] = b; });
+    var order = (Array.isArray(S.order) && S.order.length) ? S.order : banks.map(function (b) { return b.a; });
+    var entries = [];
+    for (var i = 0; i < order.length; i++) {
+      var code = order[i], bk = byA[code] || banks[i];
+      if (!bk) continue;
+      var a = base.t ? base.t[i] : null, b2 = last.t ? last.t[i] : null;
+      if (!isNum(a) || !isNum(b2)) continue;
+      var p1 = base.p ? base.p[i] : null, p2 = last.p ? last.p[i] : null;
+      var hasP = (typeof p1 === 'string' && p1 !== '' && typeof p2 === 'string' && p2 !== '');
+      var status = hasP ? (p1 === p2 ? 'ok' : 'product_changed') : 'unavailable';
+      entries.push({ idx: i, code: code, n: bk.n || code, a: a, b: b2, bp: Math.round((b2 - a) * 100),
+        status: status, p1: p1, p2: p2, rolling: (typeof p2 === 'string' && p2.indexOf('회전') >= 0) });
+    }
+    return { obs: obs, base: base, last: last, entries: entries };
+  }
+
   function renderSnapshot() {
     var host = document.getElementById('fd-snap');
     if (!host) return;
-    var S = DATA.snapshots, days = S.days || [];
-    var total = 1 + days.length, min = S.minDaysForLag;
+    var S = DATA.snapshots, days = snapDaysSorted(S), obs = snapObservations(S);
+    var total = obs.length, min = S.minDaysForLag;
     var active = total >= min;
+    var base = obs.length ? obs[0] : null, latest = obs.length ? obs[obs.length - 1] : null;
     var baseAvg = null, baseBase = null, baseN = 0;
-    if (D.dep79 && D.dep79.banks) {
-      var last = D.dep79.banks.map(function (b) { return b.t[b.t.length - 1]; }).filter(isNum);
-      var lb = D.dep79.banks.map(function (b) { return b.b[b.b.length - 1]; }).filter(isNum);
-      baseAvg = last.reduce(function (a, b) { return a + b; }, 0) / last.length;
-      baseBase = lb.reduce(function (a, b) { return a + b; }, 0) / lb.length;
-      baseN = last.length;
+    if (base) {
+      baseAvg = snapObsAvg(base, 'avg');
+      baseBase = snapObsAvg(base, 'avgBase');
+      baseN = isNum(base.n) ? base.n : ((base.t || []).filter(isNum).length);
     }
+    var bad = document.getElementById('fd-snap-badge');
+    if (bad && base && latest) bad.textContent = T('기준 ' + snapMD(base.date) + ' · 최신 ' + snapMD(latest.date), '基準 ' + snapMD(base.date) + ' · 最新 ' + snapMD(latest.date));
     var pct = Math.min(100, total / min * 100);
     var h = '<div class="mr-kpis">'
-      + '<div class="mr-kpi"><div class="l">' + T('기준 스냅샷', '基準スナップショット') + '</div><div class="v">' + S.firstDate + '</div><div class="s">' + T('저축은행 ' + baseN + '개사 12개월 정기예금 · 평균 최고 ', '貯蓄銀行 ' + baseN + '社12か月定期預金・平均最高 ') + fmt(baseAvg, 2) + '%</div></div>'
-      + '<div class="mr-kpi"><div class="l">' + T('일별 스냅샷 축적', '日別スナップショット蓄積') + '</div><div class="v">' + total + '<small>/ ' + min + T('영업일', '営業日') + '</small></div><div class="s">' + (active ? T('임계치 도달 — 개별 은행 일별 분석이 표시됩니다', '閾値到達 — 個別銀行の日別分析が表示されます') : T('자동 활성화까지 ' + Math.max(0, min - total) + '영업일', '自動有効化まで' + Math.max(0, min - total) + '営業日')) + '</div></div>'
+      + '<div class="mr-kpi"><div class="l">' + T('기준 스냅샷', '基準スナップショット') + '</div><div class="v">' + (base ? base.date : S.firstDate) + '</div><div class="s">' + T('저축은행 ' + baseN + '개사 12개월 정기예금 · 평균 최고 ', '貯蓄銀行 ' + baseN + '社12か月定期預金・平均最高 ') + fmt(baseAvg, 2) + '%</div></div>'
+      + '<div class="mr-kpi"><div class="l">' + T('일별 스냅샷 축적', '日別スナップショット蓄積') + '</div><div class="v">' + total + '<small>/ ' + min + T('수집일', '収集日') + '</small></div><div class="s">' + (active ? T('임계치 도달 — 개별 은행 일별 분석이 표시됩니다', '閾値到達 — 個別銀行の日別分析が表示されます') : T('자동 활성화까지 ' + Math.max(0, min - total) + '일', '自動有効化まで' + Math.max(0, min - total) + '日')) + '</div></div>'
       + '<div class="mr-kpi"><div class="l">' + T('데이터 원천', 'データ源泉') + '</div><div class="v" style="font-size:15px">' + T('저축은행중앙회', '貯蓄銀行中央会') + '</div><div class="s">' + T('79개사 12개월 정기예금 최고·기본금리 · 평일 08시·17시 자동 업데이트', '79社12か月定期預金 最高・基本金利・平日8時・17時自動更新') + '</div></div>'
-      + '<div class="mr-kpi"><div class="l">' + T('현재 보유한 이력', '現在保有する履歴') + '</div><div class="v" style="font-size:15px">' + T('월별 13개 시점', '月別13時点') + '</div><div class="s">' + T('2025-12~2026-12-29 (위 타임라인) · 일별 스냅샷 ' + days.length + '일분 추가', '2025-12〜2026-12-29（上のタイムライン）・日別スナップショット' + days.length + '日分を追加') + '</div></div>'
+      + '<div class="mr-kpi"><div class="l">' + T('현재 보유한 이력', '現在保有する履歴') + '</div><div class="v" style="font-size:15px">' + T('월별 13개 시점', '月別13時点') + '</div><div class="s">' + T('2025-12~' + (latest ? latest.date : '') + ' (위 타임라인) · 일별 스냅샷 ' + days.length + '일분 추가(기준 포함 ' + total + '일)', '2025-12〜' + (latest ? latest.date : '') + '（上のタイムライン）・日別スナップショット' + days.length + '日分を追加（基準含め' + total + '日）') + '</div></div>'
       + '</div>'
       + '<div class="mr-pct" aria-hidden="true"><i style="left:' + Math.max(0, Math.min(100, pct)).toFixed(1) + '%"></i></div>'
       + '<p class="mr-note">' + T(
-        '※ 기준 스냅샷(2026-12-22)에 이어 일별 스냅샷이 쌓이고 있습니다(기준 포함 현재 ' + total + '일분). 평일 08시·17시 대시보드 자동 업데이트가 영업일마다 79개사 스냅샷을 funding-data.json에 추가하고, ' + min + '영업일 이상 쌓이면 이 영역에 ① 79개사 일별 평균 최고·기본금리 추이 ② 축적 기간 중 개별 은행 금리 변동(상승·하락 상위)이 자동으로 표시됩니다. 그 전까지는 과거 일별 상품금리를 추정하지 않습니다.',
-        '※ 基準スナップショット（2026-12-22）に続き日別スナップショットが蓄積されています（基準含め現在' + total + '日分）。平日8時・17時のダッシュボード自動更新が営業日ごとに79社スナップショットをfunding-data.jsonへ追加し、' + min + '営業日以上蓄積されるとこの領域に ①79社の日別平均最高・基本金利推移 ②蓄積期間中の個別銀行金利変動（上昇・下落上位） が自動表示されます。それまでは過去の日別商品金利を推計しません。') + '</p>';
+        '※ 기준 스냅샷(' + (base ? base.date : S.firstDate) + ')에 이어 일별 스냅샷이 쌓이고 있습니다(기준 포함 현재 ' + total + '일분). 평일 08시·17시 대시보드 자동 업데이트가 수집일마다 79개사 스냅샷 1건을 funding-data.json에 추가·갱신하고, 수집일 ' + min + '일 이상 쌓이면 이 영역에 ① 79개사 일별 평균 최고·기본금리 추이 ② 축적 기간 중 개별 은행 금리 변동(상승·하락 상위)이 자동으로 표시됩니다. 그 전까지는 과거 일별 상품금리를 추정하지 않습니다.',
+        '※ 基準スナップショット（' + (base ? base.date : S.firstDate) + '）に続き日別スナップショットが蓄積されています（基準含め現在' + total + '日分）。平日8時・17時のダッシュボード自動更新が収集日ごとに79社スナップショット1件をfunding-data.jsonへ追加・更新し、収集日' + min + '日以上蓄積されるとこの領域に ①79社の日別平均最高・基本金利推移 ②蓄積期間中の個別銀行金利変動（上昇・下落上位） が自動表示されます。それまでは過去の日別商品金利を推計しません。') + '</p>';
     if (active) {
+      var md1 = base ? snapMD(base.date) : '', md2 = latest ? snapMD(latest.date) : '';
       h += '<div class="mr-chart-wrap"><svg id="fd-snap-chart" class="mr-svg" role="img" aria-label="' + escAttr(T('79개사 일별 평균 최고금리 추이', '79社日別平均最高金利推移')) + '"></svg></div>'
-        + '<div class="mr-subhead mt14"><h4>' + T('축적 기간 중 개별 은행 금리 변동', '蓄積期間中の個別銀行金利変動') + '</h4><span class="u">' + T('기준 스냅샷 → 최신 스냅샷, 상승·하락 상위', '基準スナップショット → 最新スナップショット、上昇・下落上位') + '</span></div>'
+        + '<div class="mr-subhead mt14"><h4>' + T('축적 기간 중 개별 은행 금리 변동', '蓄積期間中の個別銀行金利変動') + '</h4><span class="u">' + T('기준 ' + md1 + ' → 최신 ' + md2 + ', 동일 상품 상승·하락 상위', '基準 ' + md1 + ' → 最新 ' + md2 + '、同一商品の上昇・下落上位') + '</span></div>'
         + '<div id="fd-snap-movers" class="mr-event-list"></div>';
     } else {
       h += '<div class="mr-alert-box"><div class="tt">' + T('활성화 대기 중', '有効化待機中') + '</div><ul>'
-        + '<li>' + T('필요한 것: 영업일 일별 스냅샷 ' + min + '일 (기준 스냅샷 포함 현재 ' + total + '일)', '必要なもの: 営業日の日別スナップショット' + min + '日（基準スナップショット含め現在' + total + '日）') + '</li>'
+        + '<li>' + T('필요한 것: 일별 스냅샷 ' + min + '일 (기준 스냅샷 포함 현재 ' + total + '일)', '必要なもの: 日別スナップショット' + min + '日（基準スナップショット含め現在' + total + '日）') + '</li>'
         + '<li>' + T('축적되면 자동으로 표시: 79개사 일별 평균 최고·기본금리 추이, 축적 기간 중 개별 은행 금리 변동(상승·하락 상위)', '蓄積されると自動表示: 79社の日別平均最高・基本金利推移、蓄積期間中の個別銀行金利変動（上昇・下落上位）') + '</li>'
         + '</ul></div>';
     }
@@ -1259,38 +1318,46 @@
   function renderSnapMovers() {
     var host = document.getElementById('fd-snap-movers');
     if (!host) return;
-    var S = DATA.snapshots, days = S.days || [];
-    if (!D.dep79 || !days.length) { host.innerHTML = ''; return; }
-    var last = days[days.length - 1];
-    if (!last.t || !last.t.length) { host.innerHTML = ''; return; }
-    var baseT = D.dep79.banks.map(function (b) { return b.t[b.t.length - 1]; });
-    var arr = [];
-    D.dep79.banks.forEach(function (b, i) {
-      var a = baseT[i], b2 = last.t[i];
-      if (!isNum(a) || !isNum(b2)) return;
-      arr.push({ n: dName(b.n), a: a, b: b2, pp: Math.round((b2 - a) * 100) / 100 });
-    });
-    if (!arr.length) { host.innerHTML = ''; return; }
-    arr.sort(function (x, y) { return Math.abs(y.pp) - Math.abs(x.pp); });
-    var top = arr.filter(function (x) { return Math.abs(x.pp) > 1e-9; }).slice(0, 12);
-    if (!top.length) { host.innerHTML = '<div class="mr-event-row">' + T('기준 스냅샷 이후 변동이 없습니다.', '基準スナップショット以降の変動はありません。') + '</div>'; return; }
-    host.innerHTML = top.map(function (x) {
-      return '<div class="mr-event-row"><span class="mr-ev-tag">' + last.date + ' ' + (x.pp > 0 ? '▲ +' : '▼ −') + Math.abs(x.pp).toFixed(2) + '</span><span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.a, 2) + '% → ' + fmt(x.b, 2) + '%</div>';
+    var C = snapCompare(DATA.snapshots);
+    if (!C || !C.entries.length) { host.innerHTML = ''; return; }
+    var changed = C.entries.filter(function (x) { return x.bp !== 0; });
+    var ranked = changed.filter(function (x) { return x.status === 'ok'; });
+    ranked.sort(function (x, y) { return Math.abs(y.bp) - Math.abs(x.bp) || String(x.n).localeCompare(String(y.n), 'ko'); });
+    var top = ranked.slice(0, 12);
+    var excl = changed.filter(function (x) { return x.status !== 'ok'; });
+    excl.sort(function (x, y) { return Math.abs(y.bp) - Math.abs(x.bp); });
+    var h = '';
+    if (!top.length) h += '<div class="mr-event-row">' + T('기준 스냅샷 이후 변동이 없습니다.', '基準スナップショット以降の変動はありません。') + '</div>';
+    h += top.map(function (x) {
+      return '<div class="mr-event-row"><span class="mr-ev-tag">' + esc(C.last.date) + ' ' + (x.bp > 0 ? '▲ +' : '▼ −') + Math.abs(x.bp) + 'bp</span><span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.a, 2) + '% → ' + fmt(x.b, 2) + '%</div>';
     }).join('');
+    if (excl.length) {
+      var nPC = excl.filter(function (x) { return x.status === 'product_changed'; }).length;
+      var nNA = excl.length - nPC;
+      var bits = [];
+      if (nPC) bits.push(T('대표 상품 변경 ', '代表商品変更 ') + nPC);
+      if (nNA) bits.push(T('비교 불가 ', '比較不可 ') + nNA);
+      h += '<details class="fd-snap-excl" style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:#64748b;padding:4px 0">'
+        + T('비교 제외 ' + excl.length + '개사 · ' + bits.join(' · '), '比較除外' + excl.length + '社・' + bits.join('・')) + '</summary>'
+        + excl.map(function (x) {
+          var rs = x.status === 'product_changed' ? T('대표 상품 변경', '代表商品変更') : T('비교 불가', '比較不可');
+          return '<div class="mr-event-row"><span class="mr-ev-tag">' + rs + '</span><span class="mybank-label" data-mybank-name="' + escAttr(x.n) + '">' + esc(x.n) + '</span> ' + fmt(x.a, 2) + '% → ' + fmt(x.b, 2) + '%</div>';
+        }).join('') + '</details>';
+    }
+    host.innerHTML = h;
     applyMyBank(host);
   }
   function dName(n) { return n; }
   function drawSnapChart() {
     var svg = document.getElementById('fd-snap-chart');
     if (!svg) return;
-    var S = DATA.snapshots, days = S.days || [];
-    var pts = [];
-    if (D.dep79) {
-      var t = D.dep79.banks.map(function (b) { return b.t[b.t.length - 1]; }).filter(isNum);
-      var tb = D.dep79.banks.map(function (b) { return b.b[b.b.length - 1]; }).filter(isNum);
-      pts.push({ d: S.firstDate, avg: t.reduce(function (a, b) { return a + b; }, 0) / t.length, avgBase: tb.length ? tb.reduce(function (a, b) { return a + b; }, 0) / tb.length : null });
-    }
-    days.forEach(function (x) { if (isNum(x.avg)) pts.push({ d: x.date, avg: x.avg, avgBase: isNum(x.avgBase) ? x.avgBase : null }); });
+    var S = DATA.snapshots, obs = snapObservations(S), pts = [];
+    obs.forEach(function (x) {
+      var avg = snapObsAvg(x, 'avg');
+      if (!isNum(avg)) return;
+      var base = snapObsAvg(x, 'avgBase');
+      pts.push({ d: x.date, avg: avg, avgBase: isNum(base) ? base : null });
+    });
     if (pts.length < 2) return;
     var W = 680, H = 240, MG = { l: 44, r: 12, t: 14, b: 28 }, plotW = W - MG.l - MG.r, plotH = H - MG.t - MG.b;
     var vals = pts.map(function (p) { return p.avg; }).concat(pts.map(function (p) { return p.avgBase; }).filter(isNum));
@@ -1901,6 +1968,18 @@
         state: pState, periods: posPeriods(), cohort: posCohort().map(function (b) { return b.name; }),
         value: posValue, draw: drawPos,
         rows: function (pi) { return posRows(pi).map(function (r) { return { name: r.b.name, x: r.x, y: r.y, size: r.size }; }); }
+      };
+    },
+    /* v107: 일별 스냅샷 — 읽기/검증용 (배포 동작에는 영향 없음) */
+    _snap: function () {
+      var S = DATA && DATA.snapshots;
+      if (!S) return null;
+      var obs = snapObservations(S), C = snapCompare(S);
+      return {
+        obs: obs.map(function (x) { return { date: x.date, avg: x.avg, avgBase: x.avgBase, n: x.n, hasP: !!(x.p && x.p.length) }; }),
+        total: obs.length, minDays: S.minDaysForLag, active: obs.length >= S.minDaysForLag,
+        compare: C ? { base: C.base ? C.base.date : '', last: C.last ? C.last.date : '',
+          entries: C.entries.map(function (x) { return { code: x.code, n: x.n, a: x.a, b: x.b, bp: x.bp, status: x.status, p1: x.p1, p2: x.p2, rolling: x.rolling }; }) } : null
       };
     }
   };

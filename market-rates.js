@@ -661,7 +661,11 @@
   /* ---------- v103: 선택한 지표·기간·기준 그대로 엑셀(CSV) 다운로드 ----------
      · 화면에 그려진 것과 같은 pointsFor(선택 지표, 현재 기간, 현재 기준)를 사용합니다.
      · 월말 기준은 각 달의 마지막 관측 영업일(월말 종가) 행만 만들고, 이번 달은 '진행 중(최근 영업일)'으로 구분합니다.
-     · UTF-8 BOM(\uFEFF)을 붙여 엑셀에서 한글이 깨지지 않고 바로 열리도록 합니다. */
+     · UTF-8 BOM(\uFEFF)을 붙여 엑셀에서 한글이 깨지지 않고 바로 열리도록 합니다.
+     v104: 월말 기준 wide 행은 지표마다 실제 관측일이 다를 수 있어(예: KOFR은 1영업일 늦게 공표되어 12/22 값이 null → 12/21 값)
+       · 날짜 열 제목을 '기준일(최신 관측일)'로 바꿔 그 행 값들의 가장 늦은 관측일임을 밝힙니다.
+       · 맨 오른쪽 '비고(관측일 상이)' 열에 기준일과 관측일이 다른 지표를 빠짐없이 '지표명 YYYY-MM-DD 관측' 형식(; 구분)으로 적고, 모두 같으면 빈 값으로 둡니다.
+       · 월별 신규취급액 수신금리(월 가중평균) 지표는 열 이름에 '(월 가중평균)'을 붙여 월말 종가와 구분합니다. */
   function csvCell(v) {
     var s = v == null ? '' : String(v);
     if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
@@ -694,17 +698,27 @@
     var seen = {}, keys = [];
     raw.forEach(function (r) { Object.keys(r.map).forEach(function (k) { if (!seen[k]) { seen[k] = 1; keys.push(k); } }); });
     keys.sort();
-    function head(id) { var ind = IND[id]; return T(ind.name, ind.ja) + ' (%)'; }
+    function head(id) {
+      var ind = IND[id];
+      /* v104: 월별 신규취급액 수신금리(월 가중평균 계열)는 종가와 구분되도록 표시 */
+      return T(ind.name, ind.ja) + (ind.freq === 'M' ? T(' (월 가중평균)', ' (月加重平均)') : '') + ' (%)';
+    }
     var rows = [];
     if (freq === 'M') {
-      rows.push([T('기준월', '基準月'), T('기준일(마지막 영업일)', '基準日(最終営業日)'), T('월말 구분', '月末区分')].concat(ids.map(head)));
+      rows.push([T('기준월', '基準月'), T('기준일(최신 관측일)', '基準日(最新観測日)'), T('월말 구분', '月末区分')].concat(ids.map(head)).concat([T('비고(관측일 상이)', '備考(観測日相違)')]));
       keys.forEach(function (ym) {
         var dates = raw.map(function (r) { return r.map[ym] ? r.map[ym].d : null; }).filter(Boolean).sort();
         var d = dates.length ? dates[dates.length - 1] : (ym + '-01');
         var y = Number(ym.slice(0, 4)), mo = Number(ym.slice(5, 7));
         var lastCal = new Date(Date.UTC(y, mo, 0)).getUTCDate();
         var complete = ym !== curMonth || Number(lastDate.slice(8, 10)) >= lastCal;
-        rows.push([ym, d, complete ? T('월말', '月末') : T('진행 중(최근 영업일)', '進行中（直近営業日）')].concat(raw.map(function (r) { var q = r.map[ym]; return q ? q.v : ''; })));
+        /* v104: 이 달에 값이 있는 지표 가운데 관측일이 행의 기준일(최신 관측일)과 다른 지표를 빠짐없이 적습니다. */
+        var notes = [];
+        raw.forEach(function (r) {
+          var q = r.map[ym];
+          if (q && q.d !== d) notes.push(T(r.ind.name, r.ind.ja) + ' ' + q.d + T(' 관측', ' 観測'));
+        });
+        rows.push([ym, d, complete ? T('월말', '月末') : T('진행 중(최근 영업일)', '進行中（直近営業日）')].concat(raw.map(function (r) { var q = r.map[ym]; return q ? q.v : ''; })).concat([notes.join('; ')]));
       });
     } else {
       rows.push([T('날짜', '日付')].concat(ids.map(head)));

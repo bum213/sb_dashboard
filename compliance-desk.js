@@ -764,6 +764,7 @@
           '<div>' + esc(r.meta) + '</div>' +
           '<ul>' + (r.points || []).map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul>' +
           '<div class="impact"><b>업권 영향</b> — ' + esc(r.impact) + '</div>' +
+          ((r.id === 'reg-5' && DATA.pfBenchmark && DATA.pfBenchmark.line) ? '<div class="pf-bench" style="margin-top:6px;color:#64748b">업권 벤치마크: ' + esc(DATA.pfBenchmark.line) + '</div>' : '') +
           '<div style="margin-top:6px;color:#64748b">출처: ' + esc(r.src) + '</div>' +
         '</div>' +
       '</details>' +

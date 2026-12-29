@@ -571,12 +571,12 @@
     var gProv = provList.indexOf(gLast) >= 0;
     var bd = document.getElementById('fd-gap-badge');
     if (bd) bd.textContent = T(
-      ymK(gLast) + (gProv ? ' 잠정' : '') + ' · ' + fSigned(G.gapBp[n - 1], 0) + 'bp (' + ymK(gPrev) + ' ' + fSigned(G.gapBp[n - 2], 0) + 'bp)',
-      ymJ(gLast) + (gProv ? ' 暫定' : '') + ' · ' + fSigned(G.gapBp[n - 1], 0) + 'bp（' + ymJ(gPrev) + ' ' + fSigned(G.gapBp[n - 2], 0) + 'bp）');
+      '한국은행 ECOS · ' + gLast + (gProv ? ' 잠정' : ''),
+      '韓国銀行 ECOS · ' + gLast + (gProv ? ' 暫定' : ''));
     var gs = document.getElementById('fd-gap-sub');
     if (gs) gs.textContent = T(
-      '한국은행 ECOS 월별 1년 정기예금 신규취급 가중평균금리(' + G.dates[0] + '~' + gLast + ')' + (gProv ? ' · ' + ymK(gLast) + '은 잠정치' : '') + '. 상품별 공시금리가 아니라 그 달 신규 가입분의 평균 실적입니다.',
-      '韓国銀行ECOSの月別1年定期預金新規取扱加重平均金利（' + G.dates[0] + '〜' + gLast + '）' + (gProv ? ' · ' + ymJ(gLast) + 'は暫定値' : '') + '。商品別の開示金利ではなく、その月の新規契約分の平均実績です。');
+      '한국은행 ECOS 월별 1년 정기예금 신규취급 가중평균금리(' + G.dates[0] + '~' + gLast + ')' + (gProv ? ' · ' + ymK(gLast) + '은 잠정치' : '') + '. 격차 ' + fSigned(G.gapBp[n - 1], 0) + 'bp(전월 ' + fSigned(G.gapBp[n - 2], 0) + 'bp). 상품별 공시금리가 아니라 그 달 신규 가입분의 평균 실적입니다.',
+      '韓国銀行ECOSの月別1年定期預金新規取扱加重平均金利（' + G.dates[0] + '〜' + gLast + '）' + (gProv ? ' · ' + ymJ(gLast) + 'は暫定値' : '') + '。格差 ' + fSigned(G.gapBp[n - 1], 0) + 'bp（前月 ' + fSigned(G.gapBp[n - 2], 0) + 'bp）。商品別の開示金利ではなく、その月の新規契約分の平均実績です。');
     var gx = document.getElementById('fd-gap-xc-body');
     if (gx) {
       var cyg = (DATA.lag && DATA.lag.cycle) || {}, dlg = (DATA.lag && DATA.lag.dl) || {};

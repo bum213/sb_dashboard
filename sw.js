@@ -485,9 +485,9 @@
  * v109: 11월 한국은행 가중평균금리(2026-12-29 발표) 수신금리 일괄 반영 —
  *      · 한은 원문 p.9 기준 11월 잠정치: 예금은행 1년 정기예금 신규취급 3.79%(+2bp), 상호저축은행 4.09%(+19bp), 격차 +30bp(10월 +13bp). 예금은행 전체 저축성수신 3.73%와 혼용하지 않음
  *      · market-rates.json monthly·funding-data.json gapMonthly·lag(월별 60개월·상관·회귀 n=53)·policy 이벤트/regimes·fin-rates.json latest/passThrough·daily-briefing.json rates.ecos를 같은 원천으로 재계산(기준금리 +225bp → 은행 +200bp 89%·저축은행 +162bp 72%, DL 6개월 Σβ 은행 0.561·저축은행 0.631). 11/26 인상 이벤트 dep.m1/m3는 null 유지
- *      · funding-desk.js: 격차 카드 배지 '11월 잠정 · +30bp (10월 +13bp)'·지표명 '1년 정기예금 신규취급', 날짜·개월·표본 수·전가율 제목을 데이터에서 동적 생성, 검산·수정 이력은 접힘 상세에만, 이벤트 표 미관측 dep는 '아직 관측 전'. SBAsk 최대 시차 문구 실계산값, 이전 캐시 화면을 정리합니다.
+ *      · funding-desk.js: 격차 카드 배지 '한국은행 ECOS · 2026-11 잠정'·지표명 '1년 정기예금 신규취급', 격차 수치(+30bp·전월 +13bp)는 카드 본문(부제·각주)에 두고 날짜·개월·표본 수·전가율 제목을 데이터에서 동적 생성, 검산·수정 이력은 접힘 상세에만, 이벤트 표 미관측 dep는 '아직 관측 전'. SBAsk 최대 시차 문구 실계산값, 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v109';
+const VERSION = 'v110';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

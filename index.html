@@ -3716,9 +3716,10 @@
 <!-- ============ 이슈 (업권·은행별 이슈 + 배너) ============ -->
 <section class="view active" id="view-issues" role="tabpanel" aria-labelledby="tab-issues">
   <div id="view-issues-main">
-  <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
-  <!-- v102: 첫 화면 오늘 금리 변동 슬림 배지 (daily-briefing.json rates.changes — 동일 출처 전일 대비만) -->
+  <!-- v102: 첫 화면(이슈 탭) 맨 위 '오늘 금리 변동' 슬림 배지 — 긴급 이슈보다 위에 두어 스크롤 없이 첫 화면에서 보입니다
+       (daily-briefing.json rates.changes — 동일 출처 전일 대비만) -->
   <div class="rate-tick-host" id="sb-rate-tick" aria-live="polite"></div>
+  <div class="urgent-host" id="urgent-issues" aria-live="polite"></div>
   <!-- v84: 매일 아침 8시 저축은행 업권 브리핑 카드 — 업권 실무 4섹션 + 오늘 일정 (daily-briefing.json → #briefing) -->
   <!-- v92: 그 아래 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드(#hot-issue)도 daily-briefing.json 의 hotIssue 로 함께 렌더 -->
   <div class="brief-host" id="sb-daily-briefing" aria-live="polite"></div>

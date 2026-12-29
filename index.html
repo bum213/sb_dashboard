@@ -23206,6 +23206,8 @@ setInterval(() => {
    · 요약: 현재가(카드 값) · 기간 최고 · 기간 최저 · 기간 변동률(금리: 기간 변동 bp)
    · 차트: 반응형 SVG 라인·영역. 마우스 호버, 모바일 탭(다시 탭하면 닫힘), ←/→ 키로 툴팁.
      iOS Safari 터치 hover 고정을 피하려고 pointerenter/leave 대신 pointerdown·up·move 만 씁니다.
+   · v106: 일별 툴팁에서 직전 점과 날짜 간격이 4일을 초과하면(예: 카드 최신 종가 덧붙임 12/22→12/28 = 6일)
+     '전일 대비' 대신 '직전 관측(MM/DD) 대비'(ja 直近観測(MM/DD)比)로 비교 기준일을 밝힙니다.
    · 오프라인 저장본: 안내 문구. 실패: 다시 시도 버튼.
    ========================================================= */
 (function () {
@@ -23597,7 +23599,8 @@ setInterval(() => {
     if (!svg || !wrap || !tip) return;
     var g = cur.geo, dp = cur.data.dp == null ? 2 : cur.data.dp;
     var p = pts[i], c = p[1];
-    var prev = i > 0 ? pts[i - 1][1] : null;
+    var prevP = i > 0 ? pts[i - 1] : null;
+    var prev = prevP ? prevP[1] : null;
     var delta = prev != null ? c - prev : null;
     var pct = prev ? (delta / prev) * 100 : null;
     var cls = delta > 0.00001 ? 'up' : (delta < -0.00001 ? 'down' : '');
@@ -23615,7 +23618,18 @@ setInterval(() => {
         dHtml = '<b class="' + cls + '">' + sign + fmt(Math.abs(delta), dp) +
           ' (' + sign + Math.abs(pct).toFixed(2) + '%)</b>';
       }
-      html += '<div class="pt-row"><span class="pt-k">' + (isM ? '전월 대비' : '전일 대비') + '</span>' + dHtml + '</div>';
+      var lbl = isM ? '전월 대비' : '전일 대비';
+      /* v106: 일별 모드에서 직전 점과 날짜 간격이 4일을 초과하면(예: 국채 30년 모달의 카드 최신 종가 덧붙임
+         12/22 → 12/28 = 6일) '전일 대비' 대신 비교 기준일을 밝힌 '직전 관측(MM/DD) 대비'(ja: 直近観測(MM/DD)比)로 표시합니다.
+         일반 주말(금→월 3일)과 연휴 포함 4일 간격(12/24→12/28)은 '전일 대비'를 유지합니다. */
+      if (!isM && prevP) {
+        var curMs = Date.parse(p[0] + 'T00:00:00Z'), prevMs = Date.parse(prevP[0] + 'T00:00:00Z');
+        if (isFinite(curMs) && isFinite(prevMs) && (curMs - prevMs) / 86400000 > 4) {
+          var md = prevP[0].slice(5, 7) + '/' + prevP[0].slice(8, 10);
+          lbl = isJa() ? '直近観測(' + md + ')比' : '직전 관측(' + md + ') 대비';
+        }
+      }
+      html += '<div class="pt-row"><span class="pt-k">' + lbl + '</span>' + dHtml + '</div>';
     }
     tip.innerHTML = html;
     tip.hidden = false;

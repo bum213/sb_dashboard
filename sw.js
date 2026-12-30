@@ -513,7 +513,7 @@
  *        - fsc-op-2350 (260047, 2026-12-29, 공통) PF 연착륙 대책 면책 연장
  *      · compliance-phase2.json meta(asOfDate·generatedAt 2026-12-30, interpCount 44)·workAreas interpIds 재계산, i18n 44건 문장 추가. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v115';
+const VERSION = 'v116';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

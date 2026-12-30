@@ -2,12 +2,12 @@
 /**
  * GET /api/market-quotes?mode=baseline|live
  *
- * 「시장현황 → 주요 증시」 카드(코스피·코스닥·S&P 500·나스닥·다우존스·비트코인·원/달러 환율)의
+ * 「시장현황 → 주요 시장」 카드(코스피·코스닥·S&P 500·나스닥·다우존스·비트코인·원/달러 환율·원/100엔 환율)의
  * 시세를 서버에서 모아 돌려줍니다. 브라우저에서 직접 부르면 CORS·차단 문제가 생기므로
  * 서버에서만 외부 공개 API를 부릅니다.
  *
  *  - mode=baseline(기본) : 국내 증시는 가장 최근 **장 마감** 종가, 해외 증시는 **금일 07:00 KST**,
- *                          비트코인은 **금일 09:00 KST 일봉**, 원/달러 환율은 **최근 고시** 환율 기준
+ *                          비트코인은 **금일 09:00 KST 일봉**, 원/달러·원/100엔 환율은 **최근 고시** 환율 기준
  *  - mode=live           : 호출 시각의 실시간(지연) 시세
  *
  * 출처: 네이버 금융 공개 엔드포인트(지수·환율), 업비트 공개 API(비트코인).
@@ -414,6 +414,58 @@ async function usdkrwYahoo(now, live) {
   });
 }
 
+/* ---------------------------------------------------------------- 원/100엔 환율 (v115) */
+/**
+ * 네이버 금융 환율(하나은행 고시회차) — FX_JPYKRW 의 가장 최근 고시 환율(100엔당 원화).
+ *  - closePrice(820.89) 는 100엔 기준 원화 값이라 단위 변환이 필요 없습니다.
+ */
+async function jpykrwNaver(now, live) {
+  const j = await httpJson('https://api.stock.naver.com/marketindex/exchange/FX_JPYKRW');
+  const ex = j && j.exchangeInfo;
+  if (!ex) throw new Error('fx_empty');
+  const value = num(ex.closePrice);
+  if (!(value > 0)) throw new Error('fx_empty');
+  const change = num(ex.fluctuations);
+  const pct = num(ex.fluctuationsRatio);
+  const traded = Date.parse(ex.localTradedAt);
+  const open = /OPEN/i.test(String(ex.marketStatus || ''));
+  return card({
+    value,
+    change: isFinite(change) ? change : 0,
+    pct: isFinite(pct) ? pct : 0,
+    asOf: live ? now : (isFinite(traded) ? traded : now),
+    dataAt: isFinite(traded) ? traded : now,
+    state: live && open ? '실시간' : '최근 고시',
+    unit: '원',
+    source: 'naver'
+  });
+}
+
+/** 마지막 폴백: Yahoo Finance JPYKRW=X — 1엔당 원화(8.187)라 100엔 기준으로 ×100 해서 맞춥니다 */
+async function jpykrwYahoo(now, live) {
+  const j = await httpJson('https://query1.finance.yahoo.com/v8/finance/chart/JPYKRW=X?range=1d&interval=1d');
+  const r = (j.chart && j.chart.result && j.chart.result[0]) || null;
+  if (!r) throw new Error('yahoo_fx_empty');
+  const meta = r.meta || {};
+  const raw = num(meta.regularMarketPrice);
+  const value = raw * 100;
+  if (!(value > 0)) throw new Error('yahoo_fx_empty');
+  const prevRaw = num(meta.chartPreviousClose);
+  const prev = prevRaw * 100;
+  const change = isFinite(prev) && prev > 0 ? value - prev : 0;
+  const traded = meta.regularMarketTime ? meta.regularMarketTime * 1000 : now;
+  return card({
+    value,
+    change,
+    pct: isFinite(prev) && prev > 0 ? (change / prev) * 100 : 0,
+    asOf: live ? now : traded,
+    dataAt: traded,
+    state: live ? '실시간' : '최근 고시',
+    unit: '원',
+    source: 'yahoo'
+  });
+}
+
 /* ---------------------------------------------------------------- 모드별 조립 */
 async function build(mode) {
   const now = Date.now();
@@ -439,7 +491,7 @@ async function build(mode) {
     }
   }
 
-  const [kospi, kosdaq, sp500, nasdaq, dow, btc, usd, usdkrw] = await Promise.all([
+  const [kospi, kosdaq, sp500, nasdaq, dow, btc, usd, usdkrw, jpykrw] = await Promise.all([
     live
       ? one('kospi', () => krLive('KOSPI', now), () => yahooLast('^KS11', cutoffKr, now, true))
       : one('kospi', () => krFromNaverDaily('KOSPI', cutoffKr),
@@ -461,12 +513,13 @@ async function build(mode) {
       ? one('btc', () => btcLive(now), () => btcBaseline(cutoffBtc))
       : one('btc', () => btcBaseline(cutoffBtc), () => btcLive(now)),
     btcUsd(),
-    one('usdkrw', () => usdkrwNaver(now, live), () => usdkrwYahoo(now, live))
+    one('usdkrw', () => usdkrwNaver(now, live), () => usdkrwYahoo(now, live)),
+    one('jpykrw', () => jpykrwNaver(now, live), () => jpykrwYahoo(now, live))
   ]);
 
   if (btc && btc.ok && usd) btc.usd = usd;
 
-  const cards = { kospi, kosdaq, sp500, nasdaq, dow, btc, usdkrw };
+  const cards = { kospi, kosdaq, sp500, nasdaq, dow, btc, usdkrw, jpykrw };
   const anyOk = Object.keys(cards).some((k) => cards[k] && cards[k].ok);
   return {
     ok: anyOk,
@@ -484,6 +537,7 @@ async function build(mode) {
    · 해외 지수(S&P 500·나스닥·다우): 네이버 금융 해외지수 일별(api.stock.naver.com, 60건씩) → Yahoo 폴백
    · 비트코인: 업비트 일봉(KRW-BTC, 200개씩 이어 붙이기) → Yahoo BTC-KRW 폴백
    · 원/달러 환율: 네이버 금융 환율 일별(front-api marketIndex) → Yahoo KRW=X 폴백
+   · 원/100엔 환율: 네이버 금융 환율 일별(FX_JPYKRW, 100엔당 원화) → Yahoo JPYKRW=X(1엔당 ×100) 폴백
    · 종료된 거래일만 포함하고 오름차순 [['YYYY-MM-DD', 종가], ...] 로 돌려줍니다.
    ================================================================ */
 const HISTORY_SYMBOLS = {
@@ -493,11 +547,13 @@ const HISTORY_SYMBOLS = {
   nasdaq: { name: '나스닥 종합',  kind: 'us',  code: '.IXIC',   yahoo: '^IXIC',  dp: 2, unit: '' },
   dow:    { name: '다우존스',     kind: 'us',  code: '.DJI',    yahoo: '^DJI',   dp: 2, unit: '' },
   btc:    { name: '비트코인',     kind: 'btc', market: 'KRW-BTC', yahoo: 'BTC-KRW', dp: 0, unit: '원' },
-  usdkrw: { name: '원/달러 환율', kind: 'fx',  code: 'FX_USDKRW', yahoo: 'KRW=X',  dp: 2, unit: '원' }
+  usdkrw: { name: '원/달러 환율', kind: 'fx',  code: 'FX_USDKRW', yahoo: 'KRW=X',  dp: 2, unit: '원' },
+  jpykrw: { name: '원/100엔 환율', kind: 'fx', code: 'FX_JPYKRW', yahoo: 'JPYKRW=X', dp: 2, unit: '원', yahooMul: 100 }
 };
 const HISTORY_ALIASES = {
   's&p500': 'sp500', 's&p 500': 'sp500', 'snp500': 'sp500', 'us500': 'sp500',
   'usd/krw': 'usdkrw', 'usdkrw': 'usdkrw', 'usd-krw': 'usdkrw', 'fx': 'usdkrw',
+  'jpy/krw': 'jpykrw', 'jpykrw': 'jpykrw', 'jpy-krw': 'jpykrw', 'jpy': 'jpykrw', '100yen': 'jpykrw',
   'btc/krw': 'btc', 'btckrw': 'btc', 'bitcoin': 'btc',
   's&p': 'sp500', 'dji': 'dow', 'dowjones': 'dow', 'ixic': 'nasdaq'
 };
@@ -651,7 +707,7 @@ async function histBtcUpbit(market, startYmd, endYmd, now, maxPages) {
 }
 
 /* ---- 폴백: Yahoo Finance 일봉 ---- */
-async function histYahoo(sym, startYmd, endYmd, now, yahooRange, kind) {
+async function histYahoo(sym, startYmd, endYmd, now, yahooRange, kind, mul) {
   const j = await httpJson(
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=${yahooRange}&interval=1d`
   );
@@ -674,7 +730,7 @@ async function histYahoo(sym, startYmd, endYmd, now, yahooRange, kind) {
     } else if (d === today) {
       continue;   /* 환율·비트코인은 오늘 일봉을 확정 종가로 쓰지 않음 */
     }
-    out[d] = close;
+    out[d] = close * (mul || 1);
   }
   return out;
 }
@@ -706,7 +762,7 @@ async function buildHistory(symbol, range) {
 
   if (pts.length < 2) {
     try {
-      const out = await histYahoo(spec.yahoo, startYmd, endYmd, now, rspec.yahoo, spec.kind);
+      const out = await histYahoo(spec.yahoo, startYmd, endYmd, now, rspec.yahoo, spec.kind, spec.yahooMul);
       pts = pointsFromMap(out, startYmd, endYmd, spec.dp);
       source = 'yahoo';
       if (pts.length < 2) errors.push('fallback: short ' + pts.length);
@@ -807,7 +863,7 @@ module.exports = async (req, res) => {
 
 module.exports.__test = {
   build, getQuotes, getHistory, buildHistory, fmtNum, fmtKst, kstAt, ymdEpoch, compactEpoch, offsetMinutes,
-  krFromNaverDaily, usBaseline, btcBaseline, usdkrwNaver, usdkrwYahoo,
+  krFromNaverDaily, usBaseline, btcBaseline, usdkrwNaver, usdkrwYahoo, jpykrwNaver, jpykrwYahoo,
   HISTORY_SYMBOLS, HISTORY_RANGES, historyStartYmd, summarizePoints, pointsFromMap,
   histKrNaver, histUsNaver, histFxNaver, histBtcUpbit, histYahoo
 };

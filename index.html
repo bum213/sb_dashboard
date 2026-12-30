@@ -1088,9 +1088,12 @@
   }
 
   /* ---------- 시장현황 ---------- */
-  .mkt-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  /* v115: 카드 10개(짝수) — 코스피·코스닥 / S&P 500·나스닥 / 다우·비트코인 / 원/달러·원/100엔 환율 / 국고채 30년·미 국채 30년.
+     넓은 화면(≥1000px)은 5열×2줄, 그 아래는 2열×5줄로 두어 어느 폭에서도 마지막 줄에 카드 한 장만 남지 않습니다. */
+  .mkt-grid{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px}
+  @media (max-width:999px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
   @media (max-width:640px){ .mkt-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px} }
-  /* 카드 수가 홀수(9개: v105 국고채 30년·미 국채 30년 추가)일 때 모바일 마지막 카드는 한 줄을 가득 써 이름·배지·숫자가 줄바꿈 없이 들어간다 */
+  /* 카드 수가 다시 홀수(9개)가 되면 모바일 마지막 카드가 한 줄을 가득 쓰도록 */
   @media (max-width:640px){ .mkt-grid > .mkt:last-child:nth-child(odd){grid-column:1 / -1} }
   .mkt{display:flex; flex-direction:column; background:#fff; border:1px solid var(--line); border-radius:16px; padding:14px 16px 13px; box-shadow:var(--shadow); position:relative; overflow:hidden}
   .mkt:before{content:""; position:absolute; left:0; right:0; top:0; height:4px; background:linear-gradient(90deg,#b42318,#ef4444)}
@@ -3515,7 +3518,7 @@
   </div>
   <div class="subpanel" id="view-market-summary" data-subpanel="summary" role="tabpanel" aria-label="시장현황 요약">
   <h2 class="sec">주요 시장 현황 <span class="tag" id="mkt-tag">2026-12-30 08:25 KST 조회</span><span class="tag mkt-basis" id="mkt-basis-tag" title="시장 기준일: 국채·CD·증시는 최근 거래일 종가, 환율은 최근 고시"><span id="mb-l1">국채·CD·증시</span> <span id="mb-d1">12/29</span><span id="mb-sep"> · </span><span id="mb-l2">환율</span> <span id="mb-d2">12/30</span></span></h2>
-  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-29 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.<span> 원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.</span></p>
+  <p class="sec-desc">국내 증시는 <b>가장 최근 장 마감 종가</b>, 미국 증시는 <b>오전 7시(KST)</b>, 비트코인은 <b>오전 9시(KST) 일봉</b>을 기본값으로 보여 줍니다. <b>새로고침</b> 버튼을 누르면 그 시각의 실시간 시세로 바뀝니다. 국내 국채는 <b>2026-12-29 최종호가수익률</b> 기준이고, 기준금리는 각 중앙은행의 가장 최근 결정 결과와 다음 결정일을 적었습니다.<span> 원/달러·원/100엔 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.</span></p>
 
   <h3 class="sec-sub"><span class="n">1</span>주요 시장
     <button type="button" class="mkt-rf" id="mkt-rf" aria-label="주요 시장 시세 새로고침" title="증시·환율·비트코인을 그 시각의 실시간 시세로 새로고침"><span class="rf-l">새로고침</span></button>
@@ -3571,6 +3574,14 @@
       <div class="as"><span class="as-t">2026-12-30 07:14 KST</span> <span class="as-l">최근 고시</span></div>
       <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
     </div>
+    <!-- v115: 원/100엔 환율 — 네이버 금융 환율(FX_JPYKRW, 하나은행 고시 100엔당 원화). 값·등락·기준시각은 /api/market-quotes가 갱신합니다 -->
+    <div class="mkt up" data-q="jpykrw" role="button" tabindex="0" aria-haspopup="dialog">
+      <div class="nm">원/100엔 환율 <span class="cc">JPY/KRW</span></div>
+      <div class="v">820.89<small>원</small></div>
+      <div class="chg up">▲ 1.67 (+0.20%)</div>
+      <div class="as"><span class="as-t">2026-12-30 14:24 KST</span> <span class="as-l">최근 고시</span></div>
+      <div class="mkt-more"><span class="mkt-more-pill">📈 추이 보기 ›</span></div>
+    </div>
     <!-- v105: 국고채 30년·미 국채 30년 — 값·등락·기준일은 아래 스크립트가 YIELD_SER(kr30·us30)에서 채워 자동 업데이트에 따라 함께 갱신됩니다 -->
     <div class="mkt up" data-q="ktb30" data-bond="1" role="button" tabindex="0" aria-haspopup="dialog">
       <div class="nm">국고채 30년 <span class="cc">KR</span></div>
@@ -3589,7 +3600,7 @@
   </div>
   <p class="mkt-note">
     국내 지수는 한국거래소 장 마감 종가, 미국 3대 지수는 뉴욕장 마감(한국시간 오전 6시)을 오전 7시 기준으로, 비트코인은 업비트 원화 마켓 일봉(오전 9시)을 기준으로 표시합니다.
-    원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.
+    원/달러·원/100엔 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다. 원/100엔 환율은 100엔당 원화 값입니다.
     국고채 30년은 금융투자협회 최종호가수익률(한국은행 ECOS), 미 국채 30년은 미 재무부 Daily Treasury Par Yield Curve의 최근 영업일 종가이고, 새로고침과 관계없이 정기 업데이트(08:00·17:00)에서 갱신됩니다.
     <b>새로고침</b> 버튼을 누르면 조회 시각의 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다.
     <b>출처: 네이버 금융(지수·환율), 업비트(비트코인), 한국은행 ECOS·미 재무부(국채 30년)</b>
@@ -6418,6 +6429,7 @@ var SB_JA_DICT = {
 "네이버 금융 해외지수": "ネイバー金融 海外指数",
 "네이버 금융 해외지수 일별": "Naver金融 海外指数 日次",
 "네이버 금융 환율 일별(하나은행 고시)": "Naver金融 為替レート日次（ハナ銀行公示）",
+"네이버 금융 환율 일별(하나은행 고시, 100엔당)": "Naver金融 為替レート日次（ハナ銀行公示・100円あたり）",
 "넥스트저널 — 일몰법안 8건 31일 만료, 연내 표결 2건에 그치면 청년고용 등 새해 공백": "ネクストジャーナル — 日没法案8件が31日満了、年内採決が2件にとどまれば青年雇用など新年に空白",
 "넥스트저널 정리 ↗": "ネクストジャーナル まとめ ↗",
 "노드": "ノード",
@@ -7395,6 +7407,10 @@ var SB_JA_DICT = {
 "운영 중": "運用中",
 "운영 중 (2026년 3분기 기준)": "運用中（2026年第3四半期基準）",
 "원": "ウォン",
+"원/100엔 환율": "円/ウォン為替（100円）",
+"원/100엔 환율 추이": "円/ウォン為替（100円）の推移",
+"원/달러·원/100엔 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.": "ウォン・ドル／円・ウォン（100円）為替レートはネイバー金融（ハナ銀行公示）の直近の公示レートを表示します。",
+"원/달러·원/100엔 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다. 원/100엔 환율은 100엔당 원화 값입니다.": "ウォン・ドル／円・ウォン（100円）為替レートはネイバー金融（ハナ銀行公示）の直近の公示レートを表示します。円・ウォン（100円）為替レートは100円あたりのウォンです。",
 "원/달러 환율": "ウォン・ドル為替レート",
 "원/달러 환율 추이": "ウォン・ドル為替レートの推移",
 "원/달러 환율은 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.": "ウォン・ドル為替レートはネイバー金融（ハナ銀行公示）の直近の公示レートを表示します。",
@@ -14911,7 +14927,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     { v: 'banks', sub: 'loans', label: '79개사 여신 지표 (표·카드)', alias: '여신 지표 표 PF대출 연체율', sel: '#loan-table', body: '79개사 여신 지표 표' },
     { v: 'banks', sub: 'corr', label: '금리·경영지표 상관관계 분석', alias: '상관관계 금리 경영지표 상관 패스스루', sel: '#view-banks-corr', body: '금리와 경영지표 상관관계 분석' },
     { v: 'banks', sub: 'stress', label: 'PF·연체 스트레스 테스트', alias: '스트레스 테스트 PF 부실률 충격 담보 회수율 전이율', sel: '#stress-card', body: '79개사 PF·연체 스트레스 테스트' },
-    { v: 'market', sub: 'summary', label: '주요 시장 현황 (시장현황 요약)', alias: '코스피 코스닥 나스닥 S&P500 다우 비트코인 환율 증시', sel: '#view-market-summary', body: '주요 증시·환율·기준금리·국채금리 요약' },
+    { v: 'market', sub: 'summary', label: '주요 시장 현황 (시장현황 요약)', alias: '코스피 코스닥 나스닥 S&P500 다우 비트코인 환율 증시 엔화 100엔', sel: '#view-market-summary', body: '주요 증시·환율·기준금리·국채금리 요약' },
     { v: 'market', sub: 'summary', label: '기준금리와 다음 결정일', alias: '기준금리 연준 Fed 한국은행 BOK FOMC 금통위', sel: '.rate-cards', body: '미국 연준·한국은행 기준금리와 다음 결정일' },
     { v: 'market', sub: 'summary', label: '미국 연준 점도표', alias: '연준 점도표 FOMC SEP 금리 전망', sel: '#dotplot-wrap', body: '미국 연준 점도표 2026년 12월 FOMC' },
     { v: 'market', sub: 'summary', label: '한국은행 K점도표', alias: '한은 점도표 기준금리 전망', sel: '#view-market-summary .kdot', body: '한국은행 K점도표 6개월 후 기준금리 전망' },
@@ -14977,13 +14993,14 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     { q: 'dow', label: '다우존스', alias: 'DOW 다우' },
     { q: 'btc', label: '비트코인', alias: 'BTC 업비트 비트코인 원화' },
     { q: 'usdkrw', label: '원/달러 환율', alias: '환율 USD/KRW 달러 원달러' },
+    { q: 'jpykrw', label: '원/100엔 환율', alias: '엔화 엔환율 100엔 JPY/KRW 환율' },
     { q: 'ktb30', label: '국고채 30년', alias: '국고채 30년 국채 30년물 장기금리' },
     { q: 'us30', label: '미 국채 30년', alias: '미국 국채 30년 미국 30년물 장기금리' }
   ];
   const MARKET_CARD_HOST = {
     kospi: '.mkt[data-q="kospi"]', kosdaq: '.mkt[data-q="kosdaq"]', sp500: '.mkt[data-q="sp500"]',
     nasdaq: '.mkt[data-q="nasdaq"]', dow: '.mkt[data-q="dow"]', btc: '.mkt[data-q="btc"]', usdkrw: '.mkt[data-q="usdkrw"]',
-    ktb30: '.mkt[data-q="ktb30"]', us30: '.mkt[data-q="us30"]'
+    jpykrw: '.mkt[data-q="jpykrw"]', ktb30: '.mkt[data-q="ktb30"]', us30: '.mkt[data-q="us30"]'
   };
 
   /* ---------- 인덱스 구성 ---------- */
@@ -17544,7 +17561,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   function isMarketFlat(flat){
     if (/점도표/.test(flat)) return true;
-    if (/환율|원달러|원\/달러|달러|usdkrw|외환/.test(flat)) return true;
+    if (/환율|원달러|원\/달러|달러|usdkrw|jpykrw|엔화|엔환율|100엔|jpy|외환/.test(flat)) return true;
     if (/코스피|코스닥|나스닥|다우|s&p|비트코인|btc|증시|주가지수/.test(flat)) return true;
     if (/기준금리|한국은행|한은|금통위|연준|fed|fomc|정책금리|한미|한·미|한-미/.test(flat)) return true;
     if (/국고채|국채|ktb/.test(flat)) return true;
@@ -17830,6 +17847,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     }
     var fx = quoteCard('usdkrw');
     if (fx && fx.value) rows.push(['원/달러 환율', fx.value + fx.unit + ' · ' + fx.chg + ' · ' + fx.asOf + ' ' + fx.state]);
+    var jfx = quoteCard('jpykrw');
+    if (jfx && jfx.value) rows.push(['원/100엔 환율', jfx.value + jfx.unit + ' · ' + jfx.chg + ' · ' + jfx.asOf + ' ' + jfx.state]);
     var kq = quoteCard('kospi'), sq = quoteCard('kosdaq'), sp5 = quoteCard('sp500'), nq = quoteCard('nasdaq'), dw = quoteCard('dow'), bt = quoteCard('btc');
     if (kq && sq && sp5 && nq && dw) {
       rows.push(['주요 증시', '코스피 ' + kq.value + ' ' + kq.chg + ' · 코스닥 ' + sq.value + ' ' + sq.chg + ' · S&P 500 ' + sp5.value + ' ' + sp5.chg + ' · 나스닥 ' + nq.value + ' ' + nq.chg + ' · 다우 ' + dw.value + ' ' + dw.chg]);
@@ -17843,7 +17862,9 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       (isNum(fedHi) ? '미국 연준 금리 목표 ' + mrRate(fedLo) + '~' + mrRate(fedHi) + '%' + (isNum(bokRate) ? '로 한−미 금리차는 상단 기준 <b>' + (fedHi - bokRate).toFixed(2) + '%p</b>' : '') + ', ' : '') +
       (krSum['3년'] ? '국고채 3년 <b>' + esc(krSum['3년'].val) + '</b>·10년 <b>' + (krSum['10년'] ? esc(krSum['10년'].val) : '–') + '</b>(2026-12-29), ' : '') +
       (sc ? 'CD 91일 ' + mrRate(sc.v) + '%, ' : '') +
-      (fx && fx.value ? '원/달러 환율 <b>' + esc(fx.value) + esc(fx.unit) + '</b>(' + esc(fx.asOf) + ' ' + esc(fx.state) + ')' : '') + '입니다.';
+      (fx && fx.value ? '원/달러 환율 <b>' + esc(fx.value) + esc(fx.unit) + '</b>(' + esc(fx.asOf) + ' ' + esc(fx.state) + ')' : '') +
+      (fx && fx.value && jfx && jfx.value ? ', ' : '') +
+      (jfx && jfx.value ? '원/100엔 환율 <b>' + esc(jfx.value) + esc(jfx.unit) + '</b>(' + esc(jfx.asOf) + ' ' + esc(jfx.state) + ')' : '') + '입니다.';
     return {
       lead: lead,
       table: { head: ['지표', '값 · 기준일 · 변동'], align: ['l', 'l'], cls: 'kv left', rows: rows },
@@ -18267,27 +18288,42 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     };
   }
 
-  /* ---------- 원/달러 환율 (시장현황 카드 · /api/market-quotes) ---------- */
+  /* ---------- 환율 (원/달러 · 원/100엔 / 시장현황 카드 · /api/market-quotes) ---------- */
+  var FX_INFO = {
+    usdkrw: { label: '원/달러 환율', code: 'USD/KRW', reuters: 'FX_USDKRW', rowKey: '현재 환율 (USD/KRW)' },
+    jpykrw: { label: '원/100엔 환율', code: 'JPY/KRW', reuters: 'FX_JPYKRW', rowKey: '현재 환율 (100엔 기준 · JPY/KRW)' }
+  };
   function ansMarketFx(D, flat){
-    var c = quoteCard('usdkrw');
-    if (!c || !c.value) {
-      return { lead: '원/달러 환율 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 시장의 ‘원/달러 환율’ 카드에서 확인해 주세요.', note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) · 시장현황 탭 /api/market-quotes 시세 카드.' };
+    var t = String(flat || '');
+    var wantYen = /엔화|엔환율|100엔|일본엔|jpy|jp\/krw|엔\/|yen/.test(t);
+    var wantUsd = !wantYen || /달러|usd|원달러|원\/달러|달러\/원/.test(t);
+    var keys = [];
+    if (wantUsd) keys.push('usdkrw');
+    if (wantYen) keys.push('jpykrw');
+    var rows = [], leads = [], cites = [], missing = [];
+    keys.forEach(function(k){
+      var inf = FX_INFO[k], c = quoteCard(k);
+      if (!c || !c.value) { missing.push(inf.label); return; }
+      var chg = c.chg || '';
+      var up = c.dir === 'up' ? '상승' : (c.dir === 'dn' ? '하락' : '보합');
+      rows.push([inf.rowKey, c.value + (c.unit || '원')]);
+      rows.push(['전일 대비', chg + (chg ? ' (' + up + ')' : '')]);
+      rows.push(['기준 시각', c.asOf || '–']);
+      rows.push(['상태', c.state || '–']);
+      rows.push(['고시 기준', '네이버 금융 환율(' + inf.reuters + ') · 하나은행 고시 회차']);
+      rows.push(['표시 위치', '시장현황 › 주요 시장 ‘' + inf.label + '’ 카드']);
+      leads.push(inf.label + '(' + inf.code + ')은 <b>' + esc(c.value) + esc(c.unit || '원') + '</b>(' + esc(c.asOf) + ' ' + esc(c.state) + ', 전일 대비 ' + esc(chg) + ')');
+      cites.push('네이버 금융 환율(' + inf.reuters + ', 하나은행 고시)');
+    });
+    if (!rows.length) {
+      return { lead: (missing.join('·') || '환율') + ' 카드 값을 찾지 못했습니다. 시장현황 탭 › 주요 시장의 해당 환율 카드에서 확인해 주세요.', note: '출처: 네이버 금융 환율(FX_USDKRW·FX_JPYKRW, 하나은행 고시) · 시장현황 탭 /api/market-quotes 시세 카드.' };
     }
-    var chg = c.chg || '';
-    var up = c.dir === 'up' ? '상승' : (c.dir === 'dn' ? '하락' : '보합');
-    var rows = [
-      ['현재 환율 (USD/KRW)', c.value + (c.unit || '원')],
-      ['전일 대비', chg + (chg ? ' (' + up + ')' : '')],
-      ['기준 시각', c.asOf || '–'],
-      ['상태', c.state || '–'],
-      ['고시 기준', '네이버 금융 환율(FX_USDKRW) · 하나은행 고시 회차'],
-      ['표시 위치', '시장현황 › 주요 시장 ‘원/달러 환율’ 카드']
-    ];
+    var yenNote = wantYen ? ' 원/100엔 환율은 100엔당 원화 값(하나은행 고시)입니다.' : '';
     return {
-      lead: '시장현황 탭의 원/달러 환율(USD/KRW)은 <b>' + esc(c.value) + esc(c.unit || '원') + '</b>(' + esc(c.asOf) + ' ' + esc(c.state) + ', 전일 대비 ' + esc(chg) + ')입니다. 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.',
+      lead: '시장현황 탭의 ' + leads.join(', ') + '입니다. 네이버 금융(하나은행 고시)의 최근 고시 환율을 표시합니다.' + yenNote,
       table: { head: ['구분', '값'], align: ['l', 'l'], cls: 'kv left', rows: rows },
-      note: '출처: 네이버 금융 환율(FX_USDKRW, 하나은행 고시) — 시장현황 탭 ‘주요 시장’ 카드(/api/market-quotes)와 같은 값입니다. 시장현황 탭의 ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다. 환율 과거 추이 시계열은 대시보드에 없어 현재·전일 값만 안내합니다.' + offNote(),
-      chips: ['시장현황 요약', '주요 증시(코스피·S&P 500)는?', '한미 금리차는?']
+      note: '출처: ' + cites.join(' · ') + ' — 시장현황 탭 ‘주요 시장’ 카드(/api/market-quotes)와 같은 값입니다. 시장현황 탭의 ‘새로고침’을 누르면 조회 시각의 실시간(지연) 시세로 바뀌고, 카드 아래 시각이 그 기준 시각입니다. 환율 과거 시계열은 카드를 눌러 연 추이 모달에서 볼 수 있습니다.' + offNote(),
+      chips: wantYen ? ['원/100엔 환율은?', '원달러 환율은?', '시장현황 요약'] : ['원달러 환율은?', '원/100엔 환율은?', '시장현황 요약']
     };
   }
 
@@ -18369,7 +18405,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var t = {
       dot: /점도표/.test(flat),
       quote: /코스피|코스닥|나스닥|다우|s&p|s&p500|비트코인|btc|증시|주가지수/.test(flat),
-      fx: /환율|원달러|원\/달러|달러|usdkrw|외환/.test(flat) && !/달러국채|달러채/.test(flat),
+      fx: /환율|원달러|원\/달러|달러|usdkrw|jpykrw|엔화|엔환율|100엔|jpy|외환/.test(flat) && !/달러국채|달러채/.test(flat),
       deposit: /(은행|시중은행|예금은행).*(저축은행|업권)|(저축은행|업권).*(은행|시중은행)|예금.*(차이|차이점|차)|수신.*(차이|차)|예금금리차|수신금리차|금리차.*예금|예금.*금리차|업권.*금리/.test(flat),
       policy: /기준금리|한국은행|한은|금통위|연준|fed|fomc|정책금리|한미|한·미|한-미/.test(flat),
       ktb: /국고채|국채|ktb|국고\d/.test(flat),
@@ -23582,7 +23618,7 @@ setInterval(() => {
   var grid = document.querySelector('#view-market .mkt-grid');
   if (!grid) return;
 
-  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw'];
+  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw', 'jpykrw'];
   var els = {};
   KEYS.forEach(function (k) { els[k] = grid.querySelector('.mkt[data-q="' + k + '"]'); });
 
@@ -23728,10 +23764,10 @@ setInterval(() => {
 </script>
 <script>
 /* =========================================================
-   주요 시장 추이 모달 (v81 · v82 프리페치/즉시 전환 · v105 국고채 30년·미 국채 30년 추가) — 시장현황 › 주요 시장 9개 카드 클릭
-   · v82: 시장현황 탭 진입 시 7개 지표의 1y 를 백그라운드로 미리 받아(동시성 3) 두고,
+   주요 시장 추이 모달 (v81 · v82 프리페치/즉시 전환 · v105 국고채 30년·미 국채 30년 추가 · v115 원/100엔 환율 추가) — 시장현황 › 주요 시장 10개 카드 클릭
+   · v82: 시장현황 탭 진입 시 8개 지표의 1y 를 백그라운드로 미리 받아(동시성 3) 두고,
      1개월·3개월 탭은 받아 둔 1y points 를 서버와 같은 기준으로 잘라 즉시 표시합니다.
-   · 카드 7개(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율)를 누르면
+   · 카드 8개(코스피·코스닥·S&P 500·나스닥·다우·비트코인·원/달러 환율·원/100엔 환율)를 누르면
      /api/market-quotes?history=1&symbol=…&range=1m|3m|1y 로 일별 종가 시계열을 받아
      1개월·3개월·1년 추이 차트를 보여 줍니다(기본 3개월).
    · v105: 국고채 30년(ktb30)·미 국채 30년(us30) 카드는 외부 API 없이 기존 market-rates.json 의
@@ -23755,7 +23791,7 @@ setInterval(() => {
   var grid = document.querySelector('#view-market .mkt-grid');
   var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.mkt[data-q]')) : [];
   var TABS = Array.prototype.slice.call(document.querySelectorAll('#mkt-tabs .pol-tab'));
-  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw'];
+  var KEYS = ['kospi', 'kosdaq', 'sp500', 'nasdaq', 'dow', 'btc', 'usdkrw', 'jpykrw'];
   var BOND_KEYS = ['ktb30', 'us30'];   /* v105: market-rates.json 일별 시계열을 쓰는 국채 30년 카드 */
   function isBond(symbol) { return BOND_KEYS.indexOf(symbol) >= 0; }
   var RANGES = { '1m': '1개월', '3m': '3개월', '1y': '1년' };
@@ -23970,7 +24006,7 @@ setInterval(() => {
     p.then(clear, clear);
     return p;
   }
-  /* 시장현황 탭이 열렸을 때 7개 지표의 1년 시계열을 조용히 미리 받아 둡니다(동시성 3개, 실패는 무시). */
+  /* 시장현황 탭이 열렸을 때 8개 지표의 1년 시계열을 조용히 미리 받아 둡니다(동시성 3개, 실패는 무시). */
   function prefetchHistory(opts) {
     opts = opts || {};
     if (isOffline()) return;
@@ -24316,6 +24352,7 @@ setInterval(() => {
     if (data.symbol === 'ktb30') return '한국은행 ECOS 시장금리 일별(국고채 30년, 금융투자협회 최종호가수익률)';
     if (data.symbol === 'us30') return '미 재무부 Daily Treasury Par Yield Curve Rates(미국 국채 30년)';
     if (data.symbol === 'usdkrw') return '네이버 금융 환율 일별(하나은행 고시)';
+    if (data.symbol === 'jpykrw') return '네이버 금융 환율 일별(하나은행 고시, 100엔당)';
     if (data.symbol === 'sp500' || data.symbol === 'nasdaq' || data.symbol === 'dow') return '네이버 금융 해외지수 일별';
     return '네이버 금융 일별 시세';
   }
@@ -24508,7 +24545,7 @@ setInterval(() => {
     seq++;
   }
 
-  /* v82: 시장현황 탭이 열리면(또는 주요 증시 시세 로드가 끝나면) 7개 지표 1년 시계열을 백그라운드로 미리 받아 둡니다.
+  /* v82: 시장현황 탭이 열리면(또는 주요 증시 시세 로드가 끝나면) 8개 지표 1년 시계열을 백그라운드로 미리 받아 둡니다.
      · 새로고침(live)으로 시세를 다시 받으면 MEM 을 비우고 1y 도 no-store 로 다시 받아 추이도 최신으로 맞춥니다.
      · 시장현황 탭은 클릭·스와이프·통합 검색 이동 등 여러 경로로 열리므로 active 클래스 변화를 지켜봅니다. */
   document.addEventListener('sb-mkt-quotes', function (e) {

@@ -5,7 +5,8 @@
  * · 데이터(공개·실측):
  *     - fin-rates.json: ECOS 817Y002·722Y001·121Y002·121Y004, KOFIA 은행채 AAA 1·3년, 저축은행중앙회 79개사 상품금리,
  *       funding-data.json lag.dl(전가율 DL 누적계수). 분기 평균/분기 말 집계는 tmp/build_fin_rates.py 에서 원문 일별·월별 값으로만 계산.
- *     - index.html TS: 14개사 분기 통일경영공시 시계열(2024.09~2026.09). ROE·ROA만 분기 당기순이익×4÷기말 자기자본·총자산으로 파생.
+ *     - index.html TS: 79개사 분기 시계열(2024.09~2026.09, 2026-09 통일경영공시 · 2024-09~2026-06 FISIS)과 79개사 합계(TS.agg, v113 동기화).
+ *       ROE·ROA만 분기 당기순이익×4÷기말 자기자본·총자산으로 파생.
  * · 값이 없는 칸은 null 로 두고 임의 추정·보간하지 않습니다. LLM·외부 AI API 미사용.
  *   모든 문장은 관측 수치와 사전에 정한 규칙으로만 만들고, 상관관계를 인과관계로 단정하지 않습니다.
  * -----------------------------------------------------------------------------
@@ -166,7 +167,7 @@
     } catch (e) {}
   }
   function shortOf(name) {
-    if (name === '__agg__') return T('업권(14개사)', '業界（14社）');
+    if (name === '__agg__') return T('업권(79개사)', '業界（79社）');
     var s = BANK_SHORT[name] || name;
     if (!isJa()) return s;
     var dict = window.SB_JA_DICT || {};
@@ -362,7 +363,7 @@
   function modeLabel(m) { return m === 'diff' ? T('분기 변화', '四半期変化') : T('수준값', '水準値'); }
   function corrTypeLabel(c) { return c === 'spearman' ? T('스피어만', 'スピアマン') : T('피어슨', 'ピアソン'); }
   function targetLabel() {
-    if (state.target === '__agg__') return T('업권(14개사)', '業界（14社）');
+    if (state.target === '__agg__') return T('업권(79개사)', '業界（79社）');
     return shortOf(state.target);
   }
 
@@ -370,9 +371,9 @@
   function conditionsLine() {
     var L = DATA.latest, R = L.rates, prod = L.productSb12m;
     if (isJa()) {
-      return '基準四半期 2026.09 開示（14社）・最新金利 ' + L.date + ' 基準：基準金利 ' + fNum(R.bok.value, 2) + '%（' + R.bok.date + ' ' + fBp(R.bok.eventBp, 0) + '）、国債3年 ' + fNum(R.ktb3.value, 3) + '%（' + fBp(R.ktb3.chg1mBp, 1) + '・前月比）、貯蓄銀行 12M 定期預金平均 ' + fNum(prod.avg, 2) + '%（商品79社, ' + prod.date + '）／' + fNum(R.sb_dep12m.value, 2) + '%（ECOS ' + R.sb_dep12m.date + '）';
+      return '基準四半期 2026.09 開示（79社）・最新金利 ' + L.date + ' 基準：基準金利 ' + fNum(R.bok.value, 2) + '%（' + R.bok.date + ' ' + fBp(R.bok.eventBp, 0) + '）、国債3年 ' + fNum(R.ktb3.value, 3) + '%（' + fBp(R.ktb3.chg1mBp, 1) + '・前月比）、貯蓄銀行 12M 定期預金平均 ' + fNum(prod.avg, 2) + '%（商品79社, ' + prod.date + '）／' + fNum(R.sb_dep12m.value, 2) + '%（ECOS ' + R.sb_dep12m.date + '）';
     }
-    return '기준 분기 2026.09 공시(14개사) · 최신 금리 ' + L.date + ' 기준: 기준금리 ' + fNum(R.bok.value, 2) + '%(' + R.bok.date + ' ' + fBp(R.bok.eventBp, 0) + '), 국고채 3년 ' + fNum(R.ktb3.value, 3) + '%(' + fBp(R.ktb3.chg1mBp, 1) + ', 전월 대비), 저축은행 12M 정기예금 평균 ' + fNum(prod.avg, 2) + '%(상품 79개사, ' + prod.date + ') / ' + fNum(R.sb_dep12m.value, 2) + '%(ECOS ' + R.sb_dep12m.date + ')';
+    return '기준 분기 2026.09 공시(79개사) · 최신 금리 ' + L.date + ' 기준: 기준금리 ' + fNum(R.bok.value, 2) + '%(' + R.bok.date + ' ' + fBp(R.bok.eventBp, 0) + '), 국고채 3년 ' + fNum(R.ktb3.value, 3) + '%(' + fBp(R.ktb3.chg1mBp, 1) + ', 전월 대비), 저축은행 12M 정기예금 평균 ' + fNum(prod.avg, 2) + '%(상품 79개사, ' + prod.date + ') / ' + fNum(R.sb_dep12m.value, 2) + '%(ECOS ' + R.sb_dep12m.date + ')';
   }
 
   function renderCorrInsight() {
@@ -403,7 +404,7 @@
     return '<option value="' + escAttr(val) + '"' + (selected ? ' selected' : '') + '>' + esc(label) + '</option>';
   }
   function buildTargetOptions() {
-    var h = optionHtml('__agg__', T('업권(14개사)', '業界（14社）'), state.target === '__agg__');
+    var h = optionHtml('__agg__', T('업권(79개사)', '業界（79社）'), state.target === '__agg__');
     var names = [];
     try { if (typeof TS !== 'undefined' && TS.banks) names = TS.banks.map(function (b) { return b.name; }); } catch (e) {}
     names.forEach(function (n) {
@@ -458,7 +459,7 @@
       '<div class="mr-controls fr-controls">' +
         '<div class="mr-ctl-row"><span class="mr-ctl-label">' + T('대상', '対象') + '</span>' +
           '<select id="fr-target" class="fd-sel" aria-label="' + escAttr(T('분석 대상', '分析対象')) + '">' + buildTargetOptions() + '</select>' +
-          '<span class="fr-ctl-hint">' + T('업권 = 금액 14개사 합계 · 비율 단순평균 · ROE/ROA 합산 기준', '業界＝金額14社合計・比率単純平均・ROE/ROA合算基準') + '</span></div>' +
+          '<span class="fr-ctl-hint">' + T('업권 = 금액 79개사 합계 · 비율 79개사 단순평균 · ROE/ROA 합산 기준', '業界＝金額79社合計・比率79社単純平均・ROE/ROA合算基準') + '</span></div>' +
         '<div class="mr-ctl-row"><span class="mr-ctl-label">' + T('금리 지표', '金利指標') + '</span>' +
           '<select id="fr-rate" class="fd-sel" aria-label="' + escAttr(T('금리 지표', '金利指標')) + '">' + buildRateOptions() + '</select></div>' +
         '<div class="mr-ctl-row"><span class="mr-ctl-label">' + T('경영지표', '経営指標') + '</span>' +
@@ -475,8 +476,8 @@
           segHtml('fr-lag', lagItems, state.lag) +
           '<span class="fr-ctl-hint">' + T('시차 k = 금리(t−k)와 경영지표(t) 비교 (금리가 k분기 선행)', 'ラグk＝金利(t−k)と経営指標(t)を比較（金利がk四半期先行）') + '</span></div>' +
       '</div>' +
-      '<p class="mr-note" id="fr-ctl-note">' + T('기준일: 금리는 2026-09 분기(분기 평균/분기 말)까지, 경영지표는 14개사 분기 통일경영공시 2026.09.30(2024.09~2026.09)입니다. 결측은 보간하지 않고 해당 쌍을 제외합니다.',
-        '基準日：金利は2026-09四半期（四半期平均／四半期末）まで、経営指標は14社の四半期統一経営開示 2026.09.30（2024.09〜2026.09）です。欠測は補間せず該当ペアを除外します。') + '</p>' +
+      '<p class="mr-note" id="fr-ctl-note">' + T('기준일: 금리는 2026-09 분기(분기 평균/분기 말)까지, 경영지표는 79개사 분기 시계열 2026.09.30(2024.09~2026.09)입니다. 결측은 보간하지 않고 해당 쌍을 제외합니다.',
+        '基準日：金利は2026-09四半期（四半期平均／四半期末）まで、経営指標は79社の四半期時系列 2026.09.30（2024.09〜2026.09）です。欠測は補間せず該当ペアを除外します。') + '</p>' +
       '</div>' +
       '<div class="mr-kpis fr-mb" id="fr-kpis"></div>' +
       '<p class="mr-note fr-mb" id="fr-kpi-note"></p>' +
@@ -504,8 +505,8 @@
         '<p class="mr-note">' + T('현재 선택한 대상·금리 기준·비교 방식·시차에서 8개 금리 지표 × 12개 경영지표 = 96쌍 중 선택한 상관계수의 |r| 상위 20쌍입니다. 행을 누르면 해당 조합으로 이동합니다. 피크 시차는 시차 0~4 중 |r|가 가장 큰 시차와 그 값을 함께 적습니다.',
           '現在選択した対象・金利基準・比較方式・ラグで、8金利指標 × 12経営指標＝96ペアのうち選択した相関係数の|r|上位20ペアです。行を押すとその組み合わせに移動します。ピークラグはラグ0〜4のうち|r|が最大のラグとその値です。') + '</p>' +
       '</div>' +
-      '<p class="mr-note" id="fr-source-note">' + T('출처: 한국은행 ECOS 817Y002·722Y001·121Y002·121Y004, 금융투자협회 은행채 AAA 1·3년, 저축은행중앙회 79개사 12M 상품금리(2026-12-30), 14개사 2026.09.30 통일경영공시. ROE·ROA는 분기 당기순이익×4 ÷ 기말 자기자본·총자산으로 계산한 파생 지표입니다.',
-        '出典：韓国銀行 ECOS 817Y002・722Y001・121Y002・121Y004、金融投資協会 銀行債 AAA 1・3年、貯蓄銀行中央会 79社 12M商品金利（2026-12-30）、14社 2026.09.30 統一経営開示。ROE・ROAは四半期当期純利益×4 ÷ 期末自己資本・総資産で計算した派生指標です。') + '</p>';
+      '<p class="mr-note" id="fr-source-note">' + T('출처: 한국은행 ECOS 817Y002·722Y001·121Y002·121Y004, 금융투자협회 은행채 AAA 1·3년, 저축은행중앙회 79개사 12M 상품금리(2026-12-30), 79개사 2026.09.30 통일경영공시·FISIS. ROE·ROA는 분기 당기순이익×4 ÷ 기말 자기자본·총자산으로 계산한 파생 지표입니다.',
+        '出典：韓国銀行 ECOS 817Y002・722Y001・121Y002・121Y004、金融投資協会 銀行債 AAA 1・3年、貯蓄銀行中央会 79社 12M商品金利（2026-12-30）、79社 2026.09.30 統一経営開示・FISIS。ROE・ROAは四半期当期純利益×4 ÷ 期末自己資本・総資産で計算した派生指標です。') + '</p>';
 
     /* 이벤트 */
     byId('fr-target').addEventListener('change', function () { state.target = this.value; renderAll(); });
@@ -1198,6 +1199,12 @@
     updateSimOutput: updateSimOutput,
     get mounted() { return mounted && !!D; },
     setSub: function (s) { activeSub = s || 'main'; },
+    /* v113: TS.agg 가 79개사 합계로 바뀔 때 호출 — 14개사 집계로 계산해 둔 시계열 캐시를 비우고 다시 그립니다.
+       상관 패널이 아직 만들어지지 않았으면 다음 buildCorrPanel 때 새 값으로 계산됩니다. */
+    _invalidate: function () {
+      _seriesCache = {};
+      try { if (mounted && D && byId('fr-kpis')) renderAll(); } catch (e) {}
+    },
     _debug: function () {
       var st = mounted ? currentStats() : null;
       return { ready: !!D, sub: activeSub, state: JSON.parse(JSON.stringify(state)), stats: st ? { n: st.n, r: st.r, rho: st.rho } : null };

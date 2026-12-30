@@ -337,15 +337,18 @@
       peerViewTrend: '분기별 개선·악화',
       peerTitle: '14개사 경쟁사 비교 (Peer Monitor)',
       peerSub: '2026.09.30 통일경영공시 14개사. 지표 칩을 누르면 순위와 평균 비교가 바로 바뀝니다.',
-      peerRankSub: '지표별 랭킹과 업권 평균을 비교합니다.',
+      peerRankSub: '지표별 랭킹과 14개사 단순평균을 비교합니다.',
       peerAvg: '14개사 평균',
       peerMedian: '중앙값',
       peerBest: '가장 양호',
       peerWorst: '가장 취약',
+      peerMin: '최소',
+      peerMax: '최대',
       peerHigherBetter: '높을수록 양호',
       peerLowerBetter: '낮을수록 양호',
       peerVsAvg: '평균 대비',
       peerSummary: '14개사 평균 {m} {avg} · 가장 양호 {best}({bv}) · 가장 취약 {worst}({wv}) · 평균보다 양호한 은행 {n}곳',
+      peerSummaryAmt: '14개사 평균 {m} {avg} · 최소 {best}({bv}) · 최대 {worst}({wv}) · 평균보다 적은 은행 {n}곳',
       peerNoData: '공시 데이터를 불러오지 못했습니다. 페이지를 새로고침해 주세요.',
       peerNote: '14개사 공시 수치(2026.09.30)를 단순 비교한 참고값입니다. 고정이하여신 추정액 = 총여신 × 고정이하여신비율, 대손 흡수 여력 = 자기자본 ÷ 고정이하여신 추정액으로 공시에 직접 없는 충당금 관련 여력을 대용했습니다. 막대 세로선은 14개사 평균 위치입니다.',
       peerTrendTitle: '분기별 개선·악화 추이',
@@ -641,15 +644,18 @@
       peerViewTrend: '四半期別 改善・悪化',
       peerTitle: '14社 競合比較（Peer Monitor）',
       peerSub: '2026.09.30 統一経営開示 14社。指標チップを押すと順位と平均比較がすぐ切り替わります。',
-      peerRankSub: '指標別のランキングと業界平均を比較します。',
+      peerRankSub: '指標別のランキングと14社単純平均を比較します。',
       peerAvg: '14社平均',
       peerMedian: '中央値',
       peerBest: '最も良好',
       peerWorst: '最も脆弱',
+      peerMin: '最小',
+      peerMax: '最大',
       peerHigherBetter: '高いほど良好',
       peerLowerBetter: '低いほど良好',
       peerVsAvg: '平均比',
       peerSummary: '14社平均 {m} {avg} · 最も良好 {best}（{bv}）· 最も脆弱 {worst}（{wv}）· 平均より良好な銀行 {n}社',
+      peerSummaryAmt: '14社平均 {m} {avg} · 最小 {best}（{bv}）· 最大 {worst}（{wv}）· 平均より少ない銀行 {n}社',
       peerNoData: '開示データを読み込めませんでした。ページを再読み込みしてください。',
       peerNote: '14社の開示数値（2026.09.30）を単純比較した参考値です。固定以下与信推定額 = 総与信 × 固定以下与信比率、貸倒吸収余力 = 自己資本 ÷ 固定以下与信推定額で、開示に直接ない引当金関連の余力を代替しました。棒の縦線は14社平均の位置です。',
       peerTrendTitle: '四半期別 改善・悪化の推移',
@@ -2767,7 +2773,11 @@
     var avgPos = Math.max(0, Math.min(99, avg / maxVal * 100));
     var goodCount = rows.filter(function (r) { return m.higherBetter ? r.val >= avg : r.val <= avg; }).length;
     var label = peerMetricLabel(m);
-    var summary = tp(t.peerSummary, {
+    /* v113: 고정이하여신 추정액은 금액이라 '가장 양호/취약' 대신 '최소/최대'로 표기합니다. */
+    var isAmtRank = m.id === 'nplAmt';
+    var bestLbl = isAmtRank ? t.peerMin : t.peerBest;
+    var worstLbl = isAmtRank ? t.peerMax : t.peerWorst;
+    var summary = tp(isAmtRank ? t.peerSummaryAmt : t.peerSummary, {
       m: label, avg: fmtMetric(m, avg), best: best.short, bv: fmtMetric(m, best.val),
       worst: worst.short, wv: fmtMetric(m, worst.val), n: goodCount
     });
@@ -2775,8 +2785,8 @@
       '<div class="rd-stat-strip">' +
         '<div class="rd-stat"><span>' + esc(t.peerAvg) + '</span><b>' + esc(fmtMetric(m, avg)) + '</b><small>' + esc(m.higherBetter ? t.peerHigherBetter : t.peerLowerBetter) + '</small></div>' +
         '<div class="rd-stat"><span>' + esc(t.peerMedian) + '</span><b>' + esc(fmtMetric(m, mid)) + '</b></div>' +
-        '<div class="rd-stat"><span>' + esc(t.peerBest) + '</span><b>' + esc(fmtMetric(m, best.val)) + '</b><small>' + esc(best.short) + '</small></div>' +
-        '<div class="rd-stat"><span>' + esc(t.peerWorst) + '</span><b>' + esc(fmtMetric(m, worst.val)) + '</b><small>' + esc(worst.short) + '</small></div>' +
+        '<div class="rd-stat"><span>' + esc(bestLbl) + '</span><b>' + esc(fmtMetric(m, best.val)) + '</b><small>' + esc(best.short) + '</small></div>' +
+        '<div class="rd-stat"><span>' + esc(worstLbl) + '</span><b>' + esc(fmtMetric(m, worst.val)) + '</b><small>' + esc(worst.short) + '</small></div>' +
       '</div>';
     var list = sorted.map(function (r, i) {
       var w = Math.max(3, Math.round(r.val / maxVal * 1000) / 10);

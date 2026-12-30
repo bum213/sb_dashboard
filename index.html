@@ -21298,17 +21298,23 @@ function urgentLinkHTML(it, cls, ja){
   const label = ja ? '原文を見る' : '원문 보기';
   return `<a class="${cls}" href="${safe}"${ext}>${label}<span aria-hidden="true">→</span></a>`;
 }
+let lastUrgentSig = null;
 function renderUrgent(){
   const list = urgentList();
   const banner = document.getElementById('urgent-banner');
   const host = document.getElementById('urgent-issues');
+  const ja = sbIsJa();
+  /* v119: 직전 렌더와 내용(배너 목록·언어)이 같으면 DOM을 다시 덮어쓰지 않습니다.
+     60초 주기 갱신·PUSH_RECEIVED·첫 화면 동시 렌더에서 같은 내용을 다시 그리며 깜빡이거나 애니메이션이 재실행되지 않게 합니다. */
+  const sig = (ja ? 'ja|' : 'ko|') + JSON.stringify(list);
+  if (sig === lastUrgentSig) return;
+  lastUrgentSig = sig;
   if (!list.length) {
     if (banner) banner.innerHTML = '';
     if (host) host.innerHTML = '';
     document.documentElement.classList.remove('has-urgent');
     return;
   }
-  const ja = sbIsJa();
   /* v103: 제목을 실제 카드 라벨(긴급 high / 주목 notice)에 맞춰 자동 분기
      · 긴급만: 🚨 긴급 이슈 N건 · 주목만: 📌 주목 이슈 M건 · 둘 다: 🚨 긴급 N건 · 주목 M건 */
   const highN = list.filter(it => it.level !== 'notice').length;
@@ -21438,6 +21444,30 @@ function sanitizeDynamicBanner(raw){
   };
 }
 let bannerFetchSeq = 0;
+/* v119: 이슈 탭 첫 화면 동시 렌더 게이트
+   - daily-briefing.json(정적 파일)이 /api/banner(서버리스 API)보다 먼저 도착해 업권 브리핑(#sb-daily-briefing)이
+     먼저 그려진 뒤 배너(#urgent-issues)가 위로 끼어들며 화면이 밀리던 문제를 막습니다.
+   - 첫 /api/banner 응답(성공·실패) 또는 안전 타임아웃(SB_BANNER_FIRST_TIMEOUT_MS) 중 먼저 오는 쪽에서 게이트를 엽니다.
+     오프라인·API 오류·타임아웃이어도 영원히 기다리지 않고 정적 배너·업권 브리핑이 정상 표시됩니다. */
+var SB_BANNER_FIRST_TIMEOUT_MS = 1400;
+var sbBannerGateOpen = false;
+var sbBannerGateWaiters = [];
+function sbResolveFirstBanner(){
+  if (sbBannerGateOpen) return;
+  sbBannerGateOpen = true;
+  var ws = sbBannerGateWaiters.splice(0);
+  for (var i = 0; i < ws.length; i++) { try { ws[i](); } catch (e) {} }
+}
+function sbWaitFirstBanner(){
+  if (sbBannerGateOpen) return Promise.resolve();
+  return new Promise(function (resolve) {
+    var done = false;
+    function fin(){ if (done) return; done = true; resolve(); }
+    sbBannerGateWaiters.push(fin);
+  });
+}
+setTimeout(sbResolveFirstBanner, SB_BANNER_FIRST_TIMEOUT_MS);
+let bannerFirstResponseSeen = false;
 async function loadDynamicBanners(){
   const seq = ++bannerFetchSeq;
   try {
@@ -21447,8 +21477,28 @@ async function loadDynamicBanners(){
     if (seq !== bannerFetchSeq) return;
     const list = Array.isArray(data && data.banners) ? data.banners : [];
     DYNAMIC_BANNERS = list.map(sanitizeDynamicBanner).filter(Boolean);
-    renderUrgent();
-  } catch (e) { /* 오프라인·API 오류 시 정적 URGENT_ISSUES만 표시 */ }
+    if (!bannerFirstResponseSeen) {
+      bannerFirstResponseSeen = true;
+      if (window.__sbFirstScreenFlushed) {
+        /* 타임아웃 뒤 브리핑이 먼저 그려진 상태 — 늦게 도착한 첫 배너를 반영(타임아웃 폴백 경로) */
+        renderUrgent();
+        return;
+      }
+      /* 업권 브리핑이 기다리고 있으면 같은 태스크에서 renderUrgent()+render() 로 한 프레임에 함께 반영됩니다. */
+      sbResolveFirstBanner();
+      /* 브리핑이 없거나(로드 실패) 아직 안 그려졌으면 배너만이라도 이어서 그립니다(마이크로태스크 뒤). */
+      setTimeout(() => { if (!window.__sbFirstScreenFlushed) renderUrgent(); }, 0);
+    } else {
+      renderUrgent();   /* v119: 내용 시그니처가 같으면 renderUrgent 내부에서 DOM을 다시 그리지 않습니다. */
+    }
+  } catch (e) {
+    /* 오프라인·API 오류 시 정적 URGENT_ISSUES만 표시 — 게이트를 열어 업권 브리핑이 바로 그려지게 합니다. */
+    if (!bannerFirstResponseSeen) {
+      bannerFirstResponseSeen = true;
+      sbResolveFirstBanner();
+      setTimeout(() => { if (!window.__sbFirstScreenFlushed) renderUrgent(); }, 0);
+    }
+  }
 }
 renderUrgent();
 loadDynamicBanners();
@@ -23469,6 +23519,20 @@ setInterval(() => {
   function validBriefing(d) {
     return !!(d && d.rates && Array.isArray(d.market) && d.market.length);
   }
+  /* v119: 첫 화면 동시 반영 — daily-briefing.json 이 /api/banner 보다 먼저 도착해도
+     첫 배너 응답(또는 sbWaitFirstBanner 타임아웃)까지 기다렸다가
+     #sb-rate-tick·#urgent-issues·#sb-daily-briefing 을 같은 태스크에서 한 번에 그려 화면이 밀리지 않게 합니다. */
+  var firstScreenFlushed = false;
+  function flushFirstScreen() {
+    if (firstScreenFlushed) { render(); return Promise.resolve(); }
+    firstScreenFlushed = true;
+    var gate = (typeof sbWaitFirstBanner === 'function') ? sbWaitFirstBanner() : Promise.resolve();
+    return gate.then(function () {
+      try { if (typeof renderUrgent === 'function') renderUrgent(); } catch (e) {}
+      window.__sbFirstScreenFlushed = true;
+      render();
+    });
+  }
   function loadBriefing() {
     if (state.ready) return state.ready;
     state.ready = fetch('./daily-briefing.json', { cache: 'no-store' })
@@ -23476,15 +23540,14 @@ setInterval(() => {
       .then(function (d) {
         if (!validBriefing(d)) throw new Error('empty_briefing');
         state.data = d;
-        render();
-        return d;
+        return flushFirstScreen().then(function () { return d; });
       })
       .catch(function () {
         /* 서비스워커·브라우저 캐시 경로로 한 번 더 */
         return fetch('./daily-briefing.json')
           .then(function (r) { if (!r.ok) throw new Error('http_' + r.status); return r.json(); })
           .then(function (d) {
-            if (validBriefing(d)) { state.data = d; render(); return d; }
+            if (validBriefing(d)) { state.data = d; return flushFirstScreen().then(function () { return d; }); }
             return null;
           })
           .catch(function () { return null; });
@@ -23721,7 +23784,8 @@ setInterval(() => {
   /* 언어 전환(한국어↔日本語) → 카드·버튼·토스트·카드뉴스를 해당 언어로 다시 그림 */
   try {
     new MutationObserver(function () {
-      if (state.data && curLang() !== state.lang) {
+      /* v119: 첫 화면 flush 전(배너 게이트 대기 중)에는 render() 로 끼어들지 않습니다 — flush 의 render() 가 현재 언어로 그립니다. */
+      if (state.data && window.__sbFirstScreenFlushed && curLang() !== state.lang) {
         if (state.modalOpen) closeModal();
         render();
       }

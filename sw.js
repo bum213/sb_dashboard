@@ -512,8 +512,13 @@
  *        - fsc-op-2351 (260046, 2026-12-29, 공통) PF 신규자금 건전성 분류 연장 비조치의견서 직권 발급
  *        - fsc-op-2350 (260047, 2026-12-29, 공통) PF 연착륙 대책 면책 연장
  *      · compliance-phase2.json meta(asOfDate·generatedAt 2026-12-30, interpCount 44)·workAreas interpIds 재계산, i18n 44건 문장 추가. 이전 캐시 화면을 정리합니다.
+ * v119: 이슈 탭 첫 화면 깜빡임·밀림(CLS) 수정 — 서비스워커 자동 새로고침(controllerchange → location.reload)은 기존 그대로 유지 —
+ *      · 첫 /api/banner 응답(성공·실패) 또는 안전 타임아웃 1400ms까지 업권 브리핑(daily-briefing.json) 첫 렌더를 기다렸다가
+ *        #sb-rate-tick·#urgent-issues·#sb-daily-briefing 을 같은 태스크(한 프레임)에 함께 반영 — 브리핑이 먼저 그려진 뒤 배너가 위로 끼어들던 현상 제거
+ *      · renderUrgent(): 직전 렌더와 내용(배너 목록·언어)이 같으면 DOM을 다시 덮어쓰지 않음(60초 주기·PUSH_RECEIVED 재렌더 깜빡임 방지)
+ *      · 오프라인·API 오류·타임아웃 시에도 정적 배너·업권 브리핑 정상 표시. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v118';
+const VERSION = 'v119';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

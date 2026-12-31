@@ -16,6 +16,7 @@
 
   var DATA_URL = '/maturity-data.json';
   var BCOL = ['#1d4ed8', '#0d9488', '#d97706', '#7c3aed'];
+  var CCOL = '#94a3b8'; /* v124: 고정이하(만기 미분류 C) 회색 구간 */
   var D = null, META = null, AGG = null, AGG_S = null, BANKS = [], BY = {};
   var mounted = false, loadP = null, builtLang = '';
   var ROOT = null, tipEl = null, tipOn = false, chartSig = '';
@@ -58,7 +59,8 @@
   /* ---------- 라벨 ---------- */
   function bLabels(basis) {
     if (basis === 'cum') return [T('3개월 이하', '3か月以下'), T('6개월 이하', '6か月以下'), T('1년 이하', '1年以下'), T('3년 이하', '3年以下')];
-    return [T('3개월 이하', '3か月以下'), T('3~6개월', '3〜6か月'), T('6~12개월', '6〜12か月'), T('1년 초과', '1年超')];
+    var last = (S.target !== 'dep') ? T('1년 초과(정상·요주의)', '1年超（正常・要注意）') : T('1년 초과', '1年超');
+    return [T('3개월 이하', '3か月以下'), T('3~6개월', '3〜6か月'), T('6~12개월', '6〜12か月'), last];
   }
   function cumLabels() { return [T('3개월 이하', '3か月以下'), T('6개월 이하', '6か月以下'), T('1년 이하', '1年以下'), T('3년 이하', '3年以下'), T('3년 초과', '3年超')]; }
   function targetLabel() {
@@ -81,11 +83,18 @@
     if (target === 'loan') return series.loan;
     return series.gap;
   }
-  function cols(arr, basis) {
+  /* v124: 대출금·GAP의 '1년 초과'는 정상·요주의 장기 만기((3년 이하−1년 이하)+3년 초과)만 쓰고, 원공시 고정이하 분류자산(C)은
+     colsC()로 분리합니다. 합계·비중 분모는 원공시 총액(arr[6])을 그대로 유지합니다. */
+  function cols(arr, basis, target) {
     if (!arr) return null;
-    if (basis === 'bucket') return [arr[0], arr[1] - arr[0], arr[2] - arr[1], arr[6] - arr[2]];
+    if (basis === 'bucket') {
+      var t = target || (typeof S !== 'undefined' ? S.target : 'dep');
+      if (t !== 'dep') return [arr[0], arr[1] - arr[0], arr[2] - arr[1], (arr[3] - arr[2]) + arr[4]];
+      return [arr[0], arr[1] - arr[0], arr[2] - arr[1], arr[6] - arr[2]];
+    }
     return [arr[0], arr[1], arr[2], arr[3]];
   }
+  function colsC(arr) { return arr && isNum(arr[5]) ? arr[5] : null; }
   function cumShare(arr, basis, b) {
     if (!arr || !arr[6]) return null;
     if (basis === 'cum') { var c = [arr[0], arr[1], arr[2], arr[3]]; return c[b] / arr[6] * 100; }
@@ -98,7 +107,7 @@
     if (!arr) return null;
     var c = cols(arr, basis);
     if (target === 'gap') {
-      var d = cols(series.gapDep, basis);
+      var d = cols(series.gapDep, basis, 'dep');
       if (!d || !d[b]) return null;
       return c[b] / d[b] * 100;
     }
@@ -277,6 +286,16 @@
         '<span class="mat-bc-val">' + main + '</span>' +
         '<span class="mat-bc-sub">' + esc(sub) + '</span></button>';
     }
+    if (S.target !== 'dep') {
+      var cArr = targetArr(AGG_S, S.target);
+      var cv = colsC(cArr);
+      var cTot = (S.target === 'gap') ? ((AGG_S.gapDep && AGG_S.gapDep[6]) || null) : (cArr ? cArr[6] : null);
+      var cpct = (isNum(cv) && cTot) ? cv / cTot * 100 : null;
+      html += '<div class="mat-bcard mat-bcard-c" role="group" aria-label="' + T('고정이하(만기 미분류) 비중과 금액', '固定以下（満期未分類）の比重と金額') + '">' +
+        '<span class="mat-bc-lb"><i class="mat-dot" style="background:' + CCOL + '"></i>' + esc(T('고정이하(만기 미분류)', '固定以下（満期未分類）')) + '</span>' +
+        '<span class="mat-bc-val">' + (isNum(cpct) ? fnum(cpct, 2) + '%' : '–') + '</span>' +
+        '<span class="mat-bc-sub">' + amtFull(cv) + '</span></div>';
+    }
     host.innerHTML = html;
   }
 
@@ -309,6 +328,7 @@
     var labels = bLabels(S.basis);
     var html = '';
     for (var i = 0; i < 4; i++) html += '<span class="lg"><i class="mat-sw" style="background:' + BCOL[i] + '"></i>' + esc(labels[i]) + '</span>';
+    if (S.target !== 'dep') html += '<span class="lg"><i class="mat-sw" style="background:' + CCOL + '"></i>' + esc(T('고정이하(만기 미분류)', '固定以下（満期未分類）')) + '</span>';
     if (S.target === 'gap') html += '<span class="lg mat-lg-note">← ' + T('예수금 초과', '預金超過') + ' · ' + T('대출 초과', '貸出超過') + ' →</span>';
     host.innerHTML = html;
   }
@@ -316,12 +336,15 @@
   function segHtml(rk, b) {
     return '<span class="mat-seg" data-rk="' + esc(rk) + '" data-b="' + b + '" style="background:' + BCOL[b] + ';width:0%"></span>';
   }
+  function cSegHtml(rk) {
+    return '<span class="mat-seg mat-seg-c" data-rk="' + esc(rk) + '" data-b="4" style="background:' + CCOL + ';width:0%"></span>';
+  }
   function renderChart(force) {
     var host = document.getElementById('mat-bars');
     if (!host) return;
     renderLegend();
     var rows = rowDefs();
-    var sig = rows.map(function (r) { return r.k; }).join('|') + '|' + (S.target === 'gap' ? 'gap' : 'std') + '|' + S.basis;
+    var sig = rows.map(function (r) { return r.k; }).join('|') + '|' + S.target + '|' + S.basis;
     if (force || sig !== chartSig) {
       chartSig = sig;
       var html = '';
@@ -329,14 +352,26 @@
         var isBankRow = r.k !== 'agg';
         html += '<div class="mat-brow"' + (r.role ? ' data-role="' + r.role + '"' : '') + (isBankRow ? ' data-mybank="' + esc(r.label) + '"' : '') + '>' +
           '<div class="mat-blb"><b' + (isBankRow ? ' data-mybank-name="' + esc(r.label) + '" data-mybank-badge="1"' : '') + '>' + esc(r.label) + '</b><span>' + esc(r.sub) + '</span></div>';
+        var addC = (S.target !== 'dep' && S.basis === 'bucket');
         if (S.target === 'gap') {
           html += '<div class="mat-track mat-track-gap" data-rk="' + esc(r.k) + '">' +
             '<div class="mat-half mat-hl">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + '</div>' +
             '<span class="mat-zero"></span>' +
-            '<div class="mat-half mat-hr">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + '</div>' +
+            '<div class="mat-half mat-hr">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + (addC ? cSegHtml(r.k) : '') + '</div>' +
             '</div>';
         } else {
-          html += '<div class="mat-track" data-rk="' + esc(r.k) + '">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + '</div>';
+          html += '<div class="mat-track" data-rk="' + esc(r.k) + '">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + (addC ? cSegHtml(r.k) : '') + '</div>';
+        }
+        if (S.target !== 'dep') {
+          var cArrR = targetArr(seriesByKey(r.k), S.target);
+          var cTxt = '';
+          var cBaseR = (S.target === 'gap') ? (((seriesByKey(r.k) || {}).gapDep || {})[6] || null) : (cArrR ? cArrR[6] : null);
+          if (cArrR && isNum(cArrR[5]) && cBaseR) {
+            var cRow = '<span class="mat-cnote" data-ck="' + esc(r.k) + '"><i class="mat-sw" style="background:' + CCOL + '"></i>' +
+              T('고정이하(만기 미분류) ', '固定以下（満期未分類） ') + fnum(cArrR[5] / cBaseR * 100, 2) + '% · ' + amtFull(cArrR[5]) + '</span>';
+            cTxt = cRow;
+          }
+          html += cTxt;
         }
         html += '</div>';
       });
@@ -370,7 +405,14 @@
       var w = 0, inner = '';
       if (arr) {
         var c = cols(arr, S.basis);
-        if (S.target === 'gap') {
+        if (b === 4) {
+          var cv2 = colsC(arr);
+          if (isNum(cv2)) {
+            if (S.target === 'gap') w = (cv2 > 0 && maxGap) ? Math.min(50, 50 * cv2 / maxGap) : 0;
+            else if (S.unit === 'pct') w = arr[6] ? cv2 / arr[6] * 100 : 0;
+            else w = maxTot ? cv2 / maxTot * 100 : 0;
+          }
+        } else if (S.target === 'gap') {
           var v = c[b];
           var half = seg.parentNode.classList.contains('mat-hl') ? 'l' : 'r';
           if ((half === 'l' && v < 0) || (half === 'r' && v > 0)) w = maxGap ? Math.min(50, 50 * Math.abs(v) / maxGap) : 0;
@@ -389,6 +431,7 @@
   function highlightBars() {
     qsa('#mat-bars .mat-seg').forEach(function (seg) {
       var b = parseInt(seg.getAttribute('data-b'), 10);
+      if (b === 4) { seg.classList.remove('is-sel'); seg.classList.remove('is-dim'); return; }
       seg.classList.toggle('is-sel', b === S.bucket);
       seg.classList.toggle('is-dim', b !== S.bucket);
     });
@@ -417,6 +460,13 @@
       var cl = l != null ? '<b>' + fnum(Math.round(l), 0) + '</b><span class="mat-cell-sub">' + (totLoan ? fnum(l / totLoan * 100, 1) + '%' : '') + '</span>' : '<span class="mat-na">' + T('확인 불가', '確認不可') + '</span>';
       var cg = g != null ? '<b>' + fnum(Math.round(g), 0) + '</b>' + '<span class="mat-cell-sub">' + (d ? fnum(g / d * 100, 1) + '%' : '') + '</span>' : '<span class="mat-na">' + T('확인 불가', '確認不可') + '</span>';
       html += '<tr><td class="l">' + esc(labels[i]) + '</td><td>' + cd + '</td><td>' + cl + '</td><td>' + cg + '</td></tr>';
+    }
+    if (s.loan && isNum(s.loan[5])) {
+      var dc = s.dep && isNum(s.dep[5]) ? s.dep[5] : 0, lc = s.loan[5], gc = lc - dc;
+      html += '<tr class="mat-crow"><td class="l">' + T('고정이하(만기 미분류 C)', '固定以下（満期未分類 C）') + '</td>' +
+        '<td><b>' + fnum(Math.round(dc), 0) + '</b><span class="mat-cell-sub">' + (totDep ? fnum(dc / totDep * 100, 1) + '%' : '') + '</span></td>' +
+        '<td><b>' + fnum(Math.round(lc), 0) + '</b><span class="mat-cell-sub">' + (totLoan ? fnum(lc / totLoan * 100, 1) + '%' : '') + '</span></td>' +
+        '<td><b>' + fnum(Math.round(gc), 0) + '</b><span class="mat-cell-sub">' + (dc ? fnum(gc / dc * 100, 1) + '%' : '') + '</span></td></tr>';
     }
     html += '</tbody></table></div>';
     return html;
@@ -556,14 +606,22 @@
     var isAgg = rk === 'agg';
     var s = seriesByKey(rk);
     var name = isAgg ? T('업권 전체', '業界全体') : (BY[rk] ? BY[rk].n : rk);
-    var lab = bLabels(S.basis)[b];
+    var isC = (b === 4);
+    var lab = isC ? T('고정이하(만기 미분류)', '固定以下（満期未分類）') : bLabels(S.basis)[b];
     if (!s) return '<b' + (isAgg ? '' : ' class="mat-tip-name" data-mybank-name="' + esc(name) + '"') + '>' + esc(name) + '</b>';
     var arr = targetArr(s, S.target);
     var head = '<div class="mat-tip-h"><b' + (isAgg ? '' : ' class="mat-tip-name" data-mybank-name="' + esc(name) + '"') + '>' + esc(name) + '</b><span>' + esc(lab) + '</span></div>';
     if (!arr) return head + '<div class="mat-tip-row">' + T('확인 불가', '確認不可') + '</div>';
     var c = cols(arr, S.basis);
-    var amt = c[b];
+    var amt = isC ? colsC(arr) : c[b];
     var rows = '';
+    if (isC) {
+      var cshare = (isNum(amt) && arr[6]) ? amt / arr[6] * 100 : null;
+      rows += '<div class="mat-tip-row"><span>' + T('금액', '金額') + '</span><b>' + fnum(Math.round(amt), 0) + wonUnit() + '</b></div>';
+      rows += '<div class="mat-tip-row"><span>' + T('합계 대비 비중', '合計比 比重') + '</span><b>' + (isNum(cshare) ? fnum(cshare, 2) + '%' : '–') + '</b></div>';
+      rows += '<div class="mat-tip-row"><span>' + T('성격', '性格') + '</span><b>' + T('고정이하 분류자산 · 만기 미분류(회수시점 추정 안 함)', '固定以下分類資産・満期未分類（回収時点は推定しない）') + '</b></div>';
+      return head + rows;
+    }
     if (S.target === 'gap') {
       var sh = shareOf(s, 'gap', S.basis, b);
       rows += '<div class="mat-tip-row"><span>' + T('GAP', 'GAP') + '</span><b>' + fnum(Math.round(amt), 0) + wonUnit() + '</b></div>';
@@ -575,8 +633,8 @@
       rows += '<div class="mat-tip-row"><span>' + T('금액', '金額') + '</span><b>' + fnum(Math.round(amt), 0) + wonUnit() + '</b></div>';
       rows += '<div class="mat-tip-row"><span>' + T('비중', '比重') + '</span><b>' + (isNum(share) ? fnum(share, 1) + '%' : '–') + '</b></div>';
     }
-    var cs = cumShare(arr, S.basis, b);
-    rows += '<div class="mat-tip-row"><span>' + T('누적', '累積') + ' (' + esc(bLabels('cum')[b]) + ')</span><b>' + (isNum(cs) ? fnum(cs, 1) + '%' : '–') + '</b></div>';
+    var cs = b < 4 ? cumShare(arr, S.basis, b) : null;
+    if (b < 4) rows += '<div class="mat-tip-row"><span>' + T('누적', '累積') + ' (' + esc(bLabels('cum')[b]) + ')</span><b>' + (isNum(cs) ? fnum(cs, 1) + '%' : '–') + '</b></div>';
     if (!isAgg) {
       var mine = shareOf(s, S.target, S.basis, b), other = shareOf(AGG_S, S.target, S.basis, b);
       if (isNum(mine) && isNum(other)) rows += '<div class="mat-tip-row"><span>' + T('업권 평균 대비', '業界平均比') + '</span><b class="' + (mine - other > 0.05 ? 'up' : mine - other < -0.05 ? 'down' : '') + '">' + ppTxt(mine - other) + '</b></div>';
@@ -658,7 +716,7 @@
         '</div>' +
       '</div>' +
       '<div class="mat-twrap"><table id="mat-table"><thead id="mat-thead"></thead><tbody id="mat-tbody"></tbody></table></div>' +
-      '<p class="tbl-note">' + T('※ 저축은행중앙회 소비자포털 통일경영공시(2026.09.30) 「자금의 조달 및 운용현황 ⑵ 만기구조」 원문 · 단위 억원. 공시표는 누적 기준이며 구간(3~6개월 등)은 누적값 차감, 1년 초과 = 합계 − 1년 이하로 계산했습니다. 비중은 합계 대비 비율입니다. 한성은 공시 원문 누적 불일치로 확인 불가·업권 합계 제외, 대원은 대출금 행 공란으로 대출금·GAP 확인 불가. 부림은 원공시 백만원을 억원으로 환산. 정정 반영: 금화·라인(만기구조 변동 없음), 상상인플러스(1차 수정공시 운용·조달).',
+      '<p class="tbl-note">' + T('※ 저축은행중앙회 소비자포털 통일경영공시(2026.09.30) 「자금의 조달 및 운용현황 ⑵ 만기구조」 원문 · 단위 억원. 공시표는 누적 기준이며 구간(3~6개월 등)은 누적값 차감, 1년 초과 = 합계 − 1년 이하로 계산했습니다. 대출금·GAP의 1년 초과는 정상·요주의 장기 만기((3년 이하−1년 이하)+3년 초과)와 원공시 고정이하 분류자산(만기 미분류 C)을 나눠 표시하며, 합계·비중 분모는 원공시 총액입니다. 이 표는 계약 만기 기준 잔존만기 구조이며 계약 만기 현금흐름·유동성비율이 아닙니다. 비중은 합계 대비 비율입니다. 한성은 공시 원문 누적 불일치로 확인 불가·업권 합계 제외, 대원은 대출금 행 공란으로 대출금·GAP 확인 불가. 부림은 원공시 백만원을 억원으로 환산. 정정 반영: 금화·라인(만기구조 변동 없음), 상상인플러스(1차 수정공시 운용·조달).',
         '※ 貯蓄銀行中央会の消費者ポータル統一経営開示（2026.09.30）「資金の調達及び運用状況 ⑵ 満期構造」原文・単位は億ウォン。開示表は累積基準で、区分（3〜6か月など）は累積値の差引き、1年超＝合計−1年以下で計算しました。比重は合計に対する比率です。ハンソンは開示原文の累積不整合により確認不可・業界合計から除外、デウォンは貸出金の行が空欄のため貸出金・GAPは確認不可。プリムは原文の百万ウォンを億ウォンに換算。訂正反映：クムファ・ライン（満期構造の変動なし）、サンサンインプラス（第1次修正開示の運用・調達）。') + '</p>' +
       '<div class="mat-tip" id="mat-tip" hidden></div>';
   }
@@ -690,7 +748,7 @@
     if ((b = t.closest('[data-mat-basis]'))) { setBasis(b.getAttribute('data-mat-basis')); return; }
     if ((b = t.closest('[data-mat-unit]'))) { setUnit(b.getAttribute('data-mat-unit')); return; }
     if ((b = t.closest('[data-mat-bucket]'))) { setBucket(parseInt(b.getAttribute('data-mat-bucket'), 10)); return; }
-    if ((b = t.closest('.mat-seg'))) { var bi = parseInt(b.getAttribute('data-b'), 10); setBucket(bi); showTipAt(b); return; }
+    if ((b = t.closest('.mat-seg'))) { var bi = parseInt(b.getAttribute('data-b'), 10); if (bi !== 4) setBucket(bi); showTipAt(b); return; }
     if ((b = t.closest('[data-mat-filter]'))) { S.filter = b.getAttribute('data-mat-filter'); renderTable(); return; }
     if ((b = t.closest('[data-mat-assetsort]'))) { toggleAssetSort(); return; }
     if ((b = t.closest('[data-mat-sort]'))) {

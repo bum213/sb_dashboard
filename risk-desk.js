@@ -395,7 +395,7 @@
       schedPastHide: '지난 일정 숨기기',
       schedEmpty: '이 구분의 일정이 없습니다.',
       schedSource: '출처',
-      schedNote: '기준일 2026-12-31. ‘예정’ 표시는 통상 일정·발표 계획으로 확정된 날짜가 아닙니다. 공시 일정은 저축은행중앙회 공지, 금통위·FOMC 일정은 한국은행·연준 공표를 확인하세요.',
+      schedNote: '기준일 2027-01-01. ‘예정’ 표시는 통상 일정·발표 계획으로 확정된 날짜가 아닙니다. 공시 일정은 저축은행중앙회 공지, 금통위·FOMC 일정은 한국은행·연준 공표를 확인하세요.',
       /* ⑤ 실무 아카데미 */
       acadSubAria: '실무 아카데미 화면 전환',
       acadViewTerms: '용어 사전',
@@ -701,7 +701,7 @@
       schedPastHide: '過去の日程を隠す',
       schedEmpty: 'この区分の日程はありません。',
       schedSource: '出典',
-      schedNote: '基準日 2026-12-31。「予定」表示は通常の日程・発表計画で確定日ではありません。開示日程は貯蓄銀行中央会のお知らせ、金融通貨委・FOMC日程は韓国銀行・連邦準備制度の公表を確認してください。',
+      schedNote: '基準日 2027-01-01。「予定」表示は通常の日程・発表計画で確定日ではありません。開示日程は貯蓄銀行中央会のお知らせ、金融通貨委・FOMC日程は韓国銀行・連邦準備制度の公表を確認してください。',
       acadSubAria: '実務アカデミー画面の切り替え',
       acadViewTerms: '用語辞典',
       acadViewCases: '実務事例・検査対策',
@@ -1535,6 +1535,8 @@
   .rd-sched.past{opacity:.68; background:#f8fafc}
   .rd-sched-date{text-align:center; background:#eef4ff; border-radius:10px; padding:6px 4px; height:fit-content; align-self:start}
   .rd-sched-date b{display:block; font-size:17px; font-weight:800; color:var(--navy); line-height:1.2; font-variant-numeric:tabular-nums}
+  .rd-sched-date.month-only{padding:6px 6px; max-width:92px}
+  .rd-sched-date b.rd-sched-month{font-size:12px; line-height:1.3; white-space:normal; word-break:keep-all}
   .rd-sched-date span{display:block; font-size:11px; font-weight:700; color:var(--ink-3)}
   .rd-sched-date em{display:inline-block; margin-top:4px; font-style:normal; font-size:11px; font-weight:800; color:#fff; background:var(--navy); border-radius:6px; padding:1px 6px; white-space:nowrap}
   .rd-sched.soon .rd-sched-date em{background:#b45309}
@@ -2978,11 +2980,15 @@
     function card(it, isPast) {
       var d = ddayOf(it.date);
       var p = String(it.date).split('-');
-      var soon = !isPast && d <= 30;
+      var monthOnly = it.datePrecision === 'month';
+      var soon = !monthOnly && !isPast && d <= 30;
       var title = state.lang === 'ja' && it.title_ja ? it.title_ja : it.title;
-      var desc = it.desc || '';
+      var desc = (state.lang === 'ja' && it.desc_ja) ? it.desc_ja : (it.desc || '');
+      var dateHtml = monthOnly
+        ? '<b class="rd-sched-month">' + esc((state.lang === 'ja' ? (it.dateLabel_ja || it.dateLabel) : it.dateLabel) || ('1월 중(일자 미정)')) + '</b>'
+        : '<b>' + esc(p[1] + '.' + p[2]) + '</b><span>' + esc(p[0]) + '</span><em>' + esc(ddayLabel(d, t)) + '</em>';
       return '<article class="rd-sched' + (soon ? ' soon' : '') + (isPast ? ' past' : '') + '">' +
-        '<div class="rd-sched-date"><b>' + esc(p[1] + '.' + p[2]) + '</b><span>' + esc(p[0]) + '</span><em>' + esc(ddayLabel(d, t)) + '</em></div>' +
+        '<div class="rd-sched-date' + (monthOnly ? ' month-only' : '') + '">' + dateHtml + '</div>' +
         '<div class="rd-sched-body"><div><span class="rd-sched-kind">' + esc(kindName[it.kind] || it.kind || '') + '</span>' +
           (it.tentative ? '<span class="rd-sched-kind tent">' + esc(t.schedTentative) + '</span>' : '') + '</div>' +
           '<div class="rd-sched-t">' + esc(title) + '</div>' +

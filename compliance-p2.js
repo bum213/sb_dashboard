@@ -13,8 +13,8 @@
   if (window.ComplianceP2) return;
 
   var DATA_URL = '/compliance-phase2.json';
-  var FAMILY_SHORT = { shbsb: '상호저축은행법', fscpa: '금소법', cia: '신용정보법' };
-  var FAMILY_LABEL = { shbsb: '상호저축은행법', fscpa: '금융소비자 보호에 관한 법률', cia: '신용정보의 이용 및 보호에 관한 법률' };
+  var FAMILY_SHORT = { shbsb: '상호저축은행법', fscpa: '금소법', cia: '신용정보법', fscgov: '지배구조법' };
+  var FAMILY_LABEL = { shbsb: '상호저축은행법', fscpa: '금융소비자 보호에 관한 법률', cia: '신용정보의 이용 및 보호에 관한 법률', fscgov: '금융회사의 지배구조에 관한 법률' };
   var TIER_LABEL = { law: '법률', decree: '시행령', rule: '감독규정', regulation: '감독규정', detail: '시행세칙' };
   var KIND_CLASS = { '법령해석': 'law', '비조치의견서': 'purple' };
 
@@ -554,7 +554,7 @@
           '</div>' +
         '</div>' +
         '<div class="p2-actions" style="margin-top:12px">' +
-          (art.articleId ? '<button type="button" class="cd-btn blue sm" data-p2="jump-article" data-id="' + esc(art.articleId) + '">현행 조문 ② 검색에서 보기</button>' : '<span class="p2-count">이 조문은 1단계 수록 229개 조문 범위 밖입니다(원문 참고).</span>') +
+          (art.articleId ? '<button type="button" class="cd-btn blue sm" data-p2="jump-article" data-id="' + esc(art.articleId) + '">현행 조문 ② 검색에서 보기</button>' : '<span class="p2-count">이 조문은 1단계 수록 253개 조문 범위 밖입니다(원문 참고).</span>') +
           (art.articleId ? '<button type="button" class="cd-btn ghost sm" data-p2="jump-map" data-id="' + esc(art.articleId) + '">③ 관계도에서 보기</button>' : '') +
         '</div>';
     }

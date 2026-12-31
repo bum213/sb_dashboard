@@ -58,9 +58,9 @@
   ];
   var TIER_LABEL = { law: '법률', decree: '시행령', rule: '감독규정', regulation: '감독규정', detail: '시행세칙' };
   var TIER_COLOR = { law: '#1d4ed8', decree: '#0f766e', rule: '#7c3aed', regulation: '#7c3aed', detail: '#b45309' };
-  var FAMILY_COLOR = { shbsb: '#1d4ed8', fscpa: '#0f766e', cia: '#7c3aed' };
-  var FAMILY_LABEL = { shbsb: '상호저축은행법', fscpa: '금융소비자 보호에 관한 법률', cia: '신용정보의 이용 및 보호에 관한 법률' };
-  var FAMILY_SHORT = { shbsb: '상호저축은행법', fscpa: '금소법', cia: '신용정보법' };
+  var FAMILY_COLOR = { shbsb: '#1d4ed8', fscpa: '#0f766e', cia: '#7c3aed', fscgov: '#be123c' };
+  var FAMILY_LABEL = { shbsb: '상호저축은행법', fscpa: '금융소비자 보호에 관한 법률', cia: '신용정보의 이용 및 보호에 관한 법률', fscgov: '금융회사의 지배구조에 관한 법률' };
+  var FAMILY_SHORT = { shbsb: '상호저축은행법', fscpa: '금소법', cia: '신용정보법', fscgov: '지배구조법' };
 
   var DATA = null;
   var byId = {};            // articleId → article
@@ -596,6 +596,28 @@
   .cd-sc-hint{margin:8px 0 0; font-size:12px; font-weight:600; color:#94a3b8; line-height:1.55; text-align:center}
   html[lang="ja"] .cd-sc-lead, html[lang="ja"] .cd-sc-item, html[lang="ja"] .cd-sc-sum, html[lang="ja"] .cd-sc-meta,
   html[lang="ja"] .cd-sc-gh, html[lang="ja"] .cd-sc-gd{word-break:normal; overflow-wrap:anywhere}
+  /* v123: 책무구조도(지배구조법) 요약·저축은행 시행 일정 카드 */
+  .cd-duty-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 4px}
+  .cd-duty{background:#f8fafc; border:1px solid var(--cd-line); border-radius:14px; padding:12px 14px; min-width:0; overflow-wrap:anywhere}
+  .cd-duty.is-done{background:#fff7f7; border-color:#fecaca}
+  .cd-duty .dh{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:0 0 7px}
+  .cd-duty .dstep{display:inline-flex; align-items:center; font-size:11.5px; font-weight:800; color:#fff; background:#be123c; border-radius:8px; padding:3px 8px; line-height:1.35; white-space:normal}
+  .cd-duty.is-planned .dstep{background:#475569}
+  .cd-duty .dstatus{font-size:12px; font-weight:800; line-height:1.45}
+  .cd-duty.is-done .dstatus{color:#b91c1c}
+  .cd-duty.is-planned .dstatus{color:#475569}
+  .cd-duty .dt{font-size:15px; font-weight:800; color:var(--cd-navy); line-height:1.45; word-break:keep-all}
+  .cd-duty .ddl{display:inline-flex; align-items:center; margin:7px 0 0; font-size:13px; font-weight:800; color:#0f172a; background:#fff; border:1px solid var(--cd-line); border-radius:9px; padding:4px 9px; line-height:1.35}
+  .cd-duty .dn{font-size:12.3px; font-weight:600; color:#475569; line-height:1.55; margin:6px 0 0; word-break:keep-all; overflow-wrap:anywhere}
+  .cd-duty-pts{margin:10px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
+  .cd-duty-pts li{position:relative; padding-left:13px; font-size:13px; font-weight:600; color:#1e293b; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere}
+  .cd-duty-pts li:before{content:'·'; position:absolute; left:2px; top:0; font-weight:900; color:#be123c}
+  .cd-duty-chips{margin-top:10px}
+  .cd-duty-src{display:flex; flex-direction:column; gap:3px; margin:8px 0 0; font-size:11.5px; font-weight:600; color:#64748b; line-height:1.5; overflow-wrap:anywhere}
+  .cd-duty-src a{color:#1d4ed8; text-decoration:none}
+  .cd-duty-src a:hover{text-decoration:underline}
+  html[lang="ja"] .cd-duty .dt, html[lang="ja"] .cd-duty .dn, html[lang="ja"] .cd-duty-pts li{word-break:normal}
+  @media (max-width:720px){ .cd-duty-grid{grid-template-columns:1fr} }
   `;
   function injectCSS() {
     if (state.cssInjected) return;
@@ -625,7 +647,7 @@
           '<h2 class="cd-title">⚖️ 준법감시 Compliance Intelligence <span class="cd-badge">1·2단계</span></h2>' +
           '<span class="cd-ver">기준일 ' + esc(DATA.meta.asOfDate) + '</span>' +
         '</div>' +
-        '<p class="cd-lead">상호저축은행법·금융소비자 보호에 관한 법률·신용정보법의 현행 조문을 검색·비교하고, 금융감독원 공개 제재사례와 양방향으로 연결해 보는 준법감시 데스크입니다. 업무별 교차 탐색·금융위 법령해석·신·구 조문 비교는 2단계 메뉴를 열 때만 지연 로딩합니다.</p>' +
+        '<p class="cd-lead">상호저축은행법·금융소비자 보호에 관한 법률·신용정보법·지배구조법의 현행 조문을 검색·비교하고, 금융감독원 공개 제재사례와 양방향으로 연결해 보는 준법감시 데스크입니다. 업무별 교차 탐색·금융위 법령해석·신·구 조문 비교는 2단계 메뉴를 열 때만 지연 로딩합니다.</p>' +
         '<div class="cd-zero" role="note">🔒 <span><b>Zero-Data</b> — 내부 문서 업로드·고객정보 수집·외부 AI 호출 없음</span></div>' +
         '<div class="cd-topnav">' +
           '<button type="button" class="cd-arrow cd-arrow-prev" data-action="seg-nav" data-dir="-1" aria-label="이전 화면">‹</button>' +
@@ -770,6 +792,37 @@
       '</details>' +
     '</article>';
   }
+  /* v123: 책무구조도(지배구조법) 요약 · 저축은행 자산규모별 시행 일정 카드 */
+  function dutyCardHtml() {
+    var ds = DATA && DATA.dutyStructure;
+    if (!ds || !ds.rows) return '';
+    var n = (articlesByFamily.fscgov || []).length;
+    var rowsHtml = ds.rows.map(function (r) {
+      var done = r.tone === 'done';
+      return '<div class="cd-duty ' + (done ? 'is-done' : 'is-planned') + '">' +
+        '<div class="dh"><span class="dstep">' + esc(r.label) + '</span><span class="dstatus">' + esc(r.status) + '</span></div>' +
+        '<div class="dt">' + esc(r.target) + '</div>' +
+        '<div><span class="ddl">' + esc(r.deadline) + '</span></div>' +
+        '<div class="dn">' + esc(r.note) + '</div>' +
+      '</div>';
+    }).join('');
+    var ptsHtml = (ds.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
+    var srcHtml = (ds.sources || []).map(function (s) {
+      return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + '</a>';
+    }).join('');
+    return '<section class="cd-card cd-duty-card" id="cd-duty-card">' +
+      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">📋</span>' + esc(ds.title) + ' <span class="cd-tag gray">기준일 ' + esc(ds.asOf) + '</span></h3>' +
+      '<p class="cd-sub">' + esc(ds.lead) + '</p></div></div>' +
+      '<div class="cd-duty-grid">' + rowsHtml + '</div>' +
+      '<ul class="cd-duty-pts">' + ptsHtml + '</ul>' +
+      '<div class="cd-chips cd-duty-chips" role="group" aria-label="지배구조법 바로가기">' +
+        '<button type="button" class="cd-chip" data-action="duty-search">지배구조법 조문 보기 <span class="cnt">' + n + '조문</span></button>' +
+        '<button type="button" class="cd-chip" data-action="open-map-by-law" data-family="fscgov">지배구조법 관계도</button>' +
+        '<button type="button" class="cd-chip" data-action="open-compare" data-family="fscgov" data-topic="all">지배구조법 다단 비교</button>' +
+      '</div>' +
+      '<div class="cd-duty-src"><span>공식 출처</span>' + srcHtml + '</div>' +
+    '</section>';
+  }
   function renderDashboard() {
     var panel = qs('.cd-panel[data-panel="dashboard"]');
     if (!panel || !DATA) return;
@@ -783,19 +836,19 @@
       var ta = byId[topArt.articleId];
       topArtLabel = lawName(ta.lawId) + ' ' + artLabel(ta);
     }
-    var famDefaultTopic = { shbsb: 'loan', fscpa: 'consumer', cia: 'ci_collect' };
+    var famDefaultTopic = { shbsb: 'loan', fscpa: 'consumer', cia: 'ci_collect', fscgov: 'ic' };
 
     var html = '';
-    /* 1) 통합 검색 + 3법 칩 (간결하게) */
+    /* 1) 통합 검색 + 4법 칩 (간결하게) */
     html += '<section class="cd-card">' +
-      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">🔍</span>통합 검색 · 핵심 3법 바로가기</h3>' +
-      '<p class="cd-sub">약칭(금소법·저축은행법·신정법)과 조문번호(제19조)를 함께 인식합니다. 검색어를 입력하고 Enter를 누르면 ② 법령 통합 검색으로 이동합니다.</p></div></div>' +
+      '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">🔍</span>통합 검색 · 4법 바로가기</h3>' +
+      '<p class="cd-sub">약칭(금소법·저축은행법·신정법·지배구조법)과 조문번호(제19조)를 함께 인식합니다. 검색어를 입력하고 Enter를 누르면 ② 법령 통합 검색으로 이동합니다.</p></div></div>' +
       '<form class="cd-searchbar" data-search-form>' +
         '<input id="cd-dash-q" type="search" autocomplete="off" placeholder="법령·조문번호·키워드 검색 (예: 금소법 설명의무, 제19조, 대손충당금)" aria-label="준법감시 통합 검색">' +
         '<button type="submit">검색</button>' +
       '</form>' +
-      '<div class="cd-chips" role="group" aria-label="핵심 3법 바로가기">' +
-        ['shbsb', 'fscpa', 'cia'].map(function (fam) {
+      '<div class="cd-chips" role="group" aria-label="법령 바로가기">' +
+        ['shbsb', 'fscpa', 'cia', 'fscgov'].map(function (fam) {
           var n = (articlesByFamily[fam] || []).length;
           return '<button type="button" class="cd-chip" data-action="open-compare" data-family="' + fam + '" data-topic="' + famDefaultTopic[fam] + '">' +
             esc(FAMILY_SHORT[fam]) + ' <span class="cnt">' + n + '조문</span></button>' +
@@ -806,13 +859,16 @@
 
     /* 2) 핵심 KPI 4개 */
     html += '<div class="cd-kpis">' +
-      '<div class="cd-kpi"><div class="l">수록 법령 조문</div><div class="v">' + st.articleCount + '<small>개</small></div><div class="f">법령 ' + st.lawCount + '개 · 3법 + 시행령·감독규정·시행세칙</div></div>' +
+      '<div class="cd-kpi"><div class="l">수록 법령 조문</div><div class="v">' + st.articleCount + '<small>개</small></div><div class="f">법령 ' + st.lawCount + '개 · 4법 + 시행령·감독규정·시행세칙</div></div>' +
       '<div class="cd-kpi"><div class="l">공개 제재사례</div><div class="v">' + st.sanctionCount + '<small>건</small></div><div class="f">금감원 검사제재현황 · 2020~2026년 저축은행</div></div>' +
       '<div class="cd-kpi"><div class="l">최다 위반 조문</div><div class="v">' + (topArt ? topArt.count : 0) + '<small>건</small></div><div class="f">' + esc(topArtLabel) + '</div></div>' +
       '<div class="cd-kpi"><div class="l">규제·정책 동향</div><div class="v">' + st.regCount + '<small>건</small></div><div class="f">입법예고·추진·시행예정 포함</div></div>' +
     '</div>';
 
-    /* 3) 최근 제재 공개 + 4) 시행 예정 · 추진 규제 */
+    /* 3) 책무구조도 · 저축은행 시행 일정 (v123) */
+    html += dutyCardHtml();
+
+    /* 4) 최근 제재 공개 + 5) 시행 예정 · 추진 규제 */
     html += '<div class="cd-grid2">' +
       '<section class="cd-card"><div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">①</span>최근 제재 공개</h3><p class="cd-sub">금융감독원 검사제재현황 최신 3건 · 카드를 누르면 상세 제재내용이 열립니다.</p></div></div>' +
         '<div class="cd-mini-list">' + (recent.length ? recent.map(function (s) {
@@ -1077,7 +1133,7 @@
   function renderSearch() {
     var panel = qs('.cd-panel[data-panel="search"]');
     if (!panel || !DATA) return;
-    var famChips = [['all', '전체 법령']].concat(['shbsb', 'fscpa', 'cia'].map(function (f) {
+    var famChips = [['all', '전체 법령']].concat(['shbsb', 'fscpa', 'cia', 'fscgov'].map(function (f) {
       return [f, FAMILY_SHORT[f] + ' ' + (articlesByFamily[f] || []).length + '조문'];
     }));
     var tiers = [['all', '전체 위계'], ['law', '법률'], ['decree', '시행령'], ['rule', '감독규정'], ['detail', '시행세칙']];
@@ -1085,7 +1141,7 @@
     var panelHtml =
       '<section class="cd-card">' +
         '<div class="cd-card-h"><div><h3 class="cd-h3"><span class="cd-num">②</span>법령 통합 검색 <span class="cd-badge" style="color:#1d4ed8;border-color:#93c5fd;background:#eff6ff">Legal Search</span></h3>' +
-        '<p class="cd-sub">약칭·동의어 사전과 조문번호를 함께 인식하는 규칙 기반 가중치 검색입니다. 3법(상호저축은행법·금소법·신용정보법)과 하위법령 229개 조문에서 찾습니다.</p></div></div>' +
+        '<p class="cd-sub">약칭·동의어 사전과 조문번호를 함께 인식하는 규칙 기반 가중치 검색입니다. 4법(상호저축은행법·금소법·신용정보법·지배구조법)과 하위법령 ' + DATA.articles.length + '개 조문에서 찾습니다.</p></div></div>' +
         '<div class="cd-search-head">' +
           '<div class="cd-search-row">' +
             '<input id="cd-search-q" type="search" autocomplete="off" value="' + esc(state.searchQuery) + '" placeholder="약칭·조문번호·키워드 (예: 금소법 설명의무, 제19조, 대손충당금, 신정법 유출)" aria-label="법령 통합 검색어">' +
@@ -1126,7 +1182,7 @@
   var MAP_W = 900, MAP_H = 620, MAP_CX = 450, MAP_CY = 310;
 
   function mapDefaultCenter(family) {
-    return { shbsb: 'shbsb-law-22-2', fscpa: 'fscpa-law-19', cia: 'cia-law-19' }[family] || 'shbsb-law-22-2';
+    return { shbsb: 'shbsb-law-22-2', fscpa: 'fscpa-law-19', cia: 'cia-law-19', fscgov: 'fscgov-law-30-3' }[family] || 'shbsb-law-22-2';
   }
 
   function buildGraph(centerId) {
@@ -1542,9 +1598,10 @@
   var COMPARE_TIERS = {
     shbsb: ['law', 'decree', 'rule', 'detail'],
     fscpa: ['law', 'decree', 'rule', 'detail'],
-    cia: ['law', 'decree', 'rule']
+    cia: ['law', 'decree', 'rule'],
+    fscgov: ['law', 'decree', 'rule']
   };
-  var FAMILY_FIRST_ARTICLE = { shbsb: 'shbsb-law-22-2', fscpa: 'fscpa-law-19', cia: 'cia-law-32' };
+  var FAMILY_FIRST_ARTICLE = { shbsb: 'shbsb-law-22-2', fscpa: 'fscpa-law-19', cia: 'cia-law-32', fscgov: 'fscgov-law-30-3' };
 
   function familyTopics(fam) {
     var count = {};
@@ -1598,7 +1655,7 @@
     var topic = state.compareTopic;
     var tiers = COMPARE_TIERS[fam];
 
-    var famChips = ['shbsb', 'fscpa', 'cia'].map(function (f) {
+    var famChips = ['shbsb', 'fscpa', 'cia', 'fscgov'].map(function (f) {
       return '<button type="button" class="cd-chip" data-action="cmp-family" data-family="' + f + '" aria-pressed="' + (f === fam ? 'true' : 'false') + '">' +
         esc(FAMILY_SHORT[f]) + ' <span class="cnt">' + (COMPARE_TIERS[f] || []).length + '단계</span></button>';
     }).join('');
@@ -2072,6 +2129,18 @@
     }
     if (act === 'open-map') { e.preventDefault(); openMap(t.dataset.id); return; }
     if (act === 'open-map-by-law') { e.preventDefault(); openMapByFamily(t.dataset.family); return; }
+    if (act === 'duty-search') {
+      e.preventDefault();
+      closeSanctionModal();
+      state.searchQuery = '';
+      state.focusArticle = null;
+      state.searchFamily = 'fscgov';
+      state.searchTier = 'all';
+      state.searchFavOnly = false;
+      state.seg = 'search';
+      applySeg({ scroll: true });
+      return;
+    }
     if (act === 'open-compare') { e.preventDefault(); openCompare(t.dataset.family, t.dataset.topic, t.dataset.article); return; }
     if (act === 'open-sanction') { e.preventDefault(); openSanctionModal(t.dataset.id); return; }
     if (act === 'sanc-by-article') { e.preventDefault(); sancByArticle(t.dataset.id); return; }

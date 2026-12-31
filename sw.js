@@ -523,8 +523,12 @@
  *        #sb-rate-tick·#urgent-issues·#sb-daily-briefing 을 같은 태스크(한 프레임)에 함께 반영 — 브리핑이 먼저 그려진 뒤 배너가 위로 끼어들던 현상 제거
  *      · renderUrgent(): 직전 렌더와 내용(배너 목록·언어)이 같으면 DOM을 다시 덮어쓰지 않음(60초 주기·PUSH_RECEIVED 재렌더 깜빡임 방지)
  *      · 오프라인·API 오류·타임아웃 시에도 정적 배너·업권 브리핑 정상 표시. 이전 캐시 화면을 정리합니다.
+  * v121: 수신 탭에 예수금·대출금 잔존만기 구조(2026년 3분기 통일경영공시, 79개사) 추가 —
+ *      · maturity-data.json(별도 정적 JSON) · maturity-desk.js(수신 탭 진입 시 1회 지연 로딩, SW는 Stale-While-Revalidate 캐시)
+ *      · 예수금/대출금/GAP · 구간/누적 · 비중/잔액 토글, 구간 클릭 → 차트 하이라이트 + 79개사 표 정렬 연동,
+ *        은행 선택·비교(최대 2곳) 차트·상세, 호버/탭 툴팁, SBAsk 만기구조 질의 연동. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v120';
+const VERSION = 'v121';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
@@ -651,6 +655,12 @@ self.addEventListener('fetch', (event) => {
 
   // 수신 탭 2단계(은행·저축은행 비교·선행후행·포지셔닝) 지연 로드 파일 — 수신 탭 진입 전에는 요청 자체가 없습니다.
   if (url.pathname === '/funding-desk.js' || url.pathname === '/funding-data.json') {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
+  // 수신 탭 만기구조(v121, 예수금·대출금 잔존만기) 지연 로드 파일 — 수신 탭 진입 전에는 요청 자체가 없습니다.
+  if (url.pathname === '/maturity-desk.js' || url.pathname === '/maturity-data.json') {
     event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
     return;
   }

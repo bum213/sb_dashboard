@@ -2799,6 +2799,125 @@
   body.brief-modal-open .sb-toast{bottom:auto; top:14px; width:max-content; max-width:min(360px, calc(100vw - 28px)); transform:translate(-50%, -14px)}
   body.brief-modal-open .sb-toast.show{transform:translate(-50%, 0)}
   /* ===== v86:brief:end ===== */
+
+  /* ===== v121: 예수금·대출금 잔존만기 구조 (maturity-desk.js) ===== */
+  #maturity-desk{position:relative; margin:0 0 34px}
+  #maturity-desk .mat-ctl{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:0 0 12px}
+  .mat-cgrp{display:inline-flex; align-items:center; gap:6px; min-width:0; max-width:100%}
+  .mat-clb{font-size:12.5px; font-weight:800; color:#64748b; white-space:nowrap}
+  .mat-tgl{display:inline-flex; gap:2px; background:#edf1f7; border:1px solid var(--line); border-radius:12px; padding:3px; max-width:100%; overflow-x:auto; scrollbar-width:none}
+  .mat-tgl::-webkit-scrollbar{display:none}
+  .mat-tgl button{appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-size:13px; font-weight:800; color:#475569; padding:9px 12px; border-radius:9px; white-space:nowrap; line-height:1.25; min-height:36px}
+  .mat-tgl button:hover{color:var(--navy)}
+  .mat-tgl button[aria-pressed="true"]{background:var(--navy); color:#fff; box-shadow:0 2px 8px rgba(18,38,78,.2)}
+  .mat-tgl button[aria-pressed="true"]:hover{color:#fff}
+  .mat-tgl button:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mat-cards{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 12px}
+  .mat-bcard{appearance:none; cursor:pointer; text-align:left; font:inherit; background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:3px; transition:border-color .15s, box-shadow .15s, background .15s}
+  .mat-bcard:hover{border-color:#9fb3cf}
+  .mat-bcard.is-on{border-color:var(--navy); box-shadow:0 0 0 2px rgba(28,61,122,.16); background:#f8fafc}
+  .mat-bcard:focus-visible{outline:3px solid #93c5fd; outline-offset:2px}
+  .mat-bc-lb{font-size:12.5px; font-weight:800; color:#64748b; display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+  .mat-dot{display:inline-block; width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+  .mat-bc-val{font-size:21px; font-weight:800; color:var(--ink); letter-spacing:-.02em; line-height:1.2; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .mat-bc-val small{font-size:12px; font-weight:700; color:#64748b; margin-left:2px; letter-spacing:0}
+  .mat-bc-sub{font-size:12px; color:#64748b; font-weight:600; line-height:1.35}
+  .mat-kpi{font-size:13.5px; color:#334155; font-weight:600; margin:0 0 18px; line-height:1.65}
+  .mat-kpi b{color:var(--navy); font-weight:800}
+  .mat-sep{color:#cbd5e1; margin:0 6px}
+  .mat-chart-card{padding:18px 20px}
+  .mat-pick{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-end; margin:0 0 12px}
+  .mat-pk{display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:700; color:#64748b; min-width:0; flex:1 1 140px; max-width:230px}
+  .mat-pk select{width:100%; min-width:0; padding:8px 30px 8px 10px; border-radius:10px; font-size:14px; font-weight:700}
+  .mat-clear-btn{appearance:none; cursor:pointer; font:inherit; font-size:12.5px; font-weight:800; color:var(--navy); background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:9px 13px; white-space:nowrap; min-height:36px}
+  .mat-clear-btn:hover{border-color:#9fb3cf}
+  .mat-legend{margin:0 0 10px}
+  .mat-sw{display:inline-block; width:14px; height:10px; border-radius:3px; flex:0 0 auto}
+  .mat-lg-note{color:#64748b; font-weight:700}
+  .mat-bars{display:flex; flex-direction:column; gap:10px}
+  .mat-brow{display:flex; align-items:center; gap:10px; min-width:0}
+  .mat-blb{flex:0 0 124px; display:flex; flex-direction:column; min-width:0}
+  .mat-blb b{font-size:13.5px; font-weight:800; color:var(--ink); line-height:1.3; overflow-wrap:anywhere}
+  .mat-blb span{font-size:11.5px; color:#64748b; font-weight:700}
+  .mat-track{flex:1 1 auto; display:flex; height:28px; border-radius:8px; overflow:hidden; background:#eef2f8; min-width:0}
+  .mat-track-gap{height:24px; background:transparent; border-radius:6px; overflow:visible; position:relative}
+  .mat-half{display:flex; width:50%; height:100%; min-width:0; overflow:hidden; background:#eef2f8}
+  .mat-hl{flex-direction:row-reverse; border-radius:8px 0 0 8px}
+  .mat-hr{border-radius:0 8px 8px 0}
+  .mat-zero{position:absolute; left:50%; top:-3px; bottom:-3px; width:1.5px; background:#94a3b8; transform:translateX(-50%); z-index:2}
+  .mat-seg{height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11.5px; font-weight:800; overflow:hidden; white-space:nowrap; cursor:pointer; transition:width .35s cubic-bezier(.2,.7,.3,1), opacity .18s; min-width:0; user-select:none}
+  .mat-seg.is-dim{opacity:.5}
+  .mat-seg.is-sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.95); opacity:1}
+  .mat-detail{margin-top:16px; border-top:1px solid var(--line); padding-top:14px}
+  .mat-det-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px}
+  .mat-det-head b{font-size:16px}
+  .mat-det-head .tag{font-size:12px; font-weight:700; color:var(--teal); background:var(--teal-soft); border-radius:8px; padding:2px 8px; white-space:nowrap}
+  .mat-det-b{margin-top:14px}
+  .mat-flag{margin:0 0 8px; font-size:13px; color:#b45309; font-weight:700; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; line-height:1.5}
+  .mat-det-cap{font-size:12.5px; color:#64748b; font-weight:700; margin:0 0 6px}
+  .mat-dwrap{display:block; border:1px solid var(--line); border-radius:12px; background:#fff; overflow-x:auto; -webkit-overflow-scrolling:touch; max-width:100%}
+  .mat-dtable{width:100%; border-collapse:collapse; font-size:13.5px}
+  .mat-dtable th, .mat-dtable td{padding:8px 10px; text-align:right; border-bottom:1px solid #eef2f8; white-space:nowrap}
+  .mat-dtable th:first-child, .mat-dtable td:first-child{text-align:left}
+  .mat-dtable thead th{font-size:12px; color:#64748b; font-weight:800; background:#f8fafc}
+  .mat-dtable td b{font-weight:800; font-variant-numeric:tabular-nums}
+  .mat-cell-sub{display:inline-block; margin-left:5px; font-size:11.5px; color:#64748b; font-weight:700}
+  .mat-na{color:#94a3b8; font-weight:700; font-size:12.5px}
+  .mat-det-cmp{margin-top:10px; font-size:13px; color:#334155; font-weight:600; line-height:1.6}
+  .mat-det-cmp b{color:var(--navy)}
+  .mat-tbl-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:26px 0 10px}
+  .mat-tbl-title{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .mat-tbl-title h3{margin:0; font-size:17px; font-weight:800; color:var(--ink)}
+  .mat-tbl-tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center; min-width:0}
+  .mat-search{display:flex; align-items:center; gap:7px; border:1.5px solid var(--line); border-radius:12px; padding:5px 10px; background:#fff}
+  .mat-search svg{flex:0 0 auto}
+  .mat-search input{appearance:none; border:0; outline:0; font:inherit; font-size:15px; width:140px; background:transparent; min-width:0}
+  .mat-filters{display:flex; flex-wrap:wrap; gap:6px}
+  .mat-filters .chip{padding:7px 12px; font-size:13px}
+  .mat-twrap{display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--line); border-radius:var(--radius); background:#fff; box-shadow:var(--shadow); max-width:100%}
+  #mat-table{width:100%; border-collapse:collapse; font-size:14px; min-width:640px}
+  #mat-table th, #mat-table td{padding:10px 12px; text-align:right; border-bottom:1px solid #eef2f8; white-space:nowrap; font-variant-numeric:tabular-nums}
+  #mat-table th:first-child, #mat-table td:first-child{text-align:left}
+  #mat-table thead th{font-size:12.5px; color:#475569; font-weight:800; background:#f8fafc; position:sticky; top:0; z-index:1}
+  #mat-table thead th button{appearance:none; border:0; background:transparent; cursor:pointer; font:inherit; font-weight:800; color:#475569; padding:4px 0; white-space:nowrap; min-height:32px}
+  #mat-table thead th button:hover{color:var(--navy)}
+  #mat-table thead th .arrow{font-size:10px; color:var(--navy)}
+  .mat-th-u{font-weight:700; color:#94a3b8; font-size:11px}
+  #mat-table td.is-col-hl, #mat-table th.is-col-hl{background:#eef4ff}
+  #mat-table thead th.is-col-hl button{color:var(--navy)}
+  #mat-table tbody tr{cursor:pointer}
+  #mat-table tbody tr:hover td{background:#f8fafc}
+  #mat-table tbody tr.is-a td{background:#ecfdf5}
+  #mat-table tbody tr.is-a td:first-child{box-shadow:inset 3px 0 0 #0d9488}
+  #mat-table tbody tr.is-b td{background:#fff7ed}
+  #mat-table tbody tr.is-b td:first-child{box-shadow:inset 3px 0 0 #d97706}
+  #mat-table tbody tr:focus-visible{outline:3px solid #93c5fd; outline-offset:-3px}
+  .mat-name{font-weight:700; color:var(--ink)}
+  .mat-warn{display:inline-block; width:16px; height:16px; line-height:16px; text-align:center; border-radius:50%; background:#fef3c7; color:#b45309; font-size:11px; font-weight:800; vertical-align:1px}
+  .mat-empty{text-align:center !important; color:#94a3b8; padding:22px 10px !important}
+  .mat-tip{position:absolute; z-index:30; pointer-events:none; background:#0f172a; color:#f8fafc; border-radius:10px; padding:10px 12px; box-shadow:0 8px 24px rgba(15,23,42,.28); font-size:12.5px; line-height:1.55; max-width:min(290px, 88vw)}
+  .mat-tip-h{display:flex; flex-direction:column; margin-bottom:4px}
+  .mat-tip-h b{font-size:13px; font-weight:800}
+  .mat-tip-h span{color:#94a3b8; font-weight:700; font-size:11.5px}
+  .mat-tip-row{display:flex; justify-content:space-between; gap:12px}
+  .mat-tip-row span{color:#cbd5e1}
+  .mat-tip-row b{font-weight:800; font-variant-numeric:tabular-nums}
+  .mat-tip-sub{margin-top:4px; color:#94a3b8; font-weight:700}
+  @media (max-width:640px){
+    .mat-cards{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+    .mat-bc-val{font-size:19px}
+    .mat-blb{flex-basis:86px}
+    .mat-blb b{font-size:12.5px}
+    .mat-track{height:24px}
+    .mat-track-gap{height:22px}
+    .mat-seg{font-size:10.5px}
+    .mat-chart-card{padding:16px 14px}
+    .mat-pk{flex:1 1 120px; max-width:none}
+    .mat-search input{width:104px}
+    #mat-table{font-size:13px}
+    #mat-table th, #mat-table td{padding:9px 9px}
+    .mat-tgl button{padding:9px 10px; font-size:12.5px}
+  }
 </style>
 <!-- ===== v88: 카카오톡 공유 — Kakao JavaScript SDK v2.7.4 (공식 CDN, 지연 실행) =====
      업권 브리핑 공유 버튼(#brief-share-btn)이 Kakao.Share 로 카드뉴스 이미지 + [모두의 저축은행 보기] 버튼을
@@ -3151,6 +3270,9 @@
       <div class="sbar-list" id="chart-dep-owner"></div>
     </div>
   </div>
+
+  <h2 class="sec" id="maturity-sec-title">예수금·대출금 잔존만기 구조 <span class="tag">2026.9월말 · 79개사</span></h2>
+  <div id="maturity-desk" class="mat-host"></div>
 
   <div class="card mb34">
     <div class="chart-head">
@@ -5311,7 +5433,9 @@ var SB_JA_DICT = {
 "1년": "1年",
 "1년 금리 추이": "1年間の金利推移",
 "1년 금리 추이 보기": "1年間の金利推移を見る",
+"1년 이하": "1年以下",
 "1년 전 대비": "1年前比",
+"1년 초과": "1年超",
 "1년 최고 / 최저": "1年間の最高／最低",
 "1단계 MVP": "第1段階 MVP",
 "1분기": "第1四半期",
@@ -5440,6 +5564,7 @@ var SB_JA_DICT = {
 "2026.09.30 통일경영공시 · 금리 2026-12-29": "2026.09.30 統一経営開示 · 金利 2026-12-29",
 "2026.09.30 통일경영공시 · 금리 2026-12-30": "2026.09.30 統一経営開示 · 金利 2026-12-30",
 "2026.09.30 통일경영공시 · 금리 2026-12-31": "2026.09.30 統一経営開示 · 金利 2026-12-31",
+"2026.9월말 · 79개사": "2026.9月末・79社",
 "2026년 10월 · 2027년 성장률 전망 4.1%": "2026年10月 · 2027年の成長率見通し 4.1％",
 "2026년 12월 FOMC · SEP": "2026年12月 FOMC · SEP",
 "2026년 12월 FOMC 점도표": "2026年12月 FOMC ドットチャート",
@@ -5485,8 +5610,13 @@ var SB_JA_DICT = {
 "3Q 순익(억원)": "3Q純利益（億ウォン）",
 "3Q 연환산 · 단순 민감도 모형": "3Q年換算 · 単純感応度モデル",
 "3Q순익": "3Q純利益",
+"3~6개월": "3〜6か月",
 "3개월": "3カ月",
+"3개월 40%↑": "3か月40％↑",
+"3개월 이하": "3か月以下",
 "3년": "3年",
+"3년 이하": "3年以下",
+"3년 초과": "3年超",
 "3분기": "第3四半期",
 "3분기 39억원": "第3四半期39億ウォン",
 "3분기 39억원·누적 130억원, 전분기 대비 감소": "第3四半期39億ウォン・累計130億ウォン、前四半期比減",
@@ -5538,9 +5668,11 @@ var SB_JA_DICT = {
 "5년 추이 보기": "5年推移を見る",
 "5년(전체)": "5年（全体）",
 "5자 이상 1000자 이하로 입력해 주세요.": "5文字以上1000文字以下で入力してください。",
+"6~12개월": "6〜12か月",
 "6개사 중 1곳": "6社のうち1社",
 "6개월": "6か月",
 "6개월 연장.": "6か月延長。",
+"6개월 이하": "6か月以下",
 "6개월 후 전망 금리": "6カ月後の見通し金利",
 "6개월 후 전망 중앙값 3.50% · 3.75%가 7점": "6か月後の見通し中央値 3.50％ · 3.75％が7点",
 "6개월 후 조건부 기준금리 전망(K점도표)": "6か月後の条件付き政策金利見通し（Kドットチャート）",
@@ -5564,6 +5696,7 @@ var SB_JA_DICT = {
 "79개사 수신 지표": "79社の受信指標",
 "79개사 순위 보기": "79社の順位を見る",
 "79개사 여신 지표": "79社の与信指標",
+"79개사 잔존만기 구조": "79社の残存満期構造",
 "79개사 전체": "79社全体",
 "79개사 전체 · 기준 은행 제외": "79社全体・基準銀行を除く",
 "79개사 전체 평균 대비": "79社全体の平均比",
@@ -5679,6 +5812,7 @@ var SB_JA_DICT = {
 "EBN — 저축은행, 예보 이전 논의에 부실이미지 재부각 우려": "EBN — 貯蓄銀行、預保移転論議で不良イメージ再浮上の懸念",
 "FIU, 자금세탁방지 제재사례집 발간…10개 업권 100건·자가점검 체크리스트 30항목": "FIU、資金洗浄防止 制裁事例集を発刊…10業圏100件・自己点検チェックリスト30項目",
 "Fi 리볼빙 정기예금": "Fi リボルビング定期預金",
+"GAP(대출−예수)": "GAP（貸出−預金）",
 "HBN뉴스 — OK금융그룹, 공정위 심의 앞두고도 계열사 간 내부거래 지속": "HBNニュース — OK金融グループ、公正取引委員会の審議を前にしても系列会社間の内部取引が継続",
 "HB저축은행": "HB貯蓄銀行",
 "IBK저축은행": "IBK貯蓄銀行",
@@ -6162,6 +6296,7 @@ var SB_JA_DICT = {
 "구간 선택 타임라인": "期間選択タイムライン",
 "구간 최고": "期間内最高",
 "구간 최저": "期間内最低",
+"구간(비누적)": "区分（非累積）",
 "구분": "区分",
 "구속행위·끼워팔기 등 금지행위가 없는가": "拘束行為・抱き合わせなどの禁止行為はないか",
 "구조조정": "構造調整",
@@ -6235,6 +6370,7 @@ var SB_JA_DICT = {
 "규제 항목 중 ‘검토’ 단계는 보도 기준이며 확정된 제도가 아닙니다.": "規制項目のうち「検討」段階は報道ベースであり、確定した制度ではありません。",
 "규제·정책 동향": "規制・政策動向",
 "규제·정책 항목": "規制・政策の項目",
+"균형": "均衡",
 "그 시각의 실시간 시세로 새로고침": "その時点のリアルタイム相場に更新",
 "그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 그래프를 누르거나 마우스를 올리면(키보드는 ←/→) 날짜·금리 툴팁을 보여 줍니다. 최저·최고는 보고 있는 구간에 찍힌 월평균·종가 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。グラフを押すかマウスを合わせると（キーボードは←/→）日付・金利のツールチップを表示します。最低・最高は表示中の期間に記録された月平均・終値基準です。",
 "그래프를 좌우로 드래그하면 기간이 이동하고, 두 손가락 핀치·마우스 휠이나 아래 타임라인으로 기간 폭을 조절할 수 있습니다. 점을 누르거나 마우스를 올리면 날짜·금리·변동폭을 보여 줍니다. 최저·최고는 보고 있는 구간 기준이고, 연준은 목표 범위 하단·상단 기준입니다.": "グラフを左右にドラッグすると期間が移動し、2本指のピンチ・マウスホイールや下のタイムラインで期間幅を調整できます。点を押すかマウスを合わせると日付・金利・変動幅を表示します。最低・最高は表示中の期間基準で、FRBは目標レンジの下限・上限基準です。",
@@ -6294,6 +6430,7 @@ var SB_JA_DICT = {
 "금소법 설명의무 조문은?": "金消法の説明義務の条文は？",
 "금소법상 적합성·적정성 원칙, 설명의무, 불공정영업·부당권유 금지, 광고 규제, 판매대리·중개, 청약철회·위법계약 해지, 분쟁조정과 제재까지 모읍니다.": "金消法上の適合性・適正性原則、説明義務、不公正営業・不当勧誘の禁止、広告規制、販売代理・仲介、申込撤回・違法契約の解除、紛争調停と制裁までをまとめます。",
 "금소보·광고": "金消保・広告",
+"금액": "金額",
 "금융 관련 규제·정책 동향": "金融関連の規制・政策動向",
 "금융 규제·정책 동향": "金融規制・政策動向",
 "금융 규제·정책 동향 · 캘린더": "金融規制・政策動向・カレンダー",
@@ -6520,6 +6657,7 @@ var SB_JA_DICT = {
 "높음 ·": "高い ·",
 "누르면 5년 추이 보기": "押すと5年推移を表示",
 "누르면 핵심 키워드 요약": "押すと核心キーワード要約",
+"누적": "累積",
 "누적 1,573억원 흑자, 3분기 단독은 92.4% 감소": "累計1,573億ウォン黒字、第3四半期単独は92.4％減",
 "누적 130억원": "累計130億ウォン",
 "누적 170억원": "累計170億ウォン",
@@ -6628,6 +6766,7 @@ var SB_JA_DICT = {
 "대부업체가 같은 대출채권을 여러 금융사에 중복 양도담보로 제공한 사태. 금감원 현장검사·비조치의견서, 저축은행중앙회 전수조사·여신금융협회 캐피탈사 조사에 이어, 테크메이트·유미캐피탈은 12-23 기업회생을 신청할 예정이고 추가 업체 A대부 의혹(64개 금융사·약 1,500억원)도 불거졌다.": "貸付業者が同じ貸付債権を複数の金融会社に重複して譲渡担保として提供した事態。金監院の現場検査・非措置意見書、貯蓄銀行中央会の全数調査・与信金融協会のキャピタル各社調査に続き、テックメイト・ユミキャピタルは12-23に企業回生を申請する予定で、追加業者A貸付の疑惑（64金融会社・約1,500億ウォン）も浮上した。",
 "대비": "対比",
 "대비 차이를 보여 줍니다.": "との差を示します。",
+"대상": "対象",
 "대상: 신용평점 하위 50% 이하 중·저신용자(2026-06-29 기준 NICE 889점, KCB 875점).": "対象：信用評点下位50％以下の中・低信用者（2026-06-29基準 NICE 889点、KCB 875点）。",
 "대손": "貸倒",
 "대손비용": "貸倒費用",
@@ -6653,6 +6792,8 @@ var SB_JA_DICT = {
 "대주주 지분 처분, 협의 예정일 2027-01-31": "大株主株式処分、協議予定日 2027-01-31",
 "대주주·지배구조": "大株主・支配構造",
 "대주주·특수관계인 신용공여 금지와 거래제한을 지켰는가": "大株主・特殊関係人への与信供与禁止と取引制限を守ったか",
+"대출 초과": "貸出超過",
+"대출금": "貸出金",
 "대출금 용도별": "貸出金の用途別",
 "대출금 운용": "貸出金運用",
 "대출금 운용 규모": "貸出金の運用規模",
@@ -6740,7 +6881,11 @@ var SB_JA_DICT = {
 "막대의 가는 세로 점선은 업권 평균 위치이고, ★는 선택한 은행 중 가장 좋은 값입니다(자산·순익·BIS는 높을수록, 연체율·NPL은 낮을수록 양호). 은행 줄을 누르면 상세 모달이 열립니다.": "バーの細い縦点線は業界平均の位置で、★は選択した銀行のうち最も良い値です（資産・純利益・BISは高いほど、延滞率・NPLは低いほど良好）。銀行の行を押すと詳細モーダルが開きます。",
 "만": "万",
 "만기": "満期",
+"만기 구간 선택": "満期区分の選択",
 "만기 선택": "満期選択",
+"만기구조 보기 설정": "満期構造の表示設定",
+"만기구조 은행명 검색": "満期構造の銀行名検索",
+"만기구조를 볼 은행 선택": "満期構造を見る銀行の選択",
 "매일경제 2026-12-23": "毎日経済 2026-12-23",
 "매일경제 2026-12-23 · 더벨 2026-12-23": "毎日経済 2026-12-23 · TheBell 2026-12-23",
 "매일경제 2026-12-28 · 금융위원회": "毎日経済 2026-12-28 · 金融委員会",
@@ -6823,6 +6968,7 @@ var SB_JA_DICT = {
 "바로저축은행": "バロ貯蓄銀行",
 "반영 불가": "反映不可",
 "반영 완료": "反映完了",
+"방향": "方向",
 "배경": "背景",
 "버블 크기": "バブルサイズ",
 "버튼을 누르면 그 시각의 시세로 바뀌며, 이후 시장 상황에 따라 달라집니다.": "ボタンを押すとその時点の相場に切り替わり、その後の市場状況によって変わります。",
@@ -6929,10 +7075,13 @@ var SB_JA_DICT = {
 "비고(관측일 상이)": "備考(観測日相違)",
 "비교": "比較",
 "비교 값이 없습니다": "比較値がありません",
+"비교 은행": "比較銀行",
+"비교 은행 (선택)": "比較銀行（選択）",
 "비교 지표 선택": "比較指標の選択",
 "비교할 은행 A": "比較する銀行A",
 "비교할 은행 B": "比較する銀行B",
 "비교할 은행 C": "比較する銀行C",
+"비교할 은행 선택": "比較する銀行の選択",
 "비교할 은행을 하나 이상 골라 주세요.": "比較する銀行を1つ以上選んでください。",
 "비대면 세바퀴정기예금": "非対面セバクィ定期預金",
 "비대면 회전식 정기예금": "非対面回転式定期預金",
@@ -6941,6 +7090,7 @@ var SB_JA_DICT = {
 "비율 지표는 합계를 내지 않아 79개사 평균으로 보여 줍니다.": "比率指標は合計しないため、79社平均で表示します。",
 "비조치의견서": "非措置意見書",
 "비중": "比率",
+"비중(%)": "比重（％）",
 "비즈니스포스트 — 국회 대치에 저축은행 부실 공동분담 연장 ‘진통’, 결손 규모 3조5천억으로 불어날 수도": "ビジネスポスト — 国会対立で貯蓄銀行不良の共同分担延長が「難航」、欠損規模3兆5,000億に膨らむ恐れも",
 "비트코인": "ビットコイン",
 "비트코인 일봉": "ビットコイン 日足",
@@ -6977,6 +7127,7 @@ var SB_JA_DICT = {
 "상세보기": "詳細を見る",
 "상세보기 →": "詳細を見る →",
 "상승 폭 최대": "上昇幅最大",
+"상위 10": "上位10",
 "상위 10개사": "上位10社",
 "상태": "状態",
 "상품": "商品",
@@ -7010,6 +7161,8 @@ var SB_JA_DICT = {
 "선택 안 함": "未選択",
 "선택 안 함 (해제)": "未選択（解除）",
 "선택 없음": "選択なし",
+"선택 은행": "選択銀行",
+"선택 해제 ✕": "選択解除 ✕",
 "선택을 모두 해제했습니다.": "選択をすべて解除しました。",
 "선택한 은행 중 가장 좋은 값": "選択した銀行の中で最も良い値",
 "선택한 점검 항목의 조문·키워드와 연결된 사례입니다. 카드를 누르면 상세 제재내용이 열립니다.": "選択したチェック項目の条文・キーワードに関連する事例です。カードを押すと制裁内容の詳細が開きます。",
@@ -7227,6 +7380,7 @@ var SB_JA_DICT = {
 "업계 분석": "業界分析",
 "업권": "業界",
 "업권 3분기 누적 순이익 8,856억원…3개 분기 연속 흑자": "業界の第3四半期累計純利益8,856億ウォン…3四半期連続の黒字",
+"업권 · 선택 은행 만기구조": "業界・選択銀行の満期構造",
 "업권 건전성 지표 추이": "業界の健全性指標の推移",
 "업권 벤치마크: 업권 전체(금융위, 2026-09-30) 2.85%(6.9조 원, 전분기 대비 -0.78%p) · 우리 집계 55개사 부분집계 3.96%와 범위 다름": "業界ベンチマーク：業界全体（金融委、2026-09-30）2.85％（6.9兆ウォン、前四半期比 -0.78％p）· 当集計55社の部分集計3.96％とは範囲が異なる",
 "업권 부실채권 비율 7.95%…2024년 3분기 11.16%에서 회복": "業界の不良債権比率7.95％…2024年第3四半期11.16％から回復",
@@ -7234,11 +7388,13 @@ var SB_JA_DICT = {
 "업권 영향": "業界への影響",
 "업권 영향 완화 장치: 공적보증(HUG·HF) 사업장·LH 시행 사업장 등은 규제 예외, 자기자본 산정 시 투입예정 자본·후순위대출을 보완자본으로 인정, 최초 취급 시점 기준을 사업 종료까지 적용.": "業界影響を緩和する措置：公的保証（HUG・HF）事業場・LH施行事業場などは規制の例外、自己資本の算定に投入予定資本・後順位貸出を補完資本として認定、初回取扱い時点の基準を事業終了まで適用。",
 "업권 영향: 캐피탈사는 후순위 익스포저가 높아 회수 위험이 크나, 타 사 개별 익스포저는 100~200억 원 수준으로 업권 전반 확산은 제한적 전망": "業界への影響：キャピタル各社は後順位エクスポージャーが高く回収リスクが大きいが、他社の個別エクスポージャーは100億〜200億ウォン水準にとどまり、業界全体への拡散は限定的との見通し",
+"업권 전체": "業界全体",
 "업권 전체(금융위, 2026-09-30) 2.85%(6.9조 원, 전분기 대비 -0.78%p) · 우리 집계 55개사 부분집계 3.96%와 범위 다름": "業界全体（金融委、2026-09-30）2.85％（6.9兆ウォン、前四半期比 -0.78％p）· 当集計55社の部分集計3.96％とは範囲が異なる",
 "업권 평균": "業界平均",
 "업권 평균 15.5%": "業界平均 15.5％",
 "업권 평균 6.2%": "業界平均 6.2％",
 "업권 평균 BIS비율·연체율은?": "業界平均のBIS比率・延滞率は？",
+"업권 평균 대비": "業界平均比",
 "업권 합계": "業界合計",
 "업권 핵심 요약": "業界の核心要約",
 "업권·은행별 이슈": "業界・銀行別イシュー",
@@ -7412,9 +7568,15 @@ var SB_JA_DICT = {
 "예상": "予想",
 "예상 당기순이익": "予想当期純利益",
 "예수금": "預貯金",
+"예수금 대비": "預金比",
+"예수금 대비 %": "預金比（％）",
+"예수금 중 3개월 이하 비중 40% 이상": "預金のうち3か月以下比重40％以上",
+"예수금 초과": "預金超過",
 "예수금 평균잔액": "預貯金平均残高",
 "예수금 평균잔액 가중(2026 1~3분기) · 단순평균": "預貯金平均残高で加重（2026 1〜3月期）· 単純平均",
 "예수금 형태별": "預貯金の形態別",
+"예수금·대출금 잔존만기 구조": "預金・貸出金の残存満期構造",
+"예수금·대출금 잔존만기 구조.": "預金・貸出金の残存満期構造。",
 "예수부채 (억원)": "預受負債 (億ウォン)",
 "예시": "例",
 "예치금 증가": "預け金増加",
@@ -7730,6 +7892,7 @@ var SB_JA_DICT = {
 "자체 채무조정 정상화 요건 단축": "自行債務調整の正常化要件の短縮",
 "작성자(닉네임)": "作成者（ニックネーム）",
 "작성자(닉네임) 선택 · 비우면 익명": "作成者（ニックネーム） 任意・空欄なら匿名",
+"잔액(억원)": "残高（億ウォン）",
 "잠정치": "暫定値",
 "잠정치·회계기준 차이 등 12개 항목": "暫定値・会計基準の違いなど12項目",
 "장 마감": "取引終了",
@@ -7857,6 +8020,7 @@ var SB_JA_DICT = {
 "전일 대비": "前日比",
 "전자금융·IT보안": "電子金融・ITセキュリティ",
 "전체": "全体",
+"전체 79": "全体79",
 "전체 85건 보기 →": "全体85件を見る →",
 "전체 86건 보기 →": "全体86件を見る →",
 "전체 법령": "全体法令",
@@ -8211,6 +8375,7 @@ var SB_JA_DICT = {
 "평택": "平沢",
 "평택저축은행": "平沢貯蓄銀行",
 "표 · 모바일 카드": "表 · モバイルカード",
+"표 필터": "表のフィルター",
 "표시 범위": "表示範囲",
 "표시 위치": "表示位置",
 "표시:": "表示:",
@@ -12639,6 +12804,7 @@ const ACC_CFG = {
     items: [
       { key:'deposits-12m',    sum:'저축은행 79개사 · 최고 우대금리 높은 순' },
       { key:'deposits-struct', sum:'형태별(요구불·거치식·적립식) · 예금자별(개인·법인) 비중' },
+      { key:'deposits-maturity', sum:'구간·누적 · 예수금/대출금/GAP · 79개사' },
       { key:'deposits-rate',   sum:'1~3분기 평균 수신금리 vs 12월 최고금리' },
       { key:'deposits-table',  sum:'총수신·예금 비중·평균금리 9개 지표 표' }
     ]
@@ -12964,6 +13130,37 @@ function ensureFundingDesk(){
   });
   return fundingDeskPromise;
 }
+/* 수신 탭 만기구조(예수금·대출금 잔존만기, v121) —
+   수신 탭에 처음 들어올 때만 maturity-desk.js 와 maturity-data.json 을 내려받습니다. */
+let maturityDeskPromise = null;
+function ensureMaturityDesk(){
+  if (window.MaturityDesk && window.MaturityDesk.mount) return Promise.resolve(window.MaturityDesk);
+  if (maturityDeskPromise) return maturityDeskPromise;
+  maturityDeskPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/maturity-desk.js';
+    s.async = true;
+    s.onload = () => {
+      if (window.MaturityDesk && window.MaturityDesk.mount) {
+        Promise.resolve(window.MaturityDesk.mount()).then(() => resolve(window.MaturityDesk)).catch((e) => {
+          maturityDeskPromise = null;
+          reject(e);
+        });
+      } else {
+        maturityDeskPromise = null;
+        reject(new Error('maturity-desk-no-api'));
+      }
+    };
+    s.onerror = () => {
+      maturityDeskPromise = null;
+      const r = document.getElementById('maturity-desk');
+      if (r) r.innerHTML = '<p class="sec-desc" style="padding:24px 0;color:#475569;font-weight:600">만기구조 모듈을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
+      reject(new Error('maturity-desk-load-failed'));
+    };
+    document.head.appendChild(s);
+  });
+  return maturityDeskPromise;
+}
 /* 재무·여신 탭 3단계(금리·경영지표 상관관계·시뮬레이터 금리 시나리오) —
    재무·여신 탭에 처음 들어올 때만 fin-rates.js 와 fin-rates.json 을 내려받습니다. */
 let finRatesPromise = null;
@@ -13089,6 +13286,7 @@ function applySubTab(view, sub, opts){
     if (sub === 'rank') requestAnimationFrame(() => { renderDepRank(); renderRateCmp(); });
     requestAnimationFrame(() => { try { renderRateChangeStrip(); } catch (e) {} });
     ensureFundingDesk().then(() => { try { window.FundingDesk.show(sub); } catch (e) {} }).catch(() => {});
+    ensureMaturityDesk().then(() => { try { window.MaturityDesk.show(); } catch (e) {} }).catch(() => {});
   } else if (view === 'banks') {
     /* 재무·여신 탭: 시뮬레이터 금리 시나리오·상관관계 서브는 fin-rates.js 를 탭 진입 시 1회 지연 로딩 */
     if (sub === 'loans') requestAnimationFrame(() => renderLoans());
@@ -16559,7 +16757,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   /* ---------- 내장 데이터 로딩 (1회 캐시 · 외부 API 없음) ---------- */
   var STORE = {}, DATA = {};
-  var URLS = { funding:'funding-data.json', fin:'fin-rates.json', market:'market-rates.json', compliance:'compliance-data.json', compliance2:'compliance-phase2.json', phase2:'risk-phase2.json', guide:'risk-guide.json', briefing:'daily-briefing.json', radar:'risk-radar.json', ifrs:'risk-ifrs.json' };
+  var URLS = { funding:'funding-data.json', fin:'fin-rates.json', market:'market-rates.json', compliance:'compliance-data.json', compliance2:'compliance-phase2.json', phase2:'risk-phase2.json', guide:'risk-guide.json', briefing:'daily-briefing.json', radar:'risk-radar.json', ifrs:'risk-ifrs.json', maturity:'maturity-data.json' };
   function fetchJson(url){
     return fetch(url, { cache: 'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
@@ -16607,6 +16805,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (/기준금리|국고채|시장금리|연준|한국은행|한은|금통위|fomc|은행채|cd금리|수익률|회사채|시장/.test(flat)) keys.push('market');
     if (isMarketFlat(flat) && keys.indexOf('market') < 0) keys.push('market');
     if (isRiskRuleFlat(flat) || isIfrsDeskFlat(flat)) keys.push('guide');
+    if (isMaturityQ(flat)) keys.push('maturity');
     return keys;
   }
 
@@ -21170,6 +21369,165 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       chips: ['중금리대출 금리상한', '민간중금리대출 금리상한은?']
     };
   }
+  /* ---------- v121: 잔존만기 구조 — 예수금·대출금·GAP 만기구조 (maturity-data.json) ---------- */
+  var MAT_CUM_LAB = ['3개월 이하', '6개월 이하', '1년 이하', '3년 이하', '3년 초과'];
+  var MAT_BUC_LAB = ['3개월 이하', '3~6개월', '6~12개월', '1년 초과'];
+  function isMaturityQ(flat) {
+    var f = String(flat || '');
+    if (/만기구조|잔존만기|만기분포|만기구간/.test(f)) return true;
+    if (/만기\s*(갭|gap)/.test(f)) return true;
+    if (/(3개월|6개월|12개월|1년|3년)\s*(갭|gap)/.test(f)) return true;
+    if (/(3개월|6개월|3\s*[~〜\-–]\s*6\s*개월|6\s*[~〜\-–]\s*12\s*개월)(이하|초과)?(의)?(예수금|대출금|수신|여신)/.test(f)) return true;
+    if (/(예수금|대출금|수신|여신)의?(잔존)?만기|만기의?(예수금|대출금|수신|여신)/.test(f)) return true;
+    if (/만기/.test(f)) {
+      if (/정기예금|예금금리|금리|상품|특판|중도해지/.test(f)) return false;
+      if (/(예수금|대출금|수신|여신)/.test(f)) return true;
+      if (/(3개월|6개월|1년|3년|1년초과|3년초과)/.test(f) && /(이하|초과|누적|구간|비중|잔액)/.test(f)) return true;
+    }
+    if (/(3\s*[~〜\-–]\s*6\s*개월|6\s*[~〜\-–]\s*12\s*개월)/.test(f)) return true;
+    return false;
+  }
+  function matPct(v, tot) { return (isNum(v) && tot) ? f2(v / tot * 100) + '%' : '–'; }
+  function matF(v) { return isNum(v) ? amtEok(v) : '–'; }
+  function matBucket(arr) { return arr ? [arr[0], arr[1] - arr[0], arr[2] - arr[1], arr[6] - arr[2]] : null; }
+  function matBankTable(rec) {
+    var head = ['구분', '3개월 이하', '6개월 이하', '1년 이하', '3년 이하', '3년 초과', '합계'];
+    var rows = [];
+    if (rec.dep) rows.push(['예수금'].concat([0, 1, 2, 3, 4].map(function (i) { return matF(rec.dep[i]) + ' (' + matPct(rec.dep[i], rec.dep[6]) + ')'; })).concat([matF(rec.dep[6])]));
+    if (rec.loan) rows.push(['대출금'].concat([0, 1, 2, 3, 4].map(function (i) { return matF(rec.loan[i]) + ' (' + matPct(rec.loan[i], rec.loan[6]) + ')'; })).concat([matF(rec.loan[6])]));
+    if (rec.dep && rec.loan) rows.push(['GAP(대출−예수)'].concat([0, 1, 2, 3, 4, 6].map(function (i) { return matF(rec.loan[i] - rec.dep[i]); })));
+    return { head: head, align: ['l', 'num', 'num', 'num', 'num', 'num', 'num'], rows: rows };
+  }
+  function ansMaturity(q, flat, D, sbHits, per) {
+    var M = D && D.maturity;
+    if (!M || !M.banks) return null;
+    if (per && per.period !== '2026-09') {
+      return {
+        lead: '잔존만기 구조 데이터는 <b>2026년 3분기말(2026-09-30)</b> 기준만 제공합니다. ' + esc(per.label) + ' 기준 만기구조는 보유하고 있지 않습니다.',
+        note: '저축은행중앙회 소비자포털 통일경영공시 2026년 3분기(2026.09.30) 자료입니다.',
+        chips: ['BNK저축은행 잔존만기 3개월 예수금', '업권 전체 만기구조', 'JT저축은행 6개월 이하 예수금']
+      };
+    }
+    var AGG = M.agg;
+    var byName = {}; M.banks.forEach(function (b) { byName[b.n] = b; });
+    var names = [];
+    sbHits.forEach(function (e) { if (byName[e.name] && names.indexOf(e.name) < 0) names.push(e.name); });
+    var reqCum = [], reqPure = [];
+    function addA(arr, k) { if (arr.indexOf(k) < 0) arr.push(k); }
+    if (/(3\s*[~〜\-–]\s*6\s*개월|3~6)/.test(flat)) addA(reqPure, 1);
+    if (/(6\s*[~〜\-–]\s*12\s*개월|6~12)/.test(flat)) addA(reqPure, 2);
+    if (/1년\s*초과|12개월\s*초과/.test(flat)) addA(reqPure, 3);
+    if (/3년\s*초과/.test(flat)) addA(reqCum, 4);
+    if (/3년\s*이하/.test(flat)) addA(reqCum, 3);
+    if (/(1년|12개월)\s*이하/.test(flat)) addA(reqCum, 2);
+    if (/6개월\s*이하/.test(flat)) addA(reqCum, 1);
+    if (/3개월\s*이하/.test(flat)) addA(reqCum, 0);
+    if (/3개월/.test(flat) && !/(3\s*[~〜\-–]\s*6)/.test(flat)) addA(reqCum, 0);
+    if (/6개월/.test(flat) && !/(3\s*[~〜\-–]\s*6|6\s*[~〜\-–]\s*12)/.test(flat) && !/6개월\s*이하/.test(flat)) addA(reqCum, 1);
+    var matNote = '저축은행중앙회 소비자포털 통일경영공시 2026년 3분기(2026.09.30) 「자금의 조달 및 운용현황 ⑵ 만기구조」 기준 · 단위 억원 · 괄호 안은 합계 대비 비중. 공시표의 누적(3개월 이하·6개월 이하·1년 이하·3년 이하·3년 초과)과 구간(비누적, 3~6개월·6~12개월·1년 초과)을 구분했습니다. 구간은 누적값 차이(3~6개월 = 6개월 이하 − 3개월 이하, 1년 초과 = 합계 − 1년 이하)로 계산했습니다.';
+    var cfgTail = ' 예수금은 78개사(한성 제외), 대출금·GAP은 77개사(한성·대원 제외) 합계입니다.';
+
+    if (names.length === 1) {
+      var rec = byName[names[0]], nm = esc(rec.n), short = shortBank(rec.n);
+      if (rec.flag === 'disclosure-invalid') {
+        return {
+          lead: '<b>' + nm + '</b>은 공시 원문 만기구조가 누적 단조성을 위반해(예수금 1년 이하 1,682억 > 3년 이하 4억, 예수금 합계 4억 등) 확인 불가로 처리했습니다. 원문 수치를 그대로 해석해 답하지 않습니다.',
+          note: matNote + ' 한성저축은행은 업권 합계에서도 제외했습니다.',
+          chips: ['BNK저축은행 잔존만기 3개월 예수금', 'JT저축은행 6개월 이하 예수금', '업권 전체 만기구조']
+        };
+      }
+      var d = rec.dep || null, l = rec.loan || null;
+      var lead = '<b>' + nm + '</b>의 2026년 9월말(3분기) 잔존만기 구조입니다. ';
+      var parts = [];
+      if (d) {
+        if (reqPure.length) {
+          var bd = matBucket(d);
+          parts.push('[구간(비누적) 예수금] ' + reqPure.map(function (i) { return MAT_BUC_LAB[i] + ' <b>' + matF(bd[i]) + '(' + matPct(bd[i], d[6]) + ')</b>'; }).join(' · '));
+        }
+        if (reqCum.length) {
+          parts.push('[누적 예수금] ' + reqCum.map(function (i) { return MAT_CUM_LAB[i] + ' <b>' + matF(d[i]) + '(' + matPct(d[i], d[6]) + ')</b>'; }).join(' · '));
+        }
+        if (!reqPure.length && !reqCum.length) {
+          parts.push('예수금 3개월 이하 <b>' + matF(d[0]) + '(' + matPct(d[0], d[6]) + ')</b> · 6개월 이하 누적 ' + matF(d[1]) + '(' + matPct(d[1], d[6]) + ') · 1년 이하 ' + matF(d[2]) + '(' + matPct(d[2], d[6]) + ')');
+        }
+      }
+      if (d && l) {
+        parts.push('대출금 3개월 이하 ' + matF(l[0]) + '(' + matPct(l[0], l[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(l[0] - d[0]) + '</b>' + ((reqCum.length || reqPure.length) ? '' : ' · 6개월 GAP ' + matF(l[1] - d[1])));
+      } else if (d && !l) {
+        parts.push('대출금(1) 행이 공시 원문에서 공란이라 대출금·GAP 만기구조는 <b>확인 불가</b>입니다');
+      }
+      lead += parts.join('. ') + '.';
+      if (d) lead += ' (예수금 합계 ' + matF(d[6]) + ')';
+      return {
+        lead: lead,
+        table: matBankTable(rec),
+        note: matNote,
+        chips: [short + ' 3개월 이하 예수금', short + ' 3~6개월 예수금', short + ' 6개월 이하 예수금']
+      };
+    }
+
+    if (names.length >= 2) {
+      if (names.length > 3) {
+        return {
+          lead: '기관 비교는 한 번에 2~3개사까지 도와드립니다. 비교할 은행을 2~3곳으로 줄여 주세요.',
+          note: matNote,
+          chips: [names[0] + ' 잔존만기 3개월 예수금', names[1] + ' 잔존만기 3개월 예수금']
+        };
+      }
+      var head = ['구분', '3개월 이하 예수금', '6개월 이하 누적', '1년 이하 누적', '3개월 GAP', '6개월 GAP'];
+      var rows = names.map(function (n) {
+        var r = byName[n]; var dd = r.dep, ll = r.loan;
+        var cells = [shortBank(r.n) + (r.flag === 'disclosure-invalid' ? ' (확인 불가)' : '')];
+        cells.push(dd ? matF(dd[0]) + ' (' + matPct(dd[0], dd[6]) + ')' : '확인 불가');
+        cells.push(dd ? matF(dd[1]) + ' (' + matPct(dd[1], dd[6]) + ')' : '확인 불가');
+        cells.push(dd ? matF(dd[2]) + ' (' + matPct(dd[2], dd[6]) + ')' : '확인 불가');
+        cells.push((dd && ll) ? matF(ll[0] - dd[0]) : '확인 불가');
+        cells.push((dd && ll) ? matF(ll[1] - dd[1]) : '확인 불가');
+        return cells;
+      });
+      var shorts = names.map(function (n) { return shortBank(n); });
+      return {
+        lead: '<b>' + esc(shorts.join(' vs ')) + '</b>의 2026년 9월말(3분기) 잔존만기 구조 비교입니다(예수금 기준, 누적). 괄호 안은 합계 대비 비중입니다.',
+        table: { head: head, align: ['l', 'num', 'num', 'num', 'num', 'num'], rows: rows },
+        note: matNote,
+        chips: [shorts[0] + ' 3~6개월 예수금', shorts[1] + ' 3~6개월 예수금', '업권 전체 만기구조']
+      };
+    }
+
+    /* 업권 전체 */
+    var ad = AGG.dep.v, al = AGG.loan.v, ag = AGG.gap.v;
+    var nd = AGG.dep.n, nl = AGG.loan.n, ng = AGG.gap.n;
+    var lead2 = '저축은행 79개사 중 만기구조를 확인할 수 있는 <b>예수금 ' + nd + '개사 · 대출금 ' + nl + '개사</b> 합계 기준(2026년 9월말)입니다. ';
+    var p2 = [];
+    if (reqPure.length) {
+      var ab = matBucket(ad);
+      p2.push('[구간(비누적) 예수금] ' + reqPure.map(function (i) { return MAT_BUC_LAB[i] + ' <b>' + matF(ab[i]) + '(' + matPct(ab[i], ad[6]) + ')</b>'; }).join(' · '));
+    }
+    if (reqCum.length) {
+      p2.push('[누적 예수금] ' + reqCum.map(function (i) { return MAT_CUM_LAB[i] + ' <b>' + matF(ad[i]) + '(' + matPct(ad[i], ad[6]) + ')</b>'; }).join(' · '));
+    }
+    if (!reqPure.length && !reqCum.length) {
+      p2.push('예수금 3개월 이하 <b>' + matF(ad[0]) + '(' + matPct(ad[0], ad[6]) + ')</b> · 6개월 이하 누적 ' + matF(ad[1]) + '(' + matPct(ad[1], ad[6]) + ') · 1년 이하 ' + matF(ad[2]) + '(' + matPct(ad[2], ad[6]) + ')');
+    }
+    p2.push('대출금 3개월 이하 ' + matF(al[0]) + '(' + matPct(al[0], al[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(ag[0]) + '</b> · 6개월 GAP ' + matF(ag[1]));
+    lead2 += p2.join('. ') + '.';
+    var tblA = {
+      head: ['구분', '3개월 이하', '6개월 이하', '1년 이하', '3년 이하', '3년 초과', '합계'],
+      align: ['l', 'num', 'num', 'num', 'num', 'num', 'num'],
+      rows: [
+        ['예수금 (' + nd + '개사)'].concat([0, 1, 2, 3, 4].map(function (i) { return matF(ad[i]) + ' (' + matPct(ad[i], ad[6]) + ')'; })).concat([matF(ad[6])]),
+        ['대출금 (' + nl + '개사)'].concat([0, 1, 2, 3, 4].map(function (i) { return matF(al[i]) + ' (' + matPct(al[i], al[6]) + ')'; })).concat([matF(al[6])]),
+        ['GAP (' + ng + '개사)'].concat([0, 1, 2, 3, 4, 6].map(function (i) { return matF(ag[i]); }))
+      ]
+    };
+    return {
+      lead: lead2,
+      table: tblA,
+      note: matNote + cfgTail + ' 한성은 공시 원문 누적 불일치로, 대원은 대출금 공란으로 각각 제외했습니다.',
+      chips: ['BNK저축은행 잔존만기 3개월 예수금', 'JT저축은행 6개월 이하 예수금', '업권 전체 3~6개월 예수금']
+    };
+  }
+
   function answerQuestion(q, D){
     var flat = unsp(q);
     var aliases = buildAliases(D);
@@ -21186,6 +21544,11 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     /* v117: 토담대(토지담보대출) 연체율 가드 — 전체여신·PF 연체율로 대체하지 않습니다. */
     var todamAns = ansTodamDelinq(flat, sbHits, bankName);
     if (todamAns) return todamAns;
+    /* v121: 잔존만기 구조 — 예수금·대출금·GAP 만기구조 (maturity-data.json) */
+    if (isMaturityQ(flat) && !isComplianceQ(flat, D)) {
+      var matAns = ansMaturity(q, flat, D, sbHits, per);
+      if (matAns) return matAns;
+    }
     /* v113: 두 곳 이상 기관이 잡힌 질문 — 첫 기관만 답하지 않고 비교하거나 미지원을 알립니다. */
     if (sbHits.length > 1 && !isComplianceQ(flat, D)) {
       var mb = ansMultiBank(sbHits.map(function(e){ return e.name; }), D, flat, per);

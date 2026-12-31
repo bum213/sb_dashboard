@@ -1,8 +1,13 @@
-/* 모두의 저축은행 — 수신 탭: 예수금·대출금 잔존만기 구조 (v121)
+/* 모두의 저축은행 — 수신 탭: 예수금·대출금 잔존만기 구조 (v122)
  * -----------------------------------------------------------------------------
  * · 저축은행 79개사 2026년 3분기 통일경영공시(2026.09.30) 「7. 자금의 조달 및 운용현황 ⑵ 만기구조」.
  * · maturity-data.json 만 읽습니다(외부 API·LLM 없음). 없는 값은 null → '확인 불가'로 표시합니다.
  * · 수신 탭에 들어와 #maturity-desk 가 보일 때 index.html 이 이 파일을 1회 지연 로딩합니다.
+ * · v122: 상단 '내 기준 저축은행'(window.SBMyBank · sb:mybank) 연동 —
+ *   표 행·비교 차트 라벨·상세 헤더·툴팁에 data-mybank / data-mybank-name / data-mybank-badge="1" 로
+ *   기준 은행 배지·강조를 표시하고, 기준 은행을 기본 선택 은행으로 자동 반영합니다.
+ *   사용자가 직접 고르거나 선택 해제한 뒤에는 기준 은행을 새로 바꾸기 전까지 덮어쓰지 않습니다.
+ * · v122: `자산 상위순` 정렬 칩 — 기존 79개사 데이터(window.SB79)의 총자산(2026.09.30 공시)을 그대로 써서 내림차순 정렬합니다.
  * -----------------------------------------------------------------------------
  */
 (function () {
@@ -15,6 +20,8 @@
   var mounted = false, loadP = null, builtLang = '';
   var ROOT = null, tipEl = null, tipOn = false, chartSig = '';
   var S = { target: 'dep', basis: 'bucket', unit: 'pct', bucket: 0, sortKey: null, sortDir: -1, filter: 'all', q: '', a: '', b: '' };
+  var userPicked = false; /* v122: 만기구조에서 은행을 직접 고르거나 해제했는지 — 기준 은행 자동 반영 방지 */
+  var ASSETS = {}; /* v122: 총자산(억원, 2026.09.30 공시) — window.SB79(기존 79개사 데이터)에서 그대로 가져와 재사용 */
 
   /* ---------- 언어·숫자 헬퍼 ---------- */
   function isJa() {
@@ -111,6 +118,73 @@
     return arr ? arr[6] : null;
   }
 
+  /* ---------- v122: 자산 상위순 정렬 — 기존 대시보드 총자산(SB79.banks[].snapshot.assets, 2026.09.30 공시) 재사용 ---------- */
+  function loadAssetsFromSB79() {
+    var list = null;
+    try { if (window.SB79 && Array.isArray(window.SB79.banks)) list = window.SB79.banks; } catch (e) {}
+    if (!list || !list.length) return false;
+    var m = {};
+    list.forEach(function (x) {
+      var a = (x && x.snapshot) ? x.snapshot.assets : null;
+      if (isNum(a)) m[x.name] = a;
+    });
+    ASSETS = m;
+    return true;
+  }
+  function assetOf(b) {
+    var a = b ? ASSETS[b.n] : null;
+    return isNum(a) ? a : null;
+  }
+  function toggleAssetSort() {
+    if (S.sortKey === 'assets') { S.sortKey = null; S.sortDir = -1; }
+    else { S.sortKey = 'assets'; S.sortDir = -1; }
+    renderTable();
+  }
+
+  /* ---------- v122: 내 기준 저축은행 연동 ---------- */
+  function myBankName() {
+    try { if (window.SBMyBank) return window.SBMyBank.name || ''; } catch (e) {}
+    try { return localStorage.getItem('sb_ref_bank') || ''; } catch (e) { return ''; }
+  }
+  function myBankApply(root) {
+    try { if (window.SBMyBank && window.SBMyBank.apply) window.SBMyBank.apply(root || ROOT || document); } catch (e) {}
+  }
+  function codeForBankName(name) {
+    if (!name) return '';
+    var i, b, norm = null;
+    try { norm = (window.SBMyBank && window.SBMyBank.normName) ? window.SBMyBank.normName : null; } catch (e) {}
+    var nrm = norm ? norm(name) : '';
+    for (i = 0; i < BANKS.length; i++) {
+      b = BANKS[i];
+      if (b.n === name) return b.s;
+      if (norm && nrm && norm(b.n) === nrm) return b.s;
+    }
+    return '';
+  }
+  /* 기준 저축은행을 기본 선택 은행(S.a)으로 반영한다.
+     force=false 이고 사용자가 이미 직접 고르거나 해제했으면(userPicked) 건드리지 않는다. */
+  function syncRefSelection(name, force) {
+    if (userPicked && !force) return false;
+    var nm = name || '';
+    var code = nm ? codeForBankName(nm) : '';
+    if (nm && !code) return false;
+    var next = code || '';
+    if (S.a === next) return false;
+    S.a = next;
+    if (S.b && S.b === S.a) S.b = '';
+    return true;
+  }
+  /* 상단 '내 기준 저축은행'을 바꾸거나 해제하면 마운트된 만기구조에 즉시 반영한다. */
+  function onMyBankEvent(e) {
+    var nm = (e && e.detail && e.detail.name) || '';
+    if (!mounted || !D) return;
+    userPicked = false;
+    hideTip();
+    syncRefSelection(nm, true);
+    renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop();
+    myBankApply(ROOT);
+  }
+
   /* ---------- 상태 ---------- */
   function setTarget(t) {
     if (S.target === t) return;
@@ -136,12 +210,14 @@
   }
   function selectBank(sk) {
     if (!sk) return;
+    userPicked = true;
     if (S.a === sk) S.a = ''; else { S.a = sk; if (S.b === sk) S.b = ''; }
     hideTip();
     renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop();
   }
   function clearBanks() {
     if (!S.a && !S.b) return;
+    userPicked = true;
     S.a = ''; S.b = ''; hideTip();
     renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop();
   }
@@ -250,8 +326,9 @@
       chartSig = sig;
       var html = '';
       rows.forEach(function (r) {
-        html += '<div class="mat-brow"' + (r.role ? ' data-role="' + r.role + '"' : '') + '>' +
-          '<div class="mat-blb"><b>' + esc(r.label) + '</b><span>' + esc(r.sub) + '</span></div>';
+        var isBankRow = r.k !== 'agg';
+        html += '<div class="mat-brow"' + (r.role ? ' data-role="' + r.role + '"' : '') + (isBankRow ? ' data-mybank="' + esc(r.label) + '"' : '') + '>' +
+          '<div class="mat-blb"><b' + (isBankRow ? ' data-mybank-name="' + esc(r.label) + '" data-mybank-badge="1"' : '') + '>' + esc(r.label) + '</b><span>' + esc(r.sub) + '</span></div>';
         if (S.target === 'gap') {
           html += '<div class="mat-track mat-track-gap" data-rk="' + esc(r.k) + '">' +
             '<div class="mat-half mat-hl">' + [0, 1, 2, 3].map(function (b) { return segHtml(r.k, b); }).join('') + '</div>' +
@@ -266,6 +343,7 @@
       host.innerHTML = html;
     }
     updateBars();
+    myBankApply(host);
   }
 
   function updateBars() {
@@ -349,7 +427,7 @@
     if (!S.a || !BY[S.a]) { host.hidden = true; host.innerHTML = ''; return; }
     host.hidden = false;
     var a = BY[S.a];
-    var html = '<div class="mat-det-head"><div><b>' + esc(a.n) + '</b> <span class="tag">' + T('선택 은행', '選択銀行') + '</span></div>' +
+    var html = '<div class="mat-det-head"><div><b data-mybank-name="' + esc(a.n) + '" data-mybank-badge="1">' + esc(a.n) + '</b> <span class="tag">' + T('선택 은행', '選択銀行') + '</span></div>' +
       '<button type="button" class="mat-clear-btn" id="mat-clear-det">' + T('선택 해제 ✕', '選択解除 ✕') + '</button></div>';
     var fn = flagNote(a);
     if (fn) html += '<p class="mat-flag">' + esc(fn) + '</p>';
@@ -358,7 +436,7 @@
     if (S.b && BY[S.b] && S.b !== S.a) {
       var b = BY[S.b];
       var fnb = flagNote(b);
-      html += '<div class="mat-det-head mat-det-b"><div><b>' + esc(b.n) + '</b> <span class="tag">' + T('비교 은행', '比較銀行') + '</span></div></div>';
+      html += '<div class="mat-det-head mat-det-b"><div><b data-mybank-name="' + esc(b.n) + '" data-mybank-badge="1">' + esc(b.n) + '</b> <span class="tag">' + T('비교 은행', '比較銀行') + '</span></div></div>';
       if (fnb) html += '<p class="mat-flag">' + esc(fnb) + '</p>';
       html += detailTableHtml(S.b);
     }
@@ -374,6 +452,7 @@
       html += '<div class="mat-det-cmp">' + T('업권 평균 대비 예수금 누적 비중 ', '業界平均比 預金累積比重 ') + parts.join(' · ') + '</div>';
     }
     host.innerHTML = html;
+    myBankApply(host);
   }
 
   /* ---------- 렌더: 79개사 표 ---------- */
@@ -388,7 +467,16 @@
     });
     var key = (S.sortKey == null) ? S.bucket : S.sortKey;
     var dir = S.sortDir;
-    if (key === -1) {
+    if (key === 'assets') {
+      list.sort(function (x, y) {
+        var ax = assetOf(x.b), ay = assetOf(y.b);
+        if (!isNum(ax) && !isNum(ay)) return String(x.b.n).localeCompare(String(y.b.n), 'ko');
+        if (!isNum(ax)) return 1;
+        if (!isNum(ay)) return -1;
+        if (ax === ay) return String(x.b.n).localeCompare(String(y.b.n), 'ko');
+        return dir * (ax - ay);
+      });
+    } else if (key === -1) {
       list.sort(function (x, y) { return dir * String(x.b.n).localeCompare(String(y.b.n), 'ko'); });
     } else {
       list.sort(function (x, y) {
@@ -433,8 +521,8 @@
     for (var r = 0; r < list.length; r++) {
       var b = list[r].b;
       var cls = 'mat-tr' + (S.a === b.s ? ' is-a' : '') + (S.b === b.s ? ' is-b' : '');
-      html += '<tr class="' + cls + '" data-s="' + esc(b.s) + '" tabindex="0">' +
-        '<td class="l mat-name">' + esc(b.n) + (b.flag ? ' <span class="mat-warn" title="' + T('공시 원문 확인 불가 항목 있음', '開示原文に確認不可項目あり') + '">!</span>' : '') + '</td>';
+      html += '<tr class="' + cls + '" data-s="' + esc(b.s) + '" data-mybank="' + esc(b.n) + '" tabindex="0">' +
+        '<td class="l mat-name"><span class="mat-nm" data-mybank-name="' + esc(b.n) + '" data-mybank-badge="1">' + esc(b.n) + '</span>' + (b.flag ? ' <span class="mat-warn" title="' + T('공시 원문 확인 불가 항목 있음', '開示原文に確認不可項目あり') + '">!</span>' : '') + '</td>';
       for (var c = 0; c < 5; c++) {
         html += '<td' + (S.bucket === c && c < 4 ? ' class="is-col-hl"' : '') + '>' + cellHtml(list[r], c) + '</td>';
       }
@@ -442,6 +530,11 @@
     }
     if (!list.length) html = '<tr><td colspan="6" class="mat-empty">' + T('조건에 맞는 저축은행이 없습니다.', '条件に合う貯蓄銀行がありません。') + '</td></tr>';
     tbody.innerHTML = html;
+    myBankApply(tbody);
+    var assetSort = (S.sortKey === 'assets');
+    qsa('#mat-sortchips [data-mat-assetsort]').forEach(function (bs) { bs.setAttribute('aria-pressed', assetSort ? 'true' : 'false'); });
+    var hint = document.getElementById('mat-sort-hint');
+    if (hint) { hint.hidden = !assetSort; hint.textContent = assetSort ? T('정렬: 총자산 내림차순', '並び：総資産の降順') : ''; }
     var cnt = document.getElementById('mat-count');
     if (cnt) cnt.textContent = (S.filter === 'top10' ? T('상위 10개사', '上位10社') + ' · ' : '') + list.length + T('개사', '社');
     qsa('#mat-filters [data-mat-filter]').forEach(function (b2) { b2.setAttribute('aria-pressed', b2.getAttribute('data-mat-filter') === S.filter ? 'true' : 'false'); });
@@ -464,9 +557,9 @@
     var s = seriesByKey(rk);
     var name = isAgg ? T('업권 전체', '業界全体') : (BY[rk] ? BY[rk].n : rk);
     var lab = bLabels(S.basis)[b];
-    if (!s) return '<b>' + esc(name) + '</b>';
+    if (!s) return '<b' + (isAgg ? '' : ' class="mat-tip-name" data-mybank-name="' + esc(name) + '"') + '>' + esc(name) + '</b>';
     var arr = targetArr(s, S.target);
-    var head = '<div class="mat-tip-h"><b>' + esc(name) + '</b><span>' + esc(lab) + '</span></div>';
+    var head = '<div class="mat-tip-h"><b' + (isAgg ? '' : ' class="mat-tip-name" data-mybank-name="' + esc(name) + '"') + '>' + esc(name) + '</b><span>' + esc(lab) + '</span></div>';
     if (!arr) return head + '<div class="mat-tip-row">' + T('확인 불가', '確認不可') + '</div>';
     var c = cols(arr, S.basis);
     var amt = c[b];
@@ -498,6 +591,7 @@
     tipEl.innerHTML = html;
     tipEl.hidden = false;
     tipOn = true;
+    myBankApply(tipEl);
     var rr = ROOT.getBoundingClientRect(), sr = seg.getBoundingClientRect();
     positionTip(sr.left - rr.left + sr.width / 2, sr.top - rr.top, sr);
   }
@@ -549,7 +643,7 @@
         '<div class="mat-detail" id="mat-detail" hidden></div>' +
       '</div>' +
       '<div class="mat-tbl-head">' +
-        '<div class="mat-tbl-title"><h3>' + T('79개사 잔존만기 구조', '79社の残存満期構造') + '</h3><span class="result-count" id="mat-count"></span></div>' +
+        '<div class="mat-tbl-title"><h3>' + T('79개사 잔존만기 구조', '79社の残存満期構造') + '</h3><span class="result-count" id="mat-count"></span><span class="mat-sort-hint" id="mat-sort-hint" aria-live="polite" hidden></span></div>' +
         '<div class="mat-tbl-tools">' +
           '<div class="mat-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
           '<input id="mat-q" type="search" placeholder="' + T('은행명 검색', '銀行名検索') + '" aria-label="' + T('만기구조 은행명 검색', '満期構造の銀行名検索') + '"></div>' +
@@ -557,6 +651,9 @@
             '<button type="button" class="chip" data-mat-filter="all" aria-pressed="true">' + T('전체 79', '全体79') + '</button>' +
             '<button type="button" class="chip" data-mat-filter="top10" aria-pressed="false">' + T('상위 10', '上位10') + '</button>' +
             '<button type="button" class="chip" data-mat-filter="m3-40" aria-pressed="false" title="' + T('예수금 중 3개월 이하 비중 40% 이상', '預金のうち3か月以下比重40％以上') + '">' + T('3개월 40%↑', '3か月40％↑') + '</button>' +
+          '</div>' +
+          '<div class="chips mat-filters mat-sortchips" id="mat-sortchips" role="group" aria-label="' + T('표 정렬', '表の並び替え') + '">' +
+            '<button type="button" class="chip" data-mat-assetsort="1" aria-pressed="false" title="' + T('총자산(2026.09.30 공시) 내림차순으로 정렬합니다', '総資産（2026.09.30開示）の降順で並び替えます') + '">' + T('자산 상위순', '総資産上位順') + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -573,12 +670,15 @@
     tipEl = document.getElementById('mat-tip');
     chartSig = '';
     builtLang = langKey();
+    /* v122: 기준 저축은행이 설정돼 있고 사용자가 아직 직접 고르지 않았다면 기본 선택 은행으로 반영 */
+    if (!userPicked) syncRefSelection(myBankName(), false);
     var selA = document.getElementById('mat-sel-a'), selB = document.getElementById('mat-sel-b');
-    if (selA) selA.addEventListener('change', function () { S.a = this.value || ''; if (S.a === S.b) S.b = ''; hideTip(); renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop(); });
-    if (selB) selB.addEventListener('change', function () { S.b = this.value || ''; if (S.b === S.a) S.a = ''; hideTip(); renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop(); });
+    if (selA) selA.addEventListener('change', function () { userPicked = true; S.a = this.value || ''; if (S.a === S.b) S.b = ''; hideTip(); renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop(); });
+    if (selB) selB.addEventListener('change', function () { userPicked = true; S.b = this.value || ''; if (S.b === S.a) S.a = ''; hideTip(); renderSelects(); renderChart(true); renderDetail(); renderTable(); updateClearTop(); });
     var q = document.getElementById('mat-q');
     if (q) q.addEventListener('input', function () { S.q = this.value || ''; renderTable(); });
     renderControls(); renderCards(); renderKpi(); renderChart(true); renderDetail(); renderTable(); renderSelects(); updateClearTop();
+    myBankApply(ROOT);
     return true;
   }
 
@@ -592,6 +692,7 @@
     if ((b = t.closest('[data-mat-bucket]'))) { setBucket(parseInt(b.getAttribute('data-mat-bucket'), 10)); return; }
     if ((b = t.closest('.mat-seg'))) { var bi = parseInt(b.getAttribute('data-b'), 10); setBucket(bi); showTipAt(b); return; }
     if ((b = t.closest('[data-mat-filter]'))) { S.filter = b.getAttribute('data-mat-filter'); renderTable(); return; }
+    if ((b = t.closest('[data-mat-assetsort]'))) { toggleAssetSort(); return; }
     if ((b = t.closest('[data-mat-sort]'))) {
       var col = parseInt(b.getAttribute('data-mat-sort'), 10);
       var cur = (S.sortKey == null) ? S.bucket : S.sortKey;
@@ -639,9 +740,17 @@
           var lb = e.target && e.target.closest ? e.target.closest('.lang-btn') : null;
           if (lb) setTimeout(function () { if (mounted && builtLang !== langKey()) paint(); }, 40);
         });
+        /* v122: 상단 '내 기준 저축은행' 변경·해제 → 만기구조에 즉시 반영 */
+        document.addEventListener('sb:mybank', onMyBankEvent);
+        /* v122: 79개사 데이터(SB79)가 늦게 들어오면 총자산 정렬용 값을 채우고 표를 다시 그린다 */
+        document.addEventListener('sb-banks79', function () {
+          if (!loadAssetsFromSB79()) return;
+          if (mounted && D) renderTable();
+        });
       }
       if (typeof window.__sbRegisterTipCleanup === 'function') window.__sbRegisterTipCleanup(hideTip);
       mounted = true;
+      loadAssetsFromSB79();
       paint();
       return window.MaturityDesk;
     }).catch(function (err) {
@@ -660,5 +769,6 @@
     return Promise.resolve(window.MaturityDesk);
   }
 
-  window.MaturityDesk = { mount: mount, show: show, _state: S, _data: function () { return D; } };
+  window.MaturityDesk = { mount: mount, show: show, _state: S, _data: function () { return D; },
+    _debug: function () { return { a: S.a, b: S.b, picked: userPicked, ref: myBankName() }; } };
 })();

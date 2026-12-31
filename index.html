@@ -2903,6 +2903,22 @@
   .mat-tip-row span{color:#cbd5e1}
   .mat-tip-row b{font-weight:800; font-variant-numeric:tabular-nums}
   .mat-tip-sub{margin-top:4px; color:#94a3b8; font-weight:700}
+  /* v122: 내 기준 저축은행 연동 — 만기구조 표 행·비교 차트 라벨·상세 헤더·툴팁 강조 */
+  #mat-table tbody tr.mat-tr.is-my-bank>td{background:#eef4ff !important; box-shadow:inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
+  #mat-table tbody tr.mat-tr.is-my-bank>td:first-child{box-shadow:inset 3px 0 0 var(--navy), inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
+  #mat-table tbody tr.mat-tr.is-my-bank.is-a>td{background:#e9f7f1 !important}
+  #mat-table tbody tr.mat-tr.is-my-bank.is-a>td:first-child{box-shadow:inset 3px 0 0 #0d9488, inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
+  #mat-table tbody tr.mat-tr.is-my-bank.is-b>td{background:#fff7ed !important}
+  #mat-table tbody tr.mat-tr.is-my-bank.is-b>td:first-child{box-shadow:inset 3px 0 0 #d97706, inset 0 2px 0 var(--navy-2), inset 0 -2px 0 var(--navy-2)}
+  #mat-table tbody tr.mat-tr.is-my-bank:hover>td{background:#e4eeff !important}
+  #mat-table tbody tr.mat-tr.is-my-bank .mat-name{color:var(--navy)}
+  .mat-brow.is-my-bank{background:linear-gradient(90deg,#e8f0ff,#f8fbff); box-shadow:inset 0 0 0 2px var(--navy-2); border-radius:10px}
+  .mat-brow.is-my-bank .mat-blb b{color:var(--navy)}
+  .mat-det-head b.is-my-bank{color:var(--navy)}
+  .mat-tip .mat-tip-name.is-my-bank{color:#fde68a}
+  /* v122: 자산 상위순 정렬 표시 */
+  .mat-sort-hint{display:inline-block; font-size:12px; font-weight:800; color:var(--navy); background:#eef4ff; border:1px solid #c7d7f0; border-radius:999px; padding:2px 9px; white-space:nowrap}
+  .mat-sort-hint[hidden]{display:none}
   @media (max-width:640px){
     .mat-cards{grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
     .mat-bc-val{font-size:19px}
@@ -7879,6 +7895,7 @@ var SB_JA_DICT = {
 "자산 상위 10개사 3분기 순익 769억원…전분기보다 73% 감소": "資産上位10社の第3四半期純利益769億ウォン…前四半期比73％減",
 "자산 상위 5개사를 다시 골랐습니다.": "総資産上位5社を選び直しました。",
 "자산 상위 5개사만 남겼습니다.": "総資産上位5社だけを残しました。",
+"자산 상위순": "総資産上位順",
 "자산건전성": "資産健全性",
 "자산건전성 분류와 대손충당금 적립이 적정한가": "資産健全性の分類と貸倒引当金の積立は適正か",
 "자산건전성·대손충당금": "資産健全性・貸倒引当金",
@@ -8051,6 +8068,7 @@ var SB_JA_DICT = {
 "정렬 방향": "並べ替えの方向",
 "정렬 방향 바꾸기": "並べ替えの方向を変える",
 "정렬 지표": "並べ替え指標",
+"정렬: 총자산 내림차순": "並び：総資産の降順",
 "정보보호": "情報保護",
 "정보보호·신용정보": "情報保護・信用情報",
 "정보주체 권리·자동화평가": "情報主体の権利・自動化評価",
@@ -8230,6 +8248,7 @@ var SB_JA_DICT = {
 "총자산 — 79개사 순위 보기": "総資産 — 79社の順位を見る",
 "총자산 규모가 큰 순입니다. 막대의 파란 점선이 14개사 평균입니다.": "総資産規模の大きい順です。バーの青い点線が14社平均です。",
 "총자산 규모가 큰 순입니다. 막대의 파란 점선이 79개사 평균입니다.": "総資産規模の大きい順です。バーの青い点線が79社平均です。",
+"총자산(2026.09.30 공시) 내림차순으로 정렬합니다": "総資産（2026.09.30開示）の降順で並び替えます",
 "총자산(억원)": "総資産（億ウォン）",
 "총자산이 가까운 4개사": "総資産が近い4社",
 "총칙·정의": "総則・定義",
@@ -8375,6 +8394,7 @@ var SB_JA_DICT = {
 "평택": "平沢",
 "평택저축은행": "平沢貯蓄銀行",
 "표 · 모바일 카드": "表 · モバイルカード",
+"표 정렬": "表の並び替え",
 "표 필터": "表のフィルター",
 "표시 범위": "表示範囲",
 "표시 위치": "表示位置",
@@ -10183,6 +10203,13 @@ function initBanks79(data){
   try { renderTsPickers(); renderTimeseries(); } catch (e) {}
   try { document.dispatchEvent(new Event('sb-banks79')); } catch (e) {}
   try { if (typeof rebuildSearchIndexHook === 'function') rebuildSearchIndexHook(); } catch (e) {}
+  /* v122: 저장해 둔 '내 기준 저축은행' 복원 — 초기 내장 14개사 밖의 은행(BNK·한성 등 65개사)은
+     페이지 시작 시 byName 검증(초기 14개사만 있음)에서 지워지므로, 79개사가 모두 들어온 뒤에 되살립니다. */
+  try {
+    var savedRefBank = '';
+    try { savedRefBank = localStorage.getItem('sb_ref_bank') || ''; } catch (e2) {}
+    if (!refBankName && savedRefBank && byName.has(savedRefBank)) setRefBank(savedRefBank);
+  } catch (e3) {}
 }
 
 function renderBankSearchList(qv){

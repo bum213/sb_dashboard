@@ -19,7 +19,7 @@
   var CCOL = '#94a3b8'; /* v124: 고정이하(만기 미분류 C) 회색 구간 */
   var D = null, META = null, AGG = null, AGG_S = null, BANKS = [], BY = {};
   var mounted = false, loadP = null, builtLang = '';
-  var ROOT = null, tipEl = null, tipOn = false, chartSig = '';
+  var ROOT = null, tipEl = null, tipOn = false, chartSig = '', barsRO = null;
   var S = { target: 'dep', basis: 'bucket', unit: 'pct', bucket: 0, sortKey: null, sortDir: -1, filter: 'all', q: '', a: '', b: '' };
   var userPicked = false; /* v122: 만기구조에서 은행을 직접 고르거나 해제했는지 — 기준 은행 자동 반영 방지 */
   var ASSETS = {}; /* v122: 총자산(억원, 2026.09.30 공시) — window.SB79(기존 79개사 데이터)에서 그대로 가져와 재사용 */
@@ -381,22 +381,18 @@
     myBankApply(host);
   }
 
+  /* v125: 막대 스케일은 행(업권/선택 은행)별 합계 기준입니다.
+     업권·은행을 같은 분모(maxTot)로 두면 은행 막대가 1~2%로 줄어 보이지 않고, 억원 모드에서 라벨도 %로 남는 문제가 있었습니다.
+     · 비중(%) 모드: 각 행 합계 = 100%, 구간 라벨은 %.
+     · 잔액(억원) 모드: 각 행 합계 = 100%, 구간 라벨은 금액(1만억 이상 '조', 미만 '억' 숫자, 단위는 헤더 표기).
+     GAP 반원 트랙은 각 행의 큰 쪽 합계(음수 합 vs 양수 합+C)를 그 반쪽(트랙의 50%)의 100%로 맞춥니다. */
+  function segAmtTxt(v) {
+    if (!isNum(v)) return '';
+    var a = Math.abs(v), sign = v < 0 ? '−' : '';
+    if (a >= 10000) return sign + fnum(a / 10000, 1) + (isJa() ? '兆' : '조');
+    return sign + fnum(Math.round(a), 0);
+  }
   function updateBars() {
-    var rows = rowDefs();
-    var maxTot = 0, maxGap = 0;
-    rows.forEach(function (r) {
-      var s = seriesByKey(r.k);
-      var arr = targetArr(s, S.target);
-      if (!arr) return;
-      if (S.target === 'gap') {
-        var c = cols(arr, S.basis);
-        var neg = 0, pos = 0;
-        for (var i = 0; i < 4; i++) { if (c[i] < 0) neg += -c[i]; else pos += c[i]; }
-        maxGap = Math.max(maxGap, neg, pos);
-      } else {
-        maxTot = Math.max(maxTot, arr[6] || 0);
-      }
-    });
     var segs = qsa('#mat-bars .mat-seg');
     segs.forEach(function (seg) {
       var rk = seg.getAttribute('data-rk'), b = parseInt(seg.getAttribute('data-b'), 10);
@@ -405,22 +401,37 @@
       var w = 0, inner = '';
       if (arr) {
         var c = cols(arr, S.basis);
+        /* v125: 누적 기준의 c[b]는 누적값(서로 겹침)이라 막대 폭은 직전 값과의 차이(증분)로 계산합니다.
+           (그대로 더하면 폭 합이 100%를 넘어 flex 로 줄어들며 막대가 잘못 보였습니다.) */
+        var segOf = function (i) { return (S.basis === 'cum' && i > 0) ? (c[i] - c[i - 1]) : c[i]; };
+        var rowMax = 0;
+        if (S.target === 'gap') {
+          var neg = 0, pos = 0;
+          for (var i = 0; i < 4; i++) { var sv = segOf(i); if (sv < 0) neg += -sv; else pos += sv; }
+          rowMax = Math.max(neg, pos + (S.basis === 'bucket' ? (colsC(arr) || 0) : 0));
+        } else {
+          rowMax = arr[6] || 0;
+        }
         if (b === 4) {
           var cv2 = colsC(arr);
           if (isNum(cv2)) {
-            if (S.target === 'gap') w = (cv2 > 0 && maxGap) ? Math.min(50, 50 * cv2 / maxGap) : 0;
-            else if (S.unit === 'pct') w = arr[6] ? cv2 / arr[6] * 100 : 0;
-            else w = maxTot ? cv2 / maxTot * 100 : 0;
+            if (S.target === 'gap') w = (cv2 > 0 && rowMax) ? Math.min(100, 100 * cv2 / rowMax) : 0;
+            else w = rowMax ? cv2 / rowMax * 100 : 0;
           }
         } else if (S.target === 'gap') {
-          var v = c[b];
+          var v = segOf(b);
           var half = seg.parentNode.classList.contains('mat-hl') ? 'l' : 'r';
-          if ((half === 'l' && v < 0) || (half === 'r' && v > 0)) w = maxGap ? Math.min(50, 50 * Math.abs(v) / maxGap) : 0;
+          if ((half === 'l' && v < 0) || (half === 'r' && v > 0)) w = rowMax ? Math.min(100, 100 * Math.abs(v) / rowMax) : 0;
         } else {
-          if (S.unit === 'pct') w = arr[6] ? (c[b] / arr[6] * 100) : 0;
-          else w = maxTot ? (c[b] / maxTot * 100) : 0;
-          if (w >= 10) inner = fnum(arr[6] ? c[b] / arr[6] * 100 : null, 1) + '%';
+          w = rowMax ? (segOf(b) / rowMax * 100) : 0;
         }
+      }
+      /* v125: 라벨 표시 기준은 트랙 실제 픽셀 폭 — 모바일(206px)과 데스크톱(866px) 모두 같은 가독 기준을 씁니다. */
+      var parW = seg.parentNode && seg.parentNode.clientWidth ? seg.parentNode.clientWidth : 0;
+      var pxW = parW * Math.max(0, w) / 100;
+      if (arr && b !== 4 && S.target !== 'gap') {
+        if (S.unit === 'pct') { if (pxW >= 29) inner = fnum(rowMax ? c[b] / rowMax * 100 : null, 1) + '%'; }
+        else if (pxW >= 32) inner = segAmtTxt(c[b]);
       }
       seg.style.width = Math.max(0, w).toFixed(2) + '%';
       seg.textContent = inner;
@@ -737,6 +748,15 @@
     if (q) q.addEventListener('input', function () { S.q = this.value || ''; renderTable(); });
     renderControls(); renderCards(); renderKpi(); renderChart(true); renderDetail(); renderTable(); renderSelects(); updateClearTop();
     myBankApply(ROOT);
+    /* v125: 아코디언을 펼치거나 창 폭이 바뀌면 픽셀 기준 라벨을 다시 계산합니다. */
+    if (barsRO) { try { barsRO.disconnect(); } catch (e) {} barsRO = null; }
+    if (window.ResizeObserver) {
+      var bEl = document.getElementById('mat-bars');
+      if (bEl) {
+        barsRO = new ResizeObserver(function () { if (mounted && D && bEl.clientWidth > 0) updateBars(); });
+        barsRO.observe(bEl);
+      }
+    }
     return true;
   }
 

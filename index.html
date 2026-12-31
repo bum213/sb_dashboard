@@ -17171,8 +17171,16 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     return q === 1 ? '1분기 누적 당기순이익' : '1~' + q + '분기 누적 당기순이익';
   }
 
+  /* v125: 분기와 '연간'이 섞인 ROA·ROE 질의 — 분기 누적값을 연간으로 대신하지 않고 첫 줄에 미지원 가드를 표시합니다. */
+  function annualRoeGuard(flat, ms, per, refTxt){
+    if (!flat || !/연간/.test(flat)) return '';
+    var hit = [];
+    ms.forEach(function(k){ if ((k === 'roa' || k === 'roe') && !(per && String(per.period || '').slice(5, 7) === '12')) hit.push(M[k].label); });
+    if (!hit.length) return '';
+    return '<b>연간 ' + hit.join('·') + ' 미지원(연간 환산 아님)</b> — 연간 ' + hit.join('·') + '는 12월 결산 공시 기준으로만 답합니다(분기 누적값을 연환산하지 않음). 아래는 ' + (refTxt || '분기 누적 참고값') + '입니다. ';
+  }
   /* 분기가 명시된 은행 지표 — 그 분기 값이 없으면 최신값을 대신 답하지 않고 확인 불가로 알립니다. */
-  function ansMetricBankPeriod(name, ms, D, per){
+  function ansMetricBankPeriod(name, ms, D, per, flat){
     var b = bankByName(D, name);
     if (!b) return ansBankSummary(name, D);
     var avail = [], missing = [];
@@ -17180,7 +17188,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (!avail.length) {
       var refs = ms.map(function(k){ var pt = latestPoint(b, k); return pt ? metricLabelP(k, null) + ' ' + fmtM(k, pt.v) + '(' + pt.period + ')' : null; }).filter(Boolean);
       return {
-        lead: '<b>' + esc(name) + '</b>의 <b>' + esc(per.label) + '</b> 값은 현재 데이터로 확인 불가합니다.' + (refs.length ? ' 참고: 가장 최근 확인값은 ' + refs.join(', ') + '이며 요청 기간 값이 아닙니다.' : ''),
+        lead: annualRoeGuard(flat, ms, per, esc(per.label) + ' 누적 참고값') + '<b>' + esc(name) + '</b>의 <b>' + esc(per.label) + '</b> 값은 현재 데이터로 확인 불가합니다.' + (refs.length ? ' 참고: 가장 최근 확인값은 ' + refs.join(', ') + '이며 요청 기간 값이 아닙니다.' : ''),
         table: { head: ['항목', '값'], align: ['l', 'l'], cls: 'kv left', rows: [['요청 기준', per.label + ' (' + per.period + ')'], ['확인 결과', '데이터 미수집']].concat(ms.map(function(k){ var pt = latestPoint(b, k); return [M[k].label + ' 최신 참고', pt ? fmtM(k, pt.v) + ' (' + pt.period + ' 기준)' : '–']; })) },
         note: '분기 시계열은 2024-09~2026-06 금융감독원 FISIS · 2026-09 저축은행중앙회 통일경영공시입니다. 요청 분기가 수집 범위 밖이면 최신값으로 대신하지 않습니다.',
         chips: [name + ' ' + M[ms[0]].label + ' 최근 9분기 추이는?']
@@ -17212,7 +17220,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       var k0 = avail[0].k, v0 = avail[0].v, rm0 = rankMeta(D, k0, per.period, name);
       var arr0 = periodArr(D, k0, per.period), st0 = statArr(arr0.map(function(x){ return x.v; }));
       var asc0 = arr0.slice().sort(function(a, b){ return a.v - b.v; });
-      var lead0 = (per.yearOnly ? '연도만 제시하셔서 <b>연말 기준</b>으로 답합니다. ' : '') + '<b>' + esc(name) + '</b>의 <b>' + esc(metricLabelP(k0, per)) + '</b>은 <b>' + fmtM(k0, v0) + '</b>(' + esc(per.label) + ' 기준' + (rm0 && st0 ? ', 저축은행 ' + rm0.n + '개사 중 ' + rm0.rank + '위' : '') + ')입니다.' +
+      var lead0 = annualRoeGuard(flat, ms, per, esc(per.label) + ' 누적 참고값') + (per.yearOnly ? '연도만 제시하셔서 <b>연말 기준</b>으로 답합니다. ' : '') + '<b>' + esc(name) + '</b>의 <b>' + esc(metricLabelP(k0, per)) + '</b>은 <b>' + fmtM(k0, v0) + '</b>(' + esc(per.label) + ' 기준' + (rm0 && st0 ? ', 저축은행 ' + rm0.n + '개사 중 ' + rm0.rank + '위' : '') + ')입니다.' +
         (rm0 && st0 ? ' 같은 분기 ' + st0.n + '개사 단순평균 ' + fmtM(k0, st0.avg) + ' 대비 ' + (M[k0].kind === 'amt' ? sAmt(v0 - st0.avg) : pp(v0 - st0.avg)) + '입니다.' : '') +
         (st0 && asc0.length ? ' 같은 분기 최고 ' + esc(asc0[asc0.length - 1].name) + ' ' + fmtM(k0, asc0[asc0.length - 1].v) + ' · 최저 ' + esc(asc0[0].name) + ' ' + fmtM(k0, asc0[0].v) + '입니다.' : '');
       return {
@@ -17223,7 +17231,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       };
     }
     return {
-      lead: '<b>' + esc(name) + '</b>의 <b>' + esc(per.label) + '</b> 지표입니다. ' + leads.join(', ') + '.',
+      lead: annualRoeGuard(flat, ms, per, esc(per.label) + ' 누적 참고값') + '<b>' + esc(name) + '</b>의 <b>' + esc(per.label) + '</b> 지표입니다. ' + leads.join(', ') + '.',
       table: { head: ['지표', '값·같은 분기 순위', '같은 분기 평균'], align: ['l', 'num', 'num'], rows: rows },
       note: note,
       chips: [name + ' BIS비율은?', name + ' 정기예금 금리 및 순위는?']
@@ -17231,7 +17239,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   }
 
   /* 분기가 명시된 업권 평균 — 그 분기 유효기관 범위에서만 계산합니다. */
-  function ansIndustryAvgPeriod(D, ms, per){
+  function ansIndustryAvgPeriod(D, ms, per, flat){
     var rows = [], leads = [], miss = [];
     ms.forEach(function(k){
       var arr = periodArr(D, k, per.period), st = statArr(arr.map(function(x){ return x.v; }));
@@ -17242,7 +17250,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     });
     if (!rows.length) {
       return {
-        lead: '<b>' + esc(per.label) + '</b> 업권 평균은 현재 데이터로 확인 불가합니다. 참고: 가장 최근 분기(2026-09) 79개사 단순평균은 ' + ms.map(function(k){ var pt = statArr(valsOf(D, k).map(function(x){ return x.v; })); return pt ? M[k].label + ' ' + fmtM(k, pt.avg) : null; }).filter(Boolean).join(', ') + '입니다.',
+        lead: annualRoeGuard(flat, ms, per, esc(per.label) + ' 누적 참고값') + '<b>' + esc(per.label) + '</b> 업권 평균은 현재 데이터로 확인 불가합니다. 참고: 가장 최근 분기(2026-09) 79개사 단순평균은 ' + ms.map(function(k){ var pt = statArr(valsOf(D, k).map(function(x){ return x.v; })); return pt ? M[k].label + ' ' + fmtM(k, pt.avg) : null; }).filter(Boolean).join(', ') + '입니다.',
         note: '분기 시계열은 2024-09~2026-06 금융감독원 FISIS · 2026-09 통일경영공시입니다. 요청 분기가 수집 범위 밖이면 최신값으로 대신하지 않습니다.'
       };
     }
@@ -17251,7 +17259,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (ms.indexOf('delinq') >= 0) note += ' 연체율은 각사 값의 단순평균이라 잔액가중 공식 업권 연체율과 다릅니다.';
     if (ms.indexOf('bis') >= 0) note += ' BIS 법정 최소는 자산 1조원 미만 7%·1조원 이상 8%(상호저축은행업감독규정 제44조제1항제1호)입니다.';
     return {
-      lead: (per.yearOnly ? '연도만 제시하셔서 <b>연말 기준</b>으로 답합니다. ' : '') + '저축은행 ' + esc(per.label) + ' 기준입니다. ' + leads.join(', ') + '.',
+      lead: annualRoeGuard(flat, ms, per, esc(per.label) + ' 누적 참고값') + (per.yearOnly ? '연도만 제시하셔서 <b>연말 기준</b>으로 답합니다. ' : '') + '저축은행 ' + esc(per.label) + ' 기준입니다. ' + leads.join(', ') + '.',
       table: { head: ['지표', '같은 분기 단순평균 · 중앙값 · 최대/최소'], align: ['l', 'l'], cls: 'kv left', rows: rows },
       note: note
     };
@@ -17903,10 +17911,11 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   }
 
   /* ---------- 은행 한 지표(또는 여러 지표) ---------- */
-  function ansMetricBank(name, ms, D, per){
+  function ansMetricBank(name, ms, D, per, flat){
     var b = bankByName(D, name);
     if (!b) return ansBankSummary(name, D);
-    if (per) return ansMetricBankPeriod(name, ms, D, per);
+    if (per) return ansMetricBankPeriod(name, ms, D, per, flat);
+    var annualG = annualRoeGuard(flat, ms, null, '최신 분기(2026-09-30) 누적 참고값');
     var asOf = (D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
     if (ms.length === 1) {
       var k = ms[0], v = snapVar(b, k), rk = rankOf(D, k, name);
@@ -17918,7 +17927,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       var q1 = sv.length ? sv[sv.length - 1] : null, q0 = sv.length > 1 ? sv[sv.length - 2] : null;
       var diffTxt = M[k].kind === 'amt' ? sAmt(diff) : pp(diff);
       var gapTxt = M[k].kind === 'amt' ? amtEok(Math.abs(v - best.v)) : Math.abs(v - best.v).toFixed(2) + '%p';
-      var lead = '<b>' + esc(name) + '</b>의 ' + esc(M[k].label) + '(' + asOf + ' 기준)은 <b>' + fmtM(k, v) + '</b>로, 저축은행 ' + rk.n + '개사 중 <b>' +
+      var lead = annualG + '<b>' + esc(name) + '</b>의 ' + esc(M[k].label) + '(' + asOf + ' 기준)은 <b>' + fmtM(k, v) + '</b>로, 저축은행 ' + rk.n + '개사 중 <b>' +
         (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위</b>입니다. 업권 평균 ' + fmtM(k, st.avg) + ' 대비 ' + diffTxt + ', ' +
         (M[k].dir === 'low' ? '가장 낮은 ' : '1위 ') + esc(best.name) + ' ' + fmtM(k, best.v) + '과는 ' + gapTxt + ' 차이입니다.' +
         (isNum(q1) && isNum(q0) ? ' 전분기(' + f2(q0).replace(/%$/, '') + (M[k].kind === 'pct' ? '%' : '') + ') 대비 ' + (M[k].kind === 'amt' ? sAmt(q1 - q0) : pp(q1 - q0)) + '.' : '');
@@ -17946,7 +17955,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       if (rk && st2) leads.push(esc(M[k].label) + ' ' + fmtM(k, v) + ' (' + (rk.tie > 1 ? '공동 ' : '') + rk.rank + '위, 평균 ' + fmtM(k, st2.avg) + ')');
     });
     return {
-      lead: '<b>' + esc(name) + '</b>의 2026-09-30 기준 지표입니다. ' + leads.join(', ') + '.',
+      lead: annualG + '<b>' + esc(name) + '</b>의 2026-09-30 기준 지표입니다. ' + leads.join(', ') + '.',
       table:{ head:['지표','값','79개사 순위','업권 평균'], align:['l','num','num','num'], rows:rows2 },
       note:'2026-09-30 저축은행중앙회 통일경영공시 · 연체율 2026-09은 79개사 통일경영공시 원문(연체대출비율).',
       chips: [name + ' 정기예금 금리 및 순위는?', name + ' 최근 9분기 순이익 추이는?']
@@ -18037,7 +18046,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       };
       return null;
     }
-    var note = '79개사 단순 합계(계산값, 공시값 아님) · 기준 ' + plbl + '(' + row.period + ', 통일경영공시)' + (ratioMs.length ? ' · 비율 지표(' + ratioMs.join('·') + ')는 합산하지 않습니다' : ' · 비율 지표는 합산하지 않습니다') + '.';
+    var note = '유효 기관 합계(기관 수 표 참조, 계산값·공시값 아님) · 기준 ' + plbl + '(' + row.period + ', 통일경영공시)' + (ratioMs.length ? ' · 비율 지표(' + ratioMs.join('·') + ')는 합산하지 않습니다' : ' · 비율 지표는 합산하지 않습니다') + '.';
     if (per && per.yearOnly) note += ' 연도만 제시해 연말 기준으로 답합니다(2026년 연간은 아직 공시 전).';
     return {
       lead: (per && per.yearOnly ? '연도만 제시하셔서 <b>연말 기준</b>으로 답합니다. ' : '') + plbl + ' 저축은행 업권 ' + pieces.join(', ') + '입니다.',
@@ -18047,7 +18056,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   }
   function ansIndustryAvg(D, ms, flat, per){
     if (askSumIntent(flat)) { var sumAns = ansIndustrySum(D, ms, flat, per); if (sumAns) return sumAns; }
-    if (per) return ansIndustryAvgPeriod(D, ms, per);
+    if (per) return ansIndustryAvgPeriod(D, ms, per, flat);
+    var annualGi = annualRoeGuard(flat, ms, null, '최신 분기(2026-09-30) 누적 참고값');
     var asOf = (D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30';
     var rows = [], leads = [];
     ms.forEach(function(k){
@@ -18064,7 +18074,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       }
       leads.push(esc(M[k].label) + ' 평균 <b>' + fmtM(k, st.avg) + '</b>(중앙값 ' + fmtM(k, st.med) + extra + ')');
     });
-    var lead = '저축은행 79개사 ' + asOf + ' 통일경영공시 기준 단순평균입니다. ' + leads.join(', ') + '.';
+    var lead = annualGi + '저축은행 79개사 ' + asOf + ' 통일경영공시 기준 단순평균입니다. ' + leads.join(', ') + '.';
     var note = '79개사 단순평균(비율 지표는 합산하지 않음)';
     var ag = D.banks79 && D.banks79.aggregate79 && Array.isArray(D.banks79.aggregate79.series) ? D.banks79.aggregate79.series[D.banks79.aggregate79.series.length - 1] : null;
     if (ag) {
@@ -21741,7 +21751,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       var sAns = ansSeriesBank(name, mk, D);
       if (sAns) return sAns;
     }
-    if (ms.length) return ansMetricBank(name, ms, D, per);
+    if (ms.length) return ansMetricBank(name, ms, D, per, flat);
     return ansBankSummary(name, D);
   }
   function answerIndustry(q, flat, D, per){
@@ -21862,6 +21872,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     return matF(r.v) + (withPct ? '(' + matPct(r.v, arr[6]) + ')' : '');
   }
   var MAT_TGT_LAB = { dep: '예수금', loan: '대출금', gap: 'GAP(대출−예수)' };
+  /* v125: GAP은 순GAP 분모가 음수·상쇄되어 비중을 내지 않고 금액만 표시('–').
+     예수금의 '1년 초과'는 단일 구간(합계−1년 이하), 대출금의 '1년 초과'는 정상·요주의와 고정이하(C)로 나눕니다. */
+  function matGapPct(tgt, v, tot) { return tgt === 'gap' ? '–' : matPct(v, tot); }
+  function matDepLong(arr) { return arr ? arr[6] - arr[2] : null; }
   function ansMaturity(q, flat, D, sbHits, per, commHits) {
     var M = D && D.maturity;
     if (!M || !M.banks) return null;
@@ -21924,23 +21938,42 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         var pieces = [];
         want.forEach(function (w) {
           if (w.kind === 'long') {
-            var lv = matVal(arrR, w);
-            pieces.push('정상·요주의 만기 <b>' + matF(lv.long) + '(' + matPct(lv.long, lv.total) + ')</b> · 고정이하(만기 미분류) <b>' + matF(lv.c) + '(' + matPct(lv.c, lv.total) + ')</b>');
+            if (tgt === 'dep') {
+              var dlong = matDepLong(arrR);
+              pieces.push('<b>' + matF(dlong) + '(' + matPct(dlong, arrR[6]) + ')</b>');
+            } else if (tgt === 'loan') {
+              var lv = matVal(arrR, w);
+              pieces.push('정상·요주의 만기 <b>' + matF(lv.long) + '(' + matPct(lv.long, lv.total) + ')</b> · 고정이하(만기 미분류 C) <b>' + matF(lv.c) + '(' + matPct(lv.c, lv.total) + ')</b>');
+            } else {
+              var gv = matVal(arrR, w);
+              pieces.push('정상·요주의 만기 <b>' + matF(gv.long) + '</b> · 고정이하(만기 미분류 C, 별도) <b>' + matF(gv.c) + '</b>');
+            }
           } else {
             var vv = matVal(arrR, w);
             pieces.push('<b>' + matF(vv.v) + (tgt === 'gap' ? '' : '(' + matPct(vv.v, arrR[6]) + ')') + '</b>');
           }
         });
-        var leadW = '<b>' + nm + '</b>의 2026년 9월말 잔존만기 <b>' + MAT_TGT_LAB[tgt] + '</b> ' + want.map(function (w) { return w.label; }).join('·') + (tgt === 'gap' ? '' : ' 값') + '은 ' + pieces.join(' · ') + '입니다. (합계 ' + matF(arrR[6]) + ')';
-        var tblW = { head: ['구분', '요청 구간', '값', '합계 대비', '합계'], align: ['l', 'l', 'num', 'num', 'num'], rows: want.map(function (w) {
-          var vv = matVal(arrR, w);
-          if (w.kind === 'long') return [MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(vv.long), matPct(vv.long, vv.total), matF(vv.total)];
-          return [MAT_TGT_LAB[tgt], w.label, matF(vv.v), matPct(vv.v, arrR[6]), matF(arrR[6])];
-        }) };
-        if (want.some(function (w) { return w.kind === 'long'; })) {
-          var lv2 = matVal(arrR, want.filter(function (w) { return w.kind === 'long'; })[0]);
-          tblW.rows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C)', matF(lv2.c), matPct(lv2.c, lv2.total), matF(lv2.total)]);
-        }
+        var leadW = '<b>' + nm + '</b>의 2026년 9월말 잔존만기 <b>' + MAT_TGT_LAB[tgt] + '</b> ' + want.map(function (w) { return w.label; }).join('·') + ' 값은 ' + pieces.join(' · ') + '입니다. (합계 ' + matF(arrR[6]) + ')';
+        var tblW = { head: ['구분', '요청 구간', '값', '합계 대비', '합계'], align: ['l', 'l', 'num', 'num', 'num'], rows: [] };
+        want.forEach(function (w) {
+          if (w.kind === 'long') {
+            if (tgt === 'dep') {
+              var dl2 = matDepLong(arrR);
+              tblW.rows.push([MAT_TGT_LAB[tgt], '1년 초과', matF(dl2), matPct(dl2, arrR[6]), matF(arrR[6])]);
+            } else if (tgt === 'loan') {
+              var lv2 = matVal(arrR, w);
+              tblW.rows.push([MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(lv2.long), matPct(lv2.long, lv2.total), matF(lv2.total)]);
+              tblW.rows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C)', matF(lv2.c), matPct(lv2.c, lv2.total), matF(lv2.total)]);
+            } else {
+              var gv2 = matVal(arrR, w);
+              tblW.rows.push([MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(gv2.long), '–', matF(gv2.total)]);
+              tblW.rows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C · 별도)', matF(gv2.c), '–', '–']);
+            }
+          } else {
+            var vv2 = matVal(arrR, w);
+            tblW.rows.push([MAT_TGT_LAB[tgt], w.label, matF(vv2.v), matGapPct(tgt, vv2.v, arrR[6]), matF(arrR[6])]);
+          }
+        });
         return {
           lead: leadW,
           table: tblW,
@@ -21948,19 +21981,34 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
           chips: [short + ' 3~6개월 대출금', short + ' 6개월 이하 예수금', '업권 전체 만기구조']
         };
       }
+      var tgtReq = matTarget(flat);
       var lead = '<b>' + nm + '</b>의 2026년 9월말(3분기) 잔존만기 구조입니다. ';
       var parts = [];
-      if (d) {
-        parts.push('예수금 3개월 이하 <b>' + matF(d[0]) + '(' + matPct(d[0], d[6]) + ')</b> · 6개월 이하 누적 ' + matF(d[1]) + '(' + matPct(d[1], d[6]) + ') · 1년 이하 ' + matF(d[2]) + '(' + matPct(d[2], d[6]) + ')');
+      if (tgtReq === 'loan') {
+        lead = '<b>' + nm + '</b>의 2026년 9월말(3분기) 잔존만기 <b>대출금</b> 구조입니다. ';
+        parts.push('대출금 3개월 이하 <b>' + matF(l[0]) + '(' + matPct(l[0], l[6]) + ')</b> · 6개월 이하 누적 ' + matF(l[1]) + '(' + matPct(l[1], l[6]) + ') · 1년 이하 ' + matF(l[2]) + '(' + matPct(l[2], l[6]) + ')');
+        parts.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((l[3] - l[2]) + l[4]) + '(' + matPct((l[3] - l[2]) + l[4], l[6]) + ')와 고정이하(만기 미분류 C) ' + matF(l[5]) + '(' + matPct(l[5], l[6]) + ')로 나뉩니다');
+        if (d) parts.push('3개월 GAP(대출−예수) <b>' + matF(l[0] - d[0]) + '</b> · 6개월 GAP ' + matF(l[1] - d[1]));
+        lead += parts.join('. ') + '. (대출금 합계 ' + matF(l[6]) + ')';
+      } else if (tgtReq === 'gap') {
+        var gArr = matGapOf(rec), gL = matVal(gArr, { kind: 'long' });
+        lead = '<b>' + nm + '</b>의 2026년 9월말(3분기) 잔존만기 <b>GAP(대출−예수)</b> 구조입니다. ';
+        parts.push('3개월 이하 <b>' + matF(gArr[0]) + '</b> · 6개월 이하 누적 ' + matF(gArr[1]) + ' · 1년 이하 누적 ' + matF(gArr[2]));
+        parts.push('1년 초과는 정상·요주의 만기 ' + matF(gL.long) + ' · 고정이하(만기 미분류 C, 별도) ' + matF(gL.c));
+        lead += parts.join('. ') + '. (GAP 합계 ' + matF(gArr[6]) + ')';
+      } else {
+        if (d) {
+          parts.push('예수금 3개월 이하 <b>' + matF(d[0]) + '(' + matPct(d[0], d[6]) + ')</b> · 6개월 이하 누적 ' + matF(d[1]) + '(' + matPct(d[1], d[6]) + ') · 1년 이하 ' + matF(d[2]) + '(' + matPct(d[2], d[6]) + ')');
+        }
+        if (d && l) {
+          parts.push('대출금 3개월 이하 ' + matF(l[0]) + '(' + matPct(l[0], l[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(l[0] - d[0]) + '</b> · 6개월 GAP ' + matF(l[1] - d[1]));
+          parts.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((l[3] - l[2]) + l[4]) + '(' + matPct((l[3] - l[2]) + l[4], l[6]) + ')와 고정이하(만기 미분류 C) ' + matF(l[5]) + '(' + matPct(l[5], l[6]) + ')로 나뉩니다');
+        } else if (d && !l) {
+          parts.push('대출금(1) 행이 공시 원문에서 공란이라 대출금·GAP 만기구조는 <b>확인 불가</b>입니다');
+        }
+        lead += parts.join('. ') + '.';
+        if (d) lead += ' (예수금 합계 ' + matF(d[6]) + ')';
       }
-      if (d && l) {
-        parts.push('대출금 3개월 이하 ' + matF(l[0]) + '(' + matPct(l[0], l[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(l[0] - d[0]) + '</b> · 6개월 GAP ' + matF(l[1] - d[1]));
-        parts.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((l[3] - l[2]) + l[4]) + '(' + matPct((l[3] - l[2]) + l[4], l[6]) + ')와 고정이하(만기 미분류) ' + matF(l[5]) + '(' + matPct(l[5], l[6]) + ')로 나뉩니다');
-      } else if (d && !l) {
-        parts.push('대출금(1) 행이 공시 원문에서 공란이라 대출금·GAP 만기구조는 <b>확인 불가</b>입니다');
-      }
-      lead += parts.join('. ') + '.';
-      if (d) lead += ' (예수금 합계 ' + matF(d[6]) + ')';
       return {
         lead: lead,
         table: matBankTable(rec),
@@ -21980,29 +22028,110 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       var shorts = names.map(function (n) { return shortBank(n); });
       if (want.length) {
         var wl = want.map(function (w) { return w.label; }).join('·');
-        var heads = ['구분'].concat(want.map(function (w) { return w.label + (w.kind === 'long' ? ' 정상·요주의 + C' : ' ' + MAT_TGT_LAB[tgt]); }));
+        var longHead = function (w) {
+          if (w.kind !== 'long') return w.label + ' ' + MAT_TGT_LAB[tgt];
+          return tgt === 'dep' ? '1년 초과 예수금' : '1년 초과 정상·요주의 + C';
+        };
+        var heads = ['구분'].concat(want.map(longHead));
         var rws = names.map(function (n) {
           var r = byName[n]; var ar = matArrOf(r, tgt);
           var cells = [shortBank(r.n)];
           if (!ar) { for (var z = 0; z < want.length; z++) cells.push('확인 불가'); return cells; }
           want.forEach(function (w) {
-            var vv = matVal(ar, w);
-            if (w.kind === 'long') cells.push(matF(vv.long) + '(' + matPct(vv.long, vv.total) + ') + C ' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')');
-            else cells.push(matF(vv.v) + ' (' + matPct(vv.v, ar[6]) + ')');
+            if (w.kind === 'long') {
+              if (tgt === 'dep') { var dl = matDepLong(ar); cells.push(matF(dl) + ' (' + matPct(dl, ar[6]) + ')'); }
+              else {
+                var vv = matVal(ar, w);
+                if (tgt === 'gap') cells.push('정상·요주의 ' + matF(vv.long) + ' · C(별도) ' + matF(vv.c));
+                else cells.push(matF(vv.long) + '(' + matPct(vv.long, vv.total) + ') + C ' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')');
+              }
+            } else {
+              var vv2 = matVal(ar, w);
+              cells.push(matF(vv2.v) + (tgt === 'gap' ? '' : ' (' + matPct(vv2.v, ar[6]) + ')'));
+            }
           });
           return cells;
         });
         var lparts = names.map(function (n) {
           var ar = matArrOf(byName[n], tgt); if (!ar) return esc(shortBank(n)) + ' 확인 불가';
           var w0 = want[0], vv = matVal(ar, w0);
-          if (w0.kind === 'long') return esc(shortBank(n)) + ' 정상·요주의 ' + matF(vv.long) + '(' + matPct(vv.long, vv.total) + ')·C ' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')';
+          if (w0.kind === 'long') {
+            if (tgt === 'dep') { var dl2 = matDepLong(ar); return esc(shortBank(n)) + ' <b>' + matF(dl2) + '(' + matPct(dl2, ar[6]) + ')</b>'; }
+            if (tgt === 'gap') return esc(shortBank(n)) + ' 정상·요주의 ' + matF(vv.long) + ' · C(별도) ' + matF(vv.c);
+            return esc(shortBank(n)) + ' 정상·요주의 ' + matF(vv.long) + '(' + matPct(vv.long, vv.total) + ')·C ' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')';
+          }
           return esc(shortBank(n)) + ' <b>' + matF(vv.v) + (tgt === 'gap' ? '' : '(' + matPct(vv.v, ar[6]) + ')') + '</b>';
         });
         return {
-          lead: '<b>' + esc(shorts.join(' vs ')) + '</b>의 2026년 9월말 잔존만기 <b>' + MAT_TGT_LAB[tgt] + '</b> ' + wl + (tgt === 'gap' ? '' : ' 값') + '은 ' + lparts.join(' · ') + '입니다.',
+          lead: '<b>' + esc(shorts.join(' vs ')) + '</b>의 2026년 9월말 잔존만기 <b>' + MAT_TGT_LAB[tgt] + '</b> ' + wl + ' 값은 ' + lparts.join(' · ') + '입니다.',
           table: { head: heads, align: ['l'].concat(want.map(function () { return 'num'; })), rows: rws },
           note: matNote + (tgt === 'gap' ? cNote : ''),
           chips: [shorts[0] + ' 3~6개월 예수금', shorts[1] + ' 3~6개월 예수금', '업권 전체 만기구조']
+        };
+      }
+      /* v125: 구간이 지정되지 않은 비교도 요청 대상(대출금·GAP·예수금)에 맞는 표로 분기합니다. 침묵 대체 금지. */
+      if (tgt !== 'dep') {
+        var hasAny = false;
+        names.forEach(function (n) { if (matArrOf(byName[n], tgt)) hasAny = true; });
+        if (!hasAny) {
+          return {
+            lead: '<b>해당 비교 미지원</b> — ' + esc(shorts.join(' vs ')) + '의 <b>' + MAT_TGT_LAB[tgt] + '</b> 만기구조는 공시 원문에 값이 없어 비교할 수 없습니다.',
+            note: matNote,
+            chips: [shorts[0] + ' 예수금 만기구조', shorts[1] + ' 예수금 만기구조', '업권 전체 만기구조']
+          };
+        }
+        if (tgt === 'loan') {
+          var lhead = ['구분', '3개월 이하', '6개월 이하 누적', '1년 이하 누적', '1년 초과(정상·요주의)', '고정이하(만기 미분류 C)', '합계'];
+          var lrows = names.map(function (n) {
+            var r = byName[n], ll = r.loan;
+            var cells = [shortBank(r.n) + (r.flag === 'disclosure-invalid' ? ' (확인 불가)' : '')];
+            if (!ll) { for (var z = 0; z < 6; z++) cells.push('확인 불가'); return cells; }
+            var l4 = (ll[3] - ll[2]) + ll[4];
+            cells.push(matF(ll[0]) + ' (' + matPct(ll[0], ll[6]) + ')');
+            cells.push(matF(ll[1]) + ' (' + matPct(ll[1], ll[6]) + ')');
+            cells.push(matF(ll[2]) + ' (' + matPct(ll[2], ll[6]) + ')');
+            cells.push(matF(l4) + ' (' + matPct(l4, ll[6]) + ')');
+            cells.push(matF(ll[5]) + ' (' + matPct(ll[5], ll[6]) + ')');
+            cells.push(matF(ll[6]));
+            return cells;
+          });
+          var lcmp = names.map(function (n) {
+            var r = byName[n], ll = r.loan;
+            if (!ll) return esc(shortBank(r.n)) + ' 확인 불가';
+            return esc(shortBank(r.n)) + ' 3개월 이하 <b>' + matF(ll[0]) + '(' + matPct(ll[0], ll[6]) + ')</b> · 1년 초과 정상·요주의 ' + matF((ll[3] - ll[2]) + ll[4]) + '(' + matPct((ll[3] - ll[2]) + ll[4], ll[6]) + ')·C ' + matF(ll[5]) + '(' + matPct(ll[5], ll[6]) + ')';
+          });
+          return {
+            lead: '<b>' + esc(shorts.join(' vs ')) + '</b>의 2026년 9월말(3분기) <b>대출금</b> 잔존만기 구조 비교입니다(대출금 기준, 누적, 괄호 안은 대출금 합계 대비 비중). ' + lcmp.join(' · ') + '. 대출금 1년 초과는 정상·요주의 장기 만기와 고정이하(만기 미분류 C)로 나눠 표시합니다.',
+            table: { head: lhead, align: ['l', 'num', 'num', 'num', 'num', 'num', 'num'], rows: lrows },
+            note: matNote + cNote,
+            chips: [shorts[0] + ' 1년 초과 대출금', shorts[1] + ' 1년 초과 대출금', '업권 전체 만기구조']
+          };
+        }
+        var ghead = ['구분', '3개월 이하', '6개월 이하 누적', '1년 이하 누적', '1년 초과(정상·요주의)', '고정이하(만기 미분류 C · 별도)', '합계'];
+        var grows = names.map(function (n) {
+          var r = byName[n], ga = matArrOf(r, tgt);
+          var cells = [shortBank(r.n) + (r.flag && !ga ? ' (확인 불가)' : '')];
+          if (!ga) { for (var z = 0; z < 6; z++) cells.push('확인 불가'); return cells; }
+          var gl = matVal(ga, { kind: 'long' });
+          cells.push(matF(ga[0]));
+          cells.push(matF(ga[1]));
+          cells.push(matF(ga[2]));
+          cells.push(matF(gl.long));
+          cells.push(matF(gl.c));
+          cells.push(matF(ga[6]));
+          return cells;
+        });
+        var gcmp = names.map(function (n) {
+          var r = byName[n], ga = matArrOf(r, tgt);
+          if (!ga) return esc(shortBank(r.n)) + ' 확인 불가';
+          var gl2 = matVal(ga, { kind: 'long' });
+          return esc(shortBank(r.n)) + ' 3개월 이하 <b>' + matF(ga[0]) + '</b> · 6개월 이하 누적 ' + matF(ga[1]) + ' · 1년 초과 정상·요주의 ' + matF(gl2.long) + ' · 고정이하(C, 별도) ' + matF(gl2.c);
+        });
+        return {
+          lead: '<b>' + esc(shorts.join(' vs ')) + '</b>의 2026년 9월말(3분기) <b>GAP(대출−예수)</b> 잔존만기 구조 비교입니다(누적, 금액 기준 · GAP 비중은 표시하지 않음). ' + gcmp.join(' · ') + '. 합계는 각 은행의 GAP 합계(대출−예수)입니다.',
+          table: { head: ghead, align: ['l', 'num', 'num', 'num', 'num', 'num', 'num'], rows: grows },
+          note: matNote + cNote,
+          chips: [shorts[0] + ' 3~6개월 GAP', shorts[1] + ' 3~6개월 GAP', '업권 전체 만기구조']
         };
       }
       var head = ['구분', '3개월 이하 예수금', '6개월 이하 누적', '1년 이하 누적', '3개월 GAP', '6개월 GAP'];
@@ -22031,29 +22160,54 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (want.length) {
       var ap = [], arows = [];
       want.forEach(function (w) {
-        var vv = matVal(aggArr, w);
         if (w.kind === 'long') {
-          ap.push('정상·요주의 만기 <b>' + matF(vv.long) + '(' + matPct(vv.long, vv.total) + ')</b> · 고정이하(만기 미분류) <b>' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')</b>');
-          arows.push([MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(vv.long), matPct(vv.long, vv.total), matF(vv.total)]);
-          arows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C)', matF(vv.c), matPct(vv.c, vv.total), matF(vv.total)]);
+          if (tgt === 'dep') {
+            var adl = matDepLong(aggArr);
+            ap.push('<b>' + matF(adl) + '(' + matPct(adl, aggArr[6]) + ')</b>');
+            arows.push([MAT_TGT_LAB[tgt], '1년 초과', matF(adl), matPct(adl, aggArr[6]), matF(aggArr[6])]);
+          } else if (tgt === 'loan') {
+            var vv = matVal(aggArr, w);
+            ap.push('정상·요주의 만기 <b>' + matF(vv.long) + '(' + matPct(vv.long, vv.total) + ')</b> · 고정이하(만기 미분류 C) <b>' + matF(vv.c) + '(' + matPct(vv.c, vv.total) + ')</b>');
+            arows.push([MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(vv.long), matPct(vv.long, vv.total), matF(vv.total)]);
+            arows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C)', matF(vv.c), matPct(vv.c, vv.total), matF(vv.total)]);
+          } else {
+            var gv = matVal(aggArr, w);
+            ap.push('정상·요주의 만기 <b>' + matF(gv.long) + '</b> · 고정이하(만기 미분류 C, 별도) <b>' + matF(gv.c) + '</b>');
+            arows.push([MAT_TGT_LAB[tgt], '1년 초과(정상·요주의)', matF(gv.long), '–', matF(gv.total)]);
+            arows.push([MAT_TGT_LAB[tgt], '고정이하(만기 미분류 C · 별도)', matF(gv.c), '–', '–']);
+          }
         } else {
-          ap.push('<b>' + matF(vv.v) + (tgt === 'gap' ? '' : '(' + matPct(vv.v, aggArr[6]) + ')') + '</b>');
-          arows.push([MAT_TGT_LAB[tgt], w.label, matF(vv.v), matPct(vv.v, aggArr[6]), matF(aggArr[6])]);
+          var vv2 = matVal(aggArr, w);
+          ap.push('<b>' + matF(vv2.v) + (tgt === 'gap' ? '' : '(' + matPct(vv2.v, aggArr[6]) + ')') + '</b>');
+          arows.push([MAT_TGT_LAB[tgt], w.label, matF(vv2.v), matGapPct(tgt, vv2.v, aggArr[6]), matF(aggArr[6])]);
         }
       });
       return {
-        lead: '저축은행 업권(만기구조 확인 ' + (tgt === 'dep' ? nd + '개사' : (tgt === 'loan' ? nl + '개사' : ng + '개사')) + ' 합계, 2026년 9월말) <b>' + MAT_TGT_LAB[tgt] + '</b> ' + want.map(function (w) { return w.label; }).join('·') + (tgt === 'gap' ? '' : ' 값') + '은 ' + ap.join(' · ') + '입니다. (합계 ' + matF(aggArr[6]) + ')',
+        lead: '저축은행 업권(만기구조 확인 ' + (tgt === 'dep' ? nd + '개사' : (tgt === 'loan' ? nl + '개사' : ng + '개사')) + ' 합계, 2026년 9월말) <b>' + MAT_TGT_LAB[tgt] + '</b> ' + want.map(function (w) { return w.label; }).join('·') + ' 값은 ' + ap.join(' · ') + '입니다. (합계 ' + matF(aggArr[6]) + ')',
         table: { head: ['구분', '구간', '값', '합계 대비', '합계'], align: ['l', 'l', 'num', 'num', 'num'], rows: arows },
         note: matNote + cfgTail + cNote + ' 한성은 공시 원문 누적 불일치로, 대원은 대출금 공란으로 각각 제외했습니다.',
         chips: ['BNK저축은행 잔존만기 3개월 예수금', '업권 전체 3~6개월 대출금', 'JT저축은행 6개월 이하 대출금']
       };
     }
+    var aggTgtReq = matTarget(flat);
     var lead2 = '저축은행 79개사 중 만기구조를 확인할 수 있는 <b>예수금 ' + nd + '개사 · 대출금 ' + nl + '개사</b> 합계 기준(2026년 9월말)입니다. ';
     var p2 = [];
-    p2.push('예수금 3개월 이하 <b>' + matF(ad[0]) + '(' + matPct(ad[0], ad[6]) + ')</b> · 6개월 이하 누적 ' + matF(ad[1]) + '(' + matPct(ad[1], ad[6]) + ') · 1년 이하 ' + matF(ad[2]) + '(' + matPct(ad[2], ad[6]) + ')');
-    p2.push('대출금 3개월 이하 ' + matF(al[0]) + '(' + matPct(al[0], al[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(ag[0]) + '</b> · 6개월 GAP ' + matF(ag[1]));
-    p2.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((al[3] - al[2]) + al[4]) + '(' + matPct((al[3] - al[2]) + al[4], al[6]) + ')와 고정이하(만기 미분류) ' + matF(al[5]) + '(' + matPct(al[5], al[6]) + ')로 나뉩니다');
-    lead2 += p2.join('. ') + '.';
+    if (aggTgtReq === 'loan') {
+      p2.push('<b>대출금</b> 3개월 이하 <b>' + matF(al[0]) + '(' + matPct(al[0], al[6]) + ')</b> · 6개월 이하 누적 ' + matF(al[1]) + '(' + matPct(al[1], al[6]) + ') · 1년 이하 ' + matF(al[2]) + '(' + matPct(al[2], al[6]) + ')');
+      p2.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((al[3] - al[2]) + al[4]) + '(' + matPct((al[3] - al[2]) + al[4], al[6]) + ')와 고정이하(만기 미분류 C) ' + matF(al[5]) + '(' + matPct(al[5], al[6]) + ')로 나뉩니다');
+      p2.push('3개월 GAP(대출−예수) <b>' + matF(ag[0]) + '</b> · 6개월 GAP ' + matF(ag[1]));
+      lead2 += p2.join('. ') + '. (대출금 합계 ' + matF(al[6]) + ')';
+    } else if (aggTgtReq === 'gap') {
+      var agl = matVal(ag, { kind: 'long' });
+      p2.push('<b>GAP(대출−예수)</b> 3개월 이하 <b>' + matF(ag[0]) + '</b> · 6개월 이하 누적 ' + matF(ag[1]) + ' · 1년 이하 누적 ' + matF(ag[2]));
+      p2.push('1년 초과는 정상·요주의 만기 ' + matF(agl.long) + ' · 고정이하(만기 미분류 C, 별도) ' + matF(agl.c));
+      lead2 += p2.join('. ') + '. (GAP 합계 ' + matF(ag[6]) + ')';
+    } else {
+      p2.push('예수금 3개월 이하 <b>' + matF(ad[0]) + '(' + matPct(ad[0], ad[6]) + ')</b> · 6개월 이하 누적 ' + matF(ad[1]) + '(' + matPct(ad[1], ad[6]) + ') · 1년 이하 ' + matF(ad[2]) + '(' + matPct(ad[2], ad[6]) + ')');
+      p2.push('대출금 3개월 이하 ' + matF(al[0]) + '(' + matPct(al[0], al[6]) + ') · 3개월 GAP(대출−예수) <b>' + matF(ag[0]) + '</b> · 6개월 GAP ' + matF(ag[1]));
+      p2.push('대출금 1년 초과는 정상·요주의 만기 ' + matF((al[3] - al[2]) + al[4]) + '(' + matPct((al[3] - al[2]) + al[4], al[6]) + ')와 고정이하(만기 미분류 C) ' + matF(al[5]) + '(' + matPct(al[5], al[6]) + ')로 나뉩니다');
+      lead2 += p2.join('. ') + '.';
+    }
     var tblA = {
       head: ['구분', '3개월 이하', '6개월 이하', '1년 이하', '3년 이하', '3년 초과', '고정이하(C)', '합계'],
       align: ['l', 'num', 'num', 'num', 'num', 'num', 'num', 'num'],
@@ -23074,8 +23228,12 @@ setInterval(() => {
       },
       bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' },
       rateTick: '오늘 금리 변동', rateTickMore: function (n) { return ' 외 ' + n + '곳'; },
+      /* v125: 첫 화면 '오늘 인하 N개사' 변화 표시 */
+      rateTickUp: function (n) { return '오늘 인상 ' + n + '개사'; },
+      rateTickDown: function (n) { return '오늘 인하 ' + n + '개사'; },
+      rateTickBoth: function (u, d) { return '오늘 인상 ' + u + '개사 · 인하 ' + d + '개사'; },
       rateTickGo: '수신 탭으로 이동',
-      rateTickTip: function (p, a) { return '저축은행중앙회 79개사 12개월 정기예금 · ' + p + ' → ' + a + ' 직전 영업일 대비'; }
+      rateTickTip: function (p, a, up, dn) { return '저축은행중앙회 79개사 12개월 정기예금 · ' + p + ' → ' + a + ' 직전 영업일 대비' + ((up || dn) ? ' · 인상 ' + (up || 0) + '개사 · 인하 ' + (dn || 0) + '개사' : ''); }
     },
     ja: {
       badge: '☀️ 業界ブリーフィング',
@@ -23133,8 +23291,11 @@ setInterval(() => {
       },
       bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' },
       rateTick: '本日の金利変動', rateTickMore: function (n) { return ' 他' + n + '社'; },
+      rateTickUp: function (n) { return '本日 引上げ ' + n + '社'; },
+      rateTickDown: function (n) { return '本日 引下げ ' + n + '社'; },
+      rateTickBoth: function (u, d) { return '本日 引上げ ' + u + '社・引下げ ' + d + '社'; },
       rateTickGo: '受信タブへ移動',
-      rateTickTip: function (p, a) { return '貯蓄銀行中央会79社 12か月定期預金 · ' + p + ' → ' + a + ' 直前営業日比'; }
+      rateTickTip: function (p, a, up, dn) { return '貯蓄銀行中央会79社 12か月定期預金 · ' + p + ' → ' + a + ' 直前営業日比' + ((up || dn) ? ' · 引上げ ' + (up || 0) + '社・引下げ ' + (dn || 0) + '社' : ''); }
     }
   };
 
@@ -24467,16 +24628,19 @@ setInterval(() => {
     var dir = n > 0 ? 'up' : 'dn';
     var mark = n > 0 ? '▲' : '▼';
     var num = Math.abs(n).toFixed(2) + '%p';
-    var extra = ch.length > 1 ? '<span class="rt-extra">' + esc(t.rateTickMore(ch.length - 1)) + '</span>' : '';
+    /* v125: 인상/인하 건수 요약 — 예: '오늘 인하 7개사 · OK저축은행 ▼0.10%p' */
+    var up = 0, dn = 0;
+    ch.forEach(function (c) { if (Number(c.delta) > 0) up++; else if (Number(c.delta) < 0) dn++; });
+    var lbl = (up && dn) ? t.rateTickBoth(up, dn) : (up ? t.rateTickUp(up) : t.rateTickDown(dn));
     var shortD = function (s) { var x = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x.slice(5).replace('-', '.') : x; };
-    var tip = t.rateTickTip(shortD(r.prevDate), shortD(r.asOf));
-    var plain = t.rateTick + ' · ' + nm + ' ' + mark + num + (ch.length > 1 ? t.rateTickMore(ch.length - 1) : '');
+    var tip = t.rateTickTip(shortD(r.prevDate), shortD(r.asOf), up, dn);
+    var plain = lbl + ' · ' + nm + ' ' + mark + num;
     box.hidden = false;
     box.innerHTML = '<button type="button" class="rate-tick" id="rate-tick-btn" title="' + esc(tip) + '" aria-label="' + esc(plain + ' · ' + t.rateTickGo) + '">'
       + '<span class="rt-dot" aria-hidden="true"></span>'
-      + '<span class="rt-k">' + esc(t.rateTick) + '</span><span aria-hidden="true">·</span>'
+      + '<span class="rt-k">' + esc(lbl) + '</span><span aria-hidden="true">·</span>'
       + '<span class="rt-b">' + esc(nm) + '</span>'
-      + '<span class="rt-d ' + dir + '" aria-hidden="true">' + mark + num + '</span>' + extra
+      + '<span class="rt-d ' + dir + '" aria-hidden="true">' + mark + num + '</span>'
       + '<span class="rt-go" aria-hidden="true">›</span></button>';
     var btn = document.getElementById('rate-tick-btn');
     if (btn) btn.addEventListener('click', function () {

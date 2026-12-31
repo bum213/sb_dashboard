@@ -783,18 +783,13 @@
     .tabbar button{flex:0 0 auto; padding:11px 12px 9px; font-size:14px; scroll-snap-align:center}
   }
 
-  /* ===== v124: ≡ 전체 메뉴 버튼 + 바텀시트(시안 2) ===== */
+  /* ===== v124: 전체 메뉴 바텀시트(시안 2) · v127: 버튼은 헤더 갱신 줄 우측 아이콘으로 이동 ===== */
   .tabbar-in{align-items:stretch}
   .tabbar-tabs{display:flex; gap:2px; flex:1 1 auto; min-width:0}
-  .tabbar .tab-all{flex:0 0 auto; align-self:center; display:inline-flex; align-items:center; gap:5px; margin:0 0 0 8px; padding:7px 13px; border:0; border-radius:999px; background:var(--navy); color:#fff; font-size:13.5px; font-weight:800; line-height:1.2; white-space:nowrap; cursor:pointer}
-  .tabbar .tab-all:hover{background:#1b3a6b; color:#fff}
-  .tabbar .tab-all .ta-ic{font-size:15px; line-height:1}
   @media (max-width:640px){
     .tabbar-in{gap:0; padding:0 4px; overflow:visible}
     .tabbar-tabs{gap:0; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; scroll-snap-type:x proximity}
     .tabbar-tabs::-webkit-scrollbar{display:none}
-    .tabbar .tab-all{margin:0 2px 0 4px; padding:6px 10px; font-size:12.5px; gap:3px}
-    .tabbar .tab-all .ta-ic{font-size:13px}
   }
   .allm-bg{position:fixed; inset:0; background:rgba(15,23,42,.5); z-index:120}
   .allm{position:fixed; inset:0; z-index:121; display:flex; align-items:flex-end; justify-content:center}
@@ -2993,6 +2988,18 @@
     #mat-table th, #mat-table td{padding:9px 9px}
     .mat-tgl button{padding:9px 10px; font-size:12.5px}
   }
+
+  /* ===== v127: ≡ 전체 메뉴 — 헤더 갱신 줄 우측 아이콘 버튼(문구 제거) ===== */
+  .hero-sub{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:3px; min-width:0}
+  .hero-sub .hero-meta{margin:0; min-width:0}
+  /* 아이콘 버튼(36px+간격)이 갱신 줄 오른쪽을 쓰므로 문구 폭을 그만큼 줄여 한 줄을 유지합니다 (≤380px는 겹침 방지) */
+  .hero-txt .hero-meta{font-size:clamp(11px, 3.45vw, 14px)}
+  html[lang="ja"] .hero-txt .hero-meta{font-size:clamp(10px, 3.22vw, 13.5px)}
+  .hero-menu{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; min-height:36px; padding:0; border:1px solid #d5dfed; background:#f5f8fc; color:var(--navy); border-radius:10px; cursor:pointer; transition:background .18s, border-color .18s, box-shadow .18s}
+  .hero-menu:hover{background:#eaf0fa; border-color:#9fb3cf; box-shadow:0 1px 3px rgba(15,23,42,.08)}
+  .hero-menu:active{background:#dfe8f6}
+  .hero-menu .ta-ic{display:block; font-size:20px; font-weight:800; line-height:1; transform:translateY(-1px)}
+  @media (max-width:380px){ .hero-sub{gap:6px} }
 </style>
 <!-- ===== v88: 카카오톡 공유 — Kakao JavaScript SDK v2.7.4 (공식 CDN, 지연 실행) =====
      업권 브리핑 공유 버튼(#brief-share-btn)이 Kakao.Share 로 카드뉴스 이미지 + [모두의 저축은행 보기] 버튼을
@@ -3008,7 +3015,11 @@
     </button>
     <div class="hero-txt">
       <h1 title="홈으로 — 요약 탭 맨 위로">모두의 저축은행</h1>
-      <p class="hero-meta"><span id="hm-base">2026.09.30 공시 · 79개사</span><span class="hm-sep" aria-hidden="true"> · </span><span id="hm-dates">금리·시장 12/31 갱신</span></p>
+      <div class="hero-sub">
+        <p class="hero-meta"><span id="hm-base">2026.09.30 공시 · 79개사</span><span class="hm-sep" aria-hidden="true"> · </span><span id="hm-dates">금리·시장 12/31 갱신</span></p>
+        <!-- v127: ≡ 전체 메뉴 — 갱신 줄 우측 공간의 아이콘 전용 버튼(문구 없음) -->
+        <button type="button" class="hero-menu" id="tab-all" aria-haspopup="dialog" aria-controls="allmenu-sheet" aria-expanded="false" aria-label="전체 메뉴" title="전체 메뉴"><span class="ta-ic" aria-hidden="true">≡</span></button>
+      </div>
     </div>
     <div class="hero-actions">
       <button type="button" class="push-btn" id="push-btn" data-state="idle" aria-pressed="false" aria-label="알림 받기" title="새 소식·긴급 이슈를 알림으로 받기">
@@ -3035,8 +3046,6 @@
     <button id="tab-compliance" role="tab" aria-selected="false" aria-controls="view-compliance" data-view="compliance">준법감시</button>
     <button id="tab-market" role="tab" aria-selected="false" aria-controls="view-market" data-view="market">시장현황</button>
    </div>
-    <!-- v124: ≡ 전체 전체메뉴 바텀시트 버튼(오른쪽 고정) -->
-    <button type="button" class="tab-all" id="tab-all" aria-haspopup="dialog" aria-controls="allmenu-sheet" aria-expanded="false" aria-label="전체 메뉴 열기"><span class="ta-ic" aria-hidden="true">≡</span><span class="ta-tx">전체</span></button>
   </div>
 </nav>
 
@@ -8181,9 +8190,9 @@ var SB_JA_DICT = {
 "전체 79": "全体79",
 "전체 85건 보기 →": "全体85件を見る →",
 "전체 86건 보기 →": "全体86件を見る →",
-"전체 메뉴": "全体メニュー",
-"전체 메뉴 닫기": "全体メニューを閉じる",
-"전체 메뉴 열기": "全体メニューを開く",
+"전체 메뉴": "全メニュー",
+"전체 메뉴 닫기": "全メニューを閉じる",
+"전체 메뉴 열기": "全メニューを開く",
 "전체 법령": "全体法令",
 "전체 영역": "全分野",
 "전체 위계": "全階層",
@@ -24632,19 +24641,31 @@ setInterval(() => {
     var mark = n > 0 ? '▲' : '▼';
     var num = Math.abs(n).toFixed(2) + '%p';
     /* v125: 인상/인하 건수 요약 — 예: '오늘 인하 7개사 · OK저축은행 ▼0.10%p'
-       v126: r.asOf가 KST 오늘과 같을 때만 '오늘', 다르면(휴일·갱신 지연) 마지막 관측일을 '12/31 인하 7개사'처럼 표시합니다. */
+       v126: r.asOf가 KST 오늘과 같을 때만 '오늘', 다르면(휴일·갱신 지연) 마지막 관측일을 '12/31 인하 7개사'처럼 표시합니다.
+       v127: r.asOf 또는 r.prevDate가 없거나( null ) YYYY-MM-DD 형식이 아니거나 실재하지 않는 날짜면
+             '오늘'로 폴백하지 않고 배지를 숨깁니다(별도 안내 문구 없음). */
+    var ymdValid = function (v) {
+      var s = typeof v === 'string' ? v : '';
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+      if (!m) return '';
+      var y = +m[1], mo = +m[2], da = +m[3];
+      var dt = new Date(Date.UTC(y, mo - 1, da));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== da) return '';
+      return s;
+    };
+    var asOfIso = ymdValid(r.asOf), prevIso = ymdValid(r.prevDate);
+    if (!asOfIso || !prevIso) { box.hidden = true; box.innerHTML = ''; return; }
     var up = 0, dn = 0;
     ch.forEach(function (c) { if (Number(c.delta) > 0) up++; else if (Number(c.delta) < 0) dn++; });
     var kstToday = (function () {
       var k = new Date(Date.now() + 9 * 3600 * 1000);
       return k.getUTCFullYear() + '-' + ('0' + (k.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + k.getUTCDate()).slice(-2);
     })();
-    var asOfIso = /^\d{4}-\d{2}-\d{2}$/.test(String(r.asOf || '')) ? String(r.asOf) : '';
     var stale = !!(asOfIso && asOfIso !== kstToday);
     var obsDay = stale ? asOfIso.slice(5).replace('-', '/') : '';
     var lbl = (up && dn) ? t.rateTickBoth(up, dn, obsDay) : (up ? t.rateTickUp(up, obsDay) : t.rateTickDown(dn, obsDay));
     var shortD = function (s) { var x = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x.slice(5).replace('-', '/') : x; };
-    var tip = t.rateTickTip(shortD(r.prevDate), shortD(r.asOf), up, dn, stale);
+    var tip = t.rateTickTip(shortD(prevIso), shortD(asOfIso), up, dn, stale);
     var plain = lbl + ' · ' + nm + ' ' + mark + num;
     box.hidden = false;
     box.innerHTML = '<button type="button" class="rate-tick" id="rate-tick-btn" title="' + esc(tip) + '" aria-label="' + esc(plain + ' · ' + t.rateTickGo) + '">'

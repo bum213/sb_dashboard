@@ -253,6 +253,20 @@
     if (un) un.textContent = S.unit === 'pct'
       ? (S.target === 'gap' ? T('단위: 예수금 대비 %', '単位：預金比 %') : T('단위: 비중 %', '単位：比重 %'))
       : T('단위: 억원', '単位：億ウォン');
+    /* v126: 억원 모드에서만 막대 폭이 행별 구성비(절대금액 공통 스케일 아님)임을 한 줄 안내합니다.
+       비중(%) 모드에서는 문구를 늘리지 않고 숨깁니다. GAP 화면에서만 행별 양·음 큰 쪽 기준임을 덧붙입니다. */
+    var sn = document.getElementById('mat-scale-note');
+    if (sn) {
+      if (S.unit === 'amt') {
+        var note = T('막대 폭은 행별 구성비 · 금액은 라벨 참조', '棒の幅は行別構成比・金額はラベル参照');
+        if (S.target === 'gap') note += ' · ' + T('GAP은 행별 큰 쪽 기준', 'GAPは行別の大きい側基準');
+        sn.textContent = note;
+        sn.hidden = false;
+      } else {
+        sn.textContent = '';
+        sn.hidden = true;
+      }
+    }
   }
 
   /* ---------- 렌더: 요약 카드 ---------- */
@@ -700,7 +714,7 @@
       '<div class="mat-cards" id="mat-cards" role="group" aria-label="' + T('만기 구간 선택', '満期区分の選択') + '"></div>' +
       '<div class="mat-kpi" id="mat-kpi"></div>' +
       '<div class="card mat-chart-card">' +
-        '<div class="chart-head"><div><h3 id="mat-ch-title">' + T('업권 · 선택 은행 만기구조', '業界・選択銀行の満期構造') + '</h3><p class="chart-sub" id="mat-ch-sub"></p></div>' +
+        '<div class="chart-head"><div><h3 id="mat-ch-title">' + T('업권 · 선택 은행 만기구조', '業界・選択銀行の満期構造') + '</h3><p class="chart-sub" id="mat-ch-sub"></p><p class="chart-sub mat-scale-note" id="mat-scale-note" hidden></p></div>' +
         '<span class="unit" id="mat-ch-unit"></span></div>' +
         '<div class="mat-pick">' +
           '<label class="mat-pk"><span>' + T('은행 선택', '銀行選択') + '</span><select id="mat-sel-a" aria-label="' + T('만기구조를 볼 은행 선택', '満期構造を見る銀行の選択') + '">' + bankOpts + '</select></label>' +

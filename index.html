@@ -2878,6 +2878,8 @@
   .mat-kpi b{color:var(--navy); font-weight:800}
   .mat-sep{color:#cbd5e1; margin:0 6px}
   .mat-chart-card{padding:18px 20px}
+  .mat-scale-note[hidden]{display:none}
+  .mat-scale-note{margin:4px 0 0; font-size:12.5px; color:#475569; font-weight:700}
   .mat-pick{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-end; margin:0 0 12px}
   .mat-pk{display:flex; flex-direction:column; gap:3px; font-size:12px; font-weight:700; color:#64748b; min-width:0; flex:1 1 140px; max-width:230px}
   .mat-pk select{width:100%; min-width:0; padding:8px 30px 8px 10px; border-radius:10px; font-size:14px; font-weight:700}
@@ -23228,12 +23230,12 @@ setInterval(() => {
       },
       bondNames: { ktb3: '국고 3년', ktb30: '국고 30년', ust10: '미 10년', ust30: '미 30년' },
       rateTick: '오늘 금리 변동', rateTickMore: function (n) { return ' 외 ' + n + '곳'; },
-      /* v125: 첫 화면 '오늘 인하 N개사' 변화 표시 */
-      rateTickUp: function (n) { return '오늘 인상 ' + n + '개사'; },
-      rateTickDown: function (n) { return '오늘 인하 ' + n + '개사'; },
-      rateTickBoth: function (u, d) { return '오늘 인상 ' + u + '개사 · 인하 ' + d + '개사'; },
+      /* v125: 첫 화면 '오늘 인하 N개사' 변화 표시 — v126: 관측일(rates.asOf)이 KST 오늘이 아니면 '오늘' 대신 관측일(12/31 등)을 붙입니다. */
+      rateTickUp: function (n, day) { return (day ? day + ' ' : '오늘 ') + '인상 ' + n + '개사'; },
+      rateTickDown: function (n, day) { return (day ? day + ' ' : '오늘 ') + '인하 ' + n + '개사'; },
+      rateTickBoth: function (u, d, day) { return (day ? day + ' ' : '오늘 ') + '인상 ' + u + '개사 · 인하 ' + d + '개사'; },
       rateTickGo: '수신 탭으로 이동',
-      rateTickTip: function (p, a, up, dn) { return '저축은행중앙회 79개사 12개월 정기예금 · ' + p + ' → ' + a + ' 직전 영업일 대비' + ((up || dn) ? ' · 인상 ' + (up || 0) + '개사 · 인하 ' + (dn || 0) + '개사' : ''); }
+      rateTickTip: function (p, a, up, dn, stale) { return (stale ? '최근 관측일 기준 · ' : '') + '저축은행중앙회 79개사 12개월 정기예금 · ' + p + ' → ' + a + ' 직전 영업일 대비' + ((up || dn) ? ' · 인상 ' + (up || 0) + '개사 · 인하 ' + (dn || 0) + '개사' : ''); }
     },
     ja: {
       badge: '☀️ 業界ブリーフィング',
@@ -23291,11 +23293,12 @@ setInterval(() => {
       },
       bondNames: { ktb3: '国債3年', ktb30: '国債30年', ust10: '米10年', ust30: '米30年' },
       rateTick: '本日の金利変動', rateTickMore: function (n) { return ' 他' + n + '社'; },
-      rateTickUp: function (n) { return '本日 引上げ ' + n + '社'; },
-      rateTickDown: function (n) { return '本日 引下げ ' + n + '社'; },
-      rateTickBoth: function (u, d) { return '本日 引上げ ' + u + '社・引下げ ' + d + '社'; },
+      /* v126: 관측일(rates.asOf)이 KST 本日でなければ '本日' の代わりに観測日を付けます。 */
+      rateTickUp: function (n, day) { return (day ? day + ' ' : '本日 ') + '引上げ ' + n + '社'; },
+      rateTickDown: function (n, day) { return (day ? day + ' ' : '本日 ') + '引下げ ' + n + '社'; },
+      rateTickBoth: function (u, d, day) { return (day ? day + ' ' : '本日 ') + '引上げ ' + u + '社・引下げ ' + d + '社'; },
       rateTickGo: '受信タブへ移動',
-      rateTickTip: function (p, a, up, dn) { return '貯蓄銀行中央会79社 12か月定期預金 · ' + p + ' → ' + a + ' 直前営業日比' + ((up || dn) ? ' · 引上げ ' + (up || 0) + '社・引下げ ' + (dn || 0) + '社' : ''); }
+      rateTickTip: function (p, a, up, dn, stale) { return (stale ? '最近観測日基準 · ' : '') + '貯蓄銀行中央会79社 12か月定期預金 · ' + p + ' → ' + a + ' 直前営業日比' + ((up || dn) ? ' · 引上げ ' + (up || 0) + '社・引下げ ' + (dn || 0) + '社' : ''); }
     }
   };
 
@@ -24628,12 +24631,20 @@ setInterval(() => {
     var dir = n > 0 ? 'up' : 'dn';
     var mark = n > 0 ? '▲' : '▼';
     var num = Math.abs(n).toFixed(2) + '%p';
-    /* v125: 인상/인하 건수 요약 — 예: '오늘 인하 7개사 · OK저축은행 ▼0.10%p' */
+    /* v125: 인상/인하 건수 요약 — 예: '오늘 인하 7개사 · OK저축은행 ▼0.10%p'
+       v126: r.asOf가 KST 오늘과 같을 때만 '오늘', 다르면(휴일·갱신 지연) 마지막 관측일을 '12/31 인하 7개사'처럼 표시합니다. */
     var up = 0, dn = 0;
     ch.forEach(function (c) { if (Number(c.delta) > 0) up++; else if (Number(c.delta) < 0) dn++; });
-    var lbl = (up && dn) ? t.rateTickBoth(up, dn) : (up ? t.rateTickUp(up) : t.rateTickDown(dn));
-    var shortD = function (s) { var x = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x.slice(5).replace('-', '.') : x; };
-    var tip = t.rateTickTip(shortD(r.prevDate), shortD(r.asOf), up, dn);
+    var kstToday = (function () {
+      var k = new Date(Date.now() + 9 * 3600 * 1000);
+      return k.getUTCFullYear() + '-' + ('0' + (k.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + k.getUTCDate()).slice(-2);
+    })();
+    var asOfIso = /^\d{4}-\d{2}-\d{2}$/.test(String(r.asOf || '')) ? String(r.asOf) : '';
+    var stale = !!(asOfIso && asOfIso !== kstToday);
+    var obsDay = stale ? asOfIso.slice(5).replace('-', '/') : '';
+    var lbl = (up && dn) ? t.rateTickBoth(up, dn, obsDay) : (up ? t.rateTickUp(up, obsDay) : t.rateTickDown(dn, obsDay));
+    var shortD = function (s) { var x = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(x) ? x.slice(5).replace('-', '/') : x; };
+    var tip = t.rateTickTip(shortD(r.prevDate), shortD(r.asOf), up, dn, stale);
     var plain = lbl + ' · ' + nm + ' ' + mark + num;
     box.hidden = false;
     box.innerHTML = '<button type="button" class="rate-tick" id="rate-tick-btn" title="' + esc(tip) + '" aria-label="' + esc(plain + ' · ' + t.rateTickGo) + '">'

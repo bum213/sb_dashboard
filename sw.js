@@ -623,8 +623,16 @@
  *      · 공유 버튼 문구 '공유'(ja '共有') · 클릭 시 ① 카카오톡 공유(Kakao.Share.sendDefault, v135 동사형 제목 포함·내 은행 제외)
  *        → ② SDK 미로드/실패 시 클립보드 복사 → ③ 복사 실패 시 수동 복사 모달, prefetchKakao 복원
  *      이전 캐시 화면을 정리합니다.
+ * v137: 카카오톡 공유 카드뉴스 PNG(1080×1350) 디자인을 v135/v136 업권 브리핑(10초 출근 체크형)과 통일 —
+ *      · buildBrief135 한 모델에서 제목·카드(최대 3장)·[점검] 시장 묶음·quiet 상태를 그대로 가져와 캔버스에 그림
+ *      · 상단 '☀️ 업권 브리핑 · 기준 시각' 배지 / 동사형 행동 제목(어절 단위 줄바꿈) / 카드 최대 3장
+ *        ([시행]·[마감]·[관측] + [점검]: 미 증시 다우·S&P 500·나스닥, 국고채 3년·30년, 미 국채 30년 + 각 기준일)
+ *        / 변화 없음(quiet)·rates 누락·prevDate 누락 fallback / 하단 '모두의 저축은행 · sbdashboard-black.vercel.app'
+ *      · 질문 칸·내 은행 제외(공개 업권 정보만) · 일본어(ja) 카드뉴스 동일 · 글씨 크게·과밀 없이
+ *      · 카톡 CDN 캐시 키 ko@v137·ja@v137 + 업로드 파일명 …_v137.png 로 이전 카드뉴스 이미지 캐시 무효화
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v136';
+const VERSION = 'v137';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

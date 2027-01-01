@@ -4,7 +4,8 @@
  * · 수신 하위 메뉴: 정기예금 순위(기존) / 은행·저축은행 비교 / 선행·후행 분석 / 수신 경쟁 포지셔닝
  * · 데이터(공개):
  *     - 금융감독원 금융상품통합비교공시 금융상품한눈에(finlife.fss.or.kr) 정기예금 6·12·24·36개월 (2026-12-23 조회)
- *     - 저축은행중앙회 소비자포털 79개사 12개월 정기예금 월별 스냅샷 (2027-01-01 기준, index.html DEP79)
+ *     - 저축은행중앙회 소비자포털 79개사 12개월 정기예금 — 완료 월별 스냅샷(2025.12~2026.12, 각 월 마지막 관측일 · index.html DEP79)
+ *       + 현재 관측(최신 조회일 스냅샷 = funding-data.json snapshots.days 최신·index.html DEP79.cur)
  *     - 한국은행 ECOS 121Y002·121Y004 월별 신규취급액 금리, 817Y002 시장금리, 722Y001 기준금리 (market-rates.json)
  *     - 14개사 2026.09.30 통일경영공시 (index.html BANKS / TS)
  * · 값이 없는 칸은 null 로 두고 임의 추정·보간하지 않습니다. LLM·외부 AI API 미사용.
@@ -126,6 +127,42 @@
     }).then(function (j) { DATA = j; return DATA; });
   }
 
+  /* ---------- v130: 날짜 바인딩 ----------
+     화면 문구의 기준일은 문자열 일괄 치환이 아니라 자료 필드에서 각각 읽습니다.
+     · 현재 관측일(cur)      = meta.productAsOf (중앙회 79개사 12개월 정기예금 최신 조회일)
+     · 금융상품한눈에(fin)   = meta.sources[fss-finlife].asOf
+     · 공시 기준일(disc)     = meta.disclosureAsOf (14개사 통일경영공시 분기)
+     · ECOS 기준월·발표일    = meta.sources[ecos-121y002-121y004].asOf · meta.ecosReleaseDate (또는 ecosNote의 'YYYY-MM-DD 발표')
+     · 월별 이력 마지막 관측 = history.dates[]·dateFull[] 마지막 항목 (완료 월, 새 달 관측으로 덮지 않음) */
+  function fdMd(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? m[2] + '/' + m[3] : String(iso || ''); }
+  function fdDot(iso) { return String(iso || '').replace(/-/g, '.'); }
+  function fdSrcAsOf(id) {
+    var s = (DATA && DATA.meta && Array.isArray(DATA.meta.sources)) ? DATA.meta.sources : [];
+    for (var i = 0; i < s.length; i++) if (s[i].id === id) return String(s[i].asOf || '');
+    return '';
+  }
+  function fdDates() {
+    var meta = (DATA && DATA.meta) || {};
+    var cur = String(meta.productAsOf || meta.asOf || '');
+    var fin = fdSrcAsOf('fss-finlife');
+    var disc = String(meta.disclosureAsOf || fdSrcAsOf('fisis-q3') || '');
+    var ecosYm = fdSrcAsOf('ecos-121y002-121y004') || ((DATA && DATA.gapMonthly && DATA.gapMonthly.dates && DATA.gapMonthly.dates.length) ? DATA.gapMonthly.dates[DATA.gapMonthly.dates.length - 1] : '');
+    var ecosRel = String(meta.ecosReleaseDate || '');
+    if (!ecosRel && meta.ecosNote) { var mm = /(\d{4}-\d{2}-\d{2})\s*발표/.exec(String(meta.ecosNote)); if (mm) ecosRel = mm[1]; }
+    var hist = (DATA && DATA.history) || {};
+    var hD = Array.isArray(hist.dates) ? hist.dates : [], hF = Array.isArray(hist.dateFull) ? hist.dateFull : [];
+    var hn = hD.length;
+    return {
+      cur: cur, curMd: fdMd(cur), curDot: fdDot(cur),
+      fin: fin, finMd: fdMd(fin), finDot: fdDot(fin),
+      disc: disc, discDot: fdDot(disc), discMd: fdMd(disc),
+      ecosYm: ecosYm, ecosRel: ecosRel, ecosRelDot: fdDot(ecosRel),
+      histFirst: hD[0] || '', histLast: hD[hn - 1] || '', histLastFull: hF[hn - 1] || '', histLastMd: fdMd(hF[hn - 1] || ''), histN: hn,
+      histFirstYm: String(hF[0] || '').slice(0, 7).replace('-', '.'), histLastYm: String(hF[hn - 1] || '').slice(0, 7).replace('-', '.')
+    };
+  }
+  function fdD() { return (D && D.dates) || fdDates(); }
+
   function prepare() {
     D = { sub: 'compare' };
     D.mats = DATA.product.maturities;
@@ -145,13 +182,38 @@
       BANKS.forEach(function (b) { if (D.tsByName[b.name]) D.tsByShort[b.short] = D.tsByName[b.name]; });
     }
     D.qLabels = (typeof TS !== 'undefined' && TS.labels) ? TS.labels.slice() : [];
+    /* v130: 현재 관측 = snapshots.days 최신 관측(관측일 오름차순 마지막). 월별 이력(DEP79.banks[].t/b — 2026-12-31)과 분리 */
+    D.obs = null;
+    if (DATA.snapshots && Array.isArray(DATA.snapshots.days) && DATA.snapshots.days.length) {
+      var sd = DATA.snapshots.days.slice().sort(function (x, y) { return String(x.date).localeCompare(String(y.date)); });
+      var lastObs = sd[sd.length - 1];
+      if (lastObs && Array.isArray(lastObs.t) && typeof DEP79 !== 'undefined' && DEP79.banks && lastObs.t.length === DEP79.banks.length) D.obs = lastObs;
+    }
+    D.curObsDate = (D.obs && D.obs.date) ? D.obs.date : String(DATA.meta.productAsOf || '');
+    D.curRateByShort = {};
     if (typeof DEP79 !== 'undefined' && DEP79.banks) {
       D.dep79 = DEP79;
-      D.sb79 = DEP79.banks.map(function (b) {
+      D.sb79 = DEP79.banks.map(function (b, i) {
         var n = b.t.length - 1;
-        return { a: b.a, n: b.n, max: b.t[n], base: b.b[n], prod: b.p, hist: b.t, histBase: b.b };
+        return {
+          a: b.a, n: b.n,
+          max: (D.obs && isNum(D.obs.t[i])) ? D.obs.t[i] : b.t[n],
+          base: (D.obs && Array.isArray(D.obs.b)) ? (isNum(D.obs.b[i]) ? D.obs.b[i] : null) : b.b[n],
+          prod: (D.obs && Array.isArray(D.obs.p) && D.obs.p[i]) ? D.obs.p[i] : b.p,
+          hist: b.t, histBase: b.b
+        };
       });
+      if (D.obs) {
+        var idxByName = {};
+        DEP79.banks.forEach(function (b, i) { idxByName[b.n] = i; });
+        (DATA.disclosure14 || []).forEach(function (d) {
+          var k = idxByName[d.n];
+          if (k == null) return;
+          D.curRateByShort[d.s] = { td: D.obs.t[k], tdBase: D.obs.b[k], date: D.obs.date };
+        });
+      }
     } else { D.sb79 = []; }
+    D.dates = fdDates();
     /* 금융상품 한눈에 회사별 대표상품 룩업: { '6': {name: obj}, ... } (SB) */
     D.flSB = {}; D.flBank = {};
     D.mats.forEach(function (m) {
@@ -181,13 +243,14 @@
   function buildComparePanel() {
     var root = document.getElementById('fd-compare');
     if (!root) return;
+    var FD = fdD();
     root.innerHTML =
-      '<h2 class="sec">' + T('은행·저축은행 비교', '銀行・貯蓄銀行比較') + ' <span class="tag">' + T('금리 2027-01-01 조회 · 공시 2026.09.30', '金利 2027-01-01 照会・開示 2026.09.30') + '</span></h2>'
+      '<h2 class="sec">' + T('은행·저축은행 비교', '銀行・貯蓄銀行比較') + ' <span class="tag">' + T('금리 ' + FD.cur + ' 조회 · 공시 ' + FD.discDot, '金利 ' + FD.cur + ' 照会・開示 ' + FD.discDot) + '</span></h2>'
       + '<p class="sec-desc">' + T('6·12·24·36개월 정기예금 금리를 은행과 저축은행으로 나눠 비교합니다. 막대·상자에 쓰는 금리는 금융회사마다 대표상품 1개(최고 우대금리가 가장 높은 상품, 동률이면 기본금리가 높은 순)를 고른 뒤 계산했고, 기본금리와 최고 우대금리를 구분해 보여 줍니다.',
         '6・12・24・36か月定期預金の金利を銀行と貯蓄銀行に分けて比較します。棒・箱に使う金利は金融会社ごとに代表商品1つ（最高優遇金利が最も高い商品、同率なら基本金利が高い順）を選んで計算し、基本金利と最高優遇金利を区別して示します。') + '</p>'
       + '<div class="mr-kpis" id="fd-cmp-kpis"></div>'
       + '<div class="card mt14">'
-      + '  <div class="chart-head"><div><h3>' + T('만기별 정기예금 금리 — 은행 vs 저축은행', '満期別定期預金金利 — 銀行 vs 貯蓄銀行') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 · 12/23', '金融商品一目 · 12/23') + '</span>'
+      + '  <div class="chart-head"><div><h3>' + T('만기별 정기예금 금리 — 은행 vs 저축은행', '満期別定期預金金利 — 銀行 vs 貯蓄銀行') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 · ' + FD.finMd, '金融商品一目 · ' + FD.finMd) + '</span>'
       +   '<p class="chart-sub">' + T('막대 = 금융회사별 대표상품의 최고 우대금리 평균, ◇ = 같은 상품의 기본금리 평균. 최고 우대금리는 우대조건을 충족했을 때 적용되는 금리입니다.', '棒＝金融会社別代表商品の最高優遇金利平均、◇＝同じ商品の基本金利平均。最高優遇金利は優遇条件を満たした場合に適用される金利です。') + '</p></div>'
       +   '<span class="unit">' + T('단위: 연 %', '単位：年 %') + '</span></div>'
       + '  <div class="mr-legend" id="fd-matbars-legend"></div>'
@@ -197,23 +260,23 @@
       + '  <details class="fd-xc" id="fd-mattable-xc" hidden></details>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('만기별 최고 우대금리 분포', '満期別最高優遇金利の分布') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 · 12/23', '金融商品一目 · 12/23') + '</span>'
+      + '  <div class="chart-head"><div><h3>' + T('만기별 최고 우대금리 분포', '満期別最高優遇金利の分布') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 · ' + FD.finMd, '金融商品一目 · ' + FD.finMd) + '</span>'
       +   '<p class="chart-sub">' + T('상자 = 25~75백분위, 가운데 굵은 선 = 중앙값, 수염 = 최소·최대, 점 하나가 회사 1곳입니다.', '箱＝25〜75パーセンタイル、中央の太線＝中央値、ひげ＝最小・最大、点1つが会社1社です。') + '</p></div>'
       +   '<span class="unit">' + T('단위: 연 %', '単位：年 %') + '</span></div>'
       + '  <div class="mr-legend" id="fd-box-legend"></div>'
       + '  <div class="mr-chart-wrap"><svg id="fd-matbox" class="mr-svg" role="img" aria-label="' + escAttr(T('만기별 최고 우대금리 분포 상자그림', '満期別最高優遇金利の分布箱図')) + '"></svg></div>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('‘업권 평균’ 산출 방식별 비교', '「業界平均」算出方式別の比較') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 12/23 · 중앙회 12/30', '金融商品一目 12/23 · 中央会 12/30') + '</span>'
+      + '  <div class="chart-head"><div><h3>' + T('‘업권 평균’ 산출 방식별 비교', '「業界平均」算出方式別の比較') + '</h3>' + '<span class="fd-badge">' + T('금융상품한눈에 ' + FD.finMd + ' · 중앙회 ' + FD.curMd, '金融商品一目 ' + FD.finMd + ' · 中央会 ' + FD.curMd) + '</span>'
       +   '<p class="chart-sub">' + T('같은 업권 평균도 기준(금융회사 기준 · 상품 기준 · 잔액가중)에 따라 달라집니다. 12개월 정기예금 최고 우대금리 기준입니다.', '同じ業界平均でも基準（金融会社基準・商品基準・残高加重）によって異なります。12か月定期預金の最高優遇金利基準です。') + '</p></div></div>'
-      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(12/23) · 중앙회 공시(12/30) · 공시 평균 수신금리(2026.09.30)', '出典・基準日が異なる: 金融商品一目(12/23) · 中央会公示(12/30) · 開示平均受信金利(2026.09.30)') + '</p>'
+      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(' + FD.finMd + ') · 중앙회 공시(' + FD.curMd + ') · 공시 평균 수신금리(' + FD.discDot + ')', '出典・基準日が異なる: 金融商品一目(' + FD.finMd + ') · 中央会公示(' + FD.curMd + ') · 開示平均受信金利(' + FD.discDot + ')') + '</p>'
       + '  <div class="mr-table-wrap"><table class="mr-table" id="fd-method-table"></table></div>'
       + '  <p class="mr-note" id="fd-method-note"></p>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('공시 평균 수신금리 vs 12개월 정기예금 상품금리 (14개사)', '開示平均受信金利 vs 12か月定期預金商品金利（14社）') + '</h3>' + '<span class="fd-badge">' + T('중앙회 공시 · 12/30 · 공시 평균 09/30', '中央会公示 · 12/30 · 開示平均 09/30') + '</span>'
-      +   '<p class="chart-sub">' + T('공시 평균 수신금리 = 예수금 평균잔액 대비 실제 지급 이자율(2026년 1~3분기 누적·연환산, 요구불 예금 포함). 상품금리 = 신규 고객에게 제시하는 12개월 정기예금 기본금리·최고 우대금리(2027-01-01). 두 값은 정의와 기준일이 달라 합산하지 않습니다.', '開示平均受信金利＝預貯金の平均残高に対する実際の支払利息率（2026年1〜3四半期累計・年換算、要求払預金含む）。商品金利＝新規顧客に提示する12か月定期預金の基本金利・最高優遇金利（2027-01-01）。定義と基準日が異なるため合算しません。') + '</p></div></div>'
-      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(12/23) · 중앙회 공시(12/30) · 공시 평균 수신금리(2026.09.30)', '出典・基準日が異なる: 金融商品一目(12/23) · 中央会公示(12/30) · 開示平均受信金利(2026.09.30)') + '</p>'
+      + '  <div class="chart-head"><div><h3>' + T('공시 평균 수신금리 vs 12개월 정기예금 상품금리 (14개사)', '開示平均受信金利 vs 12か月定期預金商品金利（14社）') + '</h3>' + '<span class="fd-badge">' + T('중앙회 공시 · ' + FD.curMd + ' · 공시 평균 ' + FD.discMd, '中央会公示 · ' + FD.curMd + ' · 開示平均 ' + FD.discMd) + '</span>'
+      +   '<p class="chart-sub">' + T('공시 평균 수신금리 = 예수금 평균잔액 대비 실제 지급 이자율(2026년 1~3분기 누적·연환산, 요구불 예금 포함). 상품금리 = 신규 고객에게 제시하는 12개월 정기예금 기본금리·최고 우대금리(' + FD.cur + '). 두 값은 정의와 기준일이 달라 합산하지 않습니다.', '開示平均受信金利＝預貯金の平均残高に対する実際の支払利息率（2026年1〜3四半期累計・年換算、要求払預金含む）。商品金利＝新規顧客に提示する12か月定期預金の基本金利・最高優遇金利（' + FD.cur + '）。定義と基準日が異なるため合算しません。') + '</p></div></div>'
+      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(' + FD.finMd + ') · 중앙회 공시(' + FD.curMd + ') · 공시 평균 수신금리(' + FD.discDot + ')', '出典・基準日が異なる: 金融商品一目(' + FD.finMd + ') · 中央会公示(' + FD.curMd + ') · 開示平均受信金利(' + FD.discDot + ')') + '</p>'
       + '  <div class="mr-table-wrap"><table class="mr-table" id="fd-disc-table"></table></div>'
       + '  <p class="mr-note" id="fd-disc-note"></p>'
       + '</div>'
@@ -227,8 +290,8 @@
       + '  <details class="fd-xc" id="fd-gap-xc" style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:#64748b;padding:4px 0">' + T('검산·수정 이력 보기', '検算・修正履歴を表示') + '</summary><div id="fd-gap-xc-body" style="font-size:12px;color:#64748b;line-height:1.65;padding:4px 0"></div></details>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('최근 1년 수신금리 인상·인하 타임라인 (79개사)', '直近1年の受信金利 引き上げ・引き下げタイムライン（79社）') + '</h3>' + '<span class="fd-badge">' + T('중앙회 공시 · 12/30', '中央会公示 · 12/30') + '</span>'
-      +   '<p class="chart-sub">' + T('저축은행중앙회 공시 12개월 정기예금 최고 우대금리 — 월별 스냅샷 13개 시점(2025.12~2026.12.29). 2025.12 이전 구간은 일별·월별 상품금리 이력이 없어 임의로 만들지 않았습니다.', '貯蓄銀行中央会開示の12か月定期預金最高優遇金利 — 月別スナップショット13時点（2025.12〜2026.12.29）。2025.12以前は日別・月別の商品金利履歴がないため任意に作りません。') + '</p></div></div>'
+      + '  <div class="chart-head"><div><h3>' + T('최근 1년 수신금리 인상·인하 타임라인 (79개사)', '直近1年の受信金利 引き上げ・引き下げタイムライン（79社）') + '</h3>' + '<span class="fd-badge">' + T('중앙회 공시 · ' + FD.histLastMd, '中央会公示 · ' + FD.histLastMd) + '</span>'
+      +   '<p class="chart-sub">' + T('저축은행중앙회 공시 12개월 정기예금 최고 우대금리 — 월별 스냅샷 ' + FD.histN + '개 시점(' + FD.histFirstYm + '~' + FD.histLastYm + ', 12월은 ' + FD.histLastFull + ' 관측). 2025.12 이전 구간은 일별·월별 상품금리 이력이 없어 임의로 만들지 않았습니다.', '貯蓄銀行中央会開示の12か月定期預金最高優遇金利 — 月別スナップショット' + FD.histN + '時点（' + FD.histFirstYm + '〜' + FD.histLastYm + '、12月は' + FD.histLastFull + '照会）。2025.12以前は日別・月別の商品金利履歴がないため任意に作りません。') + '</p></div></div>'
       + '  <div class="mr-chart-wrap" id="fd-hist-wrap"><svg id="fd-hist" class="mr-svg" role="img" aria-label="' + escAttr(T('79개사 12개월 정기예금 최고금리 월별 추이', '79社12か月定期預金最高金利の月別推移')) + '"></svg><div class="mr-tip" id="fd-hist-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-hist-legend"></div>'
       + '  <div class="mr-table-wrap mt10"><table class="mr-table" id="fd-hist-table"></table></div>'
@@ -237,12 +300,12 @@
       + '  <p class="mr-note" id="fd-hist-note"></p>'
       + '</div>'
       + '<div class="card">'
-      + '  <div class="chart-head"><div><h3>' + T('경쟁 저축은행 선택 비교', '競合貯蓄銀行の選択比較') + '</h3>' + '<span class="fd-badge">' + T('중앙회 12/30 · 금융상품한눈에 12/23', '中央会 12/30 · 金融商品一目 12/23') + '</span>'
-      +   '<p class="chart-sub">' + T('비교할 저축은행을 눌러 고르세요(최대 5개). 12개월 중앙회 = 저축은행중앙회 79개사 공시(2027-01-01), 6·12·24·36개월 한눈에 = 금융감독원 금융상품 한눈에(2026-12-23). 각 칸은 최고 우대금리(기본금리) 순입니다.', '比較する貯蓄銀行を押して選んでください（最大5社）。12か月中央会＝貯蓄銀行中央会79社開示（2027-01-01）、6・12・24・36か月一目＝金融監督院金融商品比較公示（2026-12-23）。各欄は最高優遇金利（基本金利）順です。') + '</p></div></div>'
+      + '  <div class="chart-head"><div><h3>' + T('경쟁 저축은행 선택 비교', '競合貯蓄銀行の選択比較') + '</h3>' + '<span class="fd-badge">' + T('중앙회 ' + FD.curMd + ' · 금융상품한눈에 ' + FD.finMd, '中央会 ' + FD.curMd + ' · 金融商品一目 ' + FD.finMd) + '</span>'
+      +   '<p class="chart-sub">' + T('비교할 저축은행을 눌러 고르세요(최대 5개). 12개월 중앙회 = 저축은행중앙회 79개사 공시(' + FD.cur + '), 6·12·24·36개월 한눈에 = 금융감독원 금융상품 한눈에(' + FD.fin + '). 각 칸은 최고 우대금리(기본금리) 순입니다.', '比較する貯蓄銀行を押して選んでください（最大5社）。12か月中央会＝貯蓄銀行中央会79社開示（' + FD.cur + '）、6・12・24・36か月一目＝金融監督院金融商品比較公示（' + FD.fin + '）。各欄は最高優遇金利（基本金利）順です。') + '</p></div></div>'
       + '  <div class="pick-label"><span>' + T('저축은행 선택', '貯蓄銀行の選択') + '</span><span class="pick-hint" id="fd-pick-hint"></span>'
       +   '<span class="pick-actions"><button type="button" id="fd-pick-reset">' + T('초기화', '初期化') + '</button></span></div>'
       + '  <div class="bank-picker" id="fd-pick-banks" role="group" aria-label="' + escAttr(T('비교할 저축은행 선택', '比較する貯蓄銀行の選択')) + '"></div>'
-      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(12/23) · 중앙회 공시(12/30) · 공시 평균 수신금리(2026.09.30)', '出典・基準日が異なる: 金融商品一目(12/23) · 中央会公示(12/30) · 開示平均受信金利(2026.09.30)') + '</p>'
+      + '<p class="fd-diffnote">' + T('출처·기준일 다름: 금융상품한눈에(' + FD.finMd + ') · 중앙회 공시(' + FD.curMd + ') · 공시 평균 수신금리(' + FD.discDot + ')', '出典・基準日が異なる: 金融商品一目(' + FD.finMd + ') · 中央会公示(' + FD.curMd + ') · 開示平均受信金利(' + FD.discDot + ')') + '</p>'
       + '  <div class="mr-table-wrap"><table class="mr-table" id="fd-pick-table"></table></div>'
       + '  <p class="mr-note" id="fd-pick-note"></p>'
       + '</div>';
@@ -415,7 +478,7 @@
   }
 
   /* v102: 교차검증(12개월) — product.companies['12'].sb(금융상품 한눈에, 12/23)와
-     disclosure14(저축은행중앙회 공시, 12/30)를 은행명으로 직접 대사해 고정 템플릿으로 문구를 만듭니다.
+     disclosure14(저축은행중앙회 최신 관측)를 은행명으로 직접 대사해 고정 템플릿으로 문구를 만듭니다.
      · 서로 다른 출처·기준일 비교라 방향(▲▼·인하·인상) 표시는 붙이지 않고 '일치·상이·미공시'만 셉니다.
      · 본문에는 개수 한 줄만, 상이 은행 명단은 펼침(details)·툴팁(title)으로 내립니다. */
   function crossCheck12Reconcile() {
@@ -471,6 +534,7 @@
   function renderMatTable() {
     var tbl = document.getElementById('fd-mattable');
     if (!tbl) return;
+    var FD = fdD();
     var h = '<thead><tr><th>' + T('만기', '満期') + '</th><th>' + T('구분', '区分') + '</th><th>' + T('회사 수', '会社数') + '</th><th>' + T('평균 기본', '平均 基本') + '</th><th>' + T('평균 최고', '平均 最高') + '</th><th>' + T('중앙값 최고', '中央値 最高') + '</th><th>' + T('상위 25% 하한', '上位25%下限') + '</th><th>' + T('하위 25% 상한', '下位25%上限') + '</th><th>' + T('최고', '最高') + '</th><th>' + T('최저', '最低') + '</th></tr></thead><tbody>';
     D.mats.forEach(function (m) {
       [['bank', '은행', '銀行'], ['sb', '저축은행', '貯蓄銀行']].forEach(function (grp, gi) {
@@ -491,11 +555,11 @@
       note.innerHTML = T(
         '※ 금액·금리 단위 연 %. 기본금리 = 우대조건을 반영하지 않은 세전 이자율, 최고 우대금리 = 상품에 공시된 최고 우대조건을 모두 충족했을 때의 금리입니다. '
         + '금융상품 한눈에 공시 회사 수는 만기별로 은행 18·18·15·13개사, 저축은행 79·67·76·57개사(6·12·24·36개월 순)로 다릅니다 — 공시가 없는 회사는 평균에서 빠집니다. '
-        + '12개월 저축은행을 저축은행중앙회 79개사 기준(2026.12.29)으로 보면 평균 최고 ' + fmt(fsb.meanMax, 2) + '%, 중앙값 ' + fmt(fsb.medianMax, 2) + '%, 최고 ' + fmt(fsb.maxMax, 2) + '%(' + esc(D.dep79 ? D.dep79.banks.filter(function (b) { return b.t[b.t.length - 1] === fsb.maxMax; }).map(function (b) { return b.a; }).join('·') : '') + '), 최저 ' + fmt(fsb.minMax, 2) + '%로 한눈에 ' + cc.finlifeN + '개사 평균(' + fmt(cc.finlifeMeanMax, 2) + '%)과 ' + Math.abs(cc.diffPp).toFixed(2) + '%p 차이입니다(기준일 차이 12/23 vs 12/30 — 두 공시가 모두 있는 ' + esc(xcSum) + '). '
+        + '12개월 저축은행을 저축은행중앙회 79개사 기준(' + FD.curDot + ')으로 보면 평균 최고 ' + fmt(fsb.meanMax, 2) + '%, 중앙값 ' + fmt(fsb.medianMax, 2) + '%, 최고 ' + fmt(fsb.maxMax, 2) + '%(' + esc(D.sb79 ? D.sb79.filter(function (x) { return x.max === fsb.maxMax; }).map(function (x) { return x.a; }).join('·') : '') + '), 최저 ' + fmt(fsb.minMax, 2) + '%로 한눈에 ' + cc.finlifeN + '개사 평균(' + fmt(cc.finlifeMeanMax, 2) + '%)과 ' + Math.abs(cc.diffPp).toFixed(2) + '%p 차이입니다(기준일 차이 ' + FD.finMd + ' vs ' + FD.curMd + ' — 두 공시가 모두 있는 ' + esc(xcSum) + '). '
         + '비교대상 14개사 평균은 6·12·24·36개월 각각 ' + D.mats.map(function (m) { return fmt(D.p.bench14[String(m)].meanMax, 2) + '%(' + D.p.bench14[String(m)].n + '개사)'; }).join(' · ') + '입니다.',
         '※ 単位は年％。基本金利＝優遇条件を反映しない税引前金利、最高優遇金利＝商品に開示された最高優遇条件をすべて満たした場合の金利です。'
         + '金融商品一目公示の会社数は満期別に銀行18・18・15・13社、貯蓄銀行79・67・76・57社（6・12・24・36か月順）で異なります — 公示のない会社は平均から除かれます。'
-        + '12か月貯蓄銀行を貯蓄銀行中央会79社基準（2026.12.29基準）で見ると平均最高' + fmt(fsb.meanMax, 2) + '％、中央値' + fmt(fsb.medianMax, 2) + '％、最高' + fmt(fsb.maxMax, 2) + '％、最低' + fmt(fsb.minMax, 2) + '％で、一目' + cc.finlifeN + '社平均（' + fmt(cc.finlifeMeanMax, 2) + '％）と' + Math.abs(cc.diffPp).toFixed(2) + '％pの差です（基準日の差 12/23 vs 12/30 — 両方に公示がある' + esc(xcSum) + '）。'
+        + '12か月貯蓄銀行を貯蓄銀行中央会79社基準（' + FD.curDot + '基準）で見ると平均最高' + fmt(fsb.meanMax, 2) + '％、中央値' + fmt(fsb.medianMax, 2) + '％、最高' + fmt(fsb.maxMax, 2) + '％、最低' + fmt(fsb.minMax, 2) + '％で、一目' + cc.finlifeN + '社平均（' + fmt(cc.finlifeMeanMax, 2) + '％）と' + Math.abs(cc.diffPp).toFixed(2) + '％pの差です（基準日の差 ' + FD.finMd + ' vs ' + FD.curMd + ' — 両方に公示がある' + esc(xcSum) + '）。'
         + '比較対象14社の平均は6・12・24・36か月それぞれ' + D.mats.map(function (m) { return fmt(D.p.bench14[String(m)].meanMax, 2) + '％（' + D.p.bench14[String(m)].n + '社）'; }).join(' · ') + 'です。'
       );
       paintCrossCheckDetails();
@@ -505,6 +569,7 @@
   function renderMethodTable() {
     var tbl = document.getElementById('fd-method-table');
     if (!tbl) return;
+    var FD = fdD();
     var s12 = D.p.stats['12'];
     var bw = D.p.balanceWeighted, fsb = D.p.fsb79_12;
     var h = '<thead><tr><th>' + T('산출 방식', '算出方式') + '</th><th>' + T('은행', '銀行') + '</th><th>' + T('저축은행', '貯蓄銀行') + '</th><th>' + T('대상 범위·비고', '対象範囲・備考') + '</th></tr></thead><tbody>';
@@ -519,20 +584,21 @@
     h += '<tr><td><b>' + T('잔액가중 평균', '残高加重平均') + '</b><small>' + T('14개사 예수금 가중', '14社預貯金加重') + '</small></td>'
       + '<td>–</td>'
       + '<td><b>' + fmt(bw.max12Weighted, 2) + '%</b><small>' + T('기본 ', '基本 ') + fmt(bw.base12Weighted, 2) + '% · ' + T('14개사 예수금 ', '14社預貯金 ') + Math.round(bw.totDep).toLocaleString('ko-KR') + T('억원', '億ウォン') + '</small></td>'
-      + '<td>' + T('2026.09.30 공시 예수금 잔액으로 가중 — 규모가 큰 교보SBI·OK·한국투자·웰컴·애큐온의 금리가 크게 반영됩니다. 이 값은 비교 패널의 14개사 가중 값입니다(79개사 전체 가중 평균이 아니라 예수금 잔액 비교가 가능한 14개사 가중).', '2026.09.30公示の預貯金残高で加重 — 規模の大きい教保SBI・OK・韓国投資・ウェルカム・アキュオン金利が大きく反映されます。この値は比較パネルの14社加重値です（79社全体の加重平均ではなく、預貯金残高の比較が可能な14社による加重）。') + '</td></tr>';
+      + '<td>' + T(FD.discDot + ' 공시 예수금 잔액으로 가중 — 규모가 큰 교보SBI·OK·한국투자·웰컴·애큐온의 금리가 크게 반영됩니다. 이 값은 비교 패널의 14개사 가중 값입니다(79개사 전체 가중 평균이 아니라 예수금 잔액 비교가 가능한 14개사 가중).', FD.discDot + '公示の預貯金残高で加重 — 規模の大きい教保SBI・OK・韓国投資・ウェルカム・アキュオン金利が大きく反映されます。この値は比較パネルの14社加重値です（79社全体の加重平均ではなく、預貯金残高の比較が可能な14社による加重）。') + '</td></tr>';
     h += '<tr><td><b>' + T('잔액가중 공시 평균 수신금리', '残高加重 開示平均受信金利') + '</b><small>' + T('14개사 예수금 평잔 가중', '14社預貯金平残加重') + '</small></td>'
       + '<td>–</td><td><b>' + fmt(bw.discRateWeighted, 2) + '%</b><small>' + T('단순평균 ', '単純平均 ') + fmt(bw.simpleMeanDiscRate14, 2) + '%</small></td>'
       + '<td>' + T('공시 예수금 이자금액 합계 ÷ 평균잔액 합계 (2026년 1~9월 누적 × 12/9). 공시 평균 수신금리(실제 지급 기준)의 잔액가중 값입니다.', '公示の預貯金利息金額合計 ÷ 平均残高合計（2026年1〜9月累計 × 12/9）。公示の平均受信金利（実支払基準）の残高加重値。') + '</td></tr>';
     tbl.innerHTML = h + '</tbody>';
     var note = document.getElementById('fd-method-note');
     if (note) note.textContent = T(
-      '※ 위 표는 모두 12개월 정기예금 최고 우대금리 기준입니다. ‘금융회사 기준’은 대시보드의 다른 표·순위(79개사 12개월 순위의 4.01%)와 같은 방식이고, ‘상품 기준’은 공개 검색결과 행 단위라 상품 수가 많은 회사가 더 크게 반영됩니다. 어떤 방식을 쓰는지 항상 함께 밝혀 두었습니다.',
-      '※ 上の表はすべて12か月定期預金の最高優遇金利基準です。「金融会社基準」はダッシュボードの他の表・順位（79社12か月順位の4.01％）と同じ方式で、「商品基準」は公開検索結果の行単位のため商品数の多い会社がより大きく反映されます。どの方式を用いたかを常に併記しています。');
+      '※ 위 표는 모두 12개월 정기예금 최고 우대금리 기준입니다. ‘금융회사 기준’은 대시보드의 다른 표·순위(79개사 12개월 순위의 ' + fmt(fsb.meanMax, 2) + '%)와 같은 방식이고, ‘상품 기준’은 공개 검색결과 행 단위라 상품 수가 많은 회사가 더 크게 반영됩니다. 어떤 방식을 쓰는지 항상 함께 밝혀 두었습니다.',
+      '※ 上の表はすべて12か月定期預金の最高優遇金利基準です。「金融会社基準」はダッシュボードの他の表・順位（79社12か月順位の' + fmt(fsb.meanMax, 2) + '％）と同じ方式で、「商品基準」は公開検索結果の行単位のため商品数の多い会社がより大きく反映されます。どの方式を用いたかを常に併記しています。');
   }
 
   function renderDisclosureTable() {
     var tbl = document.getElementById('fd-disc-table');
     if (!tbl) return;
+    var FD = fdD();
     var rows = DATA.disclosure14.slice().sort(function (a, b) { return b.rate - a.rate; });
     var h = '<thead><tr><th>' + T('저축은행', '貯蓄銀行') + '</th><th>' + T('공시 평균 수신금리', '開示平均受信金利') + '<small>' + T('2026 1~3분기 누적·연환산', '2026 1〜3四半期累計・年換算') + '</small></th>'
       + '<th>' + T('12M 기본금리', '12M 基本金利') + '</th><th>' + T('12M 최고 우대금리', '12M 最高優遇金利') + '</th>'
@@ -552,8 +618,8 @@
     var avg = function (fn) { return rows.reduce(function (s, x) { return s + fn(x); }, 0) / rows.length; };
     var note = document.getElementById('fd-disc-note');
     if (note) note.textContent = T(
-      '※ 공시 평균 수신금리(2026년 1~9월 누적, 예수금 평균잔액 대비 이자율 × 12/9)는 요구불·기존 고금리 예금까지 포함한 실제 조달 평균이고, 12개월 정기예금 상품금리는 지금 신규 가입할 때 받는 금리입니다. 14개사 단순평균은 공시 평균 ' + fmt(avg(function (x) { return x.rate; }), 2) + '%, 12M 기본 ' + fmt(avg(function (x) { return x.tdBase; }), 2) + '%, 12M 최고 ' + fmt(avg(function (x) { return x.td; }), 2) + '%이고, 두 값의 차(최고−공시평균)가 큰 은행일수록 신규 예금 유치에 높은 금리를 쓰고 있다는 뜻으로 읽을 수 있습니다(기준일 2026.09.30 vs 2026.12.29 차이 있음).',
-      '※ 開示平均受信金利（2026年1〜9月累計、預貯金平均残高に対する利息率×12/9）は要求払・既存の高金利預金まで含む実際の調達平均で、12か月定期預金の商品金利は今新規契約するときに受け取る金利です。14社単純平均は開示平均' + fmt(avg(function (x) { return x.rate; }), 2) + '％、12M基本' + fmt(avg(function (x) { return x.tdBase; }), 2) + '％、12M最高' + fmt(avg(function (x) { return x.td; }), 2) + '％で、その差（最高−開示平均）が大きい銀行ほど新規預金誘致に高い金利を使っていると読めます（基準日2026.09.30 vs 2026.12.29の差あり）。');
+      '※ 공시 평균 수신금리(2026년 1~9월 누적, 예수금 평균잔액 대비 이자율 × 12/9)는 요구불·기존 고금리 예금까지 포함한 실제 조달 평균이고, 12개월 정기예금 상품금리는 지금 신규 가입할 때 받는 금리입니다. 14개사 단순평균은 공시 평균 ' + fmt(avg(function (x) { return x.rate; }), 2) + '%, 12M 기본 ' + fmt(avg(function (x) { return x.tdBase; }), 2) + '%, 12M 최고 ' + fmt(avg(function (x) { return x.td; }), 2) + '%이고, 두 값의 차(최고−공시평균)가 큰 은행일수록 신규 예금 유치에 높은 금리를 쓰고 있다는 뜻으로 읽을 수 있습니다(기준일 ' + FD.discDot + ' vs ' + FD.curDot + ' 차이 있음).',
+      '※ 開示平均受信金利（2026年1〜9月累計、預貯金平均残高に対する利息率×12/9）は要求払・既存の高金利預金まで含む実際の調達平均で、12か月定期預金の商品金利は今新規契約するときに受け取る金利です。14社単純平均は開示平均' + fmt(avg(function (x) { return x.rate; }), 2) + '％、12M基本' + fmt(avg(function (x) { return x.tdBase; }), 2) + '％、12M最高' + fmt(avg(function (x) { return x.td; }), 2) + '％で、その差（最高−開示平均）が大きい銀行ほど新規預金誘致に高い金利を使っていると読めます（基準日' + FD.discDot + ' vs ' + FD.curDot + 'の差あり）。');
   }
 
   /* ---------- gap chart (ECOS monthly) ---------- */
@@ -562,6 +628,7 @@
     var svg = document.getElementById('fd-gap');
     if (!svg) return;
     hideTipEl('fd-gap-tip');
+    var FD = fdD();
     var G = DATA.gapMonthly, n = G.dates.length;
     /* v109: 배지·부제·검산 상세를 데이터(pgapMonthly·lag·meta)에서 동적 생성 — 하드코딩 날짜·수치 제거 */
     var provList = (DATA.meta && DATA.meta.ecosProvisional) || [];
@@ -581,13 +648,15 @@
     if (gx) {
       var cyg = (DATA.lag && DATA.lag.cycle) || {}, dlg = (DATA.lag && DATA.lag.dl) || {};
       var glines = [];
-      if (gProv) glines.push(T('· 잠정·수정 이력: ' + gLast + '은 한국은행 「금융기관 가중평균금리」 발표(2027-01-01) 잠정치(p)로 이후 수정될 수 있습니다. 과거 월 값은 수정하지 않았습니다.',
-        '· 暫定・修正履歴：' + gLast + 'は韓国銀行「金融機関加重平均金利」発表（2027-01-01）の暫定値（p）で、後に修正される場合があります。過去月の値は修正していません。'));
+      if (gProv) glines.push(T('· 잠정·수정 이력: ' + gLast + '은 한국은행 「금융기관 가중평균금리」 발표(' + FD.ecosRel + ') 잠정치(p)로 이후 수정될 수 있습니다. 과거 월 값은 수정하지 않았습니다.',
+        '· 暫定・修正履歴：' + gLast + 'は韓国銀行「金融機関加重平均金利」発表（' + FD.ecosRel + '）の暫定値（p）で、後に修正される場合があります。過去月の値は修正していません。'));
       if (cyg.from) glines.push(T('· 표본 누적 전가율 ' + cyg.from + '→' + cyg.to + ': 기준금리 ' + fSigned(cyg.policyBp, 0) + 'bp → 은행 ' + fSigned(cyg.bankBp, 0) + 'bp(' + cyg.bankPct + '%) · 저축은행 ' + fSigned(cyg.sbBp, 0) + 'bp(' + cyg.sbPct + '%)',
         '· 標本累積転嫁率 ' + cyg.from + '→' + cyg.to + '：基準金利 ' + fSigned(cyg.policyBp, 0) + 'bp → 銀行 ' + fSigned(cyg.bankBp, 0) + 'bp（' + cyg.bankPct + '%）・貯蓄銀行 ' + fSigned(cyg.sbBp, 0) + 'bp（' + cyg.sbPct + '%）'));
       if (dlg.bank && dlg.bank['6'] && dlg.sb && dlg.sb['6']) glines.push(T('· 분산시차 회귀 6개월 누적계수 Σβ: 은행 ' + fmt(dlg.bank['6'].cum, 3) + ' · 저축은행 ' + fmt(dlg.sb['6'].cum, 3) + ' (n=' + dlg.bank['6'].n + ')',
         '· 分散ラグ回帰6か月累積係数 Σβ：銀行 ' + fmt(dlg.bank['6'].cum, 3) + '・貯蓄銀行 ' + fmt(dlg.sb['6'].cum, 3) + '（n=' + dlg.bank['6'].n + '）'));
-      glines.push(T('· ' + gLast + ' 수신금리는 월 전체 평균이라 11/26 기준금리 인상의 전가로 단정하지 않습니다.', '· ' + gLast + 'の受信金利は月全体の平均のため、11/26の基準金利引き上げの転嫁と断定しません。'));
+      var pev = (DATA.policy && Array.isArray(DATA.policy.events) && DATA.policy.events.length) ? DATA.policy.events[DATA.policy.events.length - 1] : null;
+      var peMd = pev ? fdMd(pev.date) : '';
+      glines.push(T('· ' + gLast + ' 수신금리는 월 전체 평균이라 ' + peMd + ' 기준금리 인상의 전가로 단정하지 않습니다.', '· ' + gLast + 'の受信金利は月全体の平均のため、' + peMd + 'の基準金利引き上げの転嫁と断定しません。'));
       gx.innerHTML = glines.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
     }
     var small = window.innerWidth <= 640;
@@ -749,6 +818,7 @@
   function renderHistoryTable() {
     var tbl = document.getElementById('fd-hist-table');
     if (!tbl) return;
+    var FD = fdD();
     var H = DATA.history.monthly;
     var h = '<thead><tr><th>' + T('시점', '時点') + '</th><th>' + T('79개사 평균', '79社平均') + '</th><th>' + T('중앙값', '中央値') + '</th><th>' + T('최저', '最低') + '</th><th>' + T('최고', '最高') + '</th><th>' + T('전월 대비', '前月比') + '</th><th>' + T('인상 / 인하 / 유지', '引上 / 引下 / 維持') + '</th></tr></thead><tbody>';
     H.forEach(function (x, i) {
@@ -760,8 +830,8 @@
     tbl.innerHTML = h + '</tbody>';
     var note = document.getElementById('fd-hist-note');
     if (note) note.textContent = T(
-      '※ 2025.12는 저축은행중앙회 과거금리 공시값(기본금리 구분 없음)이라 최고금리만 있습니다. 2026.01~12월은 현재금리 공시를 각 월 마지막 영업일(12월은 2027-01-01)에 조회한 값이고, 단리·복리 중 최고 우대금리가 높은 상품 기준입니다. 2025.12 이전은 대시보드에 축적된 이력이 없어 표시하지 않습니다.',
-      '※ 2025.12は貯蓄銀行中央会の過去金利公示値（基本金利区分なし）のため最高金利のみ。2026.01〜12月は現在金利公示を各月最終営業日（12月は2027-01-01）に照会した値で、単利・複利のうち最高優遇金利が高い商品基準です。2025.12以前はダッシュボードに蓄積された履歴がないため表示しません。');
+      '※ 2025.12는 저축은행중앙회 과거금리 공시값(기본금리 구분 없음)이라 최고금리만 있습니다. 2026.01~12월은 현재금리 공시를 각 월 마지막 관측일(12월은 ' + FD.histLastFull + ')에 조회한 값이고, 단리·복리 중 최고 우대금리가 높은 상품 기준입니다. 2025.12 이전은 대시보드에 축적된 이력이 없어 표시하지 않습니다.',
+      '※ 2025.12は貯蓄銀行中央会の過去金利公示値（基本金利区分なし）のため最高金利のみ。2026.01〜12月は現在金利公示を各月最終観測日（12月は' + FD.histLastFull + '）に照会した値で、単利・複利のうち最高優遇金利が高い商品基準です。2025.12以前はダッシュボードに蓄積された履歴がないため表示しません。');
   }
   function renderMoves() {
     var host = document.getElementById('fd-moves');
@@ -794,6 +864,7 @@
   function renderPicker() {
     var tbl = document.getElementById('fd-pick-table');
     if (!tbl) return;
+    var FD = fdD();
     var hint = document.getElementById('fd-pick-hint');
     if (hint) hint.textContent = cState.pick.length ? T(cState.pick.length + '개사 선택', cState.pick.length + '社選択') : T('선택 없음', '選択なし');
     var h = '<thead><tr><th>' + T('저축은행', '貯蓄銀行') + '</th><th>' + T('6개월 (한눈에)', '6か月（一目）') + '</th><th>' + T('12개월 (한눈에)', '12か月（一目）') + '</th><th>' + T('24개월 (한눈에)', '24か月（一目）') + '</th><th>' + T('36개월 (한눈에)', '36か月（一目）') + '</th><th>' + T('12개월 (중앙회)', '12か月（中央会）') + '</th><th>' + T('공시 평균 수신금리', '開示平均受信金利') + '</th></tr></thead><tbody>';
@@ -815,8 +886,8 @@
     applyMyBank(tbl);
     var note = document.getElementById('fd-pick-note');
     if (note) note.textContent = T(
-      '※ 12개월 ‘한눈에’는 금융상품 한눈에(2026-12-23)에 12개월 상품을 공시한 67개사만 값이 있어 나머지 12개사는 ‘–’입니다. ‘중앙회’는 저축은행중앙회 79개사 공시(2027-01-01)라 79개사 전원 값이 있습니다. 공시 평균 수신금리는 14개 비교대상사만 공개(2026 1~3분기 누적)합니다. 최고 우대금리는 우대조건 충족 시 적용됩니다.',
-      '※ 12か月「一目」は金融商品一目（2026-12-23）に12か月商品を公示した67社のみ値があり、残りの12社は「–」です。「中央会」は貯蓄銀行中央会79社公示（2027-01-01）のため79社全員に値があります。開示平均受信金利は14比較対象社のみ公開（2026 1〜3四半期累計）しています。最高優遇金利は優遇条件を満たした場合に適用されます。');
+      '※ 12개월 ‘한눈에’는 금융상품 한눈에(' + FD.fin + ')에 12개월 상품을 공시한 67개사만 값이 있어 나머지 12개사는 ‘–’입니다. ‘중앙회’는 저축은행중앙회 79개사 공시(' + FD.cur + ')라 79개사 전원 값이 있습니다. 공시 평균 수신금리는 14개 비교대상사만 공개(2026 1~3분기 누적)합니다. 최고 우대금리는 우대조건 충족 시 적용됩니다.',
+      '※ 12か月「一目」は金融商品一目（' + FD.fin + '）に12か月商品を公示した67社のみ値があり、残りの12社は「–」です。「中央会」は貯蓄銀行中央会79社公示（' + FD.cur + '）のため79社全員に値があります。開示平均受信金利は14比較対象社のみ公開（2026 1〜3四半期累計）しています。最高優遇金利は優遇条件を満たした場合に適用されます。');
   }
 
   function openBankByName(name) {
@@ -1460,7 +1531,7 @@
     var rateDate = lastRate >= 0 ? dates[lastRate] : '';
     out.push({
       label: '현재', ja: '現在', ts: curTs >= 0 ? curTs : null, rate: lastRate >= 0 ? lastRate : null,
-      date: String(meta.disclosureAsOf || rateDate), rateDate: String(meta.productAsOf || rateDate),
+      date: String(meta.disclosureAsOf || rateDate), rateDate: String(D.curObsDate || meta.productAsOf || rateDate),
       tsLabel: curTs >= 0 ? tsP[curTs].replace('-', '.') : '', current: true
     });
     return out;
@@ -1486,8 +1557,8 @@
       return (isNum(a) && isNum(p0) && p0 !== 0) ? (a - p0) / p0 * 100 : null;
     };
     switch (indId) {
-      case 'rate12max': return (h && ri != null && isNum(h.td[ri])) ? h.td[ri] : (cur && f ? f.td : null);
-      case 'rate12base': return (h && ri != null && isNum(h.tdBase[ri])) ? h.tdBase[ri] : (cur && f ? f.tdBase : null);
+      case 'rate12max': { var cm = D.curRateByShort && D.curRateByShort[short]; return (cur && cm && isNum(cm.td)) ? cm.td : ((h && ri != null && isNum(h.td[ri])) ? h.td[ri] : (cur && f ? f.td : null)); }
+      case 'rate12base': { var cb = D.curRateByShort && D.curRateByShort[short]; return (cur && cb && isNum(cb.tdBase)) ? cb.tdBase : ((h && ri != null && isNum(h.tdBase[ri])) ? h.tdBase[ri] : (cur && f ? f.tdBase : null)); }
       case 'discRate': return (cur && f) ? f.rate : null;
       case 'depQoQ': return qoq(tsb ? tsb.deposits : []);
       case 'depYoY': return (tsb && q != null && q >= 4 && isNum(tsb.deposits[q]) && isNum(tsb.deposits[q - 4]) && tsb.deposits[q - 4] !== 0) ? (tsb.deposits[q] - tsb.deposits[q - 4]) / tsb.deposits[q - 4] * 100 : null;
@@ -1549,9 +1620,10 @@
   function buildPosPanel() {
     var root = document.getElementById('fd-pos');
     if (!root) return;
+    var FD = fdD();
     var opts = function (list) { return list.map(function (id) { return '<option value="' + id + '">' + esc(T(POS_IND[id].label, POS_IND[id].ja)) + '</option>'; }).join(''); };
     root.innerHTML =
-      '<h2 class="sec">' + T('수신 경쟁 포지셔닝', '受信競争ポジショニング') + ' <span class="tag">' + T('14개사 · 공시 2026.09.30 × 금리 2027-01-01', '14社・開示 2026.09.30 × 金利 2027-01-01') + '</span></h2>'
+      '<h2 class="sec">' + T('수신 경쟁 포지셔닝', '受信競争ポジショニング') + ' <span class="tag">' + T('14개사 · 공시 ' + FD.discDot + ' × 금리 ' + FD.cur, '14社・開示 ' + FD.discDot + ' × 金利 ' + FD.cur) + '</span></h2>'
       + '<p class="sec-desc">' + T('14개 비교대상 저축은행을 ‘금리(수신 유치 조건)’와 ‘전분기 대비 예수금 증가율(수신 성장)’의 두 축에 올려 경쟁 위치를 봅니다. 버블 크기는 예수금 규모, 색은 자산규모 또는 금융그룹 계열이고, 버블을 누르면 기존 은행 상세 모달이 열립니다. 사분면은 기준선(14개사 평균 또는 중앙값)으로 나눈 표시일 뿐 우열을 뜻하지 않습니다.',
         '14の比較対象貯蓄銀行を「金利（受信誘致条件）」と「前四半期比預貯金増加率（受信成長）」の2軸に置いて競争位置を見ます。バブルの大きさは預貯金規模、色は資産規模または金融グループ系列で、バブルを押すと既存の銀行詳細モーダルが開きます。象限は基準線（14社平均または中央値）で分けた表示にすぎず優劣を意味しません。') + '</p>'
       + '<div class="card">'
@@ -1569,8 +1641,8 @@
       + '  <div class="mr-chart-wrap" id="fd-pos-wrap"><svg id="fd-pos-svg" class="mr-svg" role="img" aria-label="' + escAttr(T('수신 경쟁 포지셔닝 맵', '受信競争ポジショニングマップ')) + '"></svg><div class="mr-tip fd-pos-tip" id="fd-pos-tip" hidden></div></div>'
       + '  <div class="mr-legend" id="fd-pos-legend"></div>'
       + '  <p class="mr-note" id="fd-pos-note"></p>'
-      + '  <p class="mr-note"><b>' + T('※ 이 맵의 사분면 위치만으로 유동성 위험이나 건전성을 단정하지 않습니다.', '※ このマップの象限位置だけで流動性リスクや健全性を断定しません。') + '</b> ' + T('X축 상품금리는 2027-01-01 공시, Y축·버블은 2026-09-30 3분기 공시 기준으로 기준일이 다릅니다. 과거 분기 이동 경로는 공시 분기 시계열과 월말 금리 스냅샷이 있는 지표에서만 표시됩니다.',
-        'X軸の商品金利は2027-01-01公示、Y軸・バブルは2026-09-30第3四半期公示基準で基準日が異なります。過去四半期の移動経路は公示四半期系列と月末金利スナップショットがある指標でのみ表示されます。') + '</p>'
+      + '  <p class="mr-note"><b>' + T('※ 이 맵의 사분면 위치만으로 유동성 위험이나 건전성을 단정하지 않습니다.', '※ このマップの象限位置だけで流動性リスクや健全性を断定しません。') + '</b> ' + T('X축 상품금리는 ' + FD.cur + ' 공시, Y축·버블은 ' + FD.disc + ' 3분기 공시 기준으로 기준일이 다릅니다. 과거 분기 이동 경로는 공시 분기 시계열과 월말 금리 스냅샷이 있는 지표에서만 표시됩니다.',
+        'X軸の商品金利は' + FD.cur + '公示、Y軸・バブルは' + FD.disc + '第3四半期公示基準で基準日が異なります。過去四半期の移動経路は公示四半期系列と月末金利スナップショットがある指標でのみ表示されます。') + '</p>'
       + '  <div class="mr-table-wrap mt10"><table class="mr-table" id="fd-pos-table"></table></div>'
       + '  <p class="mr-note">' + T('※ 지표 선택 목록에는 이 대시보드가 수집한 2026년 3분기 공시·금리 데이터에 실제로 있는 항목만 넣었습니다. NIM(순이자마진)과 이자비용 증가율은 공시 데이터에 없어 제외했습니다(임의 추정하지 않음). KB저축은행의 개인·법인 구분은 공시표대로 개인사업자를 포함합니다.',
         '※ 指標選択リストにはこのダッシュボードが収集した2026年第3四半期公示・金利データに実際にある項目のみ載せました。NIM（純利息マージン）と利息費用増加率は公示データにないため除外しました（任意推計しない）。KB貯蓄銀行の個人・法人区分は公示表どおり個人事業主を含みます。') + '</p>'

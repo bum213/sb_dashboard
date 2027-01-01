@@ -582,8 +582,14 @@
  *      · 업무 캘린더 데이터: 태영건설 워크아웃 일정(s35) 제외, PQC 협의체(s34)는 '1월 중(일자 미정)' 라벨의 월 단위 예정으로 표기
  *      · daily-briefing 날짜 대조: 브리핑 date가 KST 오늘일 때만 '오늘 일정'으로 합치고, 아니면 '12/31 일정'처럼 날짜 라벨로 표시(카드·SBAsk)
  *      · 2027-01-01 시장·금리 반영(국내 휴장 유지·미국 12-31 마감·미 재무부 12-31·12개월 정기예금 변동 0건 스냅샷). 이전 캐시 화면을 정리합니다.
+ * v130: 연도 경계 수신 이력 보존·날짜 바인딩 —
+ *      · 2026.12 월말 관측일을 2026-12-31로 복원·고정(DEP79.dateFull[12]·funding-data history.dateFull[-1]·monthly[-1].full·posHistory.dates[-1]).
+ *        현재 금리(2027-01-01 관측)는 DEP79.cur(최신 스냅샷)·snapshots.days 최신 관측으로 분리 — 순위·현재 금리·SBAsk·포지셔닝 현재 시점만 갱신, 1년 추이 차트·월별 이력은 완료 월 보존
+ *      · 수신 비교 화면(funding-desk.js)의 중앙회 12/30·12/29·1/1 혼재 날짜를 자료 필드(productAsOf·sources·disclosureAsOf) 바인딩으로 통일(ko/ja),
+ *        한국은행 2026-11 가중평균금리 발표일을 2026-12-29로 정정(meta.ecosReleaseDate), ECOS asOf 2026-10→2026-11·60개월, fin-rates 전가율 문구의 회귀 기간·n 바인딩.
+ *      · 새 배지·새 상태 표시·'진행 중' 라벨 없음. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v129';
+const VERSION = 'v130';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

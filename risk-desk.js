@@ -1545,8 +1545,8 @@
   .rd-sched-kind{display:inline-block; font-size:11px; font-weight:800; color:var(--teal); background:var(--teal-soft); border-radius:6px; padding:1px 7px; margin:0 5px 3px 0; line-height:1.5}
   .rd-sched-kind.tent{color:#92400e; background:#fdf0d2}
   .rd-sched-t{font-size:14px; font-weight:800; color:var(--ink); line-height:1.45; word-break:keep-all}
-  .rd-sched-d{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.6; margin:3px 0 0; word-break:keep-all}
-  .rd-sched-s{font-size:11.5px; font-weight:600; color:var(--ink-3); margin-top:4px; line-height:1.5; word-break:keep-all}
+  .rd-sched-d{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.6; margin:3px 0 0; word-break:keep-all; overflow-wrap:anywhere}
+  .rd-sched-s{font-size:11.5px; font-weight:600; color:var(--ink-3); margin-top:4px; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere}
   .rd-past-toggle{margin-top:10px; text-align:center}
   /* ===== 2차: 실무 아카데미 ===== */
   .rd-term-list{display:flex; flex-direction:column; gap:8px}

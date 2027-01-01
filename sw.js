@@ -596,8 +596,13 @@
  *      · SBAsk 수신금리 일자·어제·오늘 질의: snapshots 관측쌍 대사·인상/인하 필터·관측일 불일치 확인 불가 가드
  *      · SBAsk 공시 평균 수신금리: 14개 비교대상사·disclosureAsOf 공통 가드(ansDisc14·ansAvgMethod·ansBankDiscRate)
  *      이전 캐시 화면을 정리합니다.
+ * v133: SBAsk 오답 2묶음·390px 답변 표 수정 —
+ *      · 수신금리 날짜·방향 질의: '31일 정기예금'→일정 오매칭 수정(일정·예금 토큰 분리), 6·24·36개월 일별 변동 가드, 주·월 기간 변동 확인 불가+최신 관측 참고 분리, 스냅샷 존재일 '요청일 수준 조회 미지원' 문구 구분, dir=all 기본금리 단독 변동 방어(chT·기본금리만 변동·유효 관측쌍 표기)
+ *      · 손익: scope(단독/누적) 우선 해석('3분기 단독 순이익'), 월 범위(1~9월·7~9월 등) 분기말 정규화·지원 밖 확인 불가, 전년동기·전분기 비교(같은 scope·음수 기저 증가율 생략·출처 구분)
+ *      · SBAsk 390px 답변 2열(kv) 표 가로 넘침 해소 CSS
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v132';
+const VERSION = 'v133';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

@@ -613,8 +613,18 @@
  *      · [단톡방에 공유] 1버튼: 날짜+한 줄 요약+대시보드 링크 복사(내 은행 제외) + 실패 시 직접 복사 모달
  *      · 기존 상세 지표·출처는 <details> 기본 접힘, daily-briefing.json 선택 필드 check 구조(한·일) 추가
  *      이전 캐시 화면을 정리합니다.
+ * v136: 업권 브리핑 fallback 방어·줄바꿈 정리 —
+ *      · 같은 날짜 check만 남고 rates가 없거나 관측일·표본 n·변동 수가 다르면 authored [관측] 카드를 '확인 불가'로 대체
+ *      · rates 변동 0이어도 시장·일정 변화가 있으면 숨기지 않고 '오늘 확인한 예금 최고금리 변동 없음' + [점검] 카드 보존
+ *      · prevDate 누락을 0건 변동으로 해석하지 않고 미확인 처리
+ *      · 실제 날짜 차이가 1일일 때만 '어제', 그 외 'MM/DD 대비'(예: 12/29 대비) + 해당 은행 유효 관측쌍 확인
+ *      · 유효 표본 n을 제목·본문·내 은행 문구에 공통 사용(78개사 fixture 불일치 수정)
+ *      · 브리핑 제목 word-break:keep-all; overflow-wrap:break-word(한글 어절 중간 끊김 방지)
+ *      · 공유 버튼 문구 '공유'(ja '共有') · 클릭 시 ① 카카오톡 공유(Kakao.Share.sendDefault, v135 동사형 제목 포함·내 은행 제외)
+ *        → ② SDK 미로드/실패 시 클립보드 복사 → ③ 복사 실패 시 수동 복사 모달, prefetchKakao 복원
+ *      이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v135';
+const VERSION = 'v136';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

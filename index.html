@@ -2676,7 +2676,7 @@
   .brief-share:hover,.brief-share:focus-visible{background:rgba(255,255,255,.27); border-color:rgba(255,255,255,.55)}
   .brief-share:active{transform:scale(.97)}
   .brief-share svg{width:15px; height:15px; display:block; flex:0 0 auto}
-  .brief-title{margin:9px 0 0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:#fff; position:relative; z-index:1}
+  .brief-title{margin:9px 0 0; font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; color:#fff; position:relative; z-index:1; word-break:keep-all; overflow-wrap:break-word}   /* v136: 한글 어절 중간 끊김 방지 */
   /* 📅 오늘 일정 (값이 있을 때만 표시) */
   .brief-sched{display:flex; align-items:flex-start; gap:6px; margin-top:9px; padding:8px 10px; border-radius:11px; position:relative; z-index:1;
     background:rgba(250,204,21,.13); border:1px solid rgba(250,204,21,.40); font-size:12.5px; font-weight:600; line-height:1.5; color:#fef3c7}
@@ -2822,7 +2822,7 @@
     .b135-mv .b135-val{font-size:14px}
     .b135-why{font-size:12px}
   }
-  html[lang="ja"] .b135-why, html[lang="ja"] .b135-note, html[lang="ja"] .b135-mv, html[lang="ja"] .b135-mybank, html[lang="ja"] .b135-quiet-t, html[lang="ja"] .b135-quiet-s, html[lang="ja"] .b135-ecos{word-break:normal}
+  html[lang="ja"] .b135-why, html[lang="ja"] .b135-note, html[lang="ja"] .b135-mv, html[lang="ja"] .b135-mybank, html[lang="ja"] .b135-quiet-t, html[lang="ja"] .b135-quiet-s, html[lang="ja"] .b135-ecos, html[lang="ja"] .b135-metric, html[lang="ja"] .b135-delta, html[lang="ja"] .b135-check-lead, html[lang="ja"] .brief-title{word-break:normal}
   /* ===== v92: 이슈 탭 '🔥 요즘 왜 이슈?' 팩트 브리핑 카드 (#hot-issue) =====
      v94: 기본 접힘 아코디언 — 헤더 바(배지 + 주제 + 한 줄 서브 + 펼치기/접기)를 누르면 부드럽게 펼쳐지고 다시 누르면 접힘.
           #hot-issue 해시로 들어오면 자동으로 펼쳐집니다. ===== */
@@ -24278,8 +24278,8 @@ setInterval(() => {
       rateTickGo: '수신 탭으로 이동',
       rateTickTip: function (p, a, up, dn, stale) { return (stale ? '최근 관측일 기준 · ' : '') + '저축은행중앙회 79개사 12개월 정기예금 · ' + p + ' → ' + a + ' 직전 영업일 대비' + ((up || dn) ? ' · 인상 ' + (up || 0) + '개사 · 인하 ' + (dn || 0) + '개사' : ''); },
       v135: {
-        shareBtn: '단톡방에 공유',
-        shareAria: '날짜·한 줄 요약·대시보드 링크를 복사해 단톡방에 공유',
+        shareBtn: '공유',
+        shareAria: '오늘의 저축은행 업권 브리핑을 카카오톡으로 공유(미지원 시 링크 복사)',
         copied: '단톡방에 붙여넣을 수 있게 복사했어요',
         copyTitle: '직접 복사',
         copySub: '자동 복사가 되지 않아 문구를 열었어요.',
@@ -24289,18 +24289,31 @@ setInterval(() => {
         close: '닫기',
         myBank: '내 은행',
         myBankAria: '내 기준 저축은행 12개월 정기예금 최고금리',
-        myBankTitle: function (asOf) { return '기준일 ' + asOf + ' · 저축은행중앙회 79개사 12개월 정기예금 최고금리'; },
+        myBankTitle: function (asOf, n) { return '기준일 ' + asOf + ' · 저축은행중앙회 ' + (n || 79) + '개사 12개월 정기예금 최고금리'; },
         unknown: '확인 불가',
         recentBase: '최근 확인일 기준',
         yestNoChange: '어제 변동 없음',
         yestUp: function (v) { return '어제 ▲' + v + '%p'; },
         yestDn: function (v) { return '어제 ▼' + v + '%p'; },
+        /* v136: 실제 날짜 차이가 1일이 아니면 'MM/DD 대비'로 표기(어제 오표시 방지) */
+        prevNoChange: function (day) { return day + ' 대비 변동 없음'; },
+        prevUp: function (day, v) { return day + ' 대비 ▲' + v + '%p'; },
+        prevDn: function (day, v) { return day + ' 대비 ▼' + v + '%p'; },
         top12m: '12개월 최고',
         avg79: function (n) { return (n || 79) + '개사 평균'; },
         vsAvg: '대비',
-        quietTitle: '오늘은 새로운 변화가 없어요. 내 은행 금리만 확인하세요.',
-        quietBody: '오늘은 새로운 변화가 없어요.',
+        /* v136: 변동 없음도 '예금 최고금리' 범위로 고정 — 시장·일정 변화는 점검 카드로 보존 */
+        quietTitle: function (n) { return '오늘 확인한 예금 최고금리 변동 없음(' + (n || 79) + '개사). 내 은행 금리만 확인하세요.'; },
+        quietBody: '오늘 확인한 예금 최고금리 변동 없음',
         quietMeta: function (n, avg) { return (n || 79) + '개사 12개월 정기예금 최고금리 변동 0개사 · 평균 ' + avg + '%'; },
+        rateFlatMetric: '오늘 확인한 예금 최고금리 변동 없음',
+        rateFlatWhy: function (n, avg) { return n + '개사 12개월 정기예금 최고금리 평균 ' + avg + '%로, 직전 관측일과 비교해 변동이 없었습니다.'; },
+        titleFlatRates: function (n) { return '오늘 확인한 예금 최고금리 변동 없음(' + (n || 79) + '개사). 시장 지표 움직임부터 확인하세요.'; },
+        prevUnknownWhy: '직전 관측일을 확인할 수 없어 오늘 금리 변동 여부를 판단하지 않았습니다.',
+        prevUnknownNote: '직전 관측일이 확인된 경우에만 12개월 정기예금 최고금리 변동을 표시합니다.',
+        titleRateUnknown: '오늘 금리 변동 여부를 확인할 수 없어요. 내 은행 금리부터 확인하세요.',
+        rateMismatchWhy: '오늘 금리 변동 근거가 작성 내용과 일치하지 않아 확인할 수 없습니다.',
+        rateMismatchNote: '12개월 정기예금 최고금리 수집 결과를 다시 확인해 주세요.',
         quietMetaUnknown: '금리 변동 데이터를 확인할 수 없어요.',
         detailSummary: '상세 지표·출처 보기',
         stages: { enforce: '시행', deadline: '마감', observe: '관측', check: '점검' },
@@ -24312,13 +24325,15 @@ setInterval(() => {
         checkUnknownWhy: '시장 지표를 불러오지 못해 점검 값을 확인할 수 없습니다.',
         checkUnknownNote: '시장현황 탭의 같은 지표와 기준일을 확인해 주세요.',
         rateUnknownWhy: '금리 데이터를 불러오지 못해 오늘 변동을 확인할 수 없습니다.',
-        rateUnknownNote: '79개사 12개월 정기예금 최고금리 수집 결과를 다시 확인해 주세요.',
-        autoObsWhy: function (avg, cnt) { return '79개사 12개월 정기예금 최고금리 평균 ' + avg + '%로, 전일 대비 ' + cnt + '개사가 조정됐습니다.'; },
-        autoObsNote: function (day) { return '동일 표본 79개사 · 최고금리 기준 · 기준일 ' + day; },
+        rateUnknownNote: '12개월 정기예금 최고금리 수집 결과를 다시 확인해 주세요.',
+        autoObsWhy: function (n, avg, cnt) { return n + '개사 12개월 정기예금 최고금리 평균 ' + avg + '%로, 이번 관측에서 ' + cnt + '개사가 조정됐습니다.'; },
+        autoObsNote: function (day, n) { return '동일 표본 ' + n + '개사 · 최고금리 기준 · 기준일 ' + day; },
         topMover: function (nm, delta) { return '최대 변동 ' + nm + ' ' + delta; },
         upN: function (n) { return '인상 ' + n + '개사'; },
         dnN: function (n) { return '인하 ' + n + '개사'; },
         prevCompare: function (day, n) { return '전일(' + day + ') 대비 · ' + (n || 79) + '개사 12개월 최고금리'; },
+        prevCompareGap: function (day, n) { return day + ' 대비 · ' + (n || 79) + '개사 12개월 최고금리'; },
+        prevCompareUnknown: function (n) { return '직전 관측일 미확인 · ' + (n || 79) + '개사 12개월 최고금리'; },
         titleRates: function (metric, n) { return '오늘 ' + (n || 79) + '개사 중 ' + metric + ', 내 은행 금리 경쟁력부터 확인하세요.'; },
         titleEvent: function (metric) { return '오늘 업권 변화 ' + metric + ', 출근 전에 먼저 확인하세요.'; },
         titleUnknown: '오늘 업권 데이터를 불러오지 못했어요. 잠시 후 다시 확인하세요.',
@@ -24389,8 +24404,8 @@ setInterval(() => {
       rateTickGo: '受信タブへ移動',
       rateTickTip: function (p, a, up, dn, stale) { return (stale ? '最近観測日基準 · ' : '') + '貯蓄銀行中央会79社 12か月定期預金 · ' + p + ' → ' + a + ' 直前営業日比' + ((up || dn) ? ' · 引上げ ' + (up || 0) + '社・引下げ ' + (dn || 0) + '社' : ''); },
       v135: {
-        shareBtn: 'トークに共有',
-        shareAria: '日付・1行要約・ダッシュボードのリンクをコピーしてトークに共有',
+        shareBtn: '共有',
+        shareAria: '本日の貯蓄銀行業界ブリーフィングをKakaoTalkで共有（未対応時はリンクをコピー）',
         copied: 'トークに貼り付けられるようコピーしました',
         copyTitle: '手動でコピー',
         copySub: '自動コピーができなかったため、文面を表示しました。',
@@ -24400,18 +24415,29 @@ setInterval(() => {
         close: '閉じる',
         myBank: 'マイ銀行',
         myBankAria: 'マイ基準貯蓄銀行 12か月定期預金 最高金利',
-        myBankTitle: function (asOf) { return '基準日 ' + asOf + ' · 貯蓄銀行中央会 79社 12か月定期預金 最高金利'; },
+        myBankTitle: function (asOf, n) { return '基準日 ' + asOf + ' · 貯蓄銀行中央会 ' + (n || 79) + '社 12か月定期預金 最高金利'; },
         unknown: '確認不可',
         recentBase: '最近確認日基準',
         yestNoChange: '昨日の変動なし',
         yestUp: function (v) { return '昨日 ▲' + v + '%p'; },
         yestDn: function (v) { return '昨日 ▼' + v + '%p'; },
+        prevNoChange: function (day) { return day + ' 比 変動なし'; },
+        prevUp: function (day, v) { return day + ' 比 ▲' + v + '%p'; },
+        prevDn: function (day, v) { return day + ' 比 ▼' + v + '%p'; },
         top12m: '12か月最高',
         avg79: function (n) { return (n || 79) + '社平均'; },
         vsAvg: '対比',
-        quietTitle: '本日は新しい変化はありません。マイ銀行の金利だけ確認しましょう。',
-        quietBody: '本日は新しい変化はありません。',
+        quietTitle: function (n) { return '本日確認した定期預金最高金利の変動なし（' + (n || 79) + '社）。マイ銀行の金利だけ確認しましょう。'; },
+        quietBody: '本日確認した定期預金最高金利の変動なし',
         quietMeta: function (n, avg) { return (n || 79) + '社 12か月定期預金 最高金利の変動 0社 · 平均 ' + avg + '%'; },
+        rateFlatMetric: '本日確認した定期預金最高金利の変動なし',
+        rateFlatWhy: function (n, avg) { return n + '社 12か月定期預金 最高金利の平均は' + avg + '％で、直前観測日と比べて変動がありませんでした。'; },
+        titleFlatRates: function (n) { return '本日確認した定期預金最高金利の変動なし（' + (n || 79) + '社）。市場指標の動きから確認しましょう。'; },
+        prevUnknownWhy: '直前観測日を確認できないため、本日の金利変動の有無を判断しませんでした。',
+        prevUnknownNote: '直前観測日が確認できた場合のみ、12か月定期預金最高金利の変動を表示します。',
+        titleRateUnknown: '本日の金利変動の有無を確認できません。マイ銀行の金利から確認しましょう。',
+        rateMismatchWhy: '本日の金利変動の根拠が作成内容と一致しないため、確認できません。',
+        rateMismatchNote: '12か月定期預金最高金利の収集結果を再度確認してください。',
         quietMetaUnknown: '金利変動データを確認できません。',
         detailSummary: '詳細指標・出典を見る',
         stages: { enforce: '施行', deadline: '締切', observe: '観測', check: '点検' },
@@ -24423,13 +24449,15 @@ setInterval(() => {
         checkUnknownWhy: '市場指標を読み込めなかったため、点検値を確認できません。',
         checkUnknownNote: '市場現況タブの同じ指標と基準日を確認してください。',
         rateUnknownWhy: '金利データを読み込めなかったため、本日の変動を確認できません。',
-        rateUnknownNote: '79社 12か月定期預金 最高金利の収集結果を再度確認してください。',
-        autoObsWhy: function (avg, cnt) { return '79社 12か月定期預金 最高金利の平均は' + avg + '％で、前日比' + cnt + '社が調整されました。'; },
-        autoObsNote: function (day) { return '同一標本 79社 · 最高金利基準 · 基準日 ' + day; },
+        rateUnknownNote: '12か月定期預金 最高金利の収集結果を再度確認してください。',
+        autoObsWhy: function (n, avg, cnt) { return n + '社 12か月定期預金 最高金利の平均は' + avg + '％で、今回の観測で' + cnt + '社が調整されました。'; },
+        autoObsNote: function (day, n) { return '同一標本 ' + n + '社 · 最高金利基準 · 基準日 ' + day; },
         topMover: function (nm, delta) { return '最大変動 ' + nm + ' ' + delta; },
         upN: function (n) { return '引上げ ' + n + '社'; },
         dnN: function (n) { return '引下げ ' + n + '社'; },
         prevCompare: function (day, n) { return '前日(' + day + ')比 · ' + (n || 79) + '社 12か月最高金利'; },
+        prevCompareGap: function (day, n) { return day + ' 比 · ' + (n || 79) + '社 12か月最高金利'; },
+        prevCompareUnknown: function (n) { return '直前観測日 未確認 · ' + (n || 79) + '社 12か月最高金利'; },
         titleRates: function (metric, n) { return '本日' + (n || 79) + '社のうち' + metric + '、マイ銀行の金利競争力から確認しましょう。'; },
         titleEvent: function (metric) { return '本日の業界変化 ' + metric + '、出勤前にまず確認しましょう。'; },
         titleUnknown: '本日の業界データを読み込めませんでした。しばらくしてから再度ご確認ください。',
@@ -25468,9 +25496,14 @@ setInterval(() => {
     var deepLink = (d && d.deepLink) || DEEP_LINK_FALLBACK;
     var btn = ja ? 'みんなの貯蓄銀行を見る' : '모두의 저축은행 보기';
     var link = { mobileWebUrl: deepLink, webUrl: deepLink };
+    /* v136: 카톡 말풍선 제목/요약은 v135 동사형 행동 제목 그대로 — 공개 업권 정보만, 내 은행 선택·이름은 넣지 않음 */
+    var titleTxt = '';
+    try { titleTxt = oneLine(buildBrief135(d, ja, T[ja ? 'ja' : 'ko']).title || ''); } catch (e) { titleTxt = ''; }
+    var content = { imageUrl: imageUrl, imageWidth: 1080, imageHeight: 1350, link: link };
+    if (titleTxt) content.title = titleTxt;
     return {
       objectType: 'feed',
-      content: { imageUrl: imageUrl, imageWidth: 1080, imageHeight: 1350, link: link },
+      content: content,
       buttons: [{ title: btn, link: link }]
     };
   }
@@ -25520,9 +25553,8 @@ setInterval(() => {
     catch (e) { return false; }
   }
 
-  /* ---------- v135: [단톡방에 공유] — 날짜 + 한 줄 요약 + 대시보드 링크를 클립보드에 복사 ----------
-     공개 업권 정보만 기본 포함하며 내 은행 선택·이름은 절대 넣지 않습니다.
-     복사 실패 시 textarea 로 직접 복사할 수 있는 fallback 모달을 엽니다. */
+  /* ---------- v135→v136: [공유] — ① 카카오톡 공유 SDK → ② 클립보드 복사(날짜 + 한 줄 요약 + 대시보드 링크) → ③ 수동 복사 모달 ----------
+     공개 업권 정보만 포함하며 내 은행 선택·이름은 절대 넣지 않습니다. */
   function doCopyText(text, cb) {
     var settled = false;
     function done(ok) { if (settled) return; settled = true; cb(!!ok); }
@@ -25594,16 +25626,42 @@ setInterval(() => {
     state.copyOpen = false;
     if (was) { try { document.body.style.overflow = ''; } catch (e) {} }
   }
-  function onShareClick() {
-    var d = state.data;
-    if (!d) return;
-    var ja = curLang() === 'ja';
-    var t = T[ja ? 'ja' : 'ko'];
+  /* v136: ② 클립보드 복사 폴백 — 복사까지 실패하면 ③ 수동 복사 모달 */
+  function copyShareFallback(d, ja, t) {
     var text = buildShareText(d, ja);
     doCopyText(text, function (ok) {
       if (ok) { if (typeof sbToast === 'function') sbToast(t.v135.copied, 3200); }
       else showCopyFallback(text, t);
     });
+  }
+  /* v136: 공유 버튼 1개 — ① 카카오톡 공유(Kakao.Share.sendDefault) → ② 미로드·실패·미지원 시 클립보드 복사 → ③ 복사 실패 시 수동 복사 모달.
+     카톡 말풍선에는 카드뉴스 PNG + [모두의 저축은행 보기] 버튼 + v135 동사형 행동 제목을 싣고, 링크가 내장되므로 성공 시 클립보드는 건드리지 않습니다.
+     내 은행 선택·이름은 공유 문구·템플릿 어디에도 넣지 않습니다. */
+  function onShareClick() {
+    var d = state.data;
+    if (!d) return;
+    var ja = curLang() === 'ja';
+    var t = T[ja ? 'ja' : 'ko'];
+    var key = ja ? 'ja' : 'ko';
+    if (kakaoReady()) {
+      var cached = state.kakaoImg[key];
+      if (cached) {
+        if (sendKakaoShare(d, ja, cached)) {
+          if (typeof sbToast === 'function') sbToast(t.kakaoShare, 3000);
+          return;
+        }
+      } else {
+        uploadKakaoCard(d, ja).then(function (url) {
+          if (sendKakaoShare(d, ja, url)) {
+            if (typeof sbToast === 'function') sbToast(t.kakaoShare, 3000);
+            return;
+          }
+          copyShareFallback(d, ja, t);
+        });
+        return;
+      }
+    }
+    copyShareFallback(d, ja, t);
   }
   function fallbackShare(d, ja, t) {
     /* ① 서비스 이름 + 딥링크(2줄)를 클립보드에 즉시 복사 */
@@ -25886,11 +25944,14 @@ setInterval(() => {
   }
 
   /* ---------- v135: 10초 출근 체크형 업권 브리핑 ----------
-     · 맨 위 동사형 행동 제목 → 카드 최대 3장([시행]/[마감]/[관측] + [점검]) → 내 은행 1줄 → [단톡방에 공유]
+     · 맨 위 동사형 행동 제목 → 카드 최대 3장([시행]/[마감]/[관측] + [점검]) → 내 은행 1줄 → [공유] (v136: 카카오톡 공유 우선)
      · 질문 칸은 넣지 않습니다. 카드 수치는 같은 기준·표본·시점끼리만 비교합니다.
      · daily-briefing.json 의 선택 필드 check(있으면 우선, date가 다르면 무시)가 없으면
        rates·market·DEP79_CUR 에서 자동 계산하고, 수집 실패·누락은 '확인 불가'로 표시합니다.
-     · 기존 상세 지표(차트·제재·이슈·출처)는 <details> 기본 접힘으로 내립니다. */
+     · 기존 상세 지표(차트·제재·이슈·출처)는 <details> 기본 접힘으로 내립니다.
+     · v136: authored [관측]은 rates 유효성·관측일·표본 n·변동 수 대조 후 불일치면 '확인 불가'로 대체,
+       금리 변동 0이어도 시장·일정 변화가 있으면 '오늘 확인한 예금 최고금리 변동 없음' 범위로 표시하고 [점검] 카드 보존,
+       prevDate 누락은 0건 변동으로 해석하지 않음, 실제 1일 차이일 때만 '어제'·그 외 'MM/DD 대비', 유효 표본 n 전 문구 공통. */
   function isIsoYmd(v) {
     var s = typeof v === 'string' ? v : '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
@@ -25906,6 +25967,19 @@ setInterval(() => {
     m = /(\d{1,2})[·.\-\/](\d{1,2})/.exec(s);
     if (m) return (+m[1]) + '/' + (+m[2]);
     return '';
+  }
+  /* v136: 날짜 표기('2027.01.01'·'2027-01-01')를 같은 숫자열로 맞추고, 두 관측일의 실제 날짜 차이(일)를 계산 */
+  function briefYmdNum(v) {
+    var m = /^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/.exec(String(v == null ? '' : v).trim());
+    if (!m) return '';
+    return m[1] + ('0' + m[2]).slice(-2) + ('0' + m[3]).slice(-2);
+  }
+  function briefDayDiff(fromIso, toIso) {
+    var a = isIsoYmd(fromIso), b = isIsoYmd(toIso);
+    if (!a || !b) return NaN;
+    var da = Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10));
+    var db = Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10));
+    return Math.round((db - da) / 86400000);
   }
   function getBriefCheck(d) {
     var c = (d && d.check && typeof d.check === 'object') ? d.check : null;
@@ -25966,13 +26040,47 @@ setInterval(() => {
       chg: chg
     };
   }
+  /* v136: authored [관측] 카드가 실제 rates 근거(유효성·관측일·표본 n·변동 개사 수)와 맞을 때만 사용 */
+  function authoredObserveValid(c, rs, chk) {
+    if (!rs.ok) return false;
+    var ck = briefYmdNum(chk && chk.date);
+    if (!ck || briefYmdNum(rs.asOf) !== ck) return false;
+    if (!isFinite(rs.n) || rs.n <= 0) return false;
+    var blob = [c.metric, c.delta, c.why, c.note].join(' ');
+    var ms = [], m;
+    var re1 = /(\d+)\s*(?:개사|社)\s*(?:의\s*)?12\s*(?:개월|か月|ヶ月|カ月)/g;
+    while ((m = re1.exec(blob))) ms.push(Number(m[1]));
+    var re2 = /(?:동일\s*표본|同一標本|同じ標本|同一サンプル)\s*(\d+)\s*(?:개사|社)/g;
+    while ((m = re2.exec(blob))) ms.push(Number(m[1]));
+    var re3 = /(\d+)\s*(?:개사|社)\s*(?:중|のうち)/g;
+    while ((m = re3.exec(blob))) ms.push(Number(m[1]));
+    for (var i = 0; i < ms.length; i++) if (ms[i] !== rs.n) return false;
+    var cm = /(?:변동|変動)\s*(\d+)\s*(?:개사|社)/.exec(String(c.metric || ''));
+    if (cm && Number(cm[1]) !== rs.cnt) return false;
+    return true;
+  }
+  function unknownRateCard(v, kind, why, note) {
+    return { kind: 'unknown', unknownKind: kind || '', stage: v.stages.observe, metric: v.unknown, delta: '', why: why || v.rateUnknownWhy, note: note || v.rateUnknownNote };
+  }
   function autoRateCard(rs, ja, t) {
     var v = t.v135;
-    if (!rs.ok) return { kind: 'unknown', stage: v.stages.observe, metric: v.unknown, delta: '', why: v.rateUnknownWhy, note: v.rateUnknownNote };
-    if (rs.cnt <= 0) return null;
-    var cntTxt = (rs.up && rs.dn) ? (v.upN(rs.up) + ' · ' + v.dnN(rs.dn)) : (rs.dn ? v.dnN(rs.dn) : v.upN(rs.up));
+    if (!rs.ok) return unknownRateCard(v, 'missing');
+    var n = rs.n;
+    var diff = (rs.prevDate && rs.asOf) ? briefDayDiff(rs.prevDate, rs.asOf) : NaN;
+    var prevOk = isFinite(diff) && diff >= 1;
+    var prevMM = prevOk ? mmddOf(rs.prevDate) : '';
+    var deltaTxt = prevOk ? (diff === 1 ? v.prevCompare(prevMM, n) : v.prevCompareGap(prevMM, n)) : v.prevCompareUnknown(n);
     var day = rs.asOf.replace(/-/g, '/');
-    var note = v.autoObsNote(day);
+    var note = v.autoObsNote(day, n);
+    if (rs.cnt <= 0) {
+      /* v136: prevDate 누락·비정상을 0건 변동으로 해석하지 않고, 변동 없음은 '예금 최고금리' 범위로 고정 */
+      if (!prevOk || rs.cnt < 0 || rs.chg.length !== 0) return unknownRateCard(v, 'prev', v.prevUnknownWhy, v.prevUnknownNote);
+      return {
+        kind: 'observe', flatZero: true, stage: v.stages.observe, metric: v.rateFlatMetric,
+        delta: deltaTxt, why: v.rateFlatWhy(n, rs.avg.toFixed(2)), note: note
+      };
+    }
+    var cntTxt = (rs.up && rs.dn) ? (v.upN(rs.up) + ' · ' + v.dnN(rs.dn)) : (rs.dn ? v.dnN(rs.dn) : v.upN(rs.up));
     if (rs.top) {
       var nm = ja ? (rs.top.bank_ja || bankJa(rs.top.bank)) : rs.top.bank;
       var dlt = Number(rs.top.delta);
@@ -25980,9 +26088,22 @@ setInterval(() => {
     }
     return {
       kind: 'observe', stage: v.stages.observe, metric: cntTxt,
-      delta: v.prevCompare(rs.prevDate ? mmddOf(rs.prevDate) : mmddOf(rs.asOf), rs.n),
-      why: v.autoObsWhy(rs.avg.toFixed(2), rs.cnt), note: note
+      delta: deltaTxt,
+      why: v.autoObsWhy(n, rs.avg.toFixed(2), rs.cnt), note: note
     };
+  }
+  function briefQuoteMoved(q) {
+    if (!q || (q.dir !== 'up' && q.dir !== 'dn')) return false;
+    var m = /([\d.]+)/.exec(String(q.txt == null ? '' : q.txt));
+    return !m || Number(m[1]) > 0;
+  }
+  function briefMarketHasMove(g) {
+    if (!g) return false;
+    var i;
+    var u = (g.usEq && g.usEq.rows) || [], k = (g.ktb && g.ktb.rows) || [];
+    for (i = 0; i < u.length; i++) if (briefQuoteMoved(u[i].q)) return true;
+    for (i = 0; i < k.length; i++) if (briefQuoteMoved(k[i].chg)) return true;
+    return briefQuoteMoved(g.ust30 && g.ust30.chg);
   }
   function findMarketItem(rt, id) {
     if (!Array.isArray(rt)) return null;
@@ -26078,26 +26199,47 @@ setInterval(() => {
     var v = t.v135;
     var chk = getBriefCheck(d);
     var holiday = isHolidayBrief(d, chk);
-    var cards = authoredCheckCards(d, chk, ja);
     var rs = briefRatesState(d);
-    if (!cards.length) {
-      var auto = autoRateCard(rs, ja, t);
-      if (auto) cards.push(auto);
+    var authored = authoredCheckCards(d, chk, ja);
+    var cards = [];
+    for (var ai = 0; ai < authored.length; ai++) {
+      var ac = authored[ai];
+      if (ac.kind === 'observe' && !authoredObserveValid(ac, rs, chk)) {
+        /* v136: check만 남고 rates가 없거나 관측일·표본 n·변동 수가 어긋나면 authored 관측 카드를 믿지 않음 */
+        cards.push({ kind: 'unknown', unknownKind: 'mismatch', stage: ac.stage, metric: v.unknown, delta: '', why: v.rateMismatchWhy, note: v.rateMismatchNote });
+      } else cards.push(ac);
     }
-    var quiet = cards.length === 0;
+    var groups = buildCheckGroups(d, ja, t);
+    var marketMove = briefMarketHasMove(groups);
+    var marketAllOk = !!(groups.usEq.ok && groups.ktb.ok && groups.ust30.ok);
+    var schedTxt = oneLine(ja ? (d.todaySchedule_ja || d.todaySchedule || '') : (d.todaySchedule || ''));
+    var autoFlat = false;
+    var quiet = false;
+    if (!authored.length) {
+      var auto = autoRateCard(rs, ja, t);
+      if (auto) {
+        if (auto.flatZero) autoFlat = true;
+        cards.push(auto);
+      }
+    }
+    /* v136: 금리 변동 0건이어도 시장·일정 변화가 있으면 숨기지 않고 '예금 최고금리 변동 없음' + 점검 카드로 보존.
+       모든 시장 지표가 확인되고 변동·일정이 없을 때만 변화 없음 상태로 표시합니다. */
+    if (autoFlat) {
+      quiet = !marketMove && marketAllOk && !schedTxt;
+      if (quiet) cards = [];
+    }
     var title = '';
     if (chk) title = oneLine(ja ? (chk.title_ja || chk.title || '') : (chk.title || ''));
     if (!title) {
-      if (quiet) title = v.quietTitle;
-      else if (cards[0] && cards[0].kind === 'unknown') title = v.titleUnknown;
-      else if (cards[0] && cards[0].kind === 'observe') title = v.titleRates(cards[0].metric, rs.ok ? rs.n : 79);
+      if (quiet) title = v.quietTitle(rs.ok ? rs.n : 79);
+      else if (cards[0] && cards[0].kind === 'unknown') title = (cards[0].unknownKind === 'prev' || cards[0].unknownKind === 'mismatch') ? v.titleRateUnknown : v.titleUnknown;
+      else if (cards[0] && cards[0].kind === 'observe') title = cards[0].flatZero ? v.titleFlatRates(rs.ok ? rs.n : 79) : v.titleRates(cards[0].metric, rs.ok ? rs.n : 79);
       else title = v.titleEvent(cards[0] ? cards[0].metric : '');
     }
-    var groups = buildCheckGroups(d, ja, t);
     var checkCard = quiet ? null : { groups: groups, allUnknown: (!groups.usEq.ok && !groups.ktb.ok && !groups.ust30.ok), holiday: holiday };
     var quietMeta = '';
     if (quiet) quietMeta = rs.ok ? v.quietMeta(rs.n, rs.avg.toFixed(2)) : v.quietMetaUnknown;
-    return { title: title, quiet: quiet, cards: cards, checkCard: checkCard, groups: groups, holiday: holiday, quietMeta: quietMeta, rates: rs };
+    return { title: title, quiet: quiet, flatZero: autoFlat, cards: cards, checkCard: checkCard, groups: groups, holiday: holiday, quietMeta: quietMeta, rates: rs };
   }
   function b135CardHtml(c) {
     return '<section class="b135-card" data-stage="' + esc(c.kind === 'observe' ? 'observe' : (c.kind === 'unknown' ? 'unknown' : 'event')) + '">'
@@ -26166,21 +26308,38 @@ setInterval(() => {
     out.avg = rs.avg;
     out.n = rs.n;
     out.diffBp = (out.top - out.avg) * 100;
+    var diffDays = rs.prevDate ? briefDayDiff(rs.prevDate, rs.asOf) : NaN;
     if (isHolidayBrief(d, getBriefCheck(d))) {
       out.change = v.recentBase; out.changeCls = '';
-    } else if (!rs.prevDate || rs.prevDate >= rs.asOf) {
+    } else if (!rs.prevDate || !(diffDays >= 1)) {
       out.change = v.unknown; out.changeCls = 'b135-unk';
     } else {
+      /* v136: 실제 날짜 차이가 정확히 1일일 때만 '어제', 그 외에는 'MM/DD 대비'.
+         해당 은행의 유효 관측쌍(변동 목록의 from→to·현재 값 일치, 변동 없음은 목록 완결 + 현재 표본 포함)을 확인합니다. */
+      var prevMM = mmddOf(rs.prevDate);
+      var dayOne = (diffDays === 1);
+      var listComplete = (isFinite(rs.cnt) && rs.cnt === rs.chg.length);
       var mine = null;
       for (var c = 0; c < rs.chg.length; c++) {
         var ch = rs.chg[c];
         if (ch && (ch.bank === name || norm(ch.bank) === norm(name))) { mine = ch; break; }
       }
-      if (mine && isFinite(Number(mine.delta)) && Math.abs(Number(mine.delta)) >= 0.005) {
+      if (mine) {
         var dv = Number(mine.delta);
-        out.change = dv > 0 ? v.yestUp(Math.abs(dv).toFixed(2)) : v.yestDn(Math.abs(dv).toFixed(2));
-        out.changeCls = dv > 0 ? 'up' : 'down';
-      } else { out.change = v.yestNoChange; out.changeCls = ''; }
+        var fromV = Number(mine.from), toV = Number(mine.to);
+        var pairOk = isFinite(dv) && mine.from != null && mine.from !== '' && mine.to != null && mine.to !== '' && isFinite(fromV) && isFinite(toV)
+          && Math.abs((toV - fromV) - dv) < 0.005 && Math.abs(toV - out.top) < 0.005;
+        if (pairOk && Math.abs(dv) >= 0.005) {
+          var absDv = Math.abs(dv).toFixed(2);
+          out.change = dayOne ? (dv > 0 ? v.yestUp(absDv) : v.yestDn(absDv)) : (dv > 0 ? v.prevUp(prevMM, absDv) : v.prevDn(prevMM, absDv));
+          out.changeCls = dv > 0 ? 'up' : 'down';
+        } else if (pairOk) {
+          out.change = dayOne ? v.yestNoChange : v.prevNoChange(prevMM); out.changeCls = '';
+        } else { out.change = v.unknown; out.changeCls = 'b135-unk'; }
+      } else if (listComplete) {
+        out.change = dayOne ? v.yestNoChange : v.prevNoChange(prevMM);
+        out.changeCls = '';
+      } else { out.change = v.unknown; out.changeCls = 'b135-unk'; }
     }
     return out;
   }
@@ -26196,7 +26355,7 @@ setInterval(() => {
     var sign = mb.diffBp > 0 ? '+' : (mb.diffBp < 0 ? '−' : '±');
     var diffTxt = sign + Math.abs(mb.diffBp).toFixed(1) + 'bp';
     var diffCls = mb.diffBp > 0 ? 'up' : (mb.diffBp < 0 ? 'down' : 'flat');
-    return '<div class="b135-mybank" id="b135-mybank" role="group" aria-label="' + esc(v.myBankAria) + '" title="' + esc(v.myBankTitle(mb.asOf)) + '">'
+    return '<div class="b135-mybank" id="b135-mybank" role="group" aria-label="' + esc(v.myBankAria) + '" title="' + esc(v.myBankTitle(mb.asOf, mb.n)) + '">'
       + '<span class="b135-mb-badge">' + esc(v.myBank) + '</span>'
       + '<span class="b135-mb-body"><b class="b135-mb-name">' + esc(nm) + '</b> ' + esc(v.top12m) + ' <b class="b135-mb-top">' + esc(mb.top.toFixed(2)) + '%</b>'
       + ' · ' + esc(v.avg79(mb.n)) + ' ' + esc(mb.avg.toFixed(2)) + '% ' + esc(v.vsAvg) + ' <b class="' + diffCls + '">' + esc(diffTxt) + '</b>'
@@ -26311,6 +26470,7 @@ setInterval(() => {
     host.innerHTML = html;
     state.lang = ja ? 'ja' : 'ko';
     renderRateTick(d, t);
+    prefetchKakao(d, ja);   /* v136: 카드뉴스 PNG 를 백그라운드에서 카카오 CDN 에 미리 업로드 → 클릭 시 카톡 바로 열기 */
   }
 
   /* ---------- 데이터 로드 ---------- */

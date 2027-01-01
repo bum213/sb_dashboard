@@ -588,8 +588,10 @@
  *      · 수신 비교 화면(funding-desk.js)의 중앙회 12/30·12/29·1/1 혼재 날짜를 자료 필드(productAsOf·sources·disclosureAsOf) 바인딩으로 통일(ko/ja),
  *        한국은행 2026-11 가중평균금리 발표일을 2026-12-29로 정정(meta.ecosReleaseDate), ECOS asOf 2026-10→2026-11·60개월, fin-rates 전가율 문구의 회귀 기간·n 바인딩.
  *      · 새 배지·새 상태 표시·'진행 중' 라벨 없음. 이전 캐시 화면을 정리합니다.
+ * v131: 2027-01-01 17시 정기 업데이트(신정 휴장) — 비트코인 2027-01-01 09:00 KST 완료 일봉 66,748,000원(−0.74%·USD 49,425)로
+ *      카드·출처 갱신, 조회 시각 17:12 KST. 금리 변동 0건·분기공시·제재·법령해석 변동 없음. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v130';
+const VERSION = 'v131';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

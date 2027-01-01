@@ -17373,28 +17373,40 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     else ptxt = '(기저 0으로 증가율 생략)';
     return dtxt + ptxt;
   }
-  /* 손익 질의의 scope(단독 q3 / 누적 ytd)와 월 범위(1~9월·7~9월 등)를 분기말로 정규화합니다. 지원 밖 범위는 확인 불가로 닫습니다. */
+  /* 손익 질의의 scope(단독 q3 / 누적 ytd)와 월 범위(1~9월·7~9월 등)를 분기말로 정규화합니다. 지원 밖 범위는 확인 불가로 닫습니다.
+     v134: 같은 질문에서 단독과 누적을 함께 요청하면(복합 scope) 두 scope를 모두 돌려줍니다(ks 배열). */
   function pnlResolve(flat, per, D, ms){
     var f = String(flat || '');
     var cmp = pnlCompareOf(f);
-    var explicit = /단독|분기만|해당분기만/.test(f) ? 'q3' : (/누적|ytd/.test(f) ? 'ytd' : '');
+    var serial = /9분기|분기별|최근\s*\d+\s*분기|추이|시계열|트렌드/.test(f);
+    var wantsQ = /단독|분기만|해당분기만/.test(f) || (!serial && /분기\s*순이익|분기\s*순익/.test(f));
+    var wantsY = /누적|ytd/.test(f);
+    var req = [];
+    if (wantsQ) req.push('q3');
+    if (wantsY) req.push('ytd');
     var baseK = (ms && ms.length && ms.indexOf('q3') >= 0 && ms.indexOf('ytd') < 0) ? 'q3' : 'ytd';
     var rm = f.match(/(?:(20\d{2})년)?(\d{1,2})월?\s*[~〜\-–]\s*(\d{1,2})월/);
     if (rm) {
       var ry = rm[1] ? +rm[1] : +String((D && D.banks79 && D.banks79.meta && D.banks79.meta.asOf) || '2026-09-30').slice(0, 4);
       var rs = +rm[2], re = +rm[3];
       var okQ = (rs >= 1 && rs <= 12 && re >= 1 && re <= 12 && rs <= re);
-      var scope = explicit;
+      var allowed = null;
       var rangeLbl = rs + '~' + re + '월';
-      if (okQ && rs === 1) {
-        if (!(re === 3 || re === 6 || re === 9 || re === 12)) okQ = false;
-        else if ((re === 6 || re === 9 || re === 12) && scope === 'q3') okQ = false;
-        else if (scope !== 'q3') scope = 'ytd';
+      if (okQ && rs === 1 && (re === 3 || re === 6 || re === 9 || re === 12)) {
+        allowed = (re === 3) ? ['q3', 'ytd'] : ['ytd'];
       } else if (okQ && (rs === 4 || rs === 7 || rs === 10) && re === rs + 2) {
-        if (scope === 'ytd') okQ = false;
-        else scope = 'q3';
+        allowed = ['q3'];
       } else {
         okQ = false;
+      }
+      var ks = null;
+      if (okQ) {
+        if (req.length) {
+          ks = req.filter(function(x){ return allowed.indexOf(x) >= 0; });
+          if (ks.length !== req.length) { okQ = false; ks = null; }
+        } else {
+          ks = [allowed.indexOf('ytd') >= 0 ? 'ytd' : 'q3'];
+        }
       }
       if (!okQ) {
         return { guard: {
@@ -17404,10 +17416,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         } };
       }
       var p2 = ry + '-' + askPad2(re);
-      return { k: scope, per: { period: p2, label: pnlQuarterLabel(p2, rangeLbl), rangeLabel: rangeLbl }, cmp: cmp };
+      return { k: ks[0], ks: ks, per: { period: p2, label: pnlQuarterLabel(p2, rangeLbl), rangeLabel: rangeLbl }, cmp: cmp };
     }
-    var k = explicit || baseK;
-    return { k: k, per: per, cmp: cmp };
+    var ks2 = req.length ? req : [baseK];
+    return { k: ks2[0], ks: ks2, per: per, cmp: cmp };
   }
   /* 같은 scope·동분기의 이전 연도(전년동기) 또는 전분기 수치와 비교합니다. 불가·미지원은 요청 비교부터 안내합니다. */
   function pnlCmpFor(b, k, per, flat){
@@ -17480,7 +17492,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         var c = pnlCmpFor(b, it.k, per, flat);
         if (!c) return;
         if (!cmpPnl) cmpPnl = { pre: c.pre, post: c.post, note: c.note };
-        else { cmpPnl.pre += c.pre; cmpPnl.post += c.post; cmpPnl.note += c.note; }
+        else { cmpPnl.pre += c.pre; cmpPnl.post += c.post; if (c.note && cmpPnl.note.indexOf(c.note.trim()) < 0) cmpPnl.note += c.note; }
       });
       if (cmpPnl && cmpPnl.note) note += cmpPnl.note;
     }
@@ -17552,7 +17564,6 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         chips: [banks[0].name + ' BIS비율은?', banks[1].name + ' BIS비율은?']
       };
     }
-    var basisTxt = per ? per.label + ' 기준' + (per.yearOnly ? '(연도만 제시해 연말 가정)' : '') : '2026-09-30 통일경영공시 기준';
     var ms = detectMetrics(flat);
     /* v116: PF·부동산·건설업 세부 범위는 전체 연체율 비교로 대체하지 않고 비교 미지원으로 안내 */
     var detScope = /(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지/.test(flat) ? 'PF' : (/건설/.test(flat) ? '건설업' : (/부동산/.test(flat) ? '부동산업' : ''));
@@ -17563,6 +17574,18 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         chips: [banks[0].name + ' PF 연체율', banks[1].name + ' PF 연체율']
       };
     }
+    /* v134: 다기관 손익 비교에도 단일 은행과 같은 기간 정규화(월 범위)·scope(단독/누적)·전년동기/전분기 비교를 적용합니다. */
+    var pnlCmpMode = '';
+    if (ms.length && ms.every(pnlIsK)) {
+      var pnlM = pnlResolve(flat, per, D, ms);
+      if (pnlM && pnlM.guard) return pnlM.guard;
+      if (pnlM) { ms = pnlM.ks || [pnlM.k]; if (pnlM.per) per = pnlM.per; pnlCmpMode = pnlM.cmp || ''; }
+    }
+    if (!per && pnlCmpMode && ms.length && pnlIsK(ms[0])) {
+      var lpM = latestPoint(banks[0], ms[0]);
+      if (lpM) per = { period: lpM.period, label: pnlQuarterLabel(lpM.period, '') };
+    }
+    var basisTxt = per ? per.label + ' 기준' + (per.yearOnly ? '(연도만 제시해 연말 가정)' : '') : '2026-09-30 통일경영공시 기준';
     var heavy = /상관|시뮬|스트레스|레이더|육각|충당금|전가율|pf|부동산|구조|제재|징계|이슈|뉴스/.test(flat);
     if (!ms.length && heavy) {
       if (/기준|분류|산정|의미|뜻|정의|규정|방법|어떻게|이란|무엇|뭐/.test(flat)) return null;
@@ -17615,7 +17638,9 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var ks = ms.length ? ms.slice(0, 6) : ['bis', 'delinq', 'npl', 'assets', 'ytd'];
     var head2 = ['지표'].concat(shorts);
     if (banks.length === 2) head2.push('차이(' + shorts[0] + '−' + shorts[1] + ')');
-    var rowsM = ks.map(function(k){
+    var cmpBits = { preList: [], post: [], notes: [] };
+    var rowsM = [];
+    ks.forEach(function(k){
       var cells = banks.map(function(b){
         var v = metricAt(b, k, per);
         if (!isNum(v)) return '–';
@@ -17626,7 +17651,37 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
         var a = metricAt(banks[0], k, per), c = metricAt(banks[1], k, per);
         cells.push(isNum(a) && isNum(c) ? cmpDiff(k, a - c) : '–');
       }
-      return [metricLabelP(k, per)].concat(cells);
+      rowsM.push([metricLabelP(k, per)].concat(cells));
+      if (!pnlCmpMode || !pnlIsK(k) || !per || !per.period) return;
+      /* v134: 전년동기·전분기 비교 — 기관별 이전 기간 값을 같은 표에 나란히 두고 첫 줄에 변화 문장을 붙입니다. */
+      var prevP = pnlPrevPeriod(per.period, pnlCmpMode);
+      var prevVals = banks.map(function(b){ var pt = prevP ? periodPoint(b, k, prevP) : null; return (pt && isNum(pt.v)) ? pt.v : null; });
+      var postForK = false;
+      banks.forEach(function(b, bi){
+        var cf = pnlCmpFor(b, k, per, flat);
+        if (!cf) return;
+        if (cf.pre) {
+          var pe = null;
+          for (var pi = 0; pi < cmpBits.preList.length; pi++) if (cmpBits.preList[pi].txt === cf.pre) { pe = cmpBits.preList[pi]; break; }
+          if (!pe) { pe = { txt: cf.pre, names: [] }; cmpBits.preList.push(pe); }
+          if (pe.names.indexOf(shorts[bi]) < 0) pe.names.push(shorts[bi]);
+        }
+        if (cf.post) {
+          postForK = true;
+          cmpBits.post.push('<b>' + esc(shorts[bi]) + '</b> ' + String(cf.post).replace(/^ /, ''));
+        }
+        if (cf.note && cmpBits.notes.indexOf(cf.note) < 0) cmpBits.notes.push(cf.note);
+      });
+      if (!postForK || !prevP) return;
+      var prevLbl = pnlCmpMode === 'yoy' ? '전년동기' : '전분기';
+      var pCells = prevVals.map(function(v){ return isNum(v) ? pnlAmtTxt(v) : '–'; });
+      if (banks.length === 2) {
+        if (isNum(prevVals[0]) && isNum(prevVals[1])) {
+          var pd = Math.round((prevVals[0] - prevVals[1]) * 10) / 10;
+          pCells.push(Math.abs(pd) < 0.05 ? '0' : ((pd > 0 ? '+' : '−') + pnlAmtTxt(Math.abs(pd))));
+        } else pCells.push('–');
+      }
+      rowsM.push(['↳ ' + prevLbl].concat(pCells));
     });
     var hl = '';
     for (var i = 0; i < ks.length; i++) {
@@ -17642,8 +17697,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var note2 = basisTxt + ' 두 기관 이상 비교입니다. 두 은행 모두 같은 기준·같은 분기로만 값을 뽑았고, 값이 없는 칸은 –로 두고 다른 값으로 대신하지 않았습니다.';
     if (ks.indexOf('bis') >= 0) note2 += ' BIS 법정 최소는 자산 1조원 미만 7%·1조원 이상 8%(상호저축은행업감독규정 제44조제1항제1호)입니다.';
     if (!per) note2 += ' 기준 분기를 적으면 그 분기 값으로 비교합니다(예: “2026년 1분기”).';
+    if (cmpBits.notes.length) note2 += cmpBits.notes.join('');
+    var cmpPreTxt = cmpBits.preList.map(function(x){ return '<b>' + esc(x.names.join('·')) + '</b> ' + x.txt; }).join('');
     return {
-      lead: '<b>' + esc(shorts.join(' vs ')) + '</b> ' + esc(basisTxt) + ' 비교입니다. ' + hl + ' 아래 표에서 ' + ks.length + '개 지표를 같은 기준으로 나란히 봅니다.',
+      lead: cmpPreTxt + '<b>' + esc(shorts.join(' vs ')) + '</b> ' + esc(basisTxt) + ' 비교입니다. ' + hl + (cmpBits.post.length ? ' ' + cmpBits.post.join(' ') : '') + ' 아래 표에서 ' + ks.length + '개 지표를 같은 기준으로 나란히 봅니다.',
       table: { head: head2, align: ['l'].concat(banks.map(function(){ return 'num'; })).concat(banks.length === 2 ? ['num'] : []), rows: rowsM },
       note: note2,
       chips: [shorts[0] + ' 최근 9분기 BIS비율 추이는?', shorts[1] + ' 정기예금 금리 및 순위는?']
@@ -18494,8 +18551,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
   function ansMetricBank(name, ms, D, per, flat){
     var b = bankByName(D, name);
     if (!b) return ansBankSummary(name, D);
-    /* v133: 기간 명시 없는 손익 비교 질의는 가장 최근 분기를 기준기간으로 삼아 비교합니다. */
-    if (!per && ms.length === 1 && pnlIsK(ms[0]) && pnlCompareOf(flat)) {
+    /* v133: 기간 명시 없는 손익 비교 질의는 가장 최근 분기를 기준기간으로 삼아 비교합니다. (v134: 복합 scope도 동일) */
+    if (!per && ms.length && ms.every(pnlIsK) && pnlCompareOf(flat)) {
       var lpC = latestPoint(b, ms[0]);
       if (lpC) per = { period: lpC.period, label: pnlQuarterLabel(lpC.period, '') };
     }
@@ -22631,7 +22688,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (ms.length && ms.every(pnlIsK)) {
       var pnlB = pnlResolve(flat, per, D, ms);
       if (pnlB && pnlB.guard) return pnlB.guard;
-      if (pnlB) { ms = [pnlB.k]; if (pnlB.per) per = pnlB.per; }
+      if (pnlB) { ms = pnlB.ks || [pnlB.k]; if (pnlB.per) per = pnlB.per; }
     }
     if (seriesKw) {
       var mk = ms[0] || (/실적|순이익|이익|영업|수익/.test(flat) ? 'ytd' : 'assets');
@@ -22655,13 +22712,24 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (ms.length && ms.every(pnlIsK)) {
       var pnlI = pnlResolve(flat, per, D, ms);
       if (pnlI && pnlI.guard) return pnlI.guard;
-      if (pnlI) { ms = [pnlI.k]; if (pnlI.per) per = pnlI.per; }
+      if (pnlI) { ms = pnlI.ks || [pnlI.k]; if (pnlI.per) per = pnlI.per; }
     }
     if (ms.length) {
       var dir = /낮은|최저|하위|적은|작은|낮게/.test(flat) ? 'low' : (/높은|최고|상위|많은|큰|높게/.test(flat) ? 'high' : null);
       var wantRank = /상위|순위|톱|top|가장높|가장낮|최고|최저|1위|낮은|높은|큰|많은|적은|작은/.test(flat);
       if (/평균|업권|전체|중앙값|평균적/.test(flat) && !/상위|1위|최고|최저|가장/.test(flat)) return ansIndustryAvg(D, ms, flat, per);
-      if (wantRank) return ansIndustryRank(D, flat, ms[0], dir || M[ms[0]].dir, per);
+      if (wantRank) {
+        /* v134: 단독·누적을 함께 요청한 순위는 한 지표씩만 표로 그릴 수 있어 첫 지표 순위를 보여 주고 나머지 질문을 안내합니다. */
+        if (ms.length > 1 && ms.every(pnlIsK)) {
+          var rkOne = ansIndustryRank(D, flat, ms[0], dir || M[ms[0]].dir, per);
+          if (rkOne) {
+            var rkOut = {}; Object.keys(rkOne).forEach(function(kk){ rkOut[kk] = rkOne[kk]; });
+            rkOut.lead = '<b>' + esc(metricLabelP(ms[0], per)) + '</b> 순위를 먼저 보여 드립니다. ' + esc(metricLabelP(ms[1], per)) + ' 순위는 따로 물어보시면 바로 답해 드립니다. ' + rkOne.lead;
+            return rkOut;
+          }
+        }
+        return ansIndustryRank(D, flat, ms[0], dir || M[ms[0]].dir, per);
+      }
       return ansIndustryAvg(D, ms, flat, per);
     }
     if (/가장큰|가장많은|덩치|규모가가장|자산가장/.test(flat)) return ansIndustryRank(D, flat, 'assets', 'high', per);

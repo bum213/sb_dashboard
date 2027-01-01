@@ -601,8 +601,12 @@
  *      · 손익: scope(단독/누적) 우선 해석('3분기 단독 순이익'), 월 범위(1~9월·7~9월 등) 분기말 정규화·지원 밖 확인 불가, 전년동기·전분기 비교(같은 scope·음수 기저 증가율 생략·출처 구분)
  *      · SBAsk 390px 답변 2열(kv) 표 가로 넘침 해소 CSS
  *      이전 캐시 화면을 정리합니다.
+ * v134: SBAsk 손익 복합 질의·다기관 비교 수정 —
+ *      · 복합 scope: 단독·누적을 함께 요청하면(예: '3분기 단독 및 누적 순이익') 두 지표를 모두 명시 반환(단일 은행·업권 합계·평균)
+ *      · 다기관 비교(ansMultiBank): 공통 기간 정규화(월 범위)·scope(단독/누적)·전년동기/전분기 비교 적용(이전 기간 행·대비 행 추가)
+ *      새 UI·데이터 변경 없음. 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v133';
+const VERSION = 'v134';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

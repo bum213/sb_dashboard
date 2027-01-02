@@ -6629,6 +6629,9 @@ var SB_JA_DICT = {
 "금리 (연준은 목표 범위)": "金利（FRBは目標レンジ）",
 "금리 2026.12.29 · 시장 12.28 종가": "金利 2026.12.29 · 市場 12.28 終値",
 "금리 · 스프레드 · 기준일 · 변동": "金利・スプレッド・基準日・変動",
+"금리 변동": "金利変動",
+"금리 변동 접기": "金利変動を閉じる",
+"금리 변동 펼치기": "金利変動を開く",
 "금리 스프레드": "金利スプレッド",
 "금리 통합 추이": "金利統合推移",
 "금리 통합 추이 · 국고채 수익률 곡선 · 금리 스프레드": "金利統合推移 · 国債利回り曲線 · 金利スプレッド",
@@ -14980,7 +14983,7 @@ function syncRateStripOpen(host){
   var head = host.querySelector('.rcs-head');
   if (head) {
     head.setAttribute('aria-expanded', open ? 'true' : 'false');
-    head.setAttribute('aria-label', open ? '오늘 금리 바뀐 곳 접기' : '오늘 금리 바뀐 곳 펼치기');
+    head.setAttribute('aria-label', open ? '금리 변동 접기' : '금리 변동 펼치기');
   }
   var body = host.querySelector('.rcs-body');
   if (body) body.hidden = !open;
@@ -15013,7 +15016,7 @@ function paintRateStrip(host, data){
   const dateTxt = (String(prev.date || '').slice(0, 4) === String(cur.date || '').slice(0, 4))
     ? `${shortDate(prev.date)} → ${shortDate(cur.date)}` : `${prev.date} → ${cur.date}`;
   const head = `<div class="rcs-head" role="button" tabindex="0" aria-expanded="false" aria-controls="rcs-body">` +
-    `<span class="rcs-ttl"><b>오늘 금리 바뀐 곳</b>${changes.length ? '<span class="rcs-new">NEW</span>' : ''}</span>` +
+    `<span class="rcs-ttl"><b>금리 변동</b>${changes.length ? '<span class="rcs-new">NEW</span>' : ''}</span>` +
     `<span class="rcs-date">${escHtml(dateTxt)}</span><span class="rcs-cnt">${changes.length}개사 변동</span>${RCS_CHEV}</div>`;
   if (!changes.length) {
     host.innerHTML = head + '<div class="rcs-body" id="rcs-body" hidden><p class="rcs-none">직전 영업일 대비 금리 변동 없음</p></div>';

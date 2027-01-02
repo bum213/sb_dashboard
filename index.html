@@ -21196,6 +21196,56 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       chips: ['오늘의 업권 브리핑은?', '요즘 왜 이슈?', '오늘 일정은?']
     };
   }
+  /* v138: 브리핑 기준일과 오늘(KST)이 다르면 '미갱신' 대신 날짜로 자연스럽게 구분해 안내 */
+  function briefKoDate(iso){ var p = String(iso || '').split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; }
+  function briefDateLine(b){
+    var iso = calNormIsoDate(b && b.date);
+    if (!iso) return '';
+    var today = kstTodayIso();
+    if (iso === today) return briefKoDate(iso) + ' 브리핑 기준이에요';
+    return briefKoDate(iso) + ' 브리핑 기준이에요 · ' + briefKoDate(today) + ' 브리핑은 아직 올라오지 않았어요';
+  }
+  /* v138: 전체 브리핑 답변 — 화면·카톡 카드뉴스가 쓰는 buildBrief135 공개 모델(내 은행 제외·질문 칸 없음)을 그대로 재사용합니다.
+     카드 1장 = 1행(한 열) — 모바일에서도 좁은 라벨 열 없이 읽히도록. */
+  function brief135CardLine(c){
+    if (c && c.type === 'check') {
+      var parts = [];
+      var us = c.usEq || {}, kt = c.ktb || {}, u30 = c.ust30 || {};
+      if (us.ok) parts.push((us.key || '미 증시') + (us.date ? '(' + us.date + ')' : '') + ' ' + (us.items || []).map(function(x){ return x.k + ' ' + (x.q ? x.q.txt : (c.unknown || '확인 불가')); }).join(' · '));
+      else parts.push((us.key || '미 증시') + ' ' + (c.unknown || '확인 불가'));
+      if (kt.ok) parts.push((kt.key || '국고채') + (kt.date ? '(' + kt.date + ')' : '') + ' ' + (kt.items || []).map(function(x){ return x.k + ' ' + x.val + (x.q ? '(' + x.q.txt + ')' : ''); }).join(' · '));
+      else parts.push((kt.key || '국고채') + ' ' + (c.unknown || '확인 불가'));
+      if (u30.ok) parts.push((u30.key || '미 국채 30년') + (u30.date ? '(' + u30.date + ')' : '') + ' ' + u30.val + (u30.q ? '(' + u30.q.txt + ')' : ''));
+      else parts.push((u30.key || '미 국채 30년') + ' ' + (c.unknown || '확인 불가'));
+      return '[' + (c.stage || '점검') + '] ' + (c.lead || '') + ' — ' + parts.join(' / ') + (c.why ? ' — ' + c.why : '') + (c.note ? ' (' + c.note + ')' : '');
+    }
+    var head = '[' + (c.stage || '') + '] ' + (c.metric || '') + (c.delta ? ' · ' + c.delta : '');
+    var txt = (c.why || '') + (c.note ? ' (' + c.note + ')' : '');
+    return head + (txt ? ' — ' + txt : '');
+  }
+  function ansBriefingFull(b){
+    var pack = null;
+    try { if (window.sbBrief135 && typeof window.sbBrief135.pack === 'function') pack = window.sbBrief135.pack('ko', b); } catch (e) { pack = null; }
+    if (!pack || !pack.title) return null;
+    var dl = briefDateLine(b);
+    var rows = [], first = null;
+    if (pack.quiet) {
+      rows.push(['변화 없음 — ' + (pack.quietBody || '') + (pack.quietMeta ? ' · ' + pack.quietMeta : '')]);
+    } else {
+      var cards = Array.isArray(pack.cards) ? pack.cards : [];
+      for (var i = 0; i < cards.length; i++) rows.push([brief135CardLine(cards[i])]);
+      first = cards[0] || null;
+    }
+    var lead = (dl ? '<b>' + esc(dl) + '</b>. ' : '') + '<b>' + esc(pack.title) + '</b>';
+    if (first && first.type !== 'check' && first.metric) lead += ' — [' + esc(first.stage || '') + '] <b>' + esc(first.metric) + '</b>' + (first.delta ? ' (' + esc(first.delta) + ')' : '');
+    lead += '.';
+    return {
+      lead: lead,
+      table: rows.length ? { head: ['10초 체크'], align: ['l'], cls: 'kv left', rows: rows } : null,
+      note: '이슈 탭 › 업권 브리핑 카드(#briefing) · 화면·카톡 카드뉴스와 같은 10초 출근 체크 모델 · 기준 ' + esc(b.asOf || '') + ' · 상세 지표·출처는 이슈 탭 카드에서 확인하세요. 세부 섹션은 “수신·금리 브리핑”, “조달·시장 브리핑”, “오늘 일정은?”으로 물어보세요.',
+      chips: ['수신·금리 브리핑', '조달·시장 브리핑', '오늘 일정은?', '요즘 왜 이슈?']
+    };
+  }
   function ansBriefing(D, flat, q){
     var b = D.briefing;
     if (!b) return { lead: '업권 브리핑 데이터(daily-briefing.json)를 불러오지 못해 지금은 답할 수 없어요. 잠시 후 다시 시도해 주세요.', note: '이슈 탭 › 업권 브리핑 카드(#briefing)의 데이터입니다.' };
@@ -21207,6 +21257,9 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (onlyMarket) return briefingMarketAns(b);
     if (onlySup) return briefingSupAns(b);
     if (onlyIssue) return briefingIssueAns(b);
+    /* v138: 전체 브리핑은 화면·카톡 카드뉴스와 같은 buildBrief135 공개 모델(내 은행 제외)로 제목·카드 요약을 먼저 답합니다. */
+    var fullB = ansBriefingFull(b);
+    if (fullB) return fullB;
     var bIso = calNormIsoDate(b.date);
     var bToday = !!(bIso && bIso === kstTodayIso());
     var schedDateTxt = bToday ? '오늘' : (bIso ? calShortMd(bIso) : '');
@@ -21885,6 +21938,58 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var weighted = isNum(bw.discRateWeighted) ? bw.discRateWeighted : null;
     return { f: f, rows: rows, meta: meta, asOf: asOf, q: String(asOf).slice(0, 7), n: rows.length, simple: simple, weighted: weighted };
   }
+  /* v138: 공시 평균 수신금리(실제 조달금리·실제 조달비용률) 의도 판별 — 분산된 정규식 대신 공통 predicate */
+  function isDiscRateIntent(flat){
+    var f = String(flat || '');
+    if (/공시평균|공시수신금리|평균수신금리|평균잔액|예수금평균|이자비용|조달비용|실제조달|실제수신/.test(f)) return true;
+    if (/(?:공시|실제|평균)(?:조달|수신)(?:금리|비용)/.test(f)) return true;
+    /* '평균금리' 단독은 공시 평균 수신금리로 보되, 정기예금·12개월 상품금리 문맥이 분명하면 상품 경로에 맡깁니다. */
+    if (/평균금리/.test(f) && !/정기예금|예금금리|12개월|12m|상품|최고금리|기본금리|우대금리/.test(f)) return true;
+    return false;
+  }
+  function isCohort79Flat(flat){ return /79\s*(?:개사|곳)|전체79|업권/.test(String(flat || '')); }
+  /* v138: '조달금리'만 있는 모호한 질문 — 신규 상품금리와 실제 조달비용(공시 평균 수신금리) 중 무엇인지 명시적으로 구분해 안내 */
+  function isAmbiguousFundingQ(flat){
+    var f = String(flat || '');
+    if (f.indexOf('조달금리') < 0) return false;
+    if (isDiscRateIntent(f)) return false;
+    if (/상품|12개월|12m|정기예금|예금금리|최고금리|기본금리|우대금리|특판|브리핑|전가율|시차|격차|금리차|시장|cd|국고채|국채|회사채|은행채|단기|산출|방식|가중평균|평잔가중|단순평균|교차검증/.test(f)) return false;
+    return true;
+  }
+  function ansFundingAmbiguous(D, flat, bankName){
+    var c = disc14Ctx(D);
+    if (!c.rows.length) return null;
+    var prod = (c.f && c.f.product) || {};
+    var prodAsOf = (c.meta && c.meta.productAsOf) || '';
+    if (bankName) {
+      var d14 = d14Rec(D, bankName), info = dep12Info(bankName);
+      var hasDisc = !!(d14 && isNum(d14.rate));
+      var rows = [];
+      rows.push(['공시 평균 수신금리 (실제 조달금리)', hasDisc ? f2(d14.rate) + '% · ' + c.asOf + ' · ' + disc14PeriodTxt(c.asOf) + ' (14개 비교대상사)' : '확인 불가 · 14개 비교대상사 미포함']);
+      rows.push(['12개월 정기예금 최고 우대금리 (신규 가입 상품)', info ? f2(info.top) + '%' + (isNum(info.base) ? ' (기본 ' + f2(info.base) + '%)' : '') + ' · ' + (info.asOf || '') + ' · 79개사 공시' : '확인 불가']);
+      rows.push(['구분', '공시 평균 수신금리 = 통일경영공시 14개 비교대상사 · ' + c.asOf + ' · ' + disc14PeriodTxt(c.asOf) + ' / 상품금리 = 저축은행중앙회 79개사 12개월 정기예금 ' + (prodAsOf || (info && info.asOf) || '')]);
+      var discTxt = hasDisc ? '<b>' + f2(d14.rate) + '%</b>(' + esc(c.asOf) + ', ' + disc14PeriodTxt(c.asOf) + ')' : '<b>확인 불가</b>(14개 비교대상사 미포함)';
+      var prodTxt = info ? '<b>' + f2(info.top) + '%</b>(' + esc(info.asOf || '') + (isNum(info.base) ? ', 기본 ' + f2(info.base) + '%' : '') + ')' : '확인 불가';
+      return {
+        lead: '<b>‘조달금리’는 두 지표를 구분해서 봐야 해요.</b> <b>' + esc(bankName) + '</b>의 공시 평균 수신금리(실제 조달금리)는 ' + discTxt + '이고, 12개월 정기예금 최고 우대금리는 ' + prodTxt + '입니다. 공시 평균 수신금리는 요구불·기존 고금리 예금까지 포함한 실제 조달 평균이고, 정기예금 최고 우대금리는 지금 신규 가입할 때 받는 상품금리라 서로 다른 지표입니다.',
+        table: { head: ['구분', '값'], align: ['l', 'wrap'], cls: 'kv left', rows: rows },
+        note: '수신 탭 › 은행·저축은행 비교 › 공시 평균 수신금리 표(funding-data.json disclosure14 · 14개 비교대상사) · 실제 조달비용은 “' + esc(bankName) + ' 실제 조달금리”, 신규 상품금리는 “' + esc(bankName) + ' 12개월 정기예금 금리”로 명시해 물어보세요.',
+        chips: [bankName + ' 실제 조달금리', bankName + ' 12개월 정기예금 금리', '14개 비교대상사 공시 평균 수신금리']
+      };
+    }
+    var p79 = (prod.fsb79_12 && isNum(prod.fsb79_12.meanMax)) ? Number(prod.fsb79_12.meanMax) : null;
+    var rowsI = [
+      ['공시 평균 수신금리 (실제 조달금리) · 업권 전체(79개사)', '확인 불가 · 수록 자료는 14개 비교대상사만'],
+      ['참고 · 14개 비교대상사 공시 평균 수신금리 (' + c.asOf + ', ' + disc14PeriodTxt(c.asOf) + ')', (isNum(c.simple) ? '단순평균 ' + f2(c.simple) + '%' : '') + (isNum(c.weighted) ? (isNum(c.simple) ? ' · ' : '') + '예수금 평잔가중 ' + f2(c.weighted) + '%' : '')],
+      ['참고 · 79개사 12개월 정기예금 최고 우대금리 평균(신규 가입 상품)' + (prodAsOf ? ' (' + prodAsOf + ')' : ''), isNum(p79) ? f2(p79) + '%' : '확인 불가']
+    ];
+    return {
+      lead: '<b>‘조달금리’는 두 지표를 구분해서 봐야 해요.</b> 업권 전체(79개사)의 공시 평균 수신금리(실제 조달금리)는 <b>확인 불가</b>이고, 14개 비교대상사 기준으로만 단순평균 <b>' + f2(c.simple) + '%</b> · 예수금 평잔가중 <b>' + f2(c.weighted) + '%</b>(' + esc(c.asOf) + ', ' + disc14PeriodTxt(c.asOf) + ')가 수록돼 있어요. 신규 가입 상품 기준 79개사 12개월 정기예금 최고 우대금리 평균은 <b>' + (isNum(p79) ? f2(p79) + '%' : '확인 불가') + '</b>' + (prodAsOf ? '(' + esc(prodAsOf) + ')' : '') + '로 별개 지표입니다.',
+      table: { head: ['구분', '값'], align: ['l', 'wrap'], cls: 'kv left', rows: rowsI },
+      note: '수신 탭 › 은행·저축은행 비교 › 공시 평균 수신금리 표(funding-data.json disclosure14 · 14개 비교대상사만 수록 · ' + esc(c.asOf) + ') · 79개사·업권 전체 공시 평균 수신금리는 수록 자료에 없습니다. 실제 조달금리는 “업권 실제 조달금리”, 상품금리는 “79개사 12개월 정기예금 금리”로 명시해 물어보세요.',
+      chips: ['업권 실제 조달금리', '14개사 공시 평균 수신금리', '79개사 12개월 정기예금 금리']
+    };
+  }
   function disc14PeriodTxt(asOf){
     var t = String(asOf || '');
     var y = t.slice(0, 4), m = parseInt(t.slice(5, 7), 10) || 0;
@@ -21924,10 +22029,10 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     var meta = c.meta;
     var per = askPeriod(flat);
     var otherQ = !!(per && per.period !== c.q);
-    var cohort79 = /79\s*(?:개사|곳)|업권\s*(?:전체|평균|수신|조달|79)|전체79/.test(flat);
+    var cohort79 = isCohort79Flat(flat);
     if (otherQ || cohort79) {
       var who;
-      if (cohort79) who = /79\s*(?:개사|곳)/.test(flat) ? '79개사·업권' : '저축은행 업권';
+      if (cohort79) who = /79\s*(?:개사|곳)|전체79/.test(flat) ? '79개사·업권' : '저축은행 업권';
       else who = '14개 비교대상사';
       return disc14GuardAns(c, { who: who, perLabel: otherQ ? per.label : '', what: '공시 평균 수신금리(실제 조달금리)' });
     }
@@ -22046,7 +22151,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (/전가율|시차|선행후행|선행·후행|기준금리.*(이벤트|인상|인하|변경|인상기|인하기|오르면|내리면|영향|파급)|이벤트/.test(flat)) return ansPassThrough(D, flat);
     if (/격차|금리차|금리격차/.test(flat) && /예금|수신|정기예금|12m|업권|은행/.test(flat) && /추이|월별|변화|장기|통계|역대|최근|흐름|얼마나|비교/.test(flat)) return ansGapMonthly(D, flat);
     if (/평균산출|산출방식|가중평균|잔액가중|평잔가중|단순평균|교차검증/.test(flat)) return ansAvgMethod(D, flat);
-    if (/공시평균|평균수신금리|공시수신금리|평균잔액|이자비용|조달비용|수신.*(14개사|공시)/.test(flat)) return ansDisc14(D, flat);
+    if (isDiscRateIntent(flat) || /수신.*(14개사|공시)/.test(flat)) return ansDisc14(D, flat);
     return null;
   }
 
@@ -22155,7 +22260,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
 
   /* ---------- ⑩ 79개사 수신·여신 구조 상세 (BANKS fund · 수신/재무·여신 탭) ---------- */
   function isBankStructFlat(flat){
-    return /여신구조|수신구조|수신구성|여신구성|용도별|담보별|형태별|예금자별|예금자|요구불|거치식|적립식|예금비중|퇴직연금|(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지|부동산신용공여|부동산관련|건설업|부동산업|중소기업|sme|담보|가계대출|기업대출|기업자금|공공기타|대출구성|대출비중|수신비중|공시평균|평균수신금리|공시수신금리|평균잔액|예수금평균|이자비용|조달비용/.test(flat);
+    return /여신구조|수신구조|수신구성|여신구성|용도별|담보별|형태별|예금자별|예금자|요구불|거치식|적립식|예금비중|퇴직연금|(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지|부동산신용공여|부동산관련|건설업|부동산업|중소기업|sme|담보|가계대출|기업대출|기업자금|공공기타|대출구성|대출비중|수신비중/.test(flat) || isDiscRateIntent(flat);
   }
   function ansBankDiscRate(name, b, d14, flat, D){
     var f = b.fund || {};
@@ -22287,7 +22392,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       return { lead: '<b>' + esc(name) + '</b>의 수신·여신 구조 상세(형태별·예금자별 예수금, 용도별·담보별 대출금, 부동산업종별 신용공여, 중소기업대출 비율, 공시 평균 수신금리)는 2026년 3분기 통일경영공시 상세 항목이 공개된 <b>79개사</b>에만 있습니다. ' + esc(name) + '은(는) 79개사에 포함되지 않아 이 값은 확인할 수 없습니다.', note: '79개사: ' + (typeof BANKS !== 'undefined' ? BANKS.map(function(x){ return x.short || x.name; }).join(' · ') : '') + ' · 79개사 재무·건전성 수치는 “' + esc(name) + ' BIS비율”처럼 지표를 물어보시면 답해 드려요.', chips: ['79개사 여신 구성', '79개사 수신 구조', name + ' 정기예금 금리 및 순위는?'] };
     }
     var d14 = d14Rec(D, name);
-    if (/공시평균|평균수신금리|공시수신금리|평균잔액|예수금평균|이자비용|조달비용|평균금리/.test(flat)) return ansBankDiscRate(name, b, d14, flat, D);
+    if (isDiscRateIntent(flat)) return ansBankDiscRate(name, b, d14, flat, D);
     if (/퇴직연금|연금저축|연금/.test(flat)) return ansBankPension(name, b);
     if (/(^|[^a-z])pf([^a-z]|$)|부동산pf|브릿지|부동산신용공여|부동산관련|건설업|부동산업|정리펀드/.test(flat)) return ansBankRe(name, b, flat);
     if (/여신|대출|용도별|담보별|가계|기업자금|공공|중소기업|sme|신용대출|담보/.test(flat)) return ansBankLoan(name, b);
@@ -22326,7 +22431,7 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
       var trows = rowsRShow.map(function(x){ return [ x.n, nfmt(Math.round(x.pf)) + '억원', x.pfShare, x.rrn, isNum(x.tot) ? nfmt(Math.round(x.tot)) + '억원' : '–', x.totShare ]; });
       return { lead: '79개사 공시(2026.09.30)의 부동산PF 신용공여 합계는 <b>' + amtEok(sumPf) + '</b>, 부동산 관련 신용공여 합계는 <b>' + amtEok(reAggI.sumRe) + '</b>(대출금 운용의 ' + (reAggI.share != null ? f2(reAggI.share) + '%' : '–') + ')입니다. PF 규모가 가장 큰 곳은 <b>' + esc(rowsR[0].n) + ' ' + amtEok(rowsR[0].pf) + '</b>입니다.<span class="ask-scope">' + esc(reAggI.scope) + '</span>', table: { head:['저축은행','부동산PF','대출금 대비','PF 연체율','부동산 관련 합계','대출금 대비'], align:['l','num','num','num','num','num'], rows: trows }, note: '재무·여신 탭 › 여신 구조 › 부동산 관련 신용공여(79개사 2026.09.30 통일경영공시) · PF 연체율 –는 공시 항목 없음 · “PF 사업성 평가 기준?”, “PF 충당금 적립률은?”으로 규정을 확인하세요.', chips: ['PF 사업성 평가 기준?', 'PF 관련 이슈는?', '79개사 여신 구성'] };
     }
-    if (/공시평균|평균수신금리|공시수신금리|평균잔액|예수금평균|이자비용|조달비용/.test(flat)) return ansDisc14(D, flat);
+    if (isDiscRateIntent(flat)) return ansDisc14(D, flat);
     if (/여신|대출|용도별|담보별|가계|기업자금|공공|중소기업|sme|담보/.test(flat)) {
       var rowsL = bs.map(function(b){ var u = b.fund.use || {}, c = b.fund.col || {}, rc = (c.mv || 0) + (c.sec || 0) + (c.dep || 0) + (c.etc || 0) + (c.etc2 || 0); return [ b.name, nfmt(Math.round(u.tot || 0)) + '억원', pct(u.corp || 0, u.tot), pct(u.hh || 0, u.tot), pct(c.re || 0, c.tot), pct(c.cr || 0, c.tot), pct(c.gt || 0, c.tot), pct(rc, c.tot), (b.fund.re && isNum(b.fund.re.tot)) ? pct(b.fund.re.tot, u.tot) : '–', isNum(b.fund.sme) ? f2(b.fund.sme) + '%' : '–' ]; });
       var totL = bs.reduce(function(s, b){ return s + ((b.fund.use && b.fund.use.tot) || 0); }, 0);
@@ -22668,7 +22773,8 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     if (/전가율|시차|선행후행|선행·후행|이벤트|금리반영|기준금리.*(인상|인하|변경|오르면|내리면|영향|파급)/.test(flat) && !/시장현황|점도표/.test(flat)) { r = ansPassThrough(D, flat); if (r) return r; }
     if (/격차|금리차|금리격차/.test(flat) && /예금|수신|정기예금|12m|업권|은행/.test(flat) && /추이|월별|변화|장기|통계|역대|최근|흐름|얼마나|비교/.test(flat)) { r = ansGapMonthly(D, flat); if (r) return r; }
     if (/평균산출|산출방식|가중평균|잔액가중|평잔가중|단순평균|교차검증/.test(flat)) { r = ansAvgMethod(D, flat); if (r) return r; }
-    if (/공시평균|평균수신금리|공시수신금리|평균잔액|이자비용|조달비용/.test(flat)) { r = ansFundingExtra(D, flat, q); if (r) return r; }
+    if (isDiscRateIntent(flat)) { r = ansFundingExtra(D, flat, q); if (r) return r; }
+    if (isAmbiguousFundingQ(flat)) { r = ansFundingAmbiguous(D, flat, null); if (r) return r; }
     /* 예금보험료율·예금보호한도 등 예금자보호 이슈는 수신금리 순위(answerIndustry 예금 분기)보다 먼저 이슈·배너에서 찾음 */
     if (/예금보험|예금자보호|예금보호|보호한도|보험료율/.test(flat)) {
       var ik0 = ansIssuesKeyword(q, flat, D); if (ik0) return ik0;
@@ -22727,9 +22833,11 @@ try { window.__sbAnimInitDone = true; if (window.__sbAnimateInitial) window.__sb
     /* v78: 은행별 대손충당금비율(대손충당금적립비율) 수치 — 규정 안내(ansProvisionRules)와 구분 */
     if (/대손충당금비율|충당금비율|대손충당금적립비율|충당금적립비율|대손충당금적립률|충당금적립률|대손충당금/.test(flat)) return ansBankProvisionRatio(name, D, flat);
     if (/파킹|보통예금|요구불|수시입출|입출금/.test(flat)) return ansDemandDeposit(name);
+    /* v138: '조달금리'만 있는 모호한 질문은 상품금리·실제 조달비용을 명시적으로 구분해 안내 */
+    if (isAmbiguousFundingQ(flat)) { var ambB = ansFundingAmbiguous(D, flat, name); if (ambB) return ambB; }
     /* v96: 79개사 수신·여신 구조·PF·공시 수신금리(PF 비중·여신 구성·퇴직연금·공시 평균 수신금리 등) */
     if (isBankStructFlat(flat)) {
-      if (per && per.period !== '2026-09' && !/공시평균|평균수신금리|공시수신금리|평균잔액|예수금평균|이자비용|조달비용|평균금리/.test(flat)) { var bsPer = ansBankStructPeriodGuard(D, name, flat, per); if (bsPer) return bsPer; }
+      if (per && per.period !== '2026-09' && !isDiscRateIntent(flat)) { var bsPer = ansBankStructPeriodGuard(D, name, flat, per); if (bsPer) return bsPer; }
       var bsB = ansBankStruct(D, name, flat, q); if (bsB) return bsB;
     }
     if (/정기예금|예금금리|금리순위|최고금리|기본금리|우대금리|상품금리|수신금리|금리|예금/.test(flat)) {
@@ -26738,6 +26846,15 @@ setInterval(() => {
     });
   };
   window.renderDailyBriefing = function () { if (state.data) render(); };
+  /* v138: SBAsk 전체 브리핑이 화면·카톡 카드뉴스와 같은 buildBrief135 공개 모델(buildNewsPack — 내 은행 제외·질문 칸 없음)을 그대로 재사용하도록 노출 */
+  window.sbBrief135 = {
+    pack: function (lang, d) {
+      var ja = (lang === 'ja') ? true : (lang === 'ko' ? false : curLang() === 'ja');
+      var data = (d && typeof d === 'object') ? d : state.data;
+      if (!data) return null;
+      return buildNewsPack(data, ja);
+    }
+  };
   /* v88·v137: 카카오 공유 상태 확인용(읽기 전용) — 업로드된 카드뉴스 이미지 URL·SDK 초기화 여부·카드뉴스 버전·모델·PNG */
   window.sbBriefKakao = {
     ready: function () { return !!kakaoReady(); },

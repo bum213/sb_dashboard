@@ -639,8 +639,11 @@
  *      · SBAsk 전체 브리핑('오늘 업권 브리핑')은 화면·카톡 카드뉴스와 같은 buildBrief135 공개 모델(내 은행 제외·질문 칸 없음) 재사용
  *      · 브리핑 기준일과 오늘(KST)이 다르면 '1월 1일 브리핑 기준이에요 · 1월 2일 브리핑은 아직 올라오지 않았어요'로 안내
  *      이전 캐시 화면을 정리합니다.
+ * v139: 🔥 요즘 왜 이슈? 2027-01-02 교체(데이터만 변경, index.html 무변경) —
+ *      · daily-briefing.json hotIssue 를 쿠바 공습 → '미국의 새해 첫날 이란 대규모 공습 재개, 왜 이슈?'(한국어·일본어 전체 필드, 표면 명분 vs 참수 작전·민주당 의회 출범 전 선점·호르무즈·유가)로 교체
+ *      · 다른 브리핑 필드(date·rates·market·supervision·issue·check·deepLink)는 무변경 · 캐시 키만 갱신해 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v138';
+const VERSION = 'v139';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';

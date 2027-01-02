@@ -642,8 +642,15 @@
  * v139: 🔥 요즘 왜 이슈? 2027-01-02 교체(데이터만 변경, index.html 무변경) —
  *      · daily-briefing.json hotIssue 를 쿠바 공습 → '미국의 새해 첫날 이란 대규모 공습 재개, 왜 이슈?'(한국어·일본어 전체 필드, 표면 명분 vs 참수 작전·민주당 의회 출범 전 선점·호르무즈·유가)로 교체
  *      · 다른 브리핑 필드(date·rates·market·supervision·issue·check·deepLink)는 무변경 · 캐시 키만 갱신해 이전 캐시 화면을 정리합니다.
+ * v140: SBAsk 다기관·기간 경계 수정 (닷범이 2027-01-02 13:14 KST 실서버 QA 2건) —
+ *      · ansMultiBank에서 공시 평균 수신금리(실제 조달금리) 의도를 상품금리·detectMetrics 경로보다 먼저 분리
+ *        (JT+JT친애 실제 조달금리 → 3.49% vs 3.53%, JT−친애 −4bp, 공시 평균 수신금리 비교도 같은 경로)
+ *      · JT+HB·JT+BNK 등 14개 비교대상사 미포함 기관이 섞이면 미포함 안내 + 확인 가능한 은행 값·단일 질의 칩, 둘 다 미포함이면 확인 불가
+ *      · askPeriod 연도 단독 검사에 실제 조달금리 의도 포함(2025년 → 확인 불가 먼저 + 최신 공시값 별도 참고), '2026년 1~9월 누적'은 종료월 기준으로 기존 정상 유지
+ *      · 분기 '단독' 실제 조달금리 요청은 단독 수치 미수록 '확인 불가' 먼저 + 1~9월 누적 참고 분리, 모호한 '14개사 조달금리'는 14개 비교대상사 범위 보존
+ *      · 데이터 JSON 수치·새 UI 기능 없음 · index.html·sw.js 2파일만 변경해 이전 캐시 화면을 정리합니다.
  */
-const VERSION = 'v139';
+const VERSION = 'v140';
 const HTML_CACHE = `sb-html-${VERSION}`;
 const ASSET_CACHE = `sb-assets-${VERSION}`;
 const HTML_KEY = '/index.html';
